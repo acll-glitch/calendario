@@ -17,7 +17,8 @@ test('Consulta pública y alumno tienen solo calendario; creación principal a t
 });
 test('Almanaque ofrece tres mosaicos con explicaciones, sin incrustar el formulario en la lista',()=>{
  const markup=almanacContent();assert.deepEqual([...markup.matchAll(/data-holiday-type-tile="([^"]+)"/g)].map(match=>match[1]),['feriado','suspension','receso']);
- assert.equal([...markup.matchAll(/aria-haspopup="dialog" aria-expanded="false" aria-controls="planning-almanac-dialog"/g)].length,3);
+ // Prototipo AppStudio: el formulario sale del lado del panel Almanaque, así que no hay un id fijo que controlar.
+ assert.equal([...markup.matchAll(/aria-haspopup="dialog"/g)].length,3);assert.doesNotMatch(markup,/aria-controls="planning-almanac-dialog"/);
  for(const tile of nonWorkingTiles){assert.ok(markup.includes(`bi-${tile.icon}" aria-hidden="true"`));assert.ok(markup.includes(tile.description));}
  assert.doesNotMatch(markup,/name="nombre"|name="recurrencia"|type="date"/);
 });

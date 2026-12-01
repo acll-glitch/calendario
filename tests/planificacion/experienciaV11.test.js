@@ -92,14 +92,14 @@ test('Los paneles y el antiguo modo TODOS no restringen las herramientas del adm
 });
 
 test('La UI mantiene controles independientes y creación de categoría dentro del formulario',async()=>{
+ // Prototipo AppStudio: los paneles están en el maquetado de la página (data-as) y app.js los llena.
  const source=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');
- assert.match(source,/data-planning-host="sidebar"/);
- assert.match(source,/data-planning-host="tools"/);
- assert.match(source,/createDockablePanel/);assert.match(source,/createPanelDrag/);assert.match(source,/createDockResize/);
- assert.match(source,/data-open-panel="filters"/);assert.match(source,/data-open-panel="activities"/);
+ const page=await readFile(new URL('../../administracion.html',import.meta.url),'utf8');
+ for(const id of ['tiempo','calendario','organizacion','colisiones','actividades','historial','almanaque','mi-calendario'])assert.match(page,new RegExp(`data-as="app-studio-panel" data-id="${id}"`));
+ assert.match(page,/data-planning-host="tools"/);assert.match(page,/data-planning-host="scope"/);assert.match(page,/data-planning-host="calendars-choices"/);
+ assert.match(source,/createStudioBar/);assert.match(source,/createFilterLayers/);
  assert.match(source,/data-planning-command="new-category"/);
  assert.match(source,/data-planning-command="save-inline-category"/);
- assert.doesNotMatch(source,/Modo de uso|data-planning-change="workspace"/);
- assert.match(source,/filterHomeMarkup/);
- assert.doesNotMatch(source,/Contexto de uso/);
+ assert.doesNotMatch(source+page,/Modo de uso|data-planning-change="workspace"/);
+ assert.doesNotMatch(source+page,/Contexto de uso/);
 });

@@ -20,8 +20,13 @@ test('La prueba institucional tiene administración y página pública con entra
   assert.match(page,/src\/planning\/main\.js/);
   assert.match(page,/assets\/css\/v13-layout\.css/);
  }
- assert.match(get('../src/planning/app.js'),/createDockablePanel/);
- assert.match(get('../src/planning/app.js'),/createPanelDrag/);
+ // Prototipo AppStudio: el componente local (sin CDN) adopta el maquetado; studioMarkup.js poda por rol antes.
+ for(const page of [admin,publica]){
+  const order=['assets/vendor/bootstrap/bootstrap.bundle.min.js','src/planning/studioMarkup.js','assets/vendor/appstudio/appstudio.js','src/planning/main.js'].map(file=>page.indexOf(file));
+  assert.ok(order.every((position,i)=>position>0&&(i===0||position>order[i-1])),order.join());
+  assert.match(page,/data-as="app-studio"/);assert.doesNotMatch(page,/cdn\.jsdelivr|https?:\/\//);
+ }
+ assert.match(get('../src/planning/app.js'),/createStudioBar/);
 });
 
 test('V9: calendario por intervalo conserva meses y fechas reales, incluso entre años',()=>{

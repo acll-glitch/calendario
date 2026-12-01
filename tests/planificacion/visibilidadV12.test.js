@@ -76,5 +76,7 @@ test('solo el rol administrativo muestra el historial general y el historial de 
  const app=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');
  assert.match(app,/\['history','almanac','filter-history'\]\.includes\(kind\)&&!isAdmin\(\)/);
  assert.match(app,/isAdmin\(\)\?[^\n]*Ver historial local/);
- assert.match(app,/data-planning-command="history"/);
+ // Prototipo AppStudio: el panel Historial existe solo para el rol administrativo (studioMarkup.js lo quita a los demás).
+ for(const name of ['administracion','publico'])assert.match(await readFile(new URL(`../../${name}.html`,import.meta.url),'utf8'),/data-id="historial"[^>]*data-roles="administrativo"/);
+ assert.match(app,/function openHistory\(subject=null\)\{if\(!isAdmin\(\)\)return;/);
 });

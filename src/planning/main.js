@@ -20,7 +20,7 @@ const eventBus=createEventBus();
 const repository=createLocalPlanningRepository({storage:window.localStorage});
 const service=createPlanningService({store,repository});
 const container=document.querySelector('#app');
-service.initialize().then(()=>{discardLegacyCalendarPreference(window.localStorage);if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({onlyFavorites:favoriteActivities(store.getState().planning,store.getState().ui.importantActivityIds).length>0}));const app=createPlanningApp({element:container,store,eventBus,service});app.mount();const iconControls=createIconControls({root:document.body,Tooltip:window.bootstrap.Tooltip});iconControls.mount();
+service.initialize().then(()=>{discardLegacyCalendarPreference(window.localStorage);if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({onlyFavorites:favoriteActivities(store.getState().planning,store.getState().ui.importantActivityIds).length>0}));const studio=window.AppStudio?.instancia(container.querySelector('[data-as="app-studio"]'));const app=createPlanningApp({element:container,store,eventBus,service,studio});app.mount();const iconControls=createIconControls({root:document.body,Tooltip:window.bootstrap.Tooltip});iconControls.mount();
  const sync=event=>{if(event.storageArea===window.localStorage&&event.key===PLANNING_STORAGE_KEY&&event.newValue)void service.refresh().catch(()=>{/* Una carga inválida conserva la consulta abierta. */});};
  window.addEventListener('storage',sync);
  window.addEventListener('pagehide',e=>{if(!e.persisted){window.removeEventListener('storage',sync);iconControls.destroy();app.destroy();eventBus.clear();}},{once:true});}).catch(error=>{

@@ -166,13 +166,25 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,calendars:found?current.calendars.map(c=>c.id===found.id?calendar:c):[...current.calendars,calendar],history:[...current.history,audit(found?'actualización':'creación','calendar',calendar.id,found,calendar)]};
    });
   },
-  async publishCalendar(id){
+  /** Publicar pide para quién es: type ('academic' = todos, 'administrative' = solo administración). Sin type se conserva. */
+  async publishCalendar(id,type=null){
    return transaction(current=>{
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)!=='borrador')throw Error('El calendario ya está publicado.');
-    const after={...before,status:'publicado'};
+    if(type!==null&&!['academic','administrative'].includes(type))throw Error('Selecciona para quién es el calendario.');
+    const after={...before,status:'publicado',...(type?{type}:{})};
     return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('publicación','calendar',id,before,after)]};
+   });
+  },
+  /** Volver a Borrador: deja de verse para alumnos y público; la visibilidad elegida se conserva. */
+  async unpublishCalendar(id){
+   return transaction(current=>{
+    const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
+    if(!before)throw Error('Calendario no encontrado.');
+    if(calendarStatus(before)==='borrador')throw Error('El calendario ya está en borrador.');
+    const after={...before,status:'borrador'};
+    return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('vuelta a borrador','calendar',id,before,after)]};
    });
   },
   async deleteCalendar(id){

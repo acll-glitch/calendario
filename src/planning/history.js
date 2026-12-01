@@ -11,7 +11,7 @@ export function historyEntry(entry,planning){
  const current=(planning?.[entityCollections[entityType]]||[]).find(value=>entityKey(entityType,value)===entityId);
  return {...entry,entityType,entityId,entityName:entry.entityName||entityName(entry.after||entry.before||current)};
 }
-export const historyAction=entry=>entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':'modificó';
+export const historyAction=entry=>entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':entry.operation==='vuelta a borrador'?'pasó a borrador':'modificó';
 
 /** Los registros de deshacer son constancias; la pila avanza al cambio anterior. */
 export function undoStatus(planning,id){

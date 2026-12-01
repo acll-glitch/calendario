@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <link rel="icon" href="data:,">
@@ -9,17 +9,228 @@
   <link rel="stylesheet" href="./assets/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="./assets/vendor/fonts/dm-sans/dm-sans.css">
+  <link rel="stylesheet" href="./assets/vendor/appstudio/appstudio.css">
+  <link rel="stylesheet" href="./assets/vendor/vanillajs-datepicker/css/datepicker-bs5.min.css">
   <link rel="stylesheet" href="./assets/css/app.css">
   <link rel="stylesheet" href="./assets/css/isur-theme.css">
   <link rel="stylesheet" href="./assets/css/v13-layout.css">
   <link rel="stylesheet" href="./assets/css/planning.css">
   <link rel="stylesheet" href="./assets/css/isur-interface.css" media="screen">
+  <link rel="stylesheet" href="./assets/css/appstudio-shell.css" media="screen">
   <link rel="stylesheet" href="./assets/css/print.css" media="print">
 </head>
-<body data-page-mode="admin">
-  <div id="app"><p class="p-4" role="status">Cargando calendario…</p></div>
-  <noscript>Activa JavaScript para usar el calendario.</noscript>
-  <script src="./assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-  <script type="module" src="./src/planning/main.js"></script>
+<body data-page-mode="admin" data-studio-page="administracion">
+<div class="isur-portal d-flex">
+  <!-- Marco del portal: MAQUETA. Responde al clic, pero no hace nada. -->
+  <aside class="isur-portal-side d-none d-lg-flex flex-column flex-shrink-0 border-end bg-body" data-maqueta aria-label="Portal ISUR (maqueta)">
+    <a href="#" class="d-block px-3 py-2 border-bottom"><img src="./assets/images/isur-logo-2026.png" alt="Instituto del Sur" height="40"></a>
+    <div class="p-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <span class="isur-avatar rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center flex-shrink-0">AN</span>
+        <div class="isur-min-w-0 small lh-sm">
+          <div class="fw-bold text-body text-truncate">APELLIDOS NOMBRES</div>
+          <div class="text-body-secondary text-truncate">correo@isur.edu.pe</div>
+          <div class="text-body-secondary text-truncate">personal@gmail.com</div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-1 mt-2">
+        <a href="#" class="badge rounded-pill bg-body-tertiary text-body border border-primary-subtle text-decoration-none">BBVA ·0000</a>
+        <a href="#" class="badge rounded-pill bg-body-tertiary text-body border border-danger-subtle text-decoration-none">BCP ·0000</a>
+      </div>
+      <a href="#" class="badge rounded-pill bg-success-subtle text-success-emphasis text-decoration-none mt-2"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Sin deuda — S/0.00</a>
+    </div>
+    <div class="p-3 border-bottom">
+      <a href="#" class="card bg-primary-subtle border-primary-subtle text-decoration-none text-body">
+        <span class="card-body p-2 d-flex align-items-center gap-2">
+          <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary text-white p-2" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+          <span class="isur-min-w-0 flex-grow-1 small lh-sm">
+            <span class="d-block fw-semibold text-primary-emphasis text-uppercase">Ficha de estudio</span>
+            <span class="d-block fw-bold">Computación e Informática</span>
+            <span class="d-block text-body">1994-1 · 6° Ciclo · Sin deuda</span>
+          </span>
+          <span class="badge text-bg-warning">6°</span>
+          <i class="bi bi-chevron-right text-body-secondary" aria-hidden="true"></i>
+        </span>
+      </a>
+    </div>
+    <nav class="flex-grow-1 overflow-auto py-2" aria-label="Menú del alumno (maqueta)">
+      <div class="px-3 pb-1 small fw-semibold text-body-secondary">ALUMNO</div>
+      <ul class="nav flex-column">
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 active fw-semibold border-start border-3 border-primary bg-primary-subtle text-primary-emphasis" aria-current="page"><i class="bi bi-mortarboard" aria-hidden="true"></i> Académico <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-person-check" aria-hidden="true"></i> Asistencias</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Trámites</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-book" aria-hidden="true"></i> Biblioteca</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-briefcase" aria-hidden="true"></i> Bolsa de trabajo</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-bar-chart" aria-hidden="true"></i> Mis notas</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-credit-card" aria-hidden="true"></i> Pagos y cuentas</a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center gap-2 text-body"><i class="bi bi-file-earmark" aria-hidden="true"></i> Página de Ejemplo</a></li>
+      </ul>
+    </nav>
+    <div class="border-top p-3"><a href="#" class="link-danger text-decoration-none"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Cerrar sesión</a></div>
+  </aside>
+
+  <div class="isur-portal-main flex-grow-1 d-flex flex-column">
+    <div id="app" class="isur-portal-app flex-grow-1 d-flex flex-column">
+      <div class="planning-root planning-docked planning-studio d-flex flex-column">
+        <!-- Una sola barra: identidad · roles · calendario · pantalla · portal (maqueta) -->
+        <nav class="planning-studio-bar d-flex align-items-center gap-1 px-2 border-bottom bg-body no-print" aria-label="Barra del calendario">
+          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-portal-menu aria-pressed="true" aria-label="Mostrar u ocultar el menú lateral" title="Menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
+          <div class="planning-studio-identity d-flex flex-column justify-content-center py-1 me-2">
+            <h1 class="fs-6 fw-bold lh-sm m-0 text-truncate" title="Calendario Institucional">Calendario Institucional</h1>
+            <span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span>
+          </div>
+          <div class="dropdown" data-roles="administrativo">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-xl-inline"> Nuevo</span><span class="visually-hidden d-xl-none"> Nuevo</span></button>
+            <ul class="dropdown-menu" data-studio-new-menu></ul>
+          </div>
+          <div class="dropdown">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-panels aria-label="Paneles"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="d-none d-xl-inline"> Paneles</span></button>
+            <ul class="dropdown-menu" data-studio-panels-menu></ul>
+          </div>
+          <span class="flex-grow-1"></span>
+          <div class="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="Probar como" data-role-switch>
+            <a class="btn btn-outline-secondary" href="administracion.html?rol=administrativo" data-role-link="administrativo" aria-label="Ver como administración" title="Ver como administración"><i class="bi bi-person-badge-fill" aria-hidden="true"></i></a>
+            <a class="btn btn-outline-secondary" href="publico.html?rol=alumno" data-role-link="alumno" aria-label="Ver como alumno" title="Ver como alumno"><i class="bi bi-person-fill" aria-hidden="true"></i></a>
+            <a class="btn btn-outline-secondary" href="publico.html" data-role-link="publico" aria-label="Ver como público" title="Ver como público"><i class="bi bi-people" aria-hidden="true"></i></a>
+          </div>
+          <div class="dropdown d-md-none">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Probar como" data-role-menu><i class="bi bi-person-badge-fill" aria-hidden="true"></i></button>
+            <ul class="dropdown-menu">
+              <li><h6 class="dropdown-header">Probar como</h6></li>
+              <li><a class="dropdown-item" href="administracion.html?rol=administrativo" data-role-link="administrativo"><i class="bi bi-person-badge-fill" aria-hidden="true"></i> Administración</a></li>
+              <li><a class="dropdown-item" href="publico.html?rol=alumno" data-role-link="alumno"><i class="bi bi-person-fill" aria-hidden="true"></i> Alumno</a></li>
+              <li><a class="dropdown-item" href="publico.html" data-role-link="publico"><i class="bi bi-people" aria-hidden="true"></i> Público</a></li>
+            </ul>
+          </div>
+          <span class="vr mx-1"></span>
+          <div class="d-flex align-items-center" data-planning-host="view-switch" role="group" aria-label="Contenido" hidden>
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none active" data-planning-view="year" aria-label="Calendario" aria-pressed="true"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="d-none d-xl-inline"> Calendario</span></button>
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-planning-view="gantt" data-planning-host="gantt-choice" aria-label="Gantt" aria-pressed="false"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i><span class="d-none d-xl-inline"> Gantt</span></button>
+          </div>
+          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-theme aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="d-none d-xl-inline"> Tema</span><span class="visually-hidden d-xl-none"> Tema</span></button>
+          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none d-none d-sm-inline-block" data-studio-fullscreen aria-pressed="false"><i class="bi bi-fullscreen" aria-hidden="true"></i><span class="d-none d-xxl-inline" data-fullscreen-label> Pantalla completa</span><span class="visually-hidden d-xxl-none" data-fullscreen-label-sr> Pantalla completa</span></button>
+          <span class="vr mx-1"></span>
+          <div class="d-flex align-items-center gap-1" data-maqueta>
+            <button type="button" class="btn btn-sm btn-link text-body position-relative pe-3" aria-label="Notificaciones: 3 (maqueta)" title="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span class="isur-badge-mini position-absolute top-0 end-0 badge rounded-pill bg-danger">3</span></button>
+            <button type="button" class="btn btn-sm btn-success" aria-label="WhatsApp (maqueta)" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></button>
+          </div>
+        </nav>
+
+        <!-- Maquetado AppStudio: el HTML decide los paneles; el componente da el comportamiento. -->
+        <div data-as="app-studio" data-id="isur-calendario-administracion" data-ancho-izquierda="240" data-ancho-derecha="270" data-alto-inferior="170" class="planning-studio-root flex-grow-1">
+
+          <section data-as="app-studio-panel" data-id="tiempo" data-title="Tiempo" data-icono="&#xF1F3;" data-dock="left">
+            <div class="tool-panel planning-studio-panel" data-planning-host="scope">
+              <section class="planning-studio-block" aria-label="Rango de fechas">
+              <div class="row g-2 align-items-end" data-date-range>
+              <div class="col"><label class="form-label small mb-1" for="planning-range-from">Desde</label><input type="text" class="form-control form-control-sm" id="planning-range-from" data-range-from placeholder="dd/mm/aaaa" autocomplete="off" inputmode="numeric" maxlength="10"></div>
+              <div class="col-auto pb-1"><i class="bi bi-arrow-right text-body-secondary" aria-hidden="true"></i></div>
+              <div class="col"><label class="form-label small mb-1" for="planning-range-to">Hasta</label><input type="text" class="form-control form-control-sm" id="planning-range-to" data-range-to placeholder="dd/mm/aaaa" autocomplete="off" inputmode="numeric" maxlength="10"></div>
+              <div class="col-auto"><button type="button" class="btn btn-sm btn-link text-body-secondary" data-range-clear aria-label="Limpiar fechas" title="Limpiar fechas"><i class="bi bi-x-circle" aria-hidden="true"></i></button></div>
+              </div>
+              <p class="small text-danger mt-1 mb-0" data-range-invalid role="alert" hidden>Fecha no válida</p></section>
+            </div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="calendario" data-title="Calendario" data-icono="&#xF214;" data-dock="left">
+            <div class="tool-panel planning-studio-panel">
+              <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-planning-command="calendar" data-roles="administrativo"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agregar</button>
+                <div class="planning-calendar-actions d-flex align-items-center gap-1 ms-auto" data-planning-host="calendar-actions" hidden>
+                  <button class="planning-open-tool" type="button" data-edit-calendar>Editar</button>
+                  <button class="planning-open-tool" type="button" data-retire-calendar>Retirar</button>
+                  <button class="btn btn-sm btn-primary" type="button" data-publish-calendar hidden>Publicar</button>
+                </div>
+              </div>
+              <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-filter-search="calendars" aria-label="Buscar calendarios" placeholder="Buscar calendarios"></label>
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <label class="planning-filter-all"><input type="checkbox" data-filter-all="calendars"> Todos</label>
+                <small class="text-body-secondary text-truncate" data-planning-host="calendar-summary"></small>
+              </div>
+              <div data-planning-host="calendars-choices"></div>
+            </div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="organizacion" data-title="Organización" data-icono="&#xF2EE;" data-dock="left" data-roles="administrativo">
+            <div class="tool-panel planning-studio-panel">
+              <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-filter-search="organization" aria-label="Buscar direcciones o áreas" placeholder="Buscar direcciones o áreas"></label>
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <label class="planning-filter-all"><input type="checkbox" data-filter-all="organization"> Todos</label>
+                <small class="text-body-secondary text-truncate" data-planning-host="organization-summary"></small>
+              </div>
+              <div data-planning-host="organization-choices"></div>
+            </div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="colisiones" data-title="Colisiones / cruces" data-icono="&#xF33B;" data-dock="bottom" data-auto-ocultar="true">
+            <div class="tool-panel planning-studio-panel" data-planning-host="collisions" aria-live="polite"></div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="actividades" data-title="Actividades" data-icono="&#xF478;" data-dock="right" data-grupo="derecha">
+            <div class="tool-panel planning-studio-panel planning-studio-fill" data-planning-host="tools">
+              <div class="planning-tool-content">
+                <div class="planning-list-topline d-flex align-items-center justify-content-between gap-2">
+                  <div class="planning-show-tabs" data-planning-host="list-tabs" role="group" aria-label="Lista de actividades"><button type="button" data-list-tab="all" aria-pressed="false">Listado</button><button type="button" data-list-tab="category" aria-pressed="true">Por categoría</button></div>
+                  <span class="planning-list-toolbar text-nowrap" data-planning-host="list-count"></span>
+                  <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-planning-command="activity" data-roles="administrativo"><i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar</button>
+                </div>
+                <div class="planning-tree-search"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="Buscar categorías, actividades o fechas…" aria-label="Buscar actividades"></label><button type="button" data-clear-selection data-planning-host="clear-selection" aria-label="Quitar selección y resaltados"><i class="bi bi-x-circle" aria-hidden="true"></i></button></div>
+                <div class="planning-list-scroll" data-planning-host="activity-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="historial" data-title="Historial" data-icono="&#xF292;" data-dock="right" data-grupo="derecha" data-roles="administrativo">
+            <div class="tool-panel planning-studio-panel" data-planning-host="history-panel"></div>
+          </section>
+          <section data-as="app-studio-panel" data-id="almanaque" data-title="Almanaque" data-icono="&#xF1E8;" data-dock="right" data-grupo="derecha" data-roles="administrativo">
+            <div class="tool-panel planning-studio-panel planning-studio-fill" data-planning-host="almanac-panel">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <h2 class="m-0">Días no laborables</h2>
+                <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-almanac-add aria-haspopup="dialog"><i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar</button>
+              </div>
+              <div class="planning-almanac-list" data-almanac-list></div>
+            </div>
+          </section>
+
+          <section data-as="app-studio-panel" data-id="mi-calendario" data-title="Mi calendario" data-icono="&#xF588;" data-dock="right" data-grupo="derecha" data-roles="alumno">
+            <div class="tool-panel planning-studio-panel">
+              <div class="planning-my-calendar" data-planning-host="student-calendar-filter"></div>
+              <button class="planning-open-tool mt-2" type="button" data-download-calendar data-planning-host="student-download">Descargar a mi calendario (.ics)</button>
+            </div>
+          </section>
+          <main data-as="app-studio-contenido-simple">
+            <div class="planning-workarea planning-studio-center">
+              <div class="planning-calendar-wrapper card">
+                <div class="card-header d-flex align-items-end gap-2 pb-0 planning-view-header">
+                  <div class="nav nav-tabs card-header-tabs planning-view-tabs" data-planning-host="view-tabs" role="group" aria-label="Perspectiva" hidden>
+                    <button type="button" class="nav-link active" data-view-scope="all" aria-pressed="true">General</button>
+                    <button type="button" class="nav-link" data-view-scope="academic" aria-pressed="false">Académica</button>
+                    <button type="button" class="nav-link" data-view-scope="administrative" aria-pressed="false">Administrativa</button>
+                  </div>
+                  <b class="ms-auto small pb-2" data-planning-host="view-count"></b>
+                </div>
+                <div data-planning-host="calendar" class="calendar-canvas"><p class="p-4" role="status">Cargando calendario…</p></div>
+                <div data-planning-host="gantt" class="isur-gantt" hidden></div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <div class="planning-day-preview" data-planning-host="day-preview" role="tooltip" hidden></div>
+        <div data-planning-host="modal" class="planning-modal" hidden></div>
+        <div data-planning-host="confirmation" class="planning-confirmation" hidden></div>
+        <div data-planning-host="notice" class="planning-notice" role="status" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+<noscript>Activa JavaScript para usar el calendario.</noscript>
+<script src="./assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="./assets/vendor/vanillajs-datepicker/js/datepicker-full.min.js"></script>
+<script src="./assets/vendor/vanillajs-datepicker/js/locales/es.js"></script>
+<script src="./src/planning/studioMarkup.js"></script>
+<script src="./assets/vendor/appstudio/appstudio.js"></script>
+<script type="module" src="./src/planning/main.js"></script>
 </body>
 </html>
