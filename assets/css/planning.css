@@ -1,0 +1,622 @@
+/* Base funcional: capas de presentación reutilizan la identidad V9, sin duplicar estilos de calendario/Gantt. */
+.planning-root{--planning-border:var(--isur-border);--planning-blue:var(--isur-blue);--planning-ink:var(--isur-navy);min-height:100vh;color:var(--planning-ink);background:var(--isur-page);font-family:inherit}
+.planning-root [hidden],.planning-modal[hidden],.planning-notice[hidden]{display:none!important}
+.planning-root .planning-top{height:82px;min-height:82px;max-height:82px;padding:9px 22px;display:flex;justify-content:space-between;align-items:center;gap:18px;background-color:#fff;border-bottom:1px solid var(--isur-light)}
+.planning-root .v13-brand{display:flex;align-items:center;gap:13px;margin:0;min-width:0}
+.planning-root .v13-brand-logo{height:57px;width:auto;max-width:205px;object-fit:contain}
+.planning-root .v13-brand>span{font-size:clamp(1.1rem,2.3vw,1.65rem);line-height:1.12;font-weight:750;white-space:nowrap;color:var(--isur-navy)}
+.planning-root .v13-brand small{font-size:11px;letter-spacing:.025em;display:block;font-weight:450;color:var(--isur-blue);margin-top:4px}
+.planning-root .v9-page-links{display:flex;gap:7px;flex-wrap:wrap}
+.planning-root .v9-page-links a{font-size:12px;font-weight:600;text-decoration:none;color:var(--isur-blue);border:1px solid var(--isur-light);border-radius:10px;padding:9px 12px;white-space:nowrap;background-color:#fff}
+.planning-root .v9-page-links a.active{background:var(--isur-light);border-color:var(--isur-border);color:var(--isur-blue)}
+.planning-root .v13-dark-band{height:42px;padding:3px 20px;display:flex;align-items:center;gap:15px;background:var(--isur-blue);color:#fff}
+.planning-root .v13-dark-band>b{font-size:15px;letter-spacing:.04em;white-space:nowrap}
+.planning-root .v13-visual-switch{display:flex;gap:7px}
+.planning-root .v13-visual-switch button{font-size:14px;background:transparent;color:#fff;border:1px solid var(--isur-border);border-radius:6px;padding:4px 9px}
+.planning-root .v13-visual-switch button.active{background:var(--isur-light);color:var(--isur-navy)}
+.planning-panel{padding:12px;border:1px solid var(--planning-border);border-radius:11px;background:var(--isur-light);display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 6px #00306006}
+.planning-panel h3{font-size:15px;font-weight:750;margin:0;color:var(--isur-navy)}
+.planning-panel .form-select{font-size:14px;padding:7px 28px 7px 9px}
+.planning-field-label{font-size:13px;color:var(--isur-blue);font-weight:600;margin-top:5px}
+.planning-year-nav{display:flex;align-items:center;justify-content:center;gap:17px}
+.planning-year-nav button{font-size:22px;border:1px solid var(--isur-light);border-radius:8px;background:var(--isur-light);color:var(--isur-navy);line-height:1;width:34px;height:30px}
+.planning-year-nav strong{font-size:17px}
+.planning-month-note{font-size:12px;line-height:1.5;color:var(--isur-blue);display:block}
+.planning-legend{display:flex;flex-wrap:wrap;gap:5px;align-content:start}
+.planning-legend-chip{font-size:12px;padding:5px 7px;border-radius:8px;border:1px solid var(--isur-light);background:var(--isur-light);color:var(--isur-blue);display:flex;align-items:center;gap:4px}
+.planning-legend-chip.active{border-color:var(--isur-blue);background:var(--isur-light);color:var(--isur-navy);font-weight:650}
+.planning-legend-chip>span{width:8px;height:8px;border-radius:50%}.planning-legend-chip small{color:var(--isur-blue)}
+.planning-main{min-width:0;padding:12px; display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 124px)}
+.planning-context{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:49px;flex-wrap:wrap}
+.planning-context h2{font-weight:760;font-size:clamp(20px,2vw,25px);line-height:1.1;color:var(--isur-navy);margin:0}
+.planning-context p{color:var(--isur-blue);font-size:12px;margin:5px 0 0;line-height:1.2}
+.planning-head-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.planning-month-select{max-width:190px;min-width:140px;font-size:13px!important;min-height:36px}
+.planning-readonly-note{background:var(--isur-light);border:1px solid var(--isur-light);padding:8px 12px;border-radius:8px;font-size:12px;color:var(--isur-blue)}
+.planning-workarea{display:block;flex:1;min-width:0;min-height:0}
+.planning-calendar-wrapper{background:var(--isur-light);border:1px solid var(--planning-border);border-radius:12px;padding:12px;min-width:0;overflow:hidden;box-shadow:0 2px 8px #00306006}
+.planning-cal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px;color:var(--isur-navy);font-size:14px}
+.planning-cal-head small{color:var(--isur-blue);font-size:10px}
+.planning-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.planning-actions button{border:1px solid var(--isur-light);border-radius:8px;background:var(--isur-light);color:var(--isur-blue);font-size:13px;font-weight:650;min-height:35px;padding:6px 8px;transition:background .15s}
+.planning-actions button:hover{background:var(--isur-light)}
+.planning-search{display:flex;align-items:center;gap:7px;border-radius:9px;border:1px solid var(--isur-light);background:var(--isur-light);color:var(--isur-blue);padding:8px 11px}
+.planning-search input{width:100%;font-size:14px;outline:none;border:0;background:transparent;color:var(--isur-navy)}
+.planning-list-scroll{flex:1;min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.planning-list-row{width:100%;background:var(--isur-light);border:1px solid var(--isur-light);border-radius:8px;padding:8px 7px;display:flex;gap:9px;text-align:left;align-items:center;color:var(--isur-navy)}
+.planning-list-row:hover{background:var(--isur-light);border-color:var(--isur-border)}
+.planning-list-row strong{display:block;font-size:13px;line-height:1.4;font-weight:700}
+.planning-list-row small{display:block;font-size:12px;color:var(--isur-blue);margin-top:2px;line-height:1.3}
+.planning-color{width:6px;align-self:stretch;border-radius:3px;flex-shrink:0}
+.planning-empty{padding:20px 8px;color:var(--isur-blue);font-size:14px;text-align:center}
+.planning-footer{font-size:11px;color:var(--isur-blue);text-align:center;padding:6px 0 2px}
+.planning-calendar-wrapper .months-grid.combined-months{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.planning-calendar-wrapper .planning-month-cell{min-width:0}
+.planning-calendar-wrapper .month-title{position:relative;display:flex;align-items:center;gap:8px}
+.planning-month-year{font-size:9px;color:var(--isur-blue);margin-left:auto}
+.planning-calendar-wrapper .range-month{min-width:0}
+.planning-calendar-wrapper .range-day-number{font-size:12px}
+.planning-calendar-wrapper .event-band{min-width:0}
+
+
+
+.planning-gantt-mode .planning-calendar-wrapper{padding:8px}
+.planning-gantt-mode .planning-calendar-wrapper .isur-gantt{width:100%}
+.planning-modal{position:fixed;inset:0;z-index:2000;display:flex;justify-content:flex-end}
+.planning-backdrop{position:absolute;inset:0;background:rgba(0,26,52,.35)}
+.planning-dialog{position:relative;margin:0;height:100dvh;max-height:100dvh;width:min(470px,100vw);background:var(--isur-light);box-shadow:-15px 0 35px #00306035;display:flex;flex-direction:column;animation:planning-slide-in .2s ease-out}
+.planning-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--isur-light);flex-shrink:0}
+.planning-dialog header h2{font-size:19px;font-weight:750;color:var(--isur-navy);margin:0}
+.planning-dialog header button{border:0;background:transparent;color:var(--isur-blue);font-size:27px;padding:0 6px}
+.planning-dialog-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px}
+.planning-dialog-scroll form{display:flex;flex-direction:column;gap:13px}
+.planning-form-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.planning-form-field>span,.planning-areas-field legend{font-size:14px;color:var(--isur-navy);font-weight:700}
+.planning-form-field>input,.planning-form-field>select{width:100%;border:1px solid var(--isur-light);border-radius:7px;font-size:14px;padding:9px;color:var(--isur-navy);background-color:#fff;min-height:39px}
+.planning-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.planning-form-note{font-size:12px;line-height:1.5;background:var(--isur-light);color:var(--isur-blue);border-radius:7px;padding:10px;margin:0}
+.planning-areas-field{border:1px solid var(--isur-light);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.planning-areas-field label{font-size:14px;display:block;color:var(--isur-navy)}.planning-areas-field label small{color:var(--isur-blue)}
+.planning-form-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:4px}
+.planning-day-item{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:10px 5px;border:0;border-bottom:1px solid var(--isur-light);background:var(--isur-light);color:var(--isur-navy);font-size:13px}
+.planning-day-item small{color:var(--isur-blue);margin-left:8px}
+.planning-detail-title{font-weight:750;font-size:19px;color:var(--isur-navy);margin:0}
+.planning-detail{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px 6px;font-size:14px}
+.planning-detail dt{color:var(--isur-blue);font-weight:600}.planning-detail dd{color:var(--isur-navy);margin:0;overflow-wrap:anywhere}
+.planning-history-entry{padding:12px;border:1px solid var(--isur-light);border-radius:9px;font-size:13px}.planning-history-entry small{display:block;color:var(--isur-blue)}.planning-history-entry p{font-size:12px;margin:5px 0;color:var(--isur-blue);overflow-wrap:anywhere}
+.planning-notice{position:fixed;z-index:3000;bottom:20px;right:20px;border-radius:10px;padding:13px 18px;background:var(--isur-blue);color:white;box-shadow:0 8px 20px #00306022;font-size:13px}
+body.planning-dialog-open{overscroll-behavior:none}
+@keyframes planning-slide-in{from{transform:translateX(18px);opacity:.7}to{transform:none;opacity:1}}
+@media(max-width:670px){.planning-root .planning-top{padding:7px 10px;height:auto;max-height:none;min-height:76px;flex-wrap:wrap}.planning-root .v13-brand-logo{height:45px}.planning-root .v13-brand>span{font-size:19px;white-space:normal}.planning-root .v9-page-links{width:100%}.planning-root .v9-page-links a{font-size:12px;padding:5px 8px}.planning-main{padding:10px}.planning-context{flex-wrap:wrap}.planning-form-row{grid-template-columns:minmax(0,1fr)}}
+
+/* Legibilidad y registro rápido de categorías.
+   Los paneles anteriores fueron sustituidos por los componentes de la V9. */
+.planning-title-group{min-width:0;flex:1 1 225px}
+.planning-title-group p:empty{display:none}
+.planning-mode{display:flex;align-items:center;gap:8px;background:var(--isur-light);border:1px solid var(--isur-light);border-radius:9px;padding:4px 7px 4px 10px}
+.planning-mode label{font-size:13px;font-weight:700;white-space:nowrap;color:var(--isur-navy)}
+.planning-mode select{min-width:185px;max-width:250px;font-size:13px;min-height:32px}
+.planning-root .planning-head-controls button:focus-visible,
+.planning-root .planning-mode select:focus-visible,
+.planning-root .planning-category-picker select:focus-visible,
+.planning-root .planning-category-picker button:focus-visible{outline:3px solid var(--isur-gold);outline-offset:2px}
+.planning-new-category{background:var(--isur-light);border:1px solid var(--isur-light);border-radius:9px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:end}
+.planning-new-category[hidden]{display:none}
+.planning-new-category.planning-new-group{grid-template-columns:minmax(0,1fr)}
+.planning-new-category label{font-size:13px;font-weight:650;color:var(--isur-navy);display:flex;flex-direction:column;gap:6px}
+.planning-new-category input{border:1px solid var(--isur-light);border-radius:7px;padding:8px;font-size:14px;min-width:0;min-height:38px}
+.planning-new-category input[type=color]{padding:3px;min-width:55px;width:100%}
+.planning-category-picker{display:flex;gap:8px;align-items:stretch}
+.planning-category-picker select{flex:1;min-width:0;border:1px solid var(--isur-light);border-radius:7px;background-color:var(--isur-light);font-size:14px;color:var(--isur-navy);padding:9px;min-height:40px}
+.planning-inline-add{background:var(--isur-light);border:1px solid var(--isur-border);border-radius:7px;font-size:13px;font-weight:700;color:var(--isur-blue);padding:8px 11px;white-space:nowrap}
+.planning-inline-save{grid-column:1/-1;border:1px solid var(--isur-blue);color:#fff;background:var(--isur-blue);border-radius:7px;padding:9px;font-size:14px;font-weight:700}
+.planning-inline-save:disabled{opacity:.65}
+.planning-inline-error{grid-column:1/-1;color:#9C2432;font-size:13px}
+@media(max-width:920px){.planning-mode select{max-width:190px}}
+@media(max-width:670px){
+  .planning-root .v13-dark-band{height:auto;min-height:46px;padding:8px 10px;flex-wrap:wrap;gap:8px}
+  .planning-root .v13-dark-band>b{font-size:14px}
+  .planning-root .v13-visual-switch{flex-wrap:wrap}
+  .planning-root .v13-visual-switch button{font-size:13px}
+  .planning-head-controls{width:100%;justify-content:flex-start}
+  .planning-mode{width:100%;justify-content:space-between}
+  .planning-mode select{min-width:0;max-width:none;flex:1}
+  .planning-month-select{max-width:none;flex:1 1 140px}
+  .planning-root .v13-brand>span{white-space:normal}
+  .planning-new-category{grid-template-columns:minmax(0,1fr) 64px}
+}
+/* Lectura del calendario sin modificar la lógica heredada de sus eventos. */
+.planning-calendar-wrapper .month-title h3{font-size:15px;line-height:1.3}
+.planning-calendar-wrapper .planning-month-year{font-size:12px}
+.planning-calendar-wrapper .range-day-head{font-size:10px}
+.planning-calendar-wrapper .range-week{grid-template-rows:23px repeat(var(--band-lanes),20px) 5px}
+.planning-calendar-wrapper .event-band{font-size:11px;line-height:18px;height:19px}
+.planning-calendar-wrapper .range-day-number{font-size:12px}
+
+
+/* V1.3: los paneles usan las zonas de DockablePanel/PanelDrag/DockResize
+   de la V9. Se elimina el falso docking y sus controles anteriores. */
+.planning-docked>.app-layout{min-height:100vh;align-items:stretch}
+.planning-docked .app-layout>.app-main{min-width:0;grid-column:2;background:var(--isur-light)}
+.planning-docked .planning-main{min-height:calc(100vh - 124px);padding:12px;gap:9px}
+.planning-docked .planning-workarea{display:block;min-width:0;min-height:0;flex:1}
+.planning-docked .planning-calendar-wrapper{width:100%;max-width:none;min-height:400px;container-type:inline-size}
+.planning-docked .planning-calendar-wrapper .months-grid.combined-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:14px}
+.planning-docked .planning-calendar-wrapper .months-grid.combined-months.focused-month{grid-template-columns:minmax(0,1fr)!important;max-width:760px}
+.planning-docked .planning-calendar-wrapper .month-card{padding:12px 9px 10px}
+.planning-docked .planning-calendar-wrapper .range-week{grid-template-rows:25px repeat(var(--band-lanes),21px) 5px}
+.planning-docked .planning-calendar-wrapper .event-band{font-size:11px;line-height:18px;height:19px}
+.planning-docked .planning-calendar-wrapper .range-overflow{position:absolute;right:2px;top:3px;font-weight:750;font-size:10px;color:var(--isur-navy);background:var(--isur-light);border-radius:3px;padding:0 2px;line-height:15px;z-index:1}
+.planning-docked .planning-calendar-wrapper .range-day-number{font-size:12px}
+.planning-docked .planning-calendar-wrapper .range-day-head{font-size:11px}
+.planning-docked .planning-context{margin:0;min-height:48px}
+.planning-docked .planning-mode>span{font-size:13px;font-weight:700;white-space:nowrap;color:var(--isur-navy)}
+.planning-docked .planning-open-tool{background:var(--isur-light);color:var(--isur-navy);border:1px solid var(--isur-light);border-radius:7px;min-height:34px;padding:6px 10px;font-size:13px;font-weight:650}
+.planning-docked .planning-open-tool:hover{background:var(--isur-light)}
+.planning-docked .tool-panel{color:var(--isur-navy)}
+.planning-docked .docked-panel .tool-panel-header{background:var(--isur-light);border-bottom-color:var(--isur-light)}
+.planning-docked .tool-panel-header h2{font-size:17px;line-height:1.3;color:var(--isur-navy)}
+.planning-docked .tool-panel>.offcanvas-body{padding:12px;min-height:0}
+.planning-docked .tool-panel .form-select{font-size:13px}
+.planning-docked .dock-zone{height:100vh;min-height:400px;position:sticky;top:0;overflow:visible;background:var(--isur-light)}
+.planning-docked .dock-zone .docked-panel{max-height:calc(100vh - 16px);min-height:0}
+.planning-docked .dock-zone .docked-panel>.offcanvas-body{overflow:auto}
+.planning-docked .planning-filter-content{display:flex;flex-direction:column;gap:10px}
+.planning-docked .planning-tool-content{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;overflow:hidden}
+.planning-docked [data-panel="activities"]>.offcanvas-body{display:flex;flex-direction:column;min-height:0}
+.planning-docked .planning-list-toolbar{font-size:12px;color:var(--isur-blue);text-align:right}
+.planning-docked .planning-list-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.planning-docked .planning-list-row{flex-shrink:0}
+.planning-docked .tool-panel:not(.docked-panel) .planning-tool-content{height:calc(100dvh - 100px)}
+.planning-day-preview{position:fixed;z-index:1035;background:var(--isur-light);border:1px solid var(--isur-border);border-radius:9px;padding:11px;box-shadow:0 9px 26px #00306050;display:flex;flex-direction:column;gap:5px;pointer-events:none;max-height:min(420px,75vh);overflow:hidden}
+.planning-day-preview strong{font-size:13px;color:var(--isur-navy);margin-bottom:3px}
+.planning-day-preview span{font-size:12px;line-height:1.4;padding:5px;border-bottom:1px solid var(--isur-light);color:var(--isur-navy)}
+.planning-day-preview small{font-size:11px;color:var(--isur-blue)}
+.planning-docked .planning-form-field [data-responsibility-type]{font-size:14px}
+@container (max-width:680px){.planning-docked .planning-calendar-wrapper .months-grid.combined-months{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:760px){
+ .planning-docked>.app-layout{display:flex;flex-direction:column}
+ .planning-docked .app-layout>.app-main{order:1;width:100%}
+ .planning-docked .dock-zone{position:static;width:100%;height:auto;max-height:55vh;overflow:auto}
+ .planning-docked .dock-left{order:0}.planning-docked .dock-right{order:2}
+ .planning-docked .docked-panel{max-height:50vh}
+ .planning-docked .planning-tool-content{height:min(430px,48vh)}
+ .planning-docked .planning-calendar-wrapper .months-grid.combined-months{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){.planning-docked .tool-panel,.planning-day-preview{transition:none!important;animation:none!important}}
+
+/* Paleta de la demostración ISUR. No modifica los colores de las categorías. */
+:root{--isur-navy:#003060;--isur-blue:#204A80;--isur-light:#E8EEF6;--isur-page:#F4F6FA;--isur-gold:#E0A030;--isur-border:#C8D4E3;--app-green:var(--isur-blue);--app-ink:var(--isur-navy);--app-muted:var(--isur-blue);--app-border:var(--isur-border);--bs-body-color:var(--isur-navy);--bs-body-bg:var(--isur-page);--bs-success-rgb:0,48,96}
+body,.planning-root,.planning-docked .app-layout>.app-main{background:var(--isur-page);color:var(--isur-navy)}
+#app .app-main{background:var(--isur-page)}
+.planning-calendar-wrapper .range-day.almanac-day{background:#f7f9f3;box-shadow:none}
+.planning-root .planning-top,.planning-panel,.planning-calendar-wrapper,.planning-dialog,.planning-list-row,.planning-day-item,.planning-form-field>input,.planning-form-field>select,.planning-category-picker select,.planning-day-preview{background-color:#fff}
+.planning-root .v13-dark-band,.planning-notice{background:var(--isur-navy);color:#fff}
+.planning-root .v13-dark-band .v13-visual-switch button{color:#fff;border-color:var(--isur-light)}
+.planning-root .v13-dark-band .v13-visual-switch button.active{background:var(--isur-light);color:var(--isur-navy)}
+.planning-root .v13-brand>span,.planning-context h2,.planning-dialog header h2,.planning-panel h3,.planning-detail-title{color:var(--isur-navy)}
+.btn-primary{--bs-btn-bg:#003060;--bs-btn-border-color:#003060;--bs-btn-color:#fff;--bs-btn-hover-bg:var(--isur-blue);--bs-btn-hover-border-color:var(--isur-blue);--bs-btn-active-bg:var(--isur-blue);--bs-btn-active-border-color:var(--isur-blue);--bs-btn-disabled-bg:#003060;--bs-btn-disabled-border-color:#003060}
+.btn-outline-success{--bs-btn-color:var(--isur-blue);--bs-btn-border-color:var(--isur-blue);--bs-btn-hover-bg:var(--isur-blue);--bs-btn-hover-border-color:var(--isur-blue);--bs-btn-hover-color:#fff}
+.planning-root .docked-panel .tool-panel-header,.planning-root .dock-zone{background:var(--isur-light)}
+.planning-actions button,.planning-inline-add,.planning-open-tool{background-color:#fff;color:var(--isur-blue);border-color:var(--isur-border)}
+.planning-inline-save{background:var(--isur-blue);border-color:var(--isur-blue);color:#fff}
+.planning-root input,.planning-root select{accent-color:var(--isur-blue)}
+.planning-root button:focus-visible,.planning-root input:focus-visible,.planning-root select:focus-visible,.planning-root a:focus-visible{outline:3px solid var(--isur-gold);outline-offset:2px}
+
+/* Consultas y preferencias del alumno: mantienen la distribución de paneles. */
+.planning-root [data-planning-host=scope]{display:flex;flex-direction:column;gap:10px}
+.planning-show-content{display:flex;flex-direction:column;gap:10px;min-width:0}
+.planning-show-tabs{display:flex;gap:5px}
+.planning-show-tabs button{flex:1;border:1px solid var(--isur-border);border-radius:7px;background-color:#fff;color:var(--isur-blue);padding:8px 5px;font-size:12px}
+.planning-show-tabs button.active{background:var(--isur-light);border-color:var(--isur-blue);font-weight:700}
+.planning-date-query{display:grid;gap:9px}
+.planning-date-query label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--isur-navy)}
+.planning-date-query input{width:100%;min-width:0;border:1px solid var(--isur-border);border-radius:7px;background-color:#fff;padding:8px;color:var(--isur-blue)}
+.planning-name-list{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.planning-name-option{display:flex;gap:7px;align-items:start;font-size:12px;line-height:1.5;padding:5px 2px;color:var(--isur-navy)}
+.planning-name-option input{margin-top:3px;flex-shrink:0}.planning-name-option span{flex:1;min-width:0;overflow-wrap:anywhere}.planning-name-option small{color:var(--isur-blue)}
+.planning-list-item{display:flex;align-items:stretch;gap:5px;flex-shrink:0;min-width:0}.planning-list-item>.planning-list-row{flex:1;min-width:0}
+.planning-important{flex-shrink:0;align-self:center;border:1px solid var(--isur-border);border-radius:7px;background-color:#fff;color:var(--isur-navy);padding:7px 9px;min-width:34px;min-height:34px;font-size:14px}
+.planning-important[aria-pressed=true]{background:var(--isur-light);border-color:var(--isur-blue);font-weight:700}
+.planning-detail{grid-template-columns:128px minmax(0,1fr);row-gap:18px;column-gap:12px;line-height:1.6;margin:18px 0 0}
+.planning-detail-groups{border-top:1px solid var(--isur-border);padding-top:20px;margin-top:16px}
+.planning-detail-groups h3{font-size:15px;color:var(--isur-navy);margin:0;font-weight:700}.planning-detail-groups p{margin:10px 0 0;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.planning-detail~.planning-form-actions{margin-top:18px}
+
+/* Colores originales exclusivamente en la cuadrícula del Clásico. */
+#app .planning-calendar-wrapper .range-month{border-color:#edf1e7}
+#app .planning-calendar-wrapper .range-day:not(.almanac-day){background:#f7f9f3;color:#627655}
+#app .planning-calendar-wrapper .range-day-head{color:#9da992}
+#app .planning-calendar-wrapper .range-day.sunday:not(.almanac-day){background:transparent;color:#65734e}
+
+/* Cabecera flexible y consulta clara sin recortar el título institucional. */
+.planning-root .planning-top{height:auto;max-height:none;min-height:82px;flex-wrap:wrap;row-gap:10px}
+.planning-root .v13-brand{flex:1 1 430px;min-width:0}
+.planning-root .v13-brand>span{white-space:normal;min-width:0;overflow:visible;text-overflow:clip}
+.planning-root .v9-page-links{margin-left:auto;justify-content:flex-end;flex:0 1 auto}
+.planning-time-help{font-size:12px;line-height:1.5;color:var(--isur-blue);margin:0}
+.planning-area-search{width:100%;min-width:0;border:1px solid var(--isur-border);border-radius:7px;padding:8px;font-size:13px;color:var(--isur-navy);background-color:#fff;margin:3px 0 7px}
+.planning-history-undo{display:block;margin-top:10px;max-width:100%;white-space:normal}
+.planning-history-entry>strong{display:block;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.planning-history-entry>p{margin:6px 0}
+@media(max-width:760px){.planning-root [data-panel-pin]{display:none!important}}
+.planning-highlight{flex-shrink:0;align-self:center;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--isur-border);border-radius:7px;background-color:#fff;color:#204A80}
+.planning-highlight[aria-pressed=true]{background:#FFE45C;border-color:#E0A030;color:#003060;box-shadow:0 0 7px #FFE45C}
+.planning-list-item.planning-highlighted{border-radius:8px;border-left:5px solid #E0A030;background:#FFF4C2;opacity:1}
+.planning-list-item.planning-highlighted>.planning-list-row{background:#FFF4C2;color:#003060}
+.planning-root .planning-important{color:#E0A030;border-radius:50%;border-color:#E0A030}
+.planning-root .planning-important[aria-pressed=true]{background-color:#fff5df;border-color:#E0A030}
+#app .planning-calendar-wrapper .highlighted-band{outline:3px solid #E0A030;outline-offset:0;box-shadow:0 0 9px 4px #FFE45C;z-index:6;opacity:1;filter:none}
+#app .planning-calendar-wrapper .range-day.highlighted-day{background:#FFE45C;border-color:#FFE45C;color:#003060}
+.planning-root .highlighted-row{position:relative;z-index:6}
+.planning-root .highlighted-row .isur-gantt-bar,.planning-root .highlighted-row .isur-gantt-diamond{outline:3px solid #E0A030;box-shadow:0 0 9px 4px #FFE45C;opacity:1}
+.planning-has-highlights .event-band:not(.highlighted-band),.planning-has-highlights .isur-gantt-row:not(.highlighted-row) .isur-gantt-bar,.planning-has-highlights .isur-gantt-row:not(.highlighted-row) .isur-gantt-diamond{opacity:.3}
+@keyframes planning-highlight-pulse{0%,100%{box-shadow:0 0 9px 4px #FFE45C}50%{box-shadow:0 0 16px 9px #FFE45C}}
+.planning-root .planning-highlight-pulse{animation:planning-highlight-pulse .6s ease-out 1}
+@media(prefers-reduced-motion:reduce){.planning-root .planning-highlight-pulse{animation:none}}
+.planning-category-list{display:flex;flex-direction:column;gap:6px}
+.planning-category-option{display:flex;align-items:center;gap:7px;padding:6px 2px;font-size:12px;line-height:1.5;color:var(--isur-navy)}
+.planning-category-option input,.planning-category-dot{flex-shrink:0}
+.planning-category-dot{width:9px;height:9px;border-radius:50%}
+.planning-category-option>span:not(.planning-category-dot){flex:1;min-width:0;overflow-wrap:anywhere}
+.planning-category-option small{margin-left:auto;color:var(--isur-blue)}
+.isur-gantt-canvas{position:relative}
+.project-gantt .isur-gantt-canvas{position:relative;isolation:isolate}
+.project-gantt .isur-gantt-task{display:block;overflow:hidden;padding:0}
+.project-gantt .isur-gantt-cells{display:grid;grid-template-columns:minmax(28px,36px) minmax(20px,26px) minmax(50px,1fr) minmax(36px,62px) minmax(36px,62px) minmax(68px,84px);gap:2px;align-items:center;min-height:53px;box-sizing:border-box;padding:5px 4px;width:calc(var(--isur-task-width) - 2px);transform:translateX(calc(-1 * var(--isur-table-scroll,0px)))}
+.project-gantt .isur-gantt-labels .isur-gantt-cells{height:78px;align-items:end;padding-bottom:13px}
+.gantt-table-scroll{height:14px;overflow-x:auto;overflow-y:hidden;scrollbar-color:#b1c7da #eff4f8}
+.gantt-month-picker{display:flex;align-items:center;gap:6px;font-size:11px;color:#55738e}.gantt-month-picker select{padding:5px;border:1px solid #b9d5e9;border-radius:5px;background-color:#fff;color:#174b76}
+.project-gantt .isur-gantt-month{box-sizing:border-box;border-radius:0;margin:0;padding-left:1px;padding-right:1px;white-space:nowrap;text-overflow:clip}
+.project-gantt .isur-gantt-scroll{touch-action:none}
+.gantt-fullscreen-shell{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1900;background-color:#fff;padding:12px;overflow:hidden;box-sizing:border-box}
+.gantt-fullscreen-shell .isur-gantt{height:100%;background-color:#fff}.gantt-fullscreen-shell .isur-gantt-scroll{min-height:0}.gantt-fullscreen-shell .isur-gantt-tip{margin-left:auto}
+.planning-root .v13-visual-switch button[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.gantt-all-days .isur-gantt-track::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--day-width) * 5),#718eae12 calc(var(--day-width) * 5),#718eae12 calc(var(--day-width) * 7));background-position-x:calc(-1 * var(--weekend-offset))}
+.gantt-almanac-layer{position:absolute;left:var(--isur-task-width);top:78px;bottom:0;width:var(--isur-chart-width);z-index:1;pointer-events:none}
+.gantt-holiday-band{position:absolute;top:0;bottom:0;min-width:1px;background:#b4231810}
+.gantt-holiday-header{position:absolute;top:36px;height:42px;min-width:1px;background:#b4231812;z-index:2}
+.isur-gantt-tick.almanac-day{color:#b42318}.gantt-holiday-key{display:inline-block;width:12px;height:12px;border:1px solid #b4231850;background:#b4231812}
+.planning-almanac-list{max-height:42vh;overflow:auto}.planning-almanac-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #dde7ef}.planning-almanac-item>span{flex:1;overflow-wrap:anywhere}.planning-almanac-item button{flex:none;font-size:12px}.planning-almanac-heading{font-size:16px;margin:20px 0 10px}
+.isur-gantt-id,.isur-gantt-predecessors{font-size:10px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-gantt .isur-gantt-bar,.project-gantt .isur-gantt-diamond{z-index:3;opacity:1;box-sizing:border-box}
+.gantt-dependencies{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+.gantt-dependency{fill:none;stroke:#344054;stroke-width:1.5;pointer-events:stroke}
+.gantt-dependency.gantt-connector-active{stroke-width:3;opacity:1}.gantt-dependency.gantt-connector-muted{opacity:.25}
+.gantt-dependency.dependency-conflict{stroke:#b42318}
+.gantt-dependency.dependency-warning{stroke:#E0A030}
+.planning-root .dependency-warning-row .isur-gantt-bar,.planning-root .dependency-warning-row .isur-gantt-diamond{border:2px solid #E0A030}
+.planning-root .dependency-conflict-row .isur-gantt-bar,.planning-root .dependency-conflict-row .isur-gantt-diamond{border:2px solid #b42318}
+.gantt-dependency-icon.dependency-warning{color:#E0A030}.gantt-dependency-icon.dependency-conflict{color:#b42318}
+.gantt-selectable-number{display:flex;align-items:center;gap:4px}.gantt-selectable-number input{width:13px;height:13px;margin:0;accent-color:#17639c}
+.project-gantt .isur-gantt-predecessors{display:flex;align-items:center;flex-wrap:wrap;gap:3px;min-height:28px;cursor:text;white-space:normal;overflow:visible;border:1px solid transparent;border-radius:4px}
+.project-gantt .isur-gantt-predecessors:hover,.project-gantt .isur-gantt-predecessors:focus-visible{border-color:#b9d5e9;background:#f4f9fd}
+.gantt-predecessor-id{border:1px solid #b9d5e9;border-radius:4px;background:#edf5fc;color:#174b76;font:inherit;line-height:18px;padding:0 4px;cursor:pointer}
+.gantt-empty-predecessors{color:#96a8b7;padding:0 5px}
+.gantt-dependency-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 14px;border-bottom:1px solid #e2eaf2;font-size:11px}
+.gantt-dependency-tools button{border:1px solid #b9d5e9;border-radius:5px;padding:5px 9px;background:#f5faff;color:#174b76;font:inherit;cursor:pointer}
+.gantt-dependency-tools button:disabled{opacity:.45;cursor:default}.gantt-dependency-tools small{color:#648098}
+.gantt-dependency-tools .gantt-notice-summary{margin-left:auto;border-color:#E0A030;background-color:#fff9eb;color:#865b08}
+[data-chain-error],[data-modal-error]{color:#b42318;font-size:12px;flex-basis:100%;white-space:normal}
+.gantt-dependency-modal{position:fixed;inset:0;z-index:2150;display:grid;place-items:center;padding:20px;color:#203d58}
+.gantt-dependency-backdrop{position:absolute;inset:0;background:#001b37a6}
+.gantt-dependency-modal>section{position:relative;box-sizing:border-box;width:min(740px,100%);max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #b9d5e9;border-radius:12px;padding:24px;background-color:#fff;box-shadow:0 15px 50px #00306033;font-size:13px}
+.gantt-dependency-modal h2{font-size:20px;margin:0 0 18px}.gantt-dependency-modal h3{font-size:14px;margin:12px 0}
+.gantt-modal-item{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5edf4;padding:9px 0}.gantt-modal-item>span{flex:1;overflow-wrap:anywhere}
+.gantt-modal-item button,.gantt-modal-actions button{border:1px solid #b9d5e9;border-radius:5px;padding:5px 10px;background:#f5faff;color:#174b76;font:inherit;cursor:pointer}.gantt-modal-item button:disabled{opacity:.4;cursor:default}
+.gantt-modal-search{display:block;margin:18px 0 10px}.gantt-modal-search input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:9px;border:1px solid #b9d5e9;border-radius:5px;font:inherit}
+.gantt-modal-results{max-height:32vh;overflow:auto;padding-right:6px}[data-modal-current]{max-height:24vh;overflow:auto}
+.gantt-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.gantt-modal-actions button[type=submit]{background:#003060;color:#fff;border-color:#003060}
+.gantt-dependency-link{display:block;width:100%;text-align:left;border:0;border-radius:4px;background:transparent;color:#175c91;font:inherit;line-height:1.5;padding:7px 4px;cursor:pointer;white-space:normal}
+.gantt-dependency-link:hover{background:#edf5fc;text-decoration:underline}.gantt-dependency-link small{display:block;color:#65788a}
+.gantt-dependency-link.dependency-warning{border-left:3px solid #E0A030}.gantt-dependency-link.dependency-conflict{border-left:3px solid #b42318}
+.planning-dependency-link{border:0;background:transparent;padding:2px 0;color:#175c91;text-align:left;font:inherit;text-decoration:underline;cursor:pointer}
+.project-gantt .gantt-jump-highlight .isur-gantt-task,.project-gantt .gantt-jump-highlight .isur-gantt-track{background-color:#fff0b6!important}
+.planning-predecessor-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.planning-predecessor-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #bad0e1;background:#edf5fc;border-radius:6px;padding:3px 7px;font-size:12px}
+.planning-predecessor-tag button{border:0;background:transparent;color:#344054;font-size:18px;line-height:1.2;cursor:pointer}
+.planning-successor-summary{max-height:40vh;overflow:auto;margin:12px 0;padding-left:22px}
+.planning-successor-summary li{margin-bottom:8px}
+
+/* Un solo mes ocupa el ancho disponible y da altura a cada barra. */
+#app .planning-calendar-wrapper .months-grid.focused-month{max-width:none;width:100%;grid-template-columns:minmax(0,1fr)!important}
+#app .planning-calendar-wrapper .focused-month .range-week{grid-template-rows:32px repeat(var(--band-lanes),40px) minmax(20px,1fr);min-height:145px}
+#app .planning-calendar-wrapper .focused-month .event-band{height:36px;min-height:36px;font-size:13px;line-height:17px;padding:1px 6px}
+#app .planning-calendar-wrapper .focused-month .event-band-label{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:17px}
+#app .planning-calendar-wrapper .focused-month .range-day-number{font-size:15px;top:6px;left:7px}
+#app .planning-calendar-wrapper .focused-month .range-day-head{font-size:13px}
+#app .planning-calendar-wrapper .focused-month .month-title h3{font-size:20px}
+
+/* Confirmación propia sobre el formulario o historial que la abrió. */
+.planning-confirmation{position:fixed;inset:0;z-index:2200;display:grid;place-items:center;padding:20px}
+.planning-confirmation[hidden]{display:none!important}
+.planning-confirmation-backdrop{position:absolute;inset:0;background:#00306066}
+.planning-confirmation-dialog{position:relative;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;border:1px solid var(--isur-border);border-radius:12px;background-color:#fff;color:var(--isur-navy);box-shadow:0 15px 50px #00306033;padding:24px;display:flex;flex-direction:column;gap:13px}
+.planning-confirmation-dialog h2{font-size:21px;margin:0}.planning-confirmation-dialog p{font-size:14px;line-height:1.6;margin:0}.planning-confirmation-dialog>strong{font-size:16px;overflow-wrap:anywhere}
+.planning-confirmation-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+@media(max-width:600px){#app .planning-calendar-wrapper .focused-month .event-band{font-size:11px;padding:1px 3px}#app .planning-calendar-wrapper .focused-month .range-day-number{font-size:13px;left:3px}.planning-confirmation{padding:12px}.planning-confirmation-dialog{padding:18px}}
+
+#app .planning-calendar-wrapper .range-day.almanac-day .range-day-number{font-size:15px;font-weight:800}
+#app .planning-calendar-wrapper .focused-month .range-day.almanac-day .range-day-number{font-size:18.75px}
+@media(max-width:600px){#app .planning-calendar-wrapper .focused-month .range-day.almanac-day .range-day-number{font-size:16.25px}}
+@media(min-width:992px){#app .planning-readable-detail .planning-day-item{font-size:14.3px}#app .planning-readable-detail .planning-detail{font-size:15.4px}#app .planning-readable-detail .planning-form-note{font-size:13.2px}#app .planning-readable-detail .planning-detail-title{font-size:20.9px}}
+
+.planning-own-organization{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}.planning-own-organization label{min-width:0;flex:1 1 180px;max-width:300px}.planning-header-admin-actions,.planning-calendar-actions{display:flex;gap:8px;flex-wrap:wrap}.planning-head-controls>.planning-mode{display:flex;flex-wrap:wrap;max-width:100%;gap:4px}.planning-head-controls>.planning-mode small{flex-basis:100%;font-size:11px;color:var(--isur-blue)}.planning-calendar-actions{margin-top:6px}
+@media(max-width:760px){.planning-own-organization{width:100%}.planning-own-organization label{flex:1 1 130px;max-width:100%}.planning-head-controls{min-width:0;max-width:100%;justify-content:flex-start}.planning-head-controls>.planning-mode{width:100%}.planning-head-controls>.planning-mode select{flex:1;min-width:0}.planning-head-controls>.planning-month-select{max-width:100%;min-width:0}.planning-header-admin-actions{gap:6px}.planning-head-controls{gap:6px}.planning-root .planning-top{padding-inline:10px}}
+
+.planning-panel-access-row,.planning-panel-access-right{display:flex;align-items:center;gap:6px;min-width:0}.planning-panel-access-row{justify-content:space-between;width:100%}.planning-panel-access-row .planning-header-admin-actions{gap:6px;flex-wrap:nowrap}.planning-panel-access-row button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 12px;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--isur-border);border-radius:7px;color:var(--isur-navy);background-color:#fff}.planning-panel-access-row button[aria-pressed=true]{color:#fff;background:#003060;border-color:#003060}.planning-panel-access-row button:focus-visible{outline:2px solid #E0A030;outline-offset:2px}@media(max-width:450px){.planning-panel-access-row,.planning-panel-access-right,.planning-panel-access-row .planning-header-admin-actions{gap:3px}.planning-panel-access-row button{padding-inline:5px;gap:3px}.planning-panel-access-row button span{font-size:12px}}
+@media(max-width:760px){#app .planning-root .tool-panel.offcanvas-start{left:0}#app .planning-root .tool-panel.offcanvas-end{right:0}}
+
+/* Cabecera y lectura de paneles. */
+#app .planning-root .tool-panel .tool-panel-header h2{font-size:14px}
+.planning-own-organization>.planning-mode{padding:0;overflow:hidden;background-color:#fff;border-color:#003060;align-items:stretch}.planning-docked .planning-own-organization>.planning-mode>span{background:#003060;color:#fff;padding:9px 10px;display:flex;align-items:center}
+.planning-root .tool-panel .planning-list-row strong,.planning-root .tool-panel .planning-name-option,.planning-root .tool-panel .planning-category-option,.planning-root .tool-panel .form-select,.planning-root .tool-panel .planning-show-tabs button,.planning-root .tool-panel .planning-history-entry,.planning-root .tool-panel .planning-history-entry p,.planning-root .tool-panel .planning-legend-chip,.planning-root .tool-panel .planning-open-tool{font-size:14px}
+.planning-root .tool-panel .planning-list-row small,.planning-root .tool-panel .planning-list-toolbar,.planning-root .tool-panel .planning-name-option small,.planning-root .tool-panel .planning-category-option small,.planning-root .tool-panel .planning-history-entry small{font-size:13px}
+.planning-root .tool-panel .planning-history-undo{font-size:14px}.planning-root .tool-panel .planning-history-entry+.planning-history-entry{margin-top:10px}
+@media(min-width:992px){.planning-root .v13-brand-logo{width:190px;height:76px;max-width:190px}.planning-root .planning-top{min-height:94px}.planning-own-organization{flex:1 1 520px}.planning-own-organization>.planning-mode{flex:0 1 auto;max-width:none}.planning-context>.planning-view-strip{flex-basis:100%;width:100%;justify-content:space-between;flex-wrap:nowrap;min-height:44px}.planning-view-strip>.planning-mode{background:transparent;border:0;padding:0;flex:1;flex-wrap:nowrap;gap:10px;min-width:0}.planning-view-strip>.planning-mode small{flex-basis:auto;white-space:nowrap}.planning-view-strip>.planning-mode select{min-height:40px;font-size:14px}.planning-view-strip>.planning-month-select{width:260px;min-width:260px;max-width:260px;min-height:40px;font-size:14px!important}}
+@media(max-width:450px){.planning-panel-access-row button{white-space:normal;padding:4px 2px;gap:1px;font-size:14px;line-height:17px}.planning-panel-access-row>.planning-panel-access-right{flex:1;justify-content:flex-end}.planning-panel-access-row .planning-header-admin-actions{min-width:0}.planning-panel-access-row button[data-open-panel=activities]{max-width:79px}.planning-panel-access-row .planning-header-admin-actions button{max-width:72px}.planning-panel-access-row button[data-planning-command=calendar]{max-width:72px}.planning-panel-access-row{gap:2px}}
+
+@media(max-width:450px){.planning-panel-access-row button{flex-direction:column;gap:0;padding:3px 1px;max-width:none!important;white-space:nowrap;min-height:40px}.planning-panel-access-row .planning-panel-access-right,.planning-panel-access-row .planning-header-admin-actions{gap:3px}.planning-panel-access-row button span{line-height:12px}}
+
+/* Controles con nombre accesible e iconos locales. */
+body .planning-root .planning-icon-button,body .gantt-dependency-modal .planning-icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;padding:0!important;margin:0;line-height:1;font-size:18px!important;border-radius:7px;background-image:none!important;box-sizing:border-box}
+.planning-icon-button>.bi{font-size:18px!important;line-height:1;pointer-events:none}.planning-icon-button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}.tooltip{z-index:20000}
+.planning-root .isur-gantt-name{padding-right:44px}
+.planning-panel-access-row button.planning-icon-button{flex-direction:row}.planning-root .planning-icon-button.btn-close{opacity:1;color:var(--isur-navy)}.planning-icon-button[data-undo-change]{display:inline-flex!important;margin-top:10px!important}
+.planning-own-organization>.planning-mode{min-width:0}.planning-own-organization>[data-planning-command=area]{flex:none;align-self:center}
+@media(min-width:601px){.planning-own-organization>.planning-mode{flex:0 1 auto;max-width:100%}.planning-own-organization{align-items:center}}
+@media(max-width:600px){.planning-own-organization{display:grid;grid-template-columns:minmax(0,1fr) 40px;width:100%;gap:8px}.planning-own-organization>.planning-mode{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%;width:100%;padding:0;gap:0;flex:none}.planning-own-organization>.planning-mode:first-child{grid-column:1/-1}.planning-own-organization>.planning-mode:nth-child(2){grid-column:1}.planning-own-organization>.planning-mode>span{padding:5px 8px!important}.planning-own-organization>[data-planning-command=area]{grid-column:2;grid-row:2;justify-self:end}.planning-panel-access-row,.planning-panel-access-right,.planning-panel-access-row .planning-header-admin-actions{gap:8px;flex-wrap:wrap}.planning-panel-access-row button.planning-icon-button{padding:0!important}}
+
+@media(min-width:992px){.planning-own-organization{flex:1 1 560px;flex-wrap:nowrap;min-width:0;gap:8px}.planning-own-organization>.planning-mode{flex:1 1 0;min-width:0;max-width:calc((100% - 56px)/2)}.planning-own-organization>.planning-mode>span{flex:none;padding-inline:7px}.planning-own-organization>[data-planning-command=area]{flex:0 0 40px}}
+
+.planning-activity-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.planning-activity-tile{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-rows:1fr 1fr;align-items:center;gap:3px 6px;text-align:left;min-width:0;height:80px;padding:9px;border:1px solid var(--isur-border);border-radius:9px;background-color:#fff;color:var(--isur-navy)}
+.planning-activity-tile>.bi{font-size:20px}.planning-tile-title{font-size:13px;font-weight:600;line-height:1.15;grid-column:2/-1}.planning-activity-tile>[data-tile-count]{font-size:20px;grid-column:1;grid-row:2;line-height:1}.planning-activity-tile>[data-tile-summary]{grid-column:2/-1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.planning-activity-tile[aria-expanded=true]{background:#e8eef6;border-color:#003060;box-shadow:inset 0 0 0 1px #003060}
+.planning-activity-selection-panel{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;background-color:#fff;animation:planning-tile-panel-in .2s ease-out}
+.planning-activity-selection-panel.is-closing{animation:planning-tile-panel-out .2s ease-in forwards;pointer-events:none}
+.planning-dialog .planning-activity-selection-panel>header{justify-content:flex-start;gap:12px}.planning-dialog .planning-activity-selection-panel>header h2{font-size:19px}
+.planning-activity-panel-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px}.planning-activity-panel-body>.planning-areas-field{border:0;margin:0;padding:0;min-width:0;max-width:100%}.planning-activity-panel-body>.planning-areas-field>legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.planning-activity-selection-panel>footer{flex:none;padding:16px 20px;border-top:1px solid var(--isur-border);background-color:#fff}.planning-activity-selection-panel>footer button{min-height:40px;min-width:100px}
+.planning-tile-error{font-size:14px;margin-top:12px}
+@keyframes planning-tile-panel-in{from{transform:translateX(var(--planning-panel-entry-x,100%))}to{transform:translateX(0)}}
+@keyframes planning-tile-panel-out{from{transform:translateX(0)}to{transform:translateX(var(--planning-panel-entry-x,100%))}}
+@media(prefers-reduced-motion:reduce){.planning-activity-selection-panel,.planning-activity-selection-panel.is-closing{animation:none}}
+@media(max-width:760px){.planning-activity-tiles{grid-template-columns:minmax(0,1fr)}.planning-activity-tile{height:52px;grid-template-columns:22px auto 26px minmax(0,1fr);grid-template-rows:auto;gap:7px}.planning-tile-title{grid-column:2;white-space:nowrap}.planning-activity-tile>[data-tile-count]{grid-column:3;grid-row:1;text-align:center}.planning-activity-tile>[data-tile-summary]{grid-column:4;grid-row:1}}
+
+/* La elección de un día conserva la celda y marca únicamente su número. */
+.range-day.selected:not(.almanac-day):not(.selected-event-day){box-shadow:none}
+.range-day.selected.almanac-day:not(.selected-event-day){box-shadow:none}
+.calendar-day.selected:not(:focus-visible){outline:none}
+.calendar-day-number{display:inline-block}
+.calendar-day.almanac-day .calendar-day-number{font-size:1.25em;font-weight:800}
+.range-day.selected>.range-day-number,.calendar-day.selected>.calendar-day-number{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;line-height:1;background:#003060;color:#fff;font-weight:700}
+.range-day.selected>.range-day-number{top:2px}
+#app .planning-calendar-wrapper .range-day.almanac-day{background:#f7f9f3;box-shadow:none}
+#app .planning-calendar-wrapper .range-day.almanac-day.sunday{background:transparent}
+#app .planning-calendar-wrapper .range-day.selected-event-day{background:#FFF4C2}
+#app .planning-calendar-wrapper .holiday-band{background:#b42318;color:#fff;border:0;z-index:2}
+.planning-time-row{display:flex;align-items:center;gap:8px;min-height:36px}
+.planning-time-row>button{display:grid;place-items:center;flex:none;width:24px;height:28px;border:0;border-radius:4px;color:#003060;background:transparent}
+.planning-time-row>label{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font-size:15px}
+.planning-time-children{margin:4px 0 12px 28px;min-width:0}
+.planning-time-children[hidden]{display:none}
+.planning-time-tree input[type=radio],.planning-filter-content input[type=radio]{width:18px;height:18px;flex:none;accent-color:#003060}
+.planning-calendar-option{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 0;font-size:15px;overflow-wrap:anywhere}
+.planning-calendar-option>input{flex:none}
+.planning-time-row .planning-tree-count{margin-left:auto;background:#edf0f4;color:#4d5b6c;border-radius:999px;padding:2px 8px;font-size:13px}
+.planning-time-tree :is(button,input):focus-visible,.planning-filter-content input[type=radio]:focus-visible{outline:2px solid #003060;outline-offset:3px}
+/* Las fechas fuera del scroll no necesitan maquetar todos sus controles al abrir. */
+.planning-list-scroll .planning-list-item{content-visibility:auto;contain:inline-size layout style;contain-intrinsic-block-size:auto 72px}
+.planning-calendar-wrapper section.month-card{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.planning-month-cell{overflow:clip}
+@media print{.planning-month-cell{overflow:visible}.planning-calendar-wrapper section.month-card{inline-size:auto!important;max-inline-size:none!important}}
+.planning-calendar-wrapper .range-day,.planning-calendar-wrapper .event-band{contain:size layout style}
+.planning-calendar-wrapper .range-week{contain:layout style}
+html:has(.planning-root){scrollbar-gutter:stable}
+.planning-modal,.planning-confirmation{contain:layout style paint}
+body.planning-overlay-open{overflow:hidden}
+
+.planning-root .app-layout,.planning-root .app-main,.planning-root .dock-zone{transition:none}
+.planning-list-scroll{contain:strict}
+.planning-year-query{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.planning-year-query .planning-year-nav{margin:0}.planning-year-muted .planning-year-nav{color:#536578}.planning-year-muted .planning-year-nav button{color:#536578;background:#f0f2f5}.planning-year-muted small{color:#536578}
+.planning-year-query>span{font-size:14px}
+.planning-date-section{display:grid;gap:10px;margin-top:18px}.planning-date-section>button{justify-self:start}
+#app .planning-root .planning-clear-badge{top:2px;right:2px;font-size:10px!important;line-height:1;color:#b42318;background:#fff;border-radius:50%;pointer-events:none}
+#app .planning-root .planning-tree-search>[data-clear-selection]{width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px;margin-right:6px;align-self:center}
+#app .planning-root [data-clear-selection]>.bi-highlighter{font-size:16px!important}
+@media print{.planning-calendar-wrapper section.month-card{content-visibility:visible!important;contain:none!important;contain-intrinsic-size:none!important}}
+.planning-organization-tree .planning-organization-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.planning-organization-tree .planning-time-row>label{overflow:hidden}
+.planning-own-organization .planning-own-value{display:block;min-width:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background-color:#fff;color:#003060;padding:4px 8px;font-size:12px;font-weight:400}
+#app .planning-own-organization>.planning-mode>.planning-own-value{display:block;background-color:#fff;color:#003060;flex:1 1 auto;padding:4px 8px}
+@media(min-width:761px){#app .planning-own-organization>.planning-mode>span:first-child{background:#003060;color:#fff}.planning-own-organization>.planning-mode{display:flex;min-width:0;flex:1 1 0}.planning-own-organization .planning-own-value{line-height:18px}}
+@media(max-width:600px){.planning-own-organization>.planning-mode{display:flex;flex-direction:column;align-items:stretch}.planning-own-organization>.planning-mode>.planning-own-value{width:100%;max-width:none;min-height:38px;line-height:28px}.planning-own-organization>.planning-mode>span:first-child{background:#003060;color:#fff}}
+#app .planning-calendar-wrapper .focused-month .range-day.selected>.range-day-number{top:3px}
+
+.planning-title-row{width:100%;min-width:0}.planning-title-line{display:contents}
+.planning-tree-search{display:flex;gap:8px;align-items:center;min-width:0}.planning-tree-search>.planning-search{flex:1;min-width:0;margin:0}
+.planning-activity-tree,.planning-activity-tree ul{list-style:none;padding:0;margin:0;min-width:0}.planning-activity-tree>li+li{margin-top:5px}.planning-activity-tree ul{padding-left:12px}.planning-tree-heading{display:flex;align-items:center;gap:6px;min-width:0}.planning-tree-heading>input{flex:none;width:16px;height:16px;cursor:pointer}.planning-tree-heading>button{display:flex;align-items:center;gap:5px;flex:1;min-width:0;min-height:40px;padding:6px 3px;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--isur-navy);font-size:14px}.planning-tree-heading>button:hover{background:var(--isur-light)}.planning-tree-heading>button>span:not(.planning-tree-color){min-width:0;overflow-wrap:anywhere;flex:1}.planning-tree-heading>button>small{font-size:13px;flex:none}.planning-tree-heading .bi{font-size:12px;flex:none}.planning-tree-color{width:8px;height:8px;border-radius:50%;flex:none}.planning-tree-date{min-width:0;margin:5px 0}.planning-tree-date .planning-list-item{flex-wrap:wrap;gap:4px}.planning-tree-date .planning-list-row{flex:1 1 120px;min-width:0}.planning-tree-date .planning-list-row>span:last-child{min-width:0;overflow-wrap:anywhere}.planning-tree-date .planning-list-row small{white-space:normal}.planning-activity-tree input:focus-visible{outline:2px solid var(--isur-gold);outline-offset:2px}
+@media(min-width:761px){.planning-root .v13-dark-band{height:30px;min-height:30px;padding:0}.planning-root .v13-dark-band>b{display:none}.planning-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-basis:100%}.planning-title-group{min-width:0;flex:1}.planning-title-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.planning-title-line .planning-calendar-actions{margin:0;flex-wrap:nowrap}.planning-title-row>.v13-visual-switch{margin-left:auto;flex:none}.planning-root .planning-title-row .v13-visual-switch button{min-height:34px;padding:5px 9px;background-color:#fff;color:#003060;border-color:var(--isur-border)}.planning-root .planning-title-row .v13-visual-switch button.active{background:#003060;color:#fff}.planning-context{gap:9px}.planning-context>.planning-view-strip{width:100%;flex-basis:100%;justify-content:space-between;gap:8px}.planning-view-strip>.planning-month-select{margin-left:auto}.planning-view-strip>.planning-mode{background:transparent;border:0;padding:0;flex-wrap:nowrap}.planning-view-strip>.planning-mode small{flex-basis:auto}.planning-main{gap:9px}
+#app .planning-own-organization>.planning-mode{height:28px}#app .planning-own-organization>.planning-mode>span{background:#204A80;color:#fff;font-size:12px;padding:4px 6px;line-height:18px}#app .planning-own-organization>.planning-icon-button{width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;flex-basis:28px}#app .planning-own-organization>.planning-icon-button>.bi{font-size:14px!important}}
+@media(min-width:761px){#app .planning-view-strip{flex-wrap:nowrap}#app .planning-view-strip>.planning-mode{flex:1;min-width:0}#app .planning-view-strip>.planning-mode select{min-width:80px;max-width:180px;flex:0 1 170px}#app .planning-view-strip>.planning-mode small{min-width:0;white-space:normal;flex:1;overflow-wrap:anywhere}#app .planning-view-strip>.planning-month-select{min-width:130px;flex:0 1 260px}#app .planning-view-strip>[data-download-calendar]{order:-1}}
+
+/* Paneles de consulta: tipografía local y superficies blancas. */
+:root{--bs-body-font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body,.calendar-id-tag{font-family:var(--bs-body-font-family)}
+#app .planning-root .tool-panel{background-color:#fff}
+#app .planning-root .tool-panel>.tool-panel-header{padding:20px 22px;background-color:#fff;border-bottom:1px solid #e3e7ec;flex:none;gap:10px}
+#app .planning-root .tool-panel .tool-panel-header h2,.planning-dialog .planning-activity-selection-panel>header h2{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0}
+#app .planning-root .panel-window-actions{gap:8px}
+#app .planning-root .panel-window-actions button,.planning-activity-selection-panel [data-activity-panel-back]{width:40px;height:40px;min-width:40px;border-radius:50%;background:#f0f2f5;border:0;display:inline-flex;align-items:center;justify-content:center;color:#003060;padding:0;flex:none}
+#app .planning-root .panel-window-actions [aria-pressed=true]{color:#fff;background:#003060}
+#app .planning-root .tool-panel>.offcanvas-body{padding:0 22px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#app .planning-root .planning-filter-content{overflow:auto;min-height:0;flex:1;padding-block:20px;gap:20px;overscroll-behavior:contain}
+#app .planning-root .tool-panel .planning-panel{border:0;border-radius:0;box-shadow:none;background-color:#fff;padding:0;gap:12px}
+#app .planning-root .tool-panel .planning-panel+.planning-panel{border-top:1px solid #e3e7ec;padding-top:20px}
+#app .planning-root .tool-panel .planning-panel h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#4d5b6c}
+#app .planning-root .tool-panel .form-select,#app .planning-root .tool-panel .planning-field-label{font-size:15px}
+#app .planning-root .planning-tool-content{height:100%;padding-top:20px;gap:16px}
+#app .planning-root .tool-panel .planning-show-tabs{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0;background:transparent}
+#app .planning-root .tool-panel .planning-show-tabs button{border-radius:999px;min-height:36px;padding:7px 12px;font-size:14px;line-height:20px;background:#f0f2f5;border:1px solid transparent;color:#003060;flex:0 1 auto}
+#app .planning-root .tool-panel .planning-show-tabs button.active{background:#003060;color:#fff}
+#app .planning-root .planning-tree-heading{min-height:36px;gap:8px}
+#app .planning-root .planning-tree-heading>[data-tree-toggle]{min-height:36px;font-size:15px;padding-block:5px;line-height:22px}
+#app .planning-root .planning-tree-heading small{color:#626a73;font-size:13px}
+#app .planning-root .planning-tree-heading>.planning-icon-button,#app .planning-root .planning-tree-actions>.planning-icon-button{flex:none;width:32px;height:36px;min-width:32px;max-width:32px;min-height:36px;max-height:36px;padding:0!important}
+.planning-tree-actions{display:flex;flex:none;gap:0}
+.planning-tree-actions button,.planning-tree-heading>[data-tree-add-category],.planning-list-item>[data-edit-current]{border:1px solid #e3e7ec;border-radius:8px;background:#f5f6f8;color:#003060}
+#app .planning-root .planning-tree-actions .bi{font-size:16px!important}
+#app .planning-root .planning-tree-heading>input,.planning-activity-panel-body input[type=checkbox],#app .tool-panel input[type=checkbox]:not([role=switch]){appearance:none;width:18px;height:18px;min-width:18px;flex:none;border:1px solid #7b8795;border-radius:4px;background-color:#fff;display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer}
+#app .planning-root .planning-tree-heading>input:checked,.planning-activity-panel-body input[type=checkbox]:checked,#app .tool-panel input[type=checkbox]:not([role=switch]):checked,#app .tool-panel input[type=checkbox]:not([role=switch]):indeterminate{background:#003060;border-color:#003060}
+#app .tool-panel input[type=checkbox]:not([role=switch]):checked::after,.planning-activity-panel-body input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#app .tool-panel input[type=checkbox]:not([role=switch]):indeterminate::after{content:"";width:9px;height:2px;background-color:#fff;transform:none;border:0}
+#app .planning-root .tool-panel .planning-list-row strong{font-size:15px}
+#app .planning-root .tool-panel .planning-list-row small{font-size:13px;color:#4d5b6c;white-space:normal;overflow-wrap:anywhere}
+#app .planning-root .planning-list-row>span:last-child{min-width:0;overflow-wrap:anywhere}
+#app .planning-root .planning-list-item{flex-wrap:wrap}
+#app .planning-root .planning-list-item>.planning-list-row{min-width:0;flex:1 1 160px}
+#app .planning-root [data-panel=history]>.offcanvas-body{overflow:auto;padding-block:20px}
+#app .planning-root .tool-panel .planning-history-entry,#app .planning-root .tool-panel .planning-history-entry p{font-size:15px}
+.planning-dialog .planning-activity-selection-panel>header{padding:20px 22px;border-bottom:1px solid #e3e7ec;background-color:#fff}
+.planning-activity-panel-body{padding:20px 22px;font-size:15px}
+.planning-activity-panel-body .planning-areas-field>label{min-height:36px;line-height:22px;align-content:center;font-size:15px}
+.planning-activity-selection-panel>footer{padding:18px 22px 20px;border-color:#e3e7ec}
+.planning-activity-selection-panel>footer .btn{min-height:48px;border-radius:10px;font-size:14px}
+body:has(.planning-root) .offcanvas-backdrop{background:rgba(0,26,52,.35)}
+body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
+@media(min-width:761px){#app .planning-root .tool-panel.offcanvas{width:400px;max-width:100vw}.planning-activity-selection-panel{left:auto;width:min(400px,100%)}.planning-dialog:has(.planning-activity-selection-panel:not([hidden]))::after{content:"";position:absolute;inset:0;background:rgba(0,26,52,.35);z-index:4}}
+
+@media(max-width:760px){#app .planning-root .tool-panel>.offcanvas-body{padding-inline:20px}#app .planning-root .tool-panel>.tool-panel-header{padding-inline:20px}#app .planning-root .planning-tool-content{height:100%}.planning-tree-actions{flex-wrap:wrap}}
+@media(min-width:1280px){#app .planning-root .tool-panel.offcanvas{width:480px}}
+#app .planning-root .planning-date-actions>.planning-icon-button{width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;border:0;border-radius:5px;background:transparent;color:#626a73;box-shadow:none;padding:0!important}
+#app .planning-root .planning-date-actions>.planning-icon-button>.bi{font-size:14px!important}
+#app .planning-root .planning-date-actions>.planning-icon-button:hover,#app .planning-root .planning-date-actions>.planning-icon-button:focus,#app .planning-root .planning-date-actions>.planning-icon-button[aria-pressed=true]{color:#003060;background:transparent;box-shadow:none}
+#app .planning-root .planning-date-actions>.planning-icon-button:focus-visible{outline:2px solid #003060;outline-offset:2px}
+@media(max-width:760px){#app .planning-root .planning-date-actions>.planning-icon-button{width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px}}
+
+/* Acordeón de categorías y acciones de cada fecha, con espacios constantes. */
+#app .planning-root .planning-tool-content{gap:12px}
+#app .planning-root .planning-tree-search{gap:12px}
+#app .planning-root .panel-window-actions,#app .planning-root .tool-panel .planning-show-tabs{gap:10px}
+#app .planning-root .planning-activity-tree>.planning-tree-category{border:1px solid #dfe5ec;border-radius:12px;overflow:hidden;background-color:#fff}
+#app .planning-root .planning-activity-tree>.planning-tree-category+li{margin-top:10px}
+#app .planning-root .planning-activity-tree ul{padding:0}
+#app .planning-root .planning-tree-heading{gap:12px;padding:12px}
+#app .planning-root .planning-category-heading.is-open{background:#eaf2fa;color:#003060}
+#app .planning-root .planning-tree-heading>[data-tree-toggle]{gap:8px;padding:0;background:transparent;border-radius:5px}
+#app .planning-root .planning-tree-heading .planning-tree-color{width:10px;height:10px}
+#app .planning-root .planning-tree-heading .planning-tree-count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:26px;padding:3px 8px;border-radius:999px;line-height:20px;background:#edf0f4;color:#4d5b6c;font-size:13px}
+#app .planning-root .planning-tree-heading .planning-tree-order{flex:none;width:22px;color:#626a73;font-size:13px;font-variant-numeric:tabular-nums}
+#app .planning-root .planning-tree-name{background:#f5f6f8;border-top:1px solid #dfe5ec}
+#app .planning-root .planning-tree-actions{gap:10px;flex-wrap:nowrap}
+#app .planning-root .planning-tree-date{padding:0 12px;margin:0 0 12px;background:#f5f6f8}
+#app .planning-root .planning-list-item{align-items:center;gap:12px;padding:12px;border:1px solid #dfe5ec;border-radius:10px;background-color:#fff}
+#app .planning-root .planning-list-item.planning-highlighted{border-left:5px solid #E0A030;background:#FFF4C2}
+#app .planning-root .planning-list-item>.planning-list-row{flex:1 1 120px;border:0;padding:0;background:transparent;align-self:stretch}
+#app .planning-root .planning-date-actions{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+#app .planning-root .planning-date-actions>.planning-icon-button[data-highlight]{border-radius:50%;background:#F5B942;color:#003060}
+#app .planning-root .planning-date-actions>.planning-icon-button[data-highlight]:hover,#app .planning-root .planning-date-actions>.planning-icon-button[data-highlight]:focus{background:#EFAD2D;color:#003060}
+#app .planning-root .planning-date-actions>.planning-icon-button[data-highlight][aria-pressed=true]{background:#E0A030;border:2px solid #946000;color:#003060}
+#app .planning-root .planning-date-actions>.planning-icon-button[data-important]{color:#9A6700;border-radius:50%;background:transparent}
+#app .planning-root .planning-date-actions>.planning-icon-button[data-important]:hover,#app .planning-root .planning-date-actions>.planning-icon-button[data-important]:focus,#app .planning-root .planning-date-actions>.planning-icon-button[data-important][aria-pressed=true]{color:#805400;background:transparent}
+@media(max-width:760px){#app .planning-root .planning-name-heading{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:12px;row-gap:12px}#app .planning-root .planning-name-heading>input{grid-column:1;grid-row:1}#app .planning-root .planning-name-heading>[data-tree-toggle]{grid-column:2;grid-row:1}#app .planning-root .planning-name-heading>.planning-tree-actions{grid-column:2;grid-row:2;justify-self:end}}
+
+/* Herramientas de la vista: misma posición móvil y una única fila en escritorio. */
+.planning-toolbar-left{display:contents}
+.planning-view-label{display:inline-flex;align-items:center;gap:4px}
+.planning-view-label label{margin:0}
+#app .planning-root button.planning-icon-button[data-view-info]{width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;max-height:20px;border:0;padding:0;background:transparent;color:#003060;border-radius:50%;flex:none}
+#app .planning-root button.planning-icon-button[data-view-info]>.bi{font-size:15px!important}
+@media(min-width:761px){
+ #app .planning-root .planning-content{container-type:inline-size}
+ #app .planning-root .app-layout>.dock-zone{padding:8px 0;border:0}
+ #app .planning-root .app-layout>.dock-left{margin-right:12px}
+ #app .planning-root .app-layout>.dock-right{margin-left:12px}
+ #app .planning-root .tool-panel.offcanvas{width:460px}
+ #app .planning-root .planning-panel-access-row{align-items:center;gap:16px;flex-wrap:nowrap}
+ #app .planning-root .planning-toolbar-left{display:flex;align-items:center;gap:16px;flex:1;min-width:0}
+ #app .planning-root .planning-panel-access-right{gap:8px;flex:none;flex-wrap:nowrap}
+ #app .planning-root .planning-header-admin-actions{gap:8px;flex-wrap:nowrap}
+ #app .planning-root .planning-toolbar-left>.planning-view-strip{display:flex;align-items:center;justify-content:flex-start;flex:1;min-width:0;gap:8px;flex-wrap:nowrap}
+ #app .planning-root .planning-toolbar-left .planning-mode{display:flex;align-items:center;gap:8px;min-width:0;flex:none;margin:0;border:0;background:transparent;padding:0;flex-wrap:nowrap}
+ #app .planning-root .planning-toolbar-left .planning-view-label{color:#003060;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+ #app .planning-root .planning-toolbar-left .planning-mode select{width:142px;min-width:0;max-width:142px;min-height:40px;font-size:14px;flex:0 1 142px}
+ #app .planning-root .planning-toolbar-left .planning-month-select{width:152px;min-width:110px;max-width:190px;min-height:40px;font-size:14px!important;margin:0;flex:0 1 152px}
+ #app .planning-root .planning-toolbar-left>[data-open-panel=filters]{flex:none}
+ @container(max-width:600px){
+  #app .planning-root .planning-panel-access-row .planning-icon-button{width:32px;min-width:32px;max-width:32px}
+  #app .planning-root .planning-toolbar-left .planning-mode select{width:68px;max-width:68px;flex-basis:68px;font-size:12px}
+  #app .planning-root .planning-toolbar-left .planning-month-select{width:88px;min-width:70px;max-width:88px;flex-basis:88px;font-size:12px!important}
+ }
+ @container(max-width:470px){
+  #app .planning-root .planning-panel-access-row .planning-icon-button{width:28px;min-width:28px;max-width:28px}
+  #app .planning-root .planning-toolbar-left .planning-view-label{font-size:12px}
+  #app .planning-root .planning-toolbar-left .planning-mode select{width:48px;max-width:48px;flex-basis:48px}
+  #app .planning-root .planning-toolbar-left .planning-month-select{width:64px;min-width:50px;max-width:64px;flex-basis:64px}
+ }
+}
+
+/* Triángulos independientes, antes de las casillas, con sangría del nivel hijo. */
+#app .planning-root .tool-panel{container-type:inline-size}
+#app .planning-root .planning-tree-heading{display:grid;grid-template-columns:20px 18px minmax(0,1fr) auto;align-items:center;gap:12px 8px}
+#app .planning-root .planning-tree-category>ul{margin-left:12px}
+#app .planning-root .planning-tree-heading>.planning-tree-expander{display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;max-width:20px;min-height:28px;flex:none;padding:0}
+#app .planning-root .planning-tree-heading>.planning-tree-label-button{min-width:0;text-align:left}
+#app .planning-root .planning-name-heading>.planning-tree-expander{grid-column:1;grid-row:1}
+#app .planning-root .planning-name-heading>input{grid-column:2;grid-row:1}
+#app .planning-root .planning-name-heading>.planning-tree-label-button{grid-column:3;grid-row:1}
+#app .planning-root .planning-name-heading>.planning-tree-actions{grid-column:4;grid-row:1;justify-self:end}
+#app .planning-root .planning-tree-heading>[data-tree-add-category],#app .planning-root .planning-name-heading>.planning-tree-actions{margin-left:4px}
+@container(max-width:420px){#app .planning-root .planning-name-heading{grid-template-columns:20px 18px minmax(0,1fr)}#app .planning-root .planning-name-heading>.planning-tree-actions{grid-column:3;grid-row:2;margin-left:0}}
+
+/* Filtros de Vista unidos al borde superior de la tarjeta, sobre Bootstrap. */
+.planning-view-header{margin:-12px -12px 12px;padding:12px 12px 0;background-color:#fff}
+.planning-gantt-mode .planning-view-header{margin:-8px -8px 12px}
+.planning-view-tabs{--bs-nav-link-color:#003060;--bs-nav-link-hover-color:#003060;--bs-nav-tabs-link-active-bg:#fff;--bs-nav-tabs-link-active-color:#003060;flex-wrap:nowrap}
+.planning-view-tabs .nav-link{white-space:nowrap}
+#app .planning-root .tool-panel .planning-filter-content h3{font-size:14px}
+.planning-my-calendar{padding-bottom:20px;border-bottom:1px solid #e3e7ec}
+#app .planning-root .planning-my-calendar-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.planning-my-calendar-row h3,.planning-my-calendar-row label{margin:0}
+.planning-my-calendar-row label{display:flex;align-items:center;gap:8px}
+.planning-my-calendar-row .bi-star-fill{color:#9A6700}
+.planning-my-calendar-row .form-switch{padding-left:0;display:flex;align-items:center}
+#app .planning-root .planning-my-calendar-row .form-check-input{margin:0;font-size:18px;cursor:pointer;border-color:#7b8795}
+#app .planning-root .planning-my-calendar-row .form-check-input:checked{background-color:#003060;border-color:#003060}
+.planning-tree-spacer{width:24px;flex:none}
+.planning-almanac-item>div{min-width:0;overflow-wrap:anywhere}
+
+/* Dos líneas centradas; los metadatos pueden crecer sin recortar insignias. */
+#app .planning-root .planning-list-scroll .planning-list-item{height:auto;min-height:72px;padding:6px 12px;flex-wrap:nowrap;contain-intrinsic-block-size:auto 72px}
+#app .planning-root .tool-panel .planning-list-row>.planning-occurrence-copy{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;flex:1}
+#app .planning-root .tool-panel .planning-occurrence-copy>strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:15px;line-height:18px;max-height:36px;overflow-wrap:anywhere}
+.planning-occurrence-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+#app .planning-root .tool-panel .planning-list-row .planning-occurrence-dates{margin:0;font-size:13px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
+.planning-occurrence-badges{display:contents}
+#app .planning-root .planning-occurrence-badges>.badge{font-size:11px;line-height:14px;padding:0 6px;font-weight:600}
+
+.planning-filter-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;border-top:1px solid #e3e7ec;background:#fff;text-align:left;color:#003060;padding:12px 0;font-size:14px}
+.planning-filter-row>span:nth-child(2){margin-left:auto;color:#536578;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}.planning-filter-row>.bi{flex:none}
+.planning-filter-all{display:flex;align-items:center;gap:8px;min-height:36px;margin:10px 0;font-size:15px}
+.planning-filter-all input{width:18px;height:18px;accent-color:#003060}
+/* Cada pila comparte el lado y el ancho de su panel inicial. */
+#app .planning-root .planning-filter-layer.offcanvas{position:fixed;top:0;bottom:0;width:var(--planning-filter-width,460px);max-width:100vw;margin:0;animation:none;box-shadow:var(--bs-offcanvas-box-shadow)}
+#app .planning-root .planning-filter-layer.offcanvas-start{--planning-panel-entry-x:-100%;left:0;right:auto}
+#app .planning-root .planning-filter-layer.offcanvas-end{--planning-panel-entry-x:100%;right:0;left:auto}
+#app .planning-root .planning-filter-layer>.offcanvas-body{display:block;overflow:auto;padding-block:20px}
+#app .planning-root [data-filter-layer=planning-filter-activities]>.offcanvas-body{display:flex;flex-direction:column}
+#app .planning-root [data-filter-layer=planning-filter-activities] [data-planning-host=tools]{flex:1;min-height:0}
+#app .planning-root .planning-filter-layer .planning-tool-content{height:100%;padding-top:0;gap:8px}
+.planning-list-topline{min-width:0}
+#app .planning-root .planning-list-topline .planning-list-toolbar{font-size:13px}
+.planning-holiday-tiles{display:grid;gap:8px}
+.planning-holiday-tiles .planning-activity-tile{height:auto;min-height:72px;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto}
+.planning-holiday-tiles .planning-activity-tile>.bi{grid-row:1/3}
+.planning-holiday-tiles .planning-tile-title{grid-column:2;grid-row:1}
+.planning-holiday-tiles [data-tile-summary]{grid-column:2;grid-row:2}
+#app .planning-root [data-filter-layer=planning-almanac-panel]>.offcanvas-body{display:flex;flex-direction:column}
+#app .planning-root [data-filter-layer=planning-almanac-panel] .planning-holiday-tiles,#app .planning-root [data-filter-layer=planning-almanac-panel] .planning-almanac-heading{flex:none}
+#app .planning-root [data-filter-layer=planning-almanac-panel] .planning-almanac-list{flex:1;min-height:0;max-height:none}
+@media(max-width:760px){#app .planning-root [data-panel=filters].offcanvas,#app .planning-root .planning-filter-layer.offcanvas{width:100vw!important;max-width:100vw!important}}
+@media(max-width:760px){html:has(.planning-root [data-panel=filters]:is(.show,.showing,.hiding),.planning-root .planning-filter-layer:is(.show,.showing,.hiding)){scrollbar-gutter:auto}}

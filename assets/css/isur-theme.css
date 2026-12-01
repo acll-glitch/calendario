@@ -1,0 +1,81 @@
+/* ISUR Base: identidad visual de la V13, sobre la arquitectura modular del senior. */
+:root{
+ --app-green:var(--isur-blue);--app-ink:var(--isur-navy);--app-muted:var(--isur-blue);--app-border:var(--isur-light);
+ --bs-success-rgb:23,99,156;--bs-body-font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --bs-body-color:var(--isur-navy);--bs-body-bg:var(--isur-light);
+}
+body{background:var(--isur-light);color:var(--isur-navy);font-family:var(--bs-body-font-family)}
+.btn-success{--bs-btn-bg:#17639c;--bs-btn-border-color:#17639c;--bs-btn-hover-bg:#104d7e;--bs-btn-hover-border-color:#104d7e;--bs-btn-active-bg:#103e6a}
+.btn-outline-success{--bs-btn-color:var(--isur-blue);--bs-btn-border-color:#aac9e2;--bs-btn-hover-bg:#17639c;--bs-btn-hover-border-color:#17639c}
+.btn-link{color:var(--isur-blue)}.btn:focus-visible,button:focus-visible,input:focus-visible{outline-color:var(--isur-gold)}
+.workspace-content{max-width:1800px;padding:25px 27px 40px}.page-heading{margin-bottom:20px}
+.page-heading h1{font-family:var(--bs-body-font-family);font-size:26px;font-weight:840;letter-spacing:-.65px;color:var(--isur-navy)}
+.isur-version{font-family:inherit;display:inline-flex;vertical-align:middle;border-radius:30px;background:#e7f2ff;color:var(--isur-blue);font-size:10px;font-weight:800;letter-spacing:.02em;padding:5px 9px;margin-left:8px}
+.calendar-panel{border-color:var(--isur-light);border-radius:16px;box-shadow:0 9px 28px rgba(16,52,93,.055);background:#fff}
+.panel-heading h2{font-size:16px;color:var(--isur-navy);font-weight:800}.panel-heading p{font-size:11px;color:var(--isur-blue)}
+.page-actions .btn,.page-heading .btn{font-size:12px;font-weight:700;border-radius:9px}
+.calendar-mode-toolbar,.calendar-toolbar{background:#fcfdff;border-color:var(--isur-light)}
+.calendar-toolbar .view-switch,.calendar-mode-toolbar .view-switch{background:var(--isur-light);border:0;border-radius:11px;padding:4px}
+.view-switch button{font-size:12px;border-radius:8px;color:var(--isur-blue);padding:7px 12px;font-weight:700}
+.view-switch button.active{color:var(--isur-navy);background:#fff;box-shadow:0 2px 7px #00306017}
+.calendar-legend button.active{background:var(--isur-light);color:var(--isur-navy)}
+.calendar-legend button{color:var(--isur-blue);font-weight:670}
+.calendar-day.selected{outline:2px solid var(--isur-gold);outline-offset:1px}
+.month-title h3{font-size:13px;color:var(--isur-navy)}.month-card{border:1px solid var(--isur-light);border-radius:10px;margin:5px;padding:12px 10px}
+.calendar-link.active{background:var(--isur-light);color:var(--isur-navy)}.calendar-link{color:var(--isur-blue)}.calendar-link:hover{background:var(--isur-light)}
+.dock-zone{background:var(--isur-light)}.dock-resize-handle::after{background:#bfd4e7}.dock-resize-handle:hover::after{background:#417da9}
+.tool-panel-header{border-color:#dce8f5;background:var(--isur-light)}.tool-panel-header h2{color:var(--isur-navy);font-weight:760}.tool-panel{background:#fff}.docked-panel{border:1px solid #cadeed;border-radius:9px}.docked-panel .tool-panel-header{background:var(--isur-light)}
+.panel-pin{color:var(--isur-blue)}.panel-pin[aria-pressed=true]{color:var(--isur-navy)}.tool-panel .btn{font-weight:700}
+.form-control,.form-select{border-color:var(--isur-light)}.form-control:focus,.form-select:focus{border-color:#5096ca;box-shadow:0 0 0 .18rem #0030601c}
+.selected-calendar-chip{background:var(--isur-light);border:1px solid #d9e8f5;color:var(--isur-blue);border-radius:8px}.selected-calendar-chip strong{color:var(--isur-navy)}
+.calendar-workspace{grid-template-columns:minmax(0,1fr) 250px;gap:13px}
+#app.isur-gantt-mode .calendar-workspace{grid-template-columns:minmax(0,1fr)!important}
+#app.isur-gantt-mode .calendar-side{display:none!important}
+#app.isur-gantt-mode .calendar-legend{display:none}
+#app.isur-gantt-mode .selection-bar{display:none}
+/* Selección temporal */
+.isur-period-panel{margin:0 18px 12px;border:1px solid var(--isur-light);border-radius:12px;background:var(--isur-light);padding:12px 15px}
+.isur-period-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.isur-period-top b{font-size:12px;color:var(--isur-navy);font-weight:850}.isur-period-top small{display:block;color:var(--isur-blue);font-size:10px;margin-top:3px}.isur-period-count{font-size:10px;color:var(--isur-blue);background:var(--isur-light);border-radius:20px;padding:4px 9px}
+.isur-period-options{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 7px}.isur-period-choice{cursor:pointer;border:1px solid #ccdfed;background:#fff;color:var(--isur-blue);border-radius:9px;padding:7px 11px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:760}.isur-period-choice.active{border-color:#86b7df;background:#e4f2ff;color:var(--isur-navy)}.isur-period-choice input{accent-color:#17639c;width:14px;height:14px;margin:0;cursor:pointer}.isur-period-disclaimer{font-size:10px;color:var(--isur-blue);line-height:1.45;margin:0}
+/* Gantt: tabla fija izquierda + cronograma desplazable derecha */
+.isur-gantt{position:relative;background:#fff;color:#203d58}
+.isur-gantt[hidden]{display:none}.isur-gantt-caption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;background:linear-gradient(100deg,#eaf5ff,#fff);border-bottom:1px solid #e0eaf5}
+.isur-gantt-caption b{font-size:13px;color:#16476d;font-weight:830}.isur-gantt-caption p{font-size:11px;color:#678198;margin:4px 0 0}.isur-gantt-caption>span{font-size:10px;font-weight:780;background:#dceffc;color:#27618d;border-radius:30px;padding:6px 11px;white-space:nowrap}
+.isur-gantt-scale{padding:8px 14px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #e2eaf2}.isur-gantt-scale>button{background:transparent;border:0;color:#648098;font-size:11px;font-weight:750;border-radius:7px;padding:7px 12px}.isur-gantt-scale>button.active{background:#164f80;color:#fff}.isur-gantt-tip{margin-left:auto;color:#91a2b2;font-size:10px}
+.isur-gantt-scroll{height:580px;overflow:auto;position:relative;scrollbar-color:#b1c7da #eff4f8;cursor:grab;user-select:none}.isur-gantt-scroll.grabbing{cursor:grabbing}.isur-gantt-canvas{width:calc(var(--isur-task-width) + var(--isur-chart-width));min-width:max-content;background:#fff}
+.isur-gantt-header,.isur-gantt-row{display:grid;grid-template-columns:var(--isur-task-width) var(--isur-chart-width);width:calc(var(--isur-task-width) + var(--isur-chart-width))}
+.isur-gantt-header{height:78px;position:sticky;top:0;z-index:12;background:#f2f7fc;box-shadow:0 2px 6px #194b7620}
+.isur-gantt-task{display:grid;grid-template-columns:28px minmax(0,1fr) 68px 68px;gap:5px;align-items:center;position:sticky;left:0;z-index:6;background:#fff;border-right:2px solid #b9d5e9;padding:5px 9px;min-width:0}
+.isur-gantt-labels{background:#eaf3fc;align-items:end;padding-bottom:13px;z-index:15;color:#55738e;font-weight:800;font-size:9px}
+.isur-gantt-head-track{position:relative;background:#f5f9fd;height:78px;overflow:hidden}
+.isur-gantt-month{position:absolute;top:0;height:36px;background:#e9f3fc;border-right:1px solid #c8dce9;border-bottom:1px solid #dbe8f4;font-size:11px;color:#2f6085;font-weight:820;padding:10px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isur-gantt-tick{position:absolute;top:36px;height:42px;border-right:1px solid #e5ecf3;text-align:center;display:flex;flex-direction:column;gap:2px;justify-content:center;color:#67869e;font-size:10px;overflow:hidden}.isur-gantt-tick b{font-size:11px}.isur-gantt-tick.weekend{background:#edf3f9;color:#9e8290}.isur-gantt-longtick{padding:12px 6px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;white-space:nowrap}
+.isur-gantt-row{min-height:53px;background:#fff;border-bottom:1px solid #eaf0f6;cursor:pointer;transition:background .1s}
+.isur-gantt-row:nth-child(2n){background:#fafcfe}.isur-gantt-row:hover{background:#eef7ff}.isur-gantt-row.selected{background:#fff4d9!important;box-shadow:inset 0 0 0 1px #dbb05d}
+.isur-gantt-row.selected .isur-gantt-task{background:#fff4d9}
+.isur-gantt-num{font-size:10px;color:#9baec0;font-variant-numeric:tabular-nums}.isur-gantt-name{overflow:hidden;min-width:0}.isur-gantt-name strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#264965;font-weight:770}.isur-gantt-name small{display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;color:#8499ae;margin-top:4px}.isur-gantt-name small i{display:inline-block;width:7px;height:7px;flex-shrink:0;border-radius:3px}
+.isur-gantt-date{color:#7d93a6;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isur-gantt-track{position:relative;min-height:53px;background-image:linear-gradient(to right,rgba(147,178,203,.16) 1px,transparent 1px);background-repeat:repeat-x}
+.isur-gantt-bar{position:absolute;top:19px;height:15px;background:var(--bar-color);border-radius:4px;box-shadow:0 1px 3px #102e4918;opacity:.9}
+.isur-gantt-diamond{position:absolute;top:20px;height:12px;background:var(--bar-color);transform:rotate(45deg);border-radius:2px}
+.isur-gantt-row.selected .isur-gantt-bar,.isur-gantt-row.selected .isur-gantt-diamond{outline:2px solid #153c5a;outline-offset:2px;opacity:1}
+.isur-gantt-empty{padding:50px 20px;text-align:center;font-size:12px;color:#8298ad}
+.isur-gantt-foot{display:flex;flex-wrap:wrap;gap:14px;padding:13px 17px;border-top:1px solid #e8eef5;font-size:10px;color:#7b91a6;align-items:center}.isur-gantt-foot>span{display:flex;align-items:center;gap:5px}
+.isur-gantt-legendbar{display:inline-block;width:19px;height:8px;background:#4581bc;border-radius:3px}.isur-gantt-legenddiamond{display:inline-block;width:10px;height:10px;background:#3c9b81;transform:rotate(45deg);border-radius:1px;margin:0 5px}
+.isur-gantt-resizer{position:absolute;z-index:19;width:10px;background:linear-gradient(to right,transparent 3px,#7b9fb8 3px,#7b9fb8 6px,transparent 6px);cursor:col-resize;touch-action:none;transform:translateX(-5px);opacity:.65}
+.isur-gantt-resizer:hover,.isur-gantt-resizer:focus-visible{opacity:1;outline:0;background:linear-gradient(to right,transparent 2px,#17639c 2px,#17639c 7px,transparent 7px)}
+@media(max-width:800px){.workspace-content{padding:14px}.isur-period-panel{margin:0 10px 10px}.isur-gantt-caption{flex-direction:column;align-items:flex-start}.isur-gantt-scroll{height:440px}.isur-gantt-tip{width:100%;margin-left:0}}
+
+.isur-gantt-name{position:relative;padding-right:25px}.isur-gantt-edit{position:absolute;top:0;right:0;border:1px solid #c9dfee;background:#f3f9ff;color:#17639c;border-radius:5px;padding:2px 5px;font-size:12px;line-height:16px;opacity:.35;cursor:pointer}.isur-gantt-row:hover .isur-gantt-edit,.isur-gantt-edit:focus-visible{opacity:1}.isur-gantt-edit:hover{background:#dbeffe}
+
+/* Separación sutil entre encabezados de mes, sin alterar el cálculo de fechas. */
+.isur-gantt-month{border-radius:4px 4px 0 0;border:1px solid #ccdeed;padding-left:7px;padding-right:6px}
+.isur-gantt-header,.isur-gantt-row{box-sizing:border-box}
+.isur-gantt-name strong{font-size:11px}
+.isur-gantt-labels{font-size:10px}
+.isur-gantt-track{background-color:#fff}
+.isur-gantt-row:nth-child(2n) .isur-gantt-track{background-color:#f9fcff}
+
+/* V9: hitos discretos, centrados y separados del límite del gráfico. */
+.isur-gantt-diamond{height:9px;top:22px;border-radius:1.5px;box-shadow:0 0 0 1px #ffffffb0;transform:rotate(45deg)}
+.isur-gantt-bar{border-radius:6px}

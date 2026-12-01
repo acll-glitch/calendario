@@ -1,0 +1,28 @@
+import {createStore} from '../core/createStore.js';
+import {createEventBus} from '../core/createEventBus.js';
+import {createIconControls} from './iconControls.js';
+import {createPlanningApp} from './app.js';
+import {planningInitialState,planningActions,planningReducer} from './state.js';
+import {createPlanningService} from './service.js';
+import {createLocalPlanningRepository,PLANNING_STORAGE_KEY} from './repository.js';
+import {createResponsivePlanningDock} from './responsiveDock.js';
+import {visibleVocabulary} from './presentation.js';
+import {roleFromSearch} from './access.js';
+import {loadImportantActivities,discardLegacyCalendarPreference,favoriteActivities} from './studentTools.js';
+const page=document.body.dataset.pageMode==='public'?'public':'admin';
+const store=createStore(planningReducer,planningInitialState);
+store.dispatch(planningActions.ui({page,role:roleFromSearch(window.location.search)}));
+if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({importantActivityIds:loadImportantActivities(window.localStorage)}));
+const responsiveDock=createResponsivePlanningDock({store,storage:window.localStorage,media:window.matchMedia('(max-width:760px)')});
+responsiveDock.mount();
+window.addEventListener('pagehide',e=>{if(!e.persisted)responsiveDock.destroy();});
+const eventBus=createEventBus();
+const repository=createLocalPlanningRepository({storage:window.localStorage});
+const service=createPlanningService({store,repository});
+const container=document.querySelector('#app');
+service.initialize().then(()=>{discardLegacyCalendarPreference(window.localStorage);if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({onlyFavorites:favoriteActivities(store.getState().planning,store.getState().ui.importantActivityIds).length>0}));const app=createPlanningApp({element:container,store,eventBus,service});app.mount();const iconControls=createIconControls({root:document.body,Tooltip:window.bootstrap.Tooltip});iconControls.mount();
+ const sync=event=>{if(event.storageArea===window.localStorage&&event.key===PLANNING_STORAGE_KEY&&event.newValue)void service.refresh().catch(()=>{/* Una carga inválida conserva la consulta abierta. */});};
+ window.addEventListener('storage',sync);
+ window.addEventListener('pagehide',e=>{if(!e.persisted){window.removeEventListener('storage',sync);iconControls.destroy();app.destroy();eventBus.clear();}},{once:true});}).catch(error=>{
+ container.replaceChildren();const alert=document.createElement('div');alert.className='alert alert-danger m-4';alert.role='alert';alert.textContent=`No se puede abrir la planificación: ${visibleVocabulary(error.message)}. Tus registros locales anteriores no fueron sobrescritos.`;container.append(alert);
+});

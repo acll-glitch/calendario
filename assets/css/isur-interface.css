@@ -1,0 +1,428 @@
+/* ISUR · Interfaz institucional / 2026
+   Capa de presentación sobre Bootstrap 5. No cambia datos ni comportamiento.
+   Se carga después de los estilos originales; solo para pantalla. */
+:root {
+  --ui-navy: #003060;
+  --ui-blue: #204a80;
+  --ui-gold: #e0a030;
+  --ui-ink: #24364a;
+  --ui-muted: #596b7e;
+  --ui-line: #d9e2ec;
+  --ui-soft: #edf3f9;
+  --ui-page: #f3f5f8;
+  --ui-surface: #fff;
+  --ui-radius: 8px;
+  --ui-shadow: 0 2px 6px rgba(16, 48, 80, .045);
+  --bs-body-font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-color: var(--ui-ink);
+  --bs-body-bg: var(--ui-page);
+  --bs-border-color: var(--ui-line);
+  --bs-border-radius: var(--ui-radius);
+  --bs-border-radius-sm: 6px;
+  --bs-border-radius-lg: 12px;
+  --bs-primary: var(--ui-navy);
+  --bs-primary-rgb: 0, 48, 96;
+  --bs-link-color: var(--ui-blue);
+  --bs-secondary-color: var(--ui-muted);
+}
+body, #app .planning-root, #app .planning-root .app-main {
+  background: var(--ui-page); color: var(--ui-ink);
+  font-family: var(--bs-body-font-family);
+}
+#app .planning-root { --planning-border: var(--ui-line); --planning-ink: var(--ui-ink); }
+#app .planning-root :is(button, input, select, textarea) { font-family: inherit; }
+#app .planning-root :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #a36e0d; outline-offset: 2px;
+}
+/* Bootstrap: controles compartidos y estados consistentes. */
+#app .planning-root .btn {
+  --bs-btn-border-radius: 7px; --bs-btn-font-weight: 600;
+  --bs-btn-focus-box-shadow: 0 0 0 .2rem rgba(32, 74, 128, .15);
+}
+#app .planning-root .btn-primary {
+  --bs-btn-bg: var(--ui-navy); --bs-btn-border-color: var(--ui-navy);
+  --bs-btn-hover-bg: var(--ui-blue); --bs-btn-hover-border-color: var(--ui-blue);
+}
+#app .planning-root :is(.btn-outline-primary,.btn-outline-secondary,.btn-outline-success) {
+  --bs-btn-color: var(--ui-blue); --bs-btn-border-color: var(--ui-line);
+  --bs-btn-hover-color: var(--ui-navy); --bs-btn-hover-bg: var(--ui-soft);
+  --bs-btn-hover-border-color: #9fb4cb;
+  --bs-btn-active-bg: var(--ui-navy); --bs-btn-active-border-color: var(--ui-navy);
+}
+#app .planning-root :is(.form-control,.form-select,.planning-area-search,.planning-form-field>input,.planning-form-field>select,.planning-date-query input) {
+  border-color: #cbd6e2; border-radius: 7px; color: var(--ui-ink); background-color: #fff;
+}
+#app .planning-root :is(.form-control,.form-select,.planning-area-search,.planning-form-field>input,.planning-form-field>select,.planning-date-query input):focus {
+  border-color: #7799be; box-shadow: 0 0 0 3px rgba(32,74,128,.10);
+}
+#app .planning-root :is(.form-check-input, input[type=checkbox], input[type=radio]) { accent-color: var(--ui-navy); }
+#app .planning-root .form-check-input:checked { background-color: var(--ui-navy); border-color: var(--ui-navy); }
+/* 1. Cabecera. Mantener logotipo, textos y navegación originales. */
+#app .planning-root .planning-top {
+  min-height: 74px; height: auto; max-height: none; padding: 10px 24px;
+  gap: 12px 20px; background: #fff; border-bottom: 1px solid var(--ui-line);
+  box-shadow: 0 1px 0 #fff;
+}
+#app .planning-root .v13-brand { flex: 0 1 auto; gap: 14px; }
+#app .planning-root .v13-brand-logo { width: auto; height: 48px; max-width: 145px; padding: 0; border-radius: 0; }
+#app .planning-root .planning-header-titles {
+  min-width: 0; padding-left: 14px; border-left: 1px solid var(--ui-line);
+}
+#app .planning-root .planning-header-titles h1 {
+  margin: 0; color: var(--ui-navy); font-size: clamp(18px, 1.7vw, 23px);
+  font-weight: 700; letter-spacing: -.025em; line-height: 1.2;
+}
+#app .planning-root .planning-header-titles h2 {
+  margin: 3px 0 0; color: var(--ui-muted); font-size: 15px; font-weight: 600;
+  line-height: 1.3; overflow-wrap: anywhere;
+}
+#app .planning-root .planning-header-titles p {
+  margin: 2px 0 0; color: var(--ui-muted); font-size: 12px; font-weight: 400; line-height: 1.3;
+}
+#app .planning-root .planning-header-titles p:empty { display: none; }
+#app .planning-root .v9-page-links {
+  gap: 3px; padding: 4px; background: #f0f3f7; border: 1px solid #e7ecf2; border-radius: 9px;
+}
+#app .planning-root .v9-page-links a {
+  color: var(--ui-muted); background: transparent; border: 1px solid transparent;
+  padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+#app .planning-root .v9-page-links a:hover { background: #e4ebf4; color: var(--ui-navy); }
+#app .planning-root .v9-page-links a.active {
+  color: var(--ui-navy); border-color: var(--ui-line); background: #fff; box-shadow: var(--ui-shadow);
+}
+#app .planning-root .v13-visual-switch {
+  border-radius: 8px; background: #e7edf5; padding: 3px; gap: 3px;
+}
+#app .planning-root .v13-visual-switch button {
+  border: 1px solid transparent; border-radius: 6px; color: var(--ui-blue); background: transparent;
+  font-size: 13px; font-weight: 600; padding: 6px 12px; box-shadow: none;
+}
+#app .planning-root .v13-visual-switch button:hover { background: #f5f8fb; }
+#app .planning-root .v13-visual-switch button.active {
+  background: var(--ui-navy); color: #fff; border-color: var(--ui-navy);
+}
+#app .planning-root .v13-visual-switch button .bi { margin-right: 3px; }
+/* 2. Barra única de herramientas, inmediatamente debajo de la cabecera. */
+#app .planning-root .planning-main { padding: 12px 22px 24px; gap: 12px; }
+#app .planning-root .planning-panel-access-row {
+  padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 9px;
+  background: #fff; box-shadow: var(--ui-shadow); gap: 8px;
+}
+#app .planning-root .planning-panel-access-row button:not([data-view-info]),
+#app .planning-root .planning-open-tool {
+  background: #fff; color: var(--ui-blue); border: 1px solid var(--ui-line);
+  border-radius: 7px; font-weight: 600;
+}
+#app .planning-root .planning-panel-access-row button:not([data-view-info]):hover,
+#app .planning-root .planning-open-tool:hover { background: var(--ui-soft); border-color: #aabdd2; }
+#app .planning-root .planning-panel-access-row button[aria-pressed=true]:not([data-view-info]) {
+  color: #fff; background: var(--ui-navy); border-color: var(--ui-navy); box-shadow: none;
+}
+#app .planning-root .planning-panel-access-row [data-panel-access=filters]:not([aria-pressed=true]) {
+  color: var(--ui-navy); background: #edf3f9; border-color: #c1d2e4;
+}
+#app .planning-root .planning-panel-access-row select { min-height: 38px; }
+#app .planning-root .planning-mode { border-radius: 7px; }
+/* No se cambia el número de columnas, el posicionamiento ni las alturas del calendario. */
+#app .planning-root .planning-calendar-wrapper {
+  border: 1px solid var(--ui-line); border-radius: 11px; background: #fff; box-shadow: var(--ui-shadow);
+}
+#app .planning-root .planning-view-header {
+  background: #f8fafc; border-color: var(--ui-line); padding-top: 9px;
+  border-radius: 10px 10px 0 0;
+}
+#app .planning-root .planning-view-tabs {
+  --bs-nav-link-color: var(--ui-muted); --bs-nav-link-hover-color: var(--ui-navy);
+  --bs-nav-tabs-border-color: var(--ui-line); --bs-nav-tabs-link-active-border-color: var(--ui-line) var(--ui-line) #fff;
+  --bs-nav-tabs-link-active-color: var(--ui-navy); --bs-nav-tabs-link-active-bg: #fff;
+}
+#app .planning-root .planning-view-tabs .nav-link { font-size: 13px; font-weight: 600; padding: 8px 12px; }
+#app .planning-root .planning-view-tabs .nav-link.active { font-weight: 700; box-shadow: inset 0 2px var(--ui-navy); }
+#app .planning-root .planning-cal-head { color: var(--ui-muted); margin-bottom: 10px; font-size: 13px; }
+#app .planning-root .planning-cal-head b { font-weight: 600; }
+#app .planning-root .calendar-canvas { background: #fff; }
+#app .planning-root .planning-calendar-wrapper .month-card {
+  background: #fff; border: 1px solid #d9e2ec; border-radius: 9px; box-shadow: none;
+}
+#app .planning-root .planning-calendar-wrapper .month-title {
+  border-bottom: 1px solid #e7edf3; padding-bottom: 7px;
+}
+#app .planning-root .planning-calendar-wrapper .month-title h3 {
+  font-size: 15px; font-weight: 700; letter-spacing: -.015em; color: var(--ui-navy);
+}
+#app .planning-root .planning-calendar-wrapper .month-title>span {
+  font-size: 11px; color: var(--ui-muted); font-variant-numeric: tabular-nums; font-weight: 500;
+}
+#app .planning-root .planning-calendar-wrapper .range-day-head { color: #526779; font-weight: 600; }
+/* La cuadrícula de días conserva sus clases, el color de eventos y las señales de estado. */
+#app .planning-root .planning-calendar-wrapper .range-day:not(.almanac-day):not(.selected-event-day):not(.highlighted-day) {
+  color: #344b5e; background-color: #f8fafc; border-color: #e0e7ee;
+}
+#app .planning-root .planning-calendar-wrapper .range-day.sunday:not(.almanac-day):not(.selected-event-day):not(.highlighted-day) {
+  background-color: #f1f4f7; color: #596b7e;
+}
+#app .planning-root .planning-calendar-wrapper .range-day:not(.selected-event-day):not(.highlighted-day):hover { background-color: #e7eff7; }
+#app .planning-root .planning-calendar-wrapper .range-day-number { font-variant-numeric: tabular-nums; font-weight: 600; }
+#app .planning-root .planning-calendar-wrapper .event-band { box-shadow: none; font-weight: 600; }
+#app .planning-root .planning-calendar-wrapper .event-band:hover { filter: brightness(.96); }
+#app .planning-root .planning-calendar-wrapper .highlighted-band { box-shadow: 0 0 0 2px #f4d68e; }
+#app .planning-root .planning-calendar-wrapper .focused-month .month-title h3 { font-size: 20px; }
+/* 3. Paneles Bootstrap Offcanvas: mantener anclaje, tamaños y controles. */
+#app .planning-root .dock-zone { background: var(--ui-page); }
+#app .planning-root .docked-panel { border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: var(--ui-shadow); }
+#app .planning-root .tool-panel { --bs-offcanvas-bg: #fff; --bs-offcanvas-color: var(--ui-ink); --bs-offcanvas-border-color: var(--ui-line); }
+#app .planning-root .tool-panel>.tool-panel-header {
+  padding: 16px 18px; background: #f8fafc; border-bottom: 1px solid var(--ui-line);
+}
+#app .planning-root .tool-panel .tool-panel-header h2 {
+  font-size: 20px; font-weight: 700; letter-spacing: -.025em; color: var(--ui-navy);
+}
+#app .planning-root .tool-panel .panel-window-actions { gap: 5px; }
+#app .planning-root .tool-panel :is(.panel-pin,.panel-close,.planning-icon-button):hover { background-color: var(--ui-soft); }
+#app .planning-root .tool-panel .panel-pin[aria-pressed=true] { background: var(--ui-soft); color: var(--ui-navy); }
+#app .planning-root .planning-panel { border: 1px solid var(--ui-line); border-radius: 9px; box-shadow: none; background: #fff; }
+#app .planning-root .planning-search {
+  background: #f8fafc; border: 1px solid #cfdbe7; border-radius: 7px; color: var(--ui-muted);
+}
+#app .planning-root .planning-search:focus-within { border-color: #7799be; box-shadow: 0 0 0 3px rgba(32,74,128,.10); }
+#app .planning-root .planning-search input::placeholder { color: #6c7d8f; }
+#app .planning-root .planning-filter-row { color: var(--ui-ink); border-top-color: #e5eaf0; padding-inline: 7px; }
+#app .planning-root .planning-filter-row:hover { background: #f4f7fb; border-radius: 5px; }
+#app .planning-root .planning-filter-row>span:nth-child(2),#app .planning-root .planning-time-help { color: var(--ui-muted); }
+#app .planning-root .planning-my-calendar { border-bottom-color: var(--ui-line); }
+#app .planning-root .planning-time-row:hover, #app .planning-root .planning-calendar-option:hover { background: #f4f7fb; border-radius: 5px; }
+#app .planning-root .planning-tree-heading { color: var(--ui-ink); }
+#app .planning-root .planning-activity-tree>.planning-tree-category { border-color: var(--ui-line); border-radius: 8px; }
+#app .planning-root .planning-category-heading.is-open { background: #edf3f9; }
+#app .planning-root .planning-tree-name, #app .planning-root .planning-tree-date { background: #f8fafc; }
+#app .planning-root .planning-list-item:not(.planning-highlighted) { border-color: #e3e9ef; border-radius: 6px; box-shadow: none; }
+#app .planning-root .planning-list-item:not(.planning-highlighted):hover { border-color: #bacde0; background: #f5f8fc; }
+#app .planning-root .planning-list-item:not(.planning-highlighted)>.planning-list-row { border-color: transparent; background: transparent; box-shadow: none; }
+#app .planning-root .planning-list-row strong { color: var(--ui-ink); font-weight: 600; }
+#app .planning-root .planning-list-row small { color: var(--ui-muted); }
+#app .planning-root .planning-color { width: 4px; border-radius: 3px; }
+#app .planning-root .planning-tree-heading .planning-tree-count { background: #e8edf4; color: #46596b; font-size: 12px; }
+#app .planning-root .planning-empty { color: var(--ui-muted); }
+/* 4. Formularios, detalle, confirmación y avisos. */
+#app .planning-root .planning-dialog header, #app .planning-root .planning-activity-selection-panel>header {
+  background: #f8fafc; border-bottom-color: var(--ui-line);
+}
+#app .planning-root .planning-dialog header h2,#app .planning-root .planning-detail-title { font-weight: 700; letter-spacing: -.02em; }
+#app .planning-root .planning-form-field>span,#app .planning-root .planning-areas-field legend { color: var(--ui-ink); font-weight: 600; }
+#app .planning-root .planning-form-note { background: #edf3f9; color: var(--ui-blue); border: 1px solid #dbe6f1; border-radius: 7px; }
+#app .planning-root .planning-areas-field,#app .planning-root .planning-history-entry { border-color: var(--ui-line); border-radius: 8px; }
+#app .planning-root .planning-detail dt { color: var(--ui-muted); }
+#app .planning-root .planning-detail dd { color: var(--ui-ink); }
+#app .planning-root .planning-activity-tile { border-color: var(--ui-line); border-radius: 8px; }
+#app .planning-root .planning-activity-tile:hover { background: var(--ui-soft); }
+#app .planning-root .planning-activity-tile[aria-expanded=true] { border-color: var(--ui-blue); background: var(--ui-soft); }
+#app .planning-root .planning-confirmation-dialog { border-radius: 12px; box-shadow: 0 16px 48px #102e4926; }
+#app .planning-root .planning-day-preview { background: #fff; border-color: var(--ui-line); box-shadow: 0 6px 20px #102e4926; }
+#app .planning-root .planning-notice { border: 1px solid #204a80; border-radius: 8px; }
+/* 5. Gantt: conservar geometría de filas, barras, conectores y ejes. */
+#app .planning-root .isur-gantt { color: var(--ui-ink); }
+#app .planning-root .isur-gantt-caption { background: #f8fafc; border-bottom-color: var(--ui-line); }
+#app .planning-root .isur-gantt-caption b { color: var(--ui-navy); }
+#app .planning-root :is(.isur-gantt-caption p,.isur-gantt-tip,.isur-gantt-foot,.isur-gantt-date) { color: var(--ui-muted); }
+#app .planning-root .isur-gantt-header { background: #eef3f8; box-shadow: 0 2px 3px #102e4912; }
+#app .planning-root .isur-gantt-labels { background: #eef3f8; color: #465c72; }
+#app .planning-root .isur-gantt-month { background: #e8eff7; color: var(--ui-navy); border-color: #d4e0ec; }
+#app .planning-root .isur-gantt-task { border-right-color: #cbd8e6; }
+#app .planning-root .isur-gantt-row { border-bottom-color: #e3eaf1; }
+#app .planning-root .isur-gantt-row:nth-child(2n):not(.selected):not(.gantt-jump-highlight) .isur-gantt-task { background: #fafbfd; }
+#app .planning-root .isur-gantt-row:not(.selected):not(.gantt-jump-highlight):hover .isur-gantt-task { background: #eff5fb; }
+#app .planning-root .isur-gantt-name strong { color: var(--ui-ink); font-weight: 600; }
+#app .planning-root .isur-gantt-name small { color: var(--ui-muted); }
+#app .planning-root .isur-gantt-bar:not(.highlighted-row .isur-gantt-bar) { box-shadow: none; border-radius: 4px; }
+#app .planning-root .isur-gantt-scale>button { color: var(--ui-blue); border-radius: 6px; }
+#app .planning-root .isur-gantt-scale>button.active { background: var(--ui-navy); color: #fff; }
+#app .planning-root .gantt-dependency-tools button { border-color: var(--ui-line); border-radius: 6px; }
+/* 6. Adaptación: respetar el umbral del anclaje del proyecto (760 px). */
+@media (max-width: 760px) {
+  #app .planning-root .planning-top { padding: 10px 12px; gap: 10px; }
+  #app .planning-root .v13-brand { gap: 9px; flex: 1 1 100%; }
+  #app .planning-root .v13-brand-logo { height: 40px; max-width: 110px; }
+  #app .planning-root .planning-header-titles { padding-left: 9px; }
+  #app .planning-root .v9-page-links { width: 100%; margin: 0; justify-content: space-between; }
+  #app .planning-root .v9-page-links a { flex: 1 1 auto; text-align: center; padding: 7px 4px; font-size: 12px; }
+  #app .planning-root .planning-main { padding: 12px 10px 18px; gap: 10px; }
+  #app .planning-root .planning-panel-access-row { padding: 6px; gap: 6px; }
+  #app .planning-root .planning-calendar-wrapper { padding: 8px; }
+  #app .planning-root .v13-visual-switch button { padding-inline: 8px; font-size: 12px; }
+  #app .planning-root .tool-panel>.tool-panel-header { padding: 14px 16px; }
+}
+@media (min-width: 761px) {
+  /* Los paneles pueden reducir mucho el espacio central: permitir salto natural de la barra. */
+  @container (max-width: 620px) {
+    #app .planning-root .planning-panel-access-row { flex-wrap: wrap; }
+    #app .planning-root .planning-toolbar-left { flex-wrap: wrap; flex: 1 1 auto; }
+    #app .planning-root .planning-toolbar-left>.planning-view-strip { flex-wrap: wrap; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .planning-root :is(.btn,.planning-open-tool,.isur-gantt-row) { transition: none; }
+}
+
+/* Cabecera y herramientas: la misma estructura en escritorio y móvil. */
+#app .planning-root .planning-top { flex-wrap: wrap; border-bottom: 2px solid var(--ui-gold); }
+#app .planning-root .v13-brand { flex: 1 1 280px; }
+#app .planning-root .v13-brand-logo { flex-shrink: 0; }
+#app .planning-root .v9-page-links { flex: 0 0 auto; }
+#app .planning-root .planning-panel-access-row { flex-wrap: wrap; justify-content: space-between; }
+#app .planning-root .planning-toolbar-left { display: flex; flex: 1 1 150px; flex-wrap: wrap; gap: 8px; align-items: center; }
+#app .planning-root .planning-toolbar-left>.planning-view-strip { display: flex; flex: 1 1 auto; width: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-start; }
+#app .planning-root .planning-toolbar-left .planning-mode { width: auto; }
+#app .planning-root .planning-panel-access-row>.v13-visual-switch { flex: 0 0 auto; flex-wrap: nowrap; gap: 3px; }
+#app .planning-root .planning-panel-access-row>.v13-visual-switch button[data-planning-view] {
+  flex-direction: row; gap: 4px; min-height: 34px; padding: 5px 10px; font-size: 13px;
+  border: 1px solid transparent; background: transparent; color: var(--ui-blue);
+}
+#app .planning-root .planning-panel-access-row>.v13-visual-switch button[data-planning-view]:hover { background: #fff; }
+#app .planning-root .planning-panel-access-row>.v13-visual-switch button[data-planning-view].active { background: var(--ui-navy); color: #fff; border-color: var(--ui-navy); }
+#app .planning-root .planning-panel-access-row>.v13-visual-switch button[aria-disabled=true] { opacity: .55; }
+#app .planning-root .planning-panel-access-right { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+#app .planning-root .planning-panel-access-right>.planning-calendar-actions { margin: 0; gap: 6px; flex-wrap: nowrap; }
+@media(max-width:760px) {
+  #app .planning-root .v13-brand { flex-basis: 100%; }
+  #app .planning-root .v9-page-links { flex-basis: 100%; }
+  #app .planning-root .planning-toolbar-left { flex-basis: 100%; }
+  #app .planning-root .planning-panel-access-row>.v13-visual-switch button[data-planning-view] { padding-inline: 7px; font-size: 12px; }
+  #app .planning-root .planning-panel-access-right { flex: 1 1 auto; }
+}
+
+/* V3 · Tipografía local unificada y filtros de consulta.
+   La selección y las fechas siguen a cargo de los controladores originales. */
+#app .planning-root :is(h1,h2,h3,h4,h5,h6,.calendar-id-tag,.month-title,.offcanvas-title,.planning-detail-title) {
+  font-family: var(--bs-body-font-family);
+}
+#app .planning-root .tool-panel .planning-filter-content {
+  padding-block: 17px 24px; display:flex; flex-direction:column; gap:19px;
+}
+#app .planning-root .tool-panel .planning-filter-content h3 {
+  color:var(--ui-muted); font-size:12px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.065em; margin:0 0 1px;
+}
+#app .planning-root .tool-panel .planning-time-panel { gap:10px; }
+#app .planning-root .planning-time-control { display:grid; gap:10px; min-width:0; }
+#app .planning-root .planning-time-status {
+  display:flex; gap:7px; align-items:center; min-height:30px; padding:5px 10px;
+  color:var(--ui-blue); background:#eef4fa; border-radius:6px; font-size:12px; font-weight:600;
+}
+#app .planning-root .planning-time-status small { font-size:inherit; font-weight:inherit; }
+#app .planning-root .planning-time-control:not([data-time-display="year"]) .planning-using-year { display:none; }
+#app .planning-root .planning-time-control :is(.planning-year-query,.planning-date-section) {
+  display:grid; gap:11px; padding:12px; border:1px solid var(--ui-line); border-radius:10px;
+  background:#fff; margin:0; min-width:0; box-shadow:none;
+}
+#app .planning-root .planning-time-control[data-time-display="year"] .planning-year-query,
+#app .planning-root .planning-time-control[data-time-display="dates"] .planning-date-section {
+  background:#f4f8fc; border-color:#8eabc8; box-shadow:inset 3px 0 0 var(--ui-navy);
+}
+#app .planning-root .planning-time-card-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--ui-ink); font-size:13px; font-weight:600;
+}
+#app .planning-root .planning-time-card-heading>span:first-child { display:flex; align-items:center; gap:7px; }
+#app .planning-root .planning-time-card-heading .bi { color:var(--ui-blue); font-size:15px; }
+#app .planning-root .planning-time-active {
+  display:none; border-radius:20px; padding:2px 7px; font-size:10px; line-height:1.5;
+  background:var(--ui-navy); color:white; font-weight:600; white-space:nowrap;
+}
+#app .planning-root .planning-time-control[data-time-display="year"] .planning-year-query .planning-time-active,
+#app .planning-root .planning-time-control[data-time-display="dates"] .planning-date-section .planning-time-active { display:inline-block; }
+#app .planning-root .planning-time-control .planning-year-nav {
+  display:grid; grid-template-columns:40px minmax(0,1fr) 40px; align-items:center; gap:8px;
+  padding:4px; background:white; border:1px solid var(--ui-line); border-radius:8px;
+}
+#app .planning-root .planning-time-control .planning-year-nav strong {
+  text-align:center; color:var(--ui-navy); font-size:25px; font-weight:700; letter-spacing:.015em;
+  line-height:1.25; font-variant-numeric:tabular-nums;
+}
+#app .planning-root .planning-time-control .planning-year-muted .planning-year-nav strong { color:var(--ui-muted); }
+#app .planning-root .planning-time-control .planning-year-nav button {
+  width:40px; height:38px; min-width:40px; min-height:38px; max-width:none; max-height:none;
+  border:0; border-radius:6px; padding:0; background:#edf3f9; color:var(--ui-navy);
+  display:grid; place-items:center; font-size:15px; box-shadow:none;
+}
+#app .planning-root .planning-time-control .planning-year-nav button>.bi { font-size:15px; }
+#app .planning-root .planning-time-control .planning-year-nav button:hover { background:var(--ui-navy); color:#fff; }
+#app .planning-root .planning-date-query {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr)); gap:9px;
+}
+#app .planning-root .planning-date-query label { min-width:0; gap:5px; font-size:12px; color:var(--ui-muted); font-weight:600; }
+#app .planning-root .planning-date-query input {
+  min-height:40px; width:100%; min-width:0; padding:7px 8px; border:1px solid #cbd6e2;
+  border-radius:7px; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums;
+}
+#app .planning-root .planning-date-footer { display:flex; align-items:center; justify-content:space-between; gap:5px 12px; flex-wrap:wrap; }
+#app .planning-root .planning-date-footer small { color:var(--ui-muted); font-size:11px; }
+#app .planning-root .planning-date-footer .btn {
+  color:var(--ui-blue); padding:4px 0; font-size:12px; font-weight:600; text-decoration:none; border:0;
+}
+#app .planning-root .planning-date-footer .btn:hover:not(:disabled) { text-decoration:underline; }
+#app .planning-root .planning-date-footer .btn:disabled { color:#596b7e; opacity:.65; }
+#app .planning-root .planning-time-control .planning-inline-error { margin:0; padding:8px; border-radius:6px; background:#fff1f2; color:#9c2432; font-size:12px; }
+#app .planning-root .planning-other-filters { display:grid; gap:7px; }
+#app .planning-root .planning-other-filters h3 { margin-bottom:4px; }
+#app .planning-root .planning-other-filters .planning-filter-row {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) 16px; grid-template-rows:auto auto;
+  align-items:center; gap:1px 8px; min-height:62px; padding:10px 12px 10px 54px;
+  border:1px solid var(--ui-line); border-radius:9px; background:#fff; text-align:left;
+}
+#app .planning-root .planning-other-filters .planning-filter-label { grid-column:1; grid-row:1; color:var(--ui-ink); font-size:13px; font-weight:600; }
+#app .planning-root .planning-other-filters .planning-filter-label>.bi {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%); display:grid; place-items:center;
+  width:32px; height:32px; border-radius:8px; background:var(--ui-soft); color:var(--ui-navy); font-size:16px;
+}
+#app .planning-root .planning-other-filters .planning-filter-summary {
+  grid-column:1; grid-row:2; margin:0; max-width:none; min-width:0; color:var(--ui-muted);
+  font-size:12px; white-space:normal; overflow-wrap:anywhere; overflow:visible;
+}
+#app .planning-root .planning-other-filters .planning-filter-row>.bi { grid-column:2; grid-row:1/span 2; color:var(--ui-muted); font-size:13px; }
+#app .planning-root .planning-other-filters .planning-filter-row:hover,
+#app .planning-root .planning-other-filters .planning-filter-row[aria-expanded=true] { background:#f5f8fc; border-color:#9cb4ce; }
+#app .planning-root .planning-filter-layer .planning-filter-all {
+  padding:7px 10px; border:1px solid var(--ui-line); border-radius:7px; background:#f5f8fc; font-size:13px; font-weight:600;
+}
+#app .planning-root .planning-filter-layer :is(.planning-calendar-group,.planning-organization-group) { border-radius:7px; }
+#app .planning-root .planning-filter-layer :is(.planning-calendar-option,.planning-name-option,.planning-category-option) { border-radius:6px; }
+#app .planning-root .planning-my-calendar { padding-bottom:12px; }
+
+/* Integración con las capas y las filas de la parte 41. */
+#app .planning-root .planning-time-card-heading,
+#app .planning-root .planning-date-query label,
+#app .planning-root .planning-other-filters .planning-filter-label { font-size:14px; }
+#app .planning-root .planning-time-control[data-time-display="dates"] .planning-year-query {
+  background:#f4f5f7; color:var(--ui-muted); border-color:var(--ui-line);
+}
+#app .planning-root .planning-time-control .planning-year-nav button:disabled {
+  background:#edf0f4; color:#68798b; cursor:default; opacity:.6;
+}
+#app .planning-root [data-year-unavailable] { font-size:12px; color:var(--ui-muted); }
+#app .planning-root [data-filter-layer="planning-almanac-panel"]>.offcanvas-body {
+  overflow:hidden; padding-bottom:16px;
+}
+#app .planning-root [data-filter-layer="planning-almanac-panel"] .planning-almanac-list {
+  flex:1 1 0; min-height:0; max-height:none; overflow-y:auto; padding-bottom:20px;
+}
+#app .planning-root .planning-list-item .planning-occurrence-copy { justify-content:center; }
+
+/* Mi calendario comparte la tarjeta y las capas de los demás filtros. */
+#app .planning-root .planning-student-calendar-card {
+  display:grid; grid-template-columns:32px minmax(0,1fr) 44px; align-items:center;
+  gap:8px 10px; padding:10px 12px; border:1px solid var(--ui-line); border-radius:9px; background:#fff;
+}
+#app .planning-root .planning-student-calendar-card.is-empty { background:#f3f4f6; }
+#app .planning-root .planning-favorites-star { color:#916000; font-size:20px; text-align:center; }
+#app .planning-root .is-empty .planning-favorites-star { color:#68798b; }
+#app .planning-root .planning-student-calendar-copy { display:grid; gap:1px; }
+#app .planning-root .planning-student-calendar-copy label { font-size:14px; font-weight:600; color:var(--ui-ink); }
+#app .planning-root .planning-student-calendar-copy>span { font-size:12px; color:var(--ui-muted); }
+#app .planning-root [data-choose-favorites] { grid-column:2/4; justify-self:start; }
+#app .planning-root [data-filter-layer="planning-filter-favorites"]>.offcanvas-body { display:flex; flex-direction:column; gap:12px; }
+#app .planning-root [data-filter-layer="planning-filter-favorites"] .planning-search { flex:none; margin:0; }
+#app .planning-root [data-favorites-list] { flex:1; min-height:0; overflow:auto; }
+#app .planning-root .planning-favorites-guide { max-width:min(270px,calc(100vw - 32px)); --bs-popover-font-size:13px; }
+#app .planning-root .planning-favorites-guide .popover-body { display:flex; align-items:center; gap:8px; padding:9px 12px; }
+#app .planning-root .planning-favorites-guide .btn { flex:none; font-size:12px; padding:3px; }
+#app .planning-root .planning-calendar-option>.badge { flex:none; font-size:11px; }

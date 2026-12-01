@@ -1,0 +1,11 @@
+@page{size:A3 landscape;margin:12mm}.no-print,.app-sidebar,.modal,.modal-backdrop{display:none!important}body{background:white!important}.app-main{margin:0}.workspace-content{padding:0;max-width:none}.page-heading{margin-bottom:15px}.page-heading h1{font-size:24px}.summary-strip{margin-bottom:12px}.calendar-panel{border-radius:0}.months-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}.month-card{break-inside:avoid;padding:8px}.calendar-day,.month-table td{height:22px;line-height:22px}.calendar-day{print-color-adjust:exact;-webkit-print-color-adjust:exact}.calendar-legend{display:flex!important}.calendar-legend button{print-color-adjust:exact;-webkit-print-color-adjust:exact}.calendar-legend button:first-child{display:none}.workspace-footer{display:none}.print-year{display:block;text-align:center;font-size:13px;margin:10px}.activity-section{break-before:auto}.summary-strip strong{font-size:16px}
+.combined-months{grid-template-columns:repeat(2,minmax(0,1fr))!important}.combined-month .calendar-day.combined-day,.combined-month .month-table td{height:66px;line-height:normal}.combined-event{font-size:7px;line-height:9px;padding:1px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.calendar-sheet{break-before:auto}.comparison-title{break-after:avoid}.sheet-legend i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.calendar-workspace{display:grid!important;grid-template-columns:minmax(0,1fr) 240px;gap:12px}.payments-panel{position:static;max-height:none;overflow:visible;break-inside:avoid}.payment-edit,.add-payment,.payment-visibility{display:none}.combined-months{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.event-band{print-color-adjust:exact;-webkit-print-color-adjust:exact}.range-week{break-inside:avoid}.range-month{break-inside:avoid}
+.week-event-edit{display:none}.week-event-details>li{grid-template-columns:32px minmax(0,1fr)}.range-week{grid-template-rows:23px repeat(var(--band-lanes),22px) 4px}.event-band{height:20px}.range-week-block{break-inside:avoid}
+
+.offcanvas,.offcanvas-backdrop{display:none!important}.calendar-workspace{grid-template-columns:minmax(0,1fr)!important}
+
+.dock-zone,.tool-panel{display:none!important}.app-layout{display:block!important}
+
+#app .app-layout{margin:0!important}

@@ -1,0 +1,170 @@
+import {removeOctober} from './removeOctober.js';
+/** Modelo funcional de demostración. Sin dependencias de navegador, Store ni datos institucionales. */
+import {createExcelCalendars} from '../data/excelCalendars.js';
+import {activityPeriodKeys} from '../domain/periodGrouping.js';
+import {activityCategories} from '../domain/activityCategories.js';
+import {parseDate,addDays} from '../utils/dates.js';
+import {monthAfter,monthCount} from '../domain/periodDefinitions.js';
+import {referenceDirectionNames,visibleVocabulary} from './presentation.js';
+import {prepareDemoPlanning,belongsToView} from './organization.js';
+import {selectedCalendarIds} from './calendarSelection.js';
+import {timeQuery} from './timeQuery.js';
+import {referenceTitle,consolidateReferences,mergeTeachingBlocks,extractAlmanac} from './referenceCleanup.js';
+import {canViewPeriod,canViewCalendar,canViewActivity} from './access.js';
+import {prepareCalendarPublication} from './calendarPublication.js';
+import {prepareQueryModel} from './queryModel.js';
+import {validateDependency} from './dependencies.js';
+import {validateAlmanac,prepareNonWorkingPlanning} from './nonWorkingDays.js';
+import {prepareInstitutionalArea} from './institutionalArea.js';
+
+const codePattern=/^20\d{2}-(?:I|II|III|IV|V|[A-Z][A-Z0-9-]{0,19})$/;
+export const DEMO_DIRECTIONS=Object.freeze(Object.entries(referenceDirectionNames).map(([id,name])=>({id,name,provisional:true})));
+export const defaultId=()=>globalThis.crypto?.randomUUID?.()??`local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+export const monthLabel=month=>{
+ const [year,m]=month.split('-').map(Number);
+ return `${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]} ${year}`;
+};
+export const monthsBetween=(startMonth,endMonth)=>{
+ const count=monthCount(startMonth,endMonth);
+ if(count<1||count>60)return [];
+ return Array.from({length:count},(_,i)=>monthAfter(startMonth,i));
+};
+export const overlaps=(a,b,c,d)=>a<=d&&b>=c;
+export const activityIdentity=activity=>JSON.stringify([visibleVocabulary(activity.title).normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/gu,' ').toLocaleLowerCase('es'),activity.start,activity.end]);
+export function periodDateRange(period){
+ if(!period)return null;
+ return {start:period.start,end:period.end};
+}
+export function validatePeriod(period,others=[]){
+ if(!period||typeof period.id!=='string'||!period.id)throw Error('Falta el identificador del tramo.');
+ if(typeof period.code!=='string'||!codePattern.test(period.code))throw Error('Utiliza un código de tramo como 2027-I.');
+ if(typeof period.name!=='string'||!period.name.trim()||period.name.length>120)throw Error('Indica el nombre del tramo (máximo 120 caracteres).');
+ parseDate(period.start);parseDate(period.end);
+ if(period.end<period.start||monthCount(period.start.slice(0,7),period.end.slice(0,7))>60)throw Error('Selecciona fechas ordenadas (máximo 60 meses).');
+ if(period.type&&!['academic','administrative'].includes(period.type))throw Error('Selecciona un tipo de tramo válido.');
+ if(others.some(p=>p.id!==period.id&&p.code===period.code))throw Error('El código del tramo ya existe.');
+ return period;
+}
+export function validateActivity(activity,planning){
+ if(!activity||typeof activity.id!=='string'||!activity.id)throw Error('Falta el identificador de actividad.');
+ if(typeof activity.title!=='string'||!activity.title.trim()||activity.title.length>120)throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
+ if(typeof activity.category!=='string'||(!(Object.hasOwn(activityCategories,activity.category)&&!activity.category.startsWith('custom-'))&&!planning.categories.some(c=>c.id===activity.category)))throw Error('Selecciona una categoría válida.');
+ if(activity.calendarIds!==undefined&&(!Array.isArray(activity.calendarIds)||activity.calendarIds.some(id=>!planning.calendars?.some(c=>c.id===id))))throw Error('Calendario asignado no válido.');
+ parseDate(activity.start);parseDate(activity.end);
+ if(activity.end<activity.start)throw Error('La fecha final no puede ser anterior al inicio.');
+ if(!['public','internal'].includes(activity.audience))throw Error('Selecciona una visibilidad válida.');
+ if(!Array.isArray(activity.areaIds)||activity.areaIds.some(id=>!planning.areas.some(a=>a.id===id)))throw Error('Una de las áreas asociadas no está registrada.');
+ if(activity.responsibilityType&&!['area','institutional','unassigned'].includes(activity.responsibilityType))throw Error('Tipo de responsabilidad no reconocido.');
+ if(planning.meta?.institutionalAreaVersion===1&&(!activity.areaIds.length||activity.responsibilityType!=='area'))throw Error('Selecciona al menos un área responsable.');
+ if(planning.meta?.institutionalAreaVersion!==1&&activity.responsibilityType==='institutional'&&activity.areaIds.length)throw Error('Una actividad institucional no tiene área responsable.');
+ if(activity.responsibilityType==='area'&&!activity.areaIds.length)throw Error('Selecciona al menos un área responsable.');
+ validateDependency(activity,planning);
+ return activity;
+}
+export function validatePlanning(planning){
+ if(!planning||planning.schemaVersion!==1||!Array.isArray(planning.periods)||!Array.isArray(planning.activities)||!Array.isArray(planning.directions)||!Array.isArray(planning.areas)||!Array.isArray(planning.categories)||!Array.isArray(planning.history))throw Error('Formato de planificación no compatible.');
+ if(planning.periods.length>100||planning.activities.length>15000||planning.areas.length>500)throw Error('El archivo de planificación excede los límites permitidos.');
+ const periodCodes=new Set(),periodIds=new Set(),activityIds=new Set(),activityNumbers=new Set();
+ for(const p of planning.periods){validatePeriod(p);if(periodCodes.has(p.code)||periodIds.has(p.id))throw Error('Tramos duplicados.');periodCodes.add(p.code);periodIds.add(p.id);}
+ for(const a of planning.activities){
+  validateActivity(a,planning);if(activityIds.has(a.id))throw Error('Actividades duplicadas.');activityIds.add(a.id);
+  if(a.activityNumber!==undefined){if(!Number.isSafeInteger(a.activityNumber)||a.activityNumber<1||activityNumbers.has(a.activityNumber))throw Error('Id numérico de actividad inválido o duplicado.');activityNumbers.add(a.activityNumber);}
+  else if(planning.meta?.dependencyDemoVersion===2)throw Error('Falta el Id numérico de actividad.');
+ }
+ if(planning.meta?.dependencyDemoVersion===2&&(!Number.isSafeInteger(planning.meta.nextActivityNumber)||planning.meta.nextActivityNumber<=Math.max(0,...activityNumbers)))throw Error('El siguiente Id de actividad no es válido.');
+ if(planning.calendars!==undefined){
+  if(!Array.isArray(planning.calendars))throw Error('Calendarios de consulta inválidos.');
+  const ids=new Set(),names=new Set();
+  for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt)names.add(activityNameKey(c.name));}
+ }
+ if(planning.almanaque!==undefined)validateAlmanac(planning.almanaque);
+ const directionIds=new Set(planning.directions.map(x=>x.id));
+ if(directionIds.size!==planning.directions.length||planning.areas.some(a=>!directionIds.has(a.directionId)))throw Error('Dirección o área inválida.');
+ return true;
+}
+/** Conserva la procedencia original y depura una copia al construir la demostración. */
+export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
+ sourceCalendars=sourceCalendars.filter(c=>c.id!=='provisional-2026-ing-octubre');
+ const activities=[];
+ const periods=sourceCalendars.map((calendar,index)=>({id:`ref-period-${calendar.id}`,code:`${calendar.start.slice(0,4)}-G${index+1}`,name:calendar.title,type:calendar.id==='excel-2026-v1-0'||calendar.title==='Admisión 2026'?'administrative':'academic',start:calendar.start,end:addDays(calendar.start,calendar.weeks*7-1),sourceCalendarId:calendar.id,provisional:true,rangeBasis:'inicio y semanas del calendario de origen'}));
+ const seen=new Set();
+ for(const calendar of sourceCalendars)for(const original of calendar.activities){
+  const inferred=activityPeriodKeys(calendar,original);
+  const code=inferred[0]||'2026-I';
+  const id=`ref-${calendar.id}-${original.id}`;
+  if(seen.has(id))continue;seen.add(id);
+  activities.push({
+   id,periodId:`ref-period-${calendar.id}`,title:referenceTitle(original.title),category:original.category,
+   start:original.start,end:original.end,audience:['cierre','registro'].includes(original.category)?'internal':'public',
+   areaIds:[],deletedAt:null,
+   source:{...structuredClone(original.source||{}),kind:calendar.id.startsWith('provisional-')?'provisional':'excel-reference',calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,periodAssociation:original.periodId?'provided':'inferred-for-demo',originalPeriodCandidates:inferred,periodCodes:[code],visibilityBasis:original.audience?'indicada en el proceso provisional':'asumida para demostración; pendiente de validar',appearance:original.source?.appearance||null,origins:[{...structuredClone(original.source||{}),calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,originalTitle:original.title,category:original.category,audience:original.audience==='internal'?'internal':'public',start:original.start,end:original.end,periodCodes:[code]}]}
+  });
+ }
+ const extracted=extractAlmanac(activities);
+ const teachingBlocks=mergeTeachingBlocks(extracted.activities);
+ const cleaned=consolidateReferences(teachingBlocks);
+ const planning=prepareDemoPlanning(prepareQueryModel({schemaVersion:1,periods,activities:cleaned,almanaque:extracted.almanaque,directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],meta:{origin:'7 hojas Excel',referenceCount:sourceCalendars.length,initialActivityCount:activities.length,referenceCleanupVersion:3,almanacOrigins:extracted.almanacOrigins}},sourceCalendars));
+ const prepared=prepareInstitutionalArea(prepareNonWorkingPlanning(planning));validatePlanning(prepared);
+ return prepareCalendarPublication(removeOctober(prepared));
+}
+/** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */
+export const belongsToCalendar=(activity,id,planning)=>{
+ if(Array.isArray(activity.calendarIds))return activity.calendarIds.includes(id);
+ const c=planning?.calendars?.find(c=>c.id===id);
+ return c?.activityIds?c.activityIds.includes(activity.id):(activity.source?.origins||[]).some(origin=>origin.calendarId===id)||activity.source?.calendarId===id;
+};
+export function queryRange(planning,{scope='year',year=2026,periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',role='publico',importantIds=[]}={}){
+ if(scope==='favorites'){
+  if(role!=='alumno')return null;
+  const favorites=planning.activities.filter(a=>canViewActivity(a,planning,role)&&importantIds.includes(a.id));
+  return favorites.length?{start:favorites.reduce((v,a)=>a.start<v?a.start:v,favorites[0].start),end:favorites.reduce((v,a)=>a.end>v?a.end:v,favorites[0].end)}:null;
+ }
+ if(scope==='year')return {start:`${year}-01-01`,end:`${year}-12-31`};
+ if(scope==='period'){const p=planning.periods.find(p=>p.id===periodId);return canViewPeriod(p,role)?periodDateRange(p):null;}
+ if(scope==='calendar'){
+  const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
+  return calendars.length?{start:calendars.reduce((v,c)=>c.start<v?c.start:v,calendars[0].start),end:calendars.reduce((v,c)=>c.end>v?c.end:v,calendars[0].end)}:null;
+ }
+ if(scope==='dates'){try{parseDate(from);parseDate(to);return from<=to?{start:from,end:to}:null;}catch{return null;}}
+ return null;
+}
+export const activityNameKey=title=>visibleVocabulary(title).normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/gu,' ').toLocaleLowerCase('es');
+/** Normaliza también las claves guardadas cuando la presentación decía «tramo». */
+export const activityNameKeys=names=>[...new Set((names||[]).map(activityNameKey))];
+export function activityNameOptions(activities){
+ const names=new Map();
+ for(const a of activities){const key=activityNameKey(a.title);if(!names.has(key))names.set(key,{key,title:a.title,count:0});names.get(key).count++;}
+ return [...names.values()].sort((a,b)=>a.title.localeCompare(b.title,'es'));
+}
+export const queryOptions=ui=>({scope:ui.timeScope==='period'?'period':timeQuery(ui).scope,year:ui.year,periodId:ui.periodId,calendarIds:selectedCalendarIds(ui),from:ui.dateFrom,to:ui.dateTo,areaIds:ui.role==='administrativo'?ui.organizationAreaIds||[]:[],viewScope:ui.viewScope,categories:ui.unifiedNameSelection?[]:ui.categoryFilters,activityNames:ui.activityNameFilters,activityNamesRestricted:ui.unifiedNameSelection?false:!!ui.activityNamesRestricted,audience:'both',role:ui.role,importantIds:ui.importantActivityIds,onlyFavorites:ui.role==='alumno'&&(ui.onlyFavorites===true||ui.timeScope==='favorites'),month:ui.view==='gantt'?null:ui.visibleMonth});
+export function visibleActivities(planning,{scope='year',year=2026,periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
+ const names=new Set(activityNameKeys(activityNames));
+ const range=queryRange(planning,{scope,year,periodId,calendarIds,from,to,role,importantIds});
+ const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
+ return planning.activities.filter(a=>canViewActivity(a,planning,role))
+  .filter(a=>range&&overlaps(a.start,a.end,range.start,range.end))
+  .filter(a=>!calendarIds.length||calendars.some(c=>c.start<=range.end&&c.end>=range.start&&belongsToCalendar(a,c.id,planning)&&overlaps(a.start,a.end,c.start>range.start?c.start:range.start,c.end<range.end?c.end:range.end)))
+  .filter(a=>!month||month==='all'||a.start.slice(0,7)<=month&&a.end.slice(0,7)>=month)
+  .filter(a=>role==='administrativo'||a.audience==='public')
+  .filter(a=>scope!=='favorites'||role==='alumno'&&importantIds.includes(a.id))
+  .filter(a=>!onlyFavorites||role==='alumno'&&importantIds.includes(a.id))
+  .filter(a=>audience==='both'||a.audience===audience)
+  .filter(a=>!categories.length||categories.includes(a.category))
+  .filter(a=>(!activityNamesRestricted&&!names.size)||names.has(activityNameKey(a.title)))
+  .filter(a=>belongsToView(a,planning,role!=='administrativo'?'all':viewScope))
+  .filter(a=>!areaIds.length||a.areaIds.some(id=>areaIds.includes(id)))
+  .filter(a=>areaId==='all'||areaId==='unassigned'&&!a.areaIds.length||a.areaIds.includes(areaId))
+  .filter(a=>directionId==='all'||a.areaIds.some(id=>planning.areas.some(area=>area.id===id&&area.directionId===directionId)))
+  .sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title));
+}
+export const eventPeriod=(planning,activity)=>planning.periods.find(p=>p.id===activity.periodId)||null;
+export const activeYears=planning=>{
+ const years=new Set([2026,2027]);
+ for(const p of planning.periods)for(let y=Number(p.start.slice(0,4));y<=Number(p.end.slice(0,4));y++)years.add(y);
+ for(const a of planning.activities)if(!a.deletedAt)for(let y=Number(a.start.slice(0,4));y<=Number(a.end.slice(0,4));y++)years.add(y);
+ return [...years].sort((a,b)=>a-b);
+};
+export function changeSet(before,after){
+ const keys=['title','category','start','end','audience','areaIds','responsibilityType','calendarIds','predecessorIds'];
+ return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));
+}
