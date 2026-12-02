@@ -5,7 +5,7 @@ export function prepareDemoPeople(planning){
  const touched=new Set();
  for(const entry of planning.history||[]){
   if((entry.entityType||'activity')!=='activity')continue;
-  for(const id of [entry.entityId,entry.activityId,entry.before?.id,entry.after?.id,...(entry.batch||[]).flatMap(change=>[change.entityId,change.before?.id,change.after?.id])])if(id)touched.add(id);
+  for(const id of [entry.entityId,entry.activityId,entry.before?.id,entry.after?.id,...([...(entry.batch||[]),...(entry.activityChanges||[])]).flatMap(change=>[change.entityId,change.before?.id,change.after?.id])])if(id)touched.add(id);
  }
  const assigned=new Map(),counters=new Map();
  const members=areaId=>(planning.people||[]).filter(person=>person.areaId===areaId&&!person.deletedAt&&person.active!==false).sort((a,b)=>a.id.localeCompare(b.id));
@@ -24,7 +24,7 @@ export function prepareDemoPeople(planning){
 export function prepareAdmissionAudience(planning){
  if(planning.meta?.admissionAudienceVersion===1)return planning;
  const id='excel-2026-v1-0';
- const touched=(planning.history||[]).some(entry=>entry.entityType==='calendar'&&[entry.entityId,entry.before?.id,entry.after?.id,...(entry.batch||[]).flatMap(change=>[change.entityId,change.before?.id,change.after?.id])].includes(id));
+ const touched=(planning.history||[]).some(entry=>entry.entityType==='calendar'&&[entry.entityId,entry.before?.id,entry.after?.id,...([...(entry.batch||[]),...(entry.activityChanges||[])]).flatMap(change=>[change.entityId,change.before?.id,change.after?.id])].includes(id));
  return {...planning,calendars:(planning.calendars||[]).map(calendar=>calendar.id===id&&!touched?{...calendar,type:'academic'}:calendar),meta:{...planning.meta,admissionAudienceVersion:1}};
 }
 /** Orden único compartido por semilla, repositorio y recarga desde otra pestaña. */

@@ -8,7 +8,7 @@ export function prepareDemoAssignments(planning){
  const touched=new Set();
  for(const entry of planning.history||[]){
   if((entry.entityType||'activity')!=='activity')continue;
-  for(const id of [entry.entityId,entry.activityId,entry.before?.id,entry.after?.id,...(entry.batch||[]).map(change=>change.entityId||change.before?.id||change.after?.id)])if(id)touched.add(id);
+  for(const id of [entry.entityId,entry.activityId,entry.before?.id,entry.after?.id,...([...(entry.batch||[]),...(entry.activityChanges||[])]).map(change=>change.entityId||change.before?.id||change.after?.id)])if(id)touched.add(id);
  }
  const activities=planning.activities.map(activity=>{
   if(activity.source?.kind!=='excel-reference'||activity.responsibleAreaId!==institutional||touched.has(activity.id)||activity.deletedAt)return activity;

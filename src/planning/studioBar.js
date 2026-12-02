@@ -2,7 +2,7 @@ import {escapeHtml as esc} from '../utils/dom.js';
 import {resetConfirmationMarkup,resetLayout} from './resetConfirmation.js';
 
 /** Íconos de Bootstrap Icons de cada panel (el maquetado usa el mismo glifo en data-icono). */
-export const studioPanelIcons=Object.freeze({tiempo:'calendar-week',calendario:'calendar3',organizacion:'diagram-3',colisiones:'exclamation-triangle',actividades:'list-ul',historial:'clock-history',almanaque:'calendar-event','mi-calendario':'star'});
+export const studioPanelIcons=Object.freeze({tiempo:'calendar-week',calendario:'calendar3',organizacion:'diagram-3',colisiones:'exclamation-triangle',actividades:'list-ul',historial:'clock-history',almanaque:'calendar-event',categorias:'tags','mi-calendario':'star'});
 const zoneLabels={left:'Izquierda',right:'Derecha',bottom:'Abajo',top:'Arriba',floating:'Flotante'};
 export const THEME_KEY='isur:calendario:tema',MENU_KEY='isur:calendario:menu-lateral';
 
@@ -21,7 +21,7 @@ export function panelsMenuModel(panels,role){
  const groups=[
   {title:'Consulta',ids:['calendario',...(role==='administrativo'?['organizacion']:[])]},
   {title:'Actividades',ids:['actividades',...(role==='alumno'?['mi-calendario']:[]),...(role==='administrativo'?['colisiones']:[])]},
-  ...(role==='administrativo'?[{title:'Administración',ids:['almanaque','historial']}]:[])
+  ...(role==='administrativo'?[{title:'Administración',ids:['almanaque','categorias','historial']}]:[])
  ];
  return groups.map(group=>({title:group.title,items:group.ids.filter(id=>byId.has(id)).map(id=>{const panel=byId.get(id);return {id,label:panel.titulo,icon:studioPanelIcons[id]||'window',open:panel.abierto,zone:!panel.abierto?'':panel.autoOcultar?'Oculto':zoneLabels[panel.zona]||''};})})).filter(group=>group.items.length);
 }

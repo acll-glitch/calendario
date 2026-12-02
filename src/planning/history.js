@@ -12,7 +12,7 @@ export function historyEntry(entry,planning){
  const current=(planning?.[entityCollections[entityType]]||[]).find(value=>entityKey(entityType,value)===entityId);
  return {...entry,entityType,entityId,entityName:entry.entityName||entityName(entry.after||entry.before||current)};
 }
-export const historyAction=entry=>entry.operation==='replicación'?'replicó':entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':entry.operation==='vuelta a borrador'?'pasó a borrador':'modificó';
+export const historyAction=entry=>entry.operation==='activación'?'activó':entry.operation==='desactivación'?'desactivó':entry.operation==='replicación'?'replicó':entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':entry.operation==='vuelta a borrador'?'pasó a borrador':'modificó';
 
 /** Los registros de deshacer son constancias; la pila avanza al cambio anterior. */
 export function undoStatus(planning,id){
@@ -24,10 +24,14 @@ export function undoStatus(planning,id){
  const undone=new Set(planning.history.filter(item=>item.operation==='deshacer').map(item=>item.undoOf));
  if(undone.has(id))return {allowed:false,message:'Este cambio ya fue deshecho.'};
  const touched=entry.batch?.map(m=>m.entityId)||[entry.entityId];
- for(const entityId of touched){
-  const latest=planning.history.slice().reverse().map(item=>historyEntry(item,planning)).find(item=>item.entityType===entry.entityType&&(item.entityId===entityId||item.batch?.some(m=>m.entityId===entityId))&&item.operation!=='deshacer'&&!undone.has(item.id));
+ const affected=[...touched.map(entityId=>({type:entry.entityType,entityId})),...(entry.activityChanges||[]).map(m=>({type:'activity',entityId:m.entityId}))];
+ for(const {type,entityId} of affected){
+  const latest=planning.history.slice().reverse().map(item=>historyEntry(item,planning)).find(item=>((item.entityType===type&&(item.entityId===entityId||item.batch?.some(m=>m.entityId===entityId)))||(type==='activity'&&item.activityChanges?.some(m=>m.entityId===entityId)))&&item.operation!=='deshacer'&&!undone.has(item.id));
   if(latest?.id!==id)return {allowed:false,message:'Primero deshaz los cambios posteriores'};
  }
+ if(entry.activityChanges?.some(m=>planning.activities.find(a=>a.id===m.entityId)?.category!==m.after.category))return {allowed:false,message:'Las asignaciones de categoría han cambiado.'};
+ if(entry.entityType==='category'&&entry.before?.active===false&&planning.activities.some(a=>a.category===entry.entityId))return {allowed:false,message:'Primero deshaz las nuevas asignaciones de esta categoría.'};
+ if(entry.entityType==='activity'&&entry.before?.category&&planning.categories.some(c=>c.id===entry.before.category&&c.active===false))return {allowed:false,message:'Primero activa la categoría anterior.'};
  if(!entry.entityId||!entityCollections[entry.entityType]||!Object.hasOwn(entry,'before')||!Object.hasOwn(entry,'after'))return {allowed:false,message:'Este registro anterior no contiene los datos para deshacerlo.'};
  if(entry.entityType==='almanac'&&entry.before){
   const restored=entry.batch?entry.batch.map(change=>change.before).filter(Boolean):[entry.before];

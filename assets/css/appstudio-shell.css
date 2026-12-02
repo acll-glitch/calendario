@@ -434,3 +434,22 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 /* Ronda 21: única medida del preview; reemplaza cinco tamaños contradictorios de réplica.
    El montaje de acciones mueve el preview a planning-form-content; flex conserva el desplazamiento interno. */
 #app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;margin-bottom:4px;}
+
+/* Ronda 23 ---------------------------------------------------------------------------------- */
+/* Por categoría: cada categoría sigue siendo una tarjeta (ronda 13) que, al abrirse, envuelve sus grupos y
+   fechas, sin borde propio. Dentro, filas con 8 px de aire, la cantidad bajo el nombre y botones de 28 px;
+   8 px entre tarjetas. Reemplaza las acciones compactas de la versión de Codex (botones de 18–24 px y textos
+   de 11 px) y el marco único con divisores que se probó en esta ronda (el usuario prefirió las tarjetas). */
+#app .planning-root.planning-studio .planning-activity-tree > li.planning-tree-category + li { margin-top: 8px; }
+#app .planning-root.planning-studio .planning-activity-tree :is(.planning-category-heading, .planning-name-heading) { min-height: 0; padding: 8px; gap: 8px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-name-heading { grid-template-columns: 20px 18px minmax(0, 1fr) auto; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-name-heading > .planning-tree-expander { width: 20px; min-width: 20px; max-width: 20px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-name-heading > input { width: 18px; min-width: 18px; height: 18px; }
+#app .planning-root.planning-studio .planning-activity-tree :is(.planning-category-heading > [data-tree-add-category], .planning-parent-more > [data-row-more]) {
+  display: inline-grid; place-items: center; width: 28px; min-width: 28px; max-width: 28px; height: 28px; min-height: 28px; max-height: 28px; padding: 0 !important;
+}
+#app .planning-root.planning-studio .planning-activity-tree :is(.planning-category-heading > [data-tree-add-category], .planning-parent-more > [data-row-more]) > .bi { font-size: var(--isur-texto) !important; }
+/* Menú "⋯" del grupo: por encima de los paneles y con filas de menú, no de botón de árbol. */
+#app .planning-root.planning-studio .planning-parent-more .dropdown-menu { z-index: 1100; }
+#app .planning-root.planning-studio .planning-parent-more .dropdown-item { border: 0; border-radius: 0; background: var(--bs-dropdown-bg); color: var(--bs-dropdown-color); }
+#app .planning-root.planning-studio .planning-parent-more .dropdown-item:is(:hover,:focus) { background: var(--bs-dropdown-link-hover-bg); color: var(--bs-dropdown-link-hover-color); }

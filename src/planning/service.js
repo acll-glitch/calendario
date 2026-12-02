@@ -1,3 +1,4 @@
+import {categoryRecords,categoryIsActive} from './categoryManagement.js';
 import {prepareRonda22} from './demoPeople.js';
 import {prepareDemoAssignments} from './demoAssignments.js';
 import {makeActivityTemplate} from './activityCatalog.js';
@@ -89,6 +90,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     delete activity.periodId;
     if(found?.deletedAt)throw Error('No puedes editar una actividad retirada.');
     validateActivity(activity,current);
+    if((!found||found.category!==activity.category)&&!categoryIsActive(current,activity.category))throw Error('La categoría está inactiva. Selecciona otra categoría.');
     // R22 reemplaza el guardado opcional: toda escritura de actividad exige persona responsable.
     validatePeopleSelection(activity,current,{required:true});
     // Ronda 18: "Sin clasificar" es una categoría provisional válida (reemplaza el rechazo anterior).
@@ -237,12 +239,24 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,categories:[...current.categories,category],history:[...current.history,audit('creación','category',id,null,category)]};
    });
   },
+  async setCategoryActive(id,active){
+   return transaction(current=>{
+    if(typeof active!=='boolean'||id==='sin_clasificar')throw Error('No se puede cambiar el estado de esta categoría.');
+    const before=categoryRecords(current).find(c=>c.id===id);
+    if(!before)throw Error('Categoría no encontrada.');
+    if(before.active===active)return current;
+    const after={...before,active};
+    const activityChanges=active?[]:current.activities.filter(a=>a.category===id).map(a=>({entityId:a.id,before:snapshot(a),after:{...snapshot(a),category:'sin_clasificar'}}));
+    const changed=new Map(activityChanges.map(m=>[m.entityId,m.after]));
+    return {...current,categories:[...current.categories.filter(c=>c.id!==id),after],activities:current.activities.map(a=>changed.get(a.id)||a),history:[...current.history,audit(active?'activación':'desactivación','category',id,before,after,{activityChanges})]};
+   });
+  },
   getHistory(activityId=null,{calendarId=null,operation=null}={}){
    assertEdit();
    const planning=get();
-   return planning.history.map(entry=>historyEntry(entry,planning)).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).map(entry=>{
-    const values=[entry.before,entry.after,...(entry.batch||[]).flatMap(m=>[m.before,m.after])].filter(Boolean);
-    const calendarIds=entry.entityType==='calendar'?[entry.entityId]:entry.entityType==='activity'?[...new Set(values.flatMap(v=>v.calendarIds||planning.calendars.filter(c=>c.activityIds?.includes(v.id)).map(c=>c.id)))]:[];
+   return planning.history.map(entry=>historyEntry(entry,planning)).filter(entry=>!activityId||(entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId)))||entry.activityChanges?.some(m=>m.entityId===activityId)).map(entry=>{
+    const values=[entry.before,entry.after,...(entry.batch||[]).flatMap(m=>[m.before,m.after]),...(entry.activityChanges||[]).flatMap(m=>[m.before,m.after])].filter(Boolean);
+    const calendarIds=entry.entityType==='calendar'?[entry.entityId]:(entry.entityType==='activity'||entry.activityChanges?.length)?[...new Set(values.flatMap(v=>v.calendarIds||planning.calendars.filter(c=>c.activityIds?.includes(v.id)).map(c=>c.id)))]:[];
     const calendarNames=calendarIds.map(id=>planning.calendars.find(c=>c.id===id)?.name|| (entry.entityType==='calendar'?entry.entityName:id));
     const areaName=id=>get().areas.find(a=>a.id===id)?.name||id||'Ninguna';const areaChanges=[];
  if(entry.changes?.responsibleAreaId){const c=entry.changes.responsibleAreaId;areaChanges.push('Área responsable: '+areaName(c.from)+' → '+areaName(c.to));}
@@ -261,6 +275,11 @@ export function createPlanningService({store,repository,seed=createReferencePlan
      items.push(...[...restores.values()].filter(Boolean));
      if(entry.entityType==='almanac')items.sort(compareHolidays);
      return {...current,[collection]:items,history:[...current.history,audit('deshacer',entry.entityType,entry.entityId,entry.after,entry.before,{undoOf:id,entityName:entry.entityName,batch:entry.batch.map(m=>({entityId:m.entityId,before:snapshot(m.after),after:snapshot(m.before)}))})]};
+    }
+    if(entry.entityType==='category'&&entry.activityChanges?.length){
+     const restores=new Map(entry.activityChanges.map(m=>[m.entityId,m.before.category]));
+     const category=restore(entry.before);
+     return {...current,categories:[...current.categories.filter(c=>c.id!==entry.entityId),category],activities:current.activities.map(a=>restores.has(a.id)?{...a,category:restores.get(a.id)}:a),history:[...current.history,audit('deshacer','category',entry.entityId,entry.after,entry.before,{undoOf:id,entityName:entry.entityName,activityChanges:entry.activityChanges.map(m=>({entityId:m.entityId,before:snapshot(m.after),after:snapshot(m.before)}))})]};
     }
     const before=(current[collection]||[]).find(item=>entityKey(entry.entityType,item)===entry.entityId)||null;
     const restored=restore(entry.before);

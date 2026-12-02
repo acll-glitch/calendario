@@ -1,3 +1,4 @@
+import {categoryForNewActivity} from './categoryManagement.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {escapeHtml as esc} from '../utils/dom.js';
@@ -24,7 +25,7 @@ export function templateDraft(template,planning,start,calendarIds=[]){
  const person=id=>(planning.people||[]).find(p=>p.id===id&&area(p.areaId)&&!p.deletedAt&&p.active!==false);
  const responsibleAreaId=area(template.responsibleAreaId)?template.responsibleAreaId:null;
  const responsiblePersonId=person(template.responsiblePersonId)?.areaId===responsibleAreaId?template.responsiblePersonId:null;
- const category=(Object.hasOwn(activityCategories,template.category)&&!template.category.startsWith('custom-'))||(planning.categories||[]).some(c=>c.id===template.category&&!c.deletedAt)?template.category:'sin_clasificar';
+ const category=categoryForNewActivity(planning,template.category);
  return {title:template.title,category,start,end:addDays(start,template.duration-1),templateDuration:template.duration,responsibleAreaId,responsiblePersonId,collaboratorAreaIds:[...new Set(template.collaboratorAreaIds)].filter(id=>id!==responsibleAreaId&&area(id)),collaboratorPersonIds:[...new Set(template.collaboratorPersonIds)].filter(id=>id!==responsiblePersonId&&person(id)),calendarIds:[...calendarIds]};
 }
 // El catálogo consulta las actividades reales; no requiere guardar una plantilla.

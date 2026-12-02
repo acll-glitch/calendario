@@ -20,11 +20,13 @@ test('La búsqueda permite varias categorías y plegar coincidencias sin cambiar
  assert.equal((html.match(/planning-category-heading is-open/g)||[]).length,2);
 });
 
-test('Cabeceras y nombres tienen cantidades en píldora, numeración y controles accesibles',()=>{
+// Ronda 23: la cantidad va bajo el nombre ("N actividades" / "N fechas"); reemplaza la píldora.
+test('Cabeceras y nombres tienen la cantidad bajo el nombre, numeración y controles accesibles',()=>{
  const activities=['Segunda actividad','Primera actividad'].map((title,i)=>({id:String(i),title,category:'categoria',start:'2026-06-01',end:'2026-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
  const html=activityTreeMarkup({activities,categories:{categoria:{label:'Categoría',color:'#003060'}},ui:{activityNameFilters:['primera actividad'],unifiedNameSelection:true},expanded:new Set(['category:categoria']),admin:true,renderOccurrence:a=>a.id});
- assert.match(html,/planning-category-heading is-open/);assert.equal((html.match(/class="planning-tree-count"/g)||[]).length,3);
+ assert.match(html,/planning-category-heading is-open/);assert.equal((html.match(/data-tree-count/g)||[]).length,3);
+ assert.match(html,/data-tree-count>2 actividades<\/small>/);assert.equal((html.match(/data-tree-count>1 fecha<\/small>/g)||[]).length,2);assert.doesNotMatch(html,/planning-tree-count/);
  assert.ok(html.indexOf('>01</span>')<html.indexOf('Primera actividad</span>'));assert.ok(html.indexOf('>02</span>')<html.indexOf('Segunda actividad</span>'));
  assert.match(html,/data-indeterminate aria-checked="mixed"/);assert.match(html,/data-activity-name value="primera actividad"[^>]*checked/);
- assert.equal((html.match(/data-tree-add-date=/g)||[]).length,2);assert.equal((html.match(/data-tree-rename=/g)||[]).length,4);
+ assert.equal((html.match(/data-tree-add-date=/g)||[]).length,2);assert.equal((html.match(/data-tree-rename=/g)||[]).length,2);assert.equal((html.match(/data-row-more=/g)||[]).length,2);assert.equal((html.match(/data-row-menu-action/g)||[]).length,4);
 });

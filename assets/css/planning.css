@@ -418,7 +418,8 @@ html:has(.planning-root){scrollbar-gutter:stable}
 body.planning-overlay-open{overflow:hidden}
 
 .planning-root .app-layout,.planning-root .app-main,.planning-root .dock-zone{transition:none}
-.planning-list-scroll{contain:strict}
+/* Ronda 23: sin contención de diseño ni de pintura (antes "strict"); con ellas el menú "⋯" (posición fija) se medía desde la lista: salía muy abajo o quedaba recortado. */
+.planning-list-scroll{contain:size style}
 .planning-year-query{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.planning-year-query .planning-year-nav{margin:0}.planning-year-muted .planning-year-nav{color:var(--bs-secondary-color)}.planning-year-muted .planning-year-nav button{color:var(--bs-secondary-color);background:var(--bs-secondary-bg)}.planning-year-muted small{color:var(--bs-secondary-color)}
 .planning-year-query>span{font-size:14px}
 .planning-date-section{display:grid;gap:10px;margin-top:18px}.planning-date-section>button{justify-self:start}
