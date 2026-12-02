@@ -26,7 +26,7 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
  const tabs=[...menu.querySelectorAll('[data-time-tab]')],panes=[...menu.querySelectorAll('[data-time-pane]')];
  const controller=new AbortController(),signal=controller.signal;
  let confirmed={from:'',to:'',year:initialYear},span=null,draft={...confirmed},tab='year',painting=false;
- const dropdown=Dropdown.getOrCreateInstance(toggle,{autoClose:'outside',popperConfig:{strategy:'fixed'}});
+ const dropdown=Dropdown.getOrCreateInstance(toggle,{autoClose:'outside',popperConfig:{strategy:'fixed',modifiers:[{name:'preventOverflow',options:{padding:8}}]}});
  // Los selectores viven dentro del menú: así un clic en ellos no cuenta como "afuera" y no cierra el desplegable.
  const common={...baseOptions(isHoliday),container:menu,showOnClick:false,showOnFocus:false,autohide:true,todayButton:false,clearButton:false};
  // Cada calendario marca solo su fecha (sin tramo pintado entre Desde y Hasta).
@@ -51,7 +51,7 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
  function label(){
   const shown=confirmed.from?confirmed:span||confirmed; // sin rango aplicado: las fechas del calendario elegido
   const text=timeRangeLabel(shown.from,shown.to,confirmed.year);
-  toggle.querySelector('[data-time-label]').textContent=' '+text;
+  toggle.querySelector('[data-time-label]').textContent=text;
   toggle.setAttribute('aria-label',`Filtrar por tiempo: ${text}`);toggle.title='Filtrar por tiempo';
   toggle.classList.toggle('active',!!confirmed.from);
  }

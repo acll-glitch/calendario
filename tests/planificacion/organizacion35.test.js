@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import {expandHolidays} from '../../src/planning/nonWorkingDays.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,13 +28,13 @@ test('Organización presenta todas las direcciones y áreas con nombres limpios,
 
 test('Áreas de varias direcciones e institucional forman una unión; ninguna marcada muestra todas',()=>{
  const ui=state().ui,base=visibleActivities(planning,queryOptions(ui)),ids=['demo-docencia','demo-tesoreria'];
- assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:ids})),base.filter(a=>a.areaIds.some(id=>ids.includes(id))));
- assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:[...ids,'area-institucional']})),base.filter(a=>a.areaIds.includes('area-institucional')||a.areaIds.some(id=>ids.includes(id))));
- assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:['area-institucional']})),base.filter(a=>a.areaIds.includes('area-institucional')));
+ assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:ids})),base.filter(a=>involvedAreaIds(a).some(id=>ids.includes(id))));
+ assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:[...ids,'area-institucional']})),base.filter(a=>involvedAreaIds(a).includes('area-institucional')||involvedAreaIds(a).some(id=>ids.includes(id))));
+ assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:['area-institucional']})),base.filter(a=>involvedAreaIds(a).includes('area-institucional')));
  assert.deepEqual(visibleActivities(planning,queryOptions({...ui,organizationAreaIds:[]})),base);
  for(const timeScope of ['year','calendar','dates']){
   const scoped={...ui,timeScope,calendarIds:planning.calendars.slice(0,3).map(c=>c.id)};
-  assert.deepEqual(visibleActivities(planning,queryOptions({...scoped,organizationAreaIds:ids})),visibleActivities(planning,queryOptions(scoped)).filter(a=>a.areaIds.some(id=>ids.includes(id))));
+  assert.deepEqual(visibleActivities(planning,queryOptions({...scoped,organizationAreaIds:ids})),visibleActivities(planning,queryOptions(scoped)).filter(a=>involvedAreaIds(a).some(id=>ids.includes(id))));
  }
 });
 
@@ -41,7 +42,7 @@ test('La cabecera no altera la selección, se conserva el área propuesta y se e
  let s=state({organizationScope:'area',organizationAreaIds:['demo-tesoreria','unknown','demo-tesoreria'],organizationInstitutional:true});
  assert.equal(Object.hasOwn(s.ui,'organizationScope'),false);assert.deepEqual(s.ui.organizationAreaIds,['demo-tesoreria','area-institucional']);assert.equal(Object.hasOwn(s.ui,'organizationInstitutional'),false);
  const before=queryOptions(s.ui);s=planningReducer(s,planningActions.ui({ownDirectionId:'direccion-2',ownAreaId:'demo-docencia'}));
- assert.deepEqual(queryOptions(s.ui),before);assert.deepEqual(activityDefaults(planning,s.ui).areaIds,['demo-docencia']);
+ assert.deepEqual(queryOptions(s.ui),before);assert.deepEqual(activityDefaults(planning,s.ui).responsibleAreaId,'demo-docencia');
  for(const role of ['publico','alumno']){const next=state({role,organizationAreaIds:['demo-tesoreria'],organizationInstitutional:true});assert.deepEqual(next.ui.organizationAreaIds,[]);assert.equal(Object.hasOwn(next.ui,'organizationInstitutional'),false);}
 });
 

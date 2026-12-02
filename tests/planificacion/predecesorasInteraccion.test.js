@@ -16,7 +16,7 @@ async function fixture(){
  await service.initialize();return {store,service,model:()=>service.getPlanning(),saved:()=>saved,fail:()=>{fail=true;}};
 }
 async function add(f,title,start,end=start,predecessorIds=[]){
- await f.service.saveActivity({title,start,end,category:'clases',audience:'public',responsibilityType:'area',areaIds:['area-institucional'],predecessorIds});return f.model().activities.at(-1);
+ await f.service.saveActivity({title,start,end,category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],predecessorIds});return f.model().activities.at(-1);
 }
 
 test('Mismo día es ámbar, antes es rojo y después no avisa; retiradas no avisan',()=>{

@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {filterHomeMarkup,filterSheetContent,filterLayerHeader} from '../../src/planning/filterLayersMarkup.js';
@@ -39,8 +40,8 @@ test('La guía vacía diferencia administración y consulta; el buscador no prop
  const planning={calendars:[]};assert.match(calendarControls(planning,{role:'administrativo',calendarIds:[]}),/No hay calendarios\. Crea uno con ＋ Calendario/);assert.match(calendarControls(planning,{role:'alumno',calendarIds:[]}),/No hay calendarios para mostrar/);assert.match(calendarControls(planning,{role:'administrativo',calendarIds:[]},new Set(),'ausente'),/No hay calendarios con esta búsqueda/);
 });
 test('Organización solo filtra administración; alumno y público ignoran lo guardado',()=>{
- const planning=createReferencePlanning();for(const role of ['administrativo','alumno','publico']){
+ const planning=createReferencePlanning();planning.activities[0].responsibleAreaId='demo-tesoreria';for(const role of ['administrativo','alumno','publico']){
   const state=planningReducer({...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role,organizationAreaIds:['demo-tesoreria']}},planningActions.hydrate(planning));
-  const activities=visibleActivities(planning,queryOptions(state.ui));assert.ok(activities.length);if(role==='administrativo')assert.ok(activities.every(activity=>activity.areaIds.includes('demo-tesoreria')));else {assert.deepEqual(state.ui.organizationAreaIds,[]);assert.ok(activities.every(activity=>activity.audience==='public'));assert.ok(activities.some(activity=>!activity.areaIds.includes('demo-tesoreria')));}
+  const activities=visibleActivities(planning,queryOptions(state.ui));assert.ok(activities.length);if(role==='administrativo')assert.ok(activities.every(activity=>involvedAreaIds(activity).includes('demo-tesoreria')));else {assert.deepEqual(state.ui.organizationAreaIds,[]);assert.ok(activities.every(activity=>activity.audience==='public'));assert.ok(activities.some(activity=>!involvedAreaIds(activity).includes('demo-tesoreria')));}
  }
 });

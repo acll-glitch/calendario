@@ -5,12 +5,12 @@ import {createMonthGrid} from '../../src/components/Calendar/MonthGrid.js';
 import {readFile} from 'node:fs/promises';
 const planning={areas:[{id:'a',name:'Vida Estudiantil (simulación)'},{id:'b',name:'Docencia'},{id:'area-institucional',name:'Institucional'}],calendars:[{id:'c',name:'Regulares 2026'},{id:'d',name:'Ingresantes marzo 2026'}],activities:[{id:'e',title:'Matrículas'},{id:'f',title:'Pago de matrícula'}]};
 test('Mosaicos resumen los valores propuestos y varias selecciones sin modificar los datos',()=>{
- const selection={areaIds:['a'],calendarIds:['c','d'],predecessorIds:['e','f'],institutional:false},before=structuredClone(selection);
- assert.deepEqual(activityTileSummaries(selection,planning),{areas:{count:1,summary:'Vida Estudiantil'},calendars:{count:2,summary:'Regulares 2026 y 1 más'},predecessors:{count:2,summary:'Matrículas y 1 más'}});
+ const selection={responsibleAreaId:'a',collaboratorAreaIds:[],calendarIds:['c','d'],predecessorIds:['e','f'],institutional:false},before=structuredClone(selection);
+ assert.deepEqual(activityTileSummaries(selection,planning),{areas:{count:1,summary:'Elige área y persona'},collaborators:{count:0,summary:'Ninguno'},calendars:{count:2,summary:'Regulares 2026 y 1 más'},predecessors:{count:2,summary:'Matrículas y 1 más'}});
  assert.deepEqual(selection,before);
- const empty=activityTileSummaries({areaIds:[],calendarIds:[],predecessorIds:[],institutional:false},planning);
- assert.deepEqual(empty.areas,{count:0,summary:'Ninguna'});assert.equal(empty.calendars.count,0);assert.equal(empty.predecessors.summary,'Ninguna');
- assert.deepEqual(activityTileSummaries({...selection,areaIds:['area-institucional']},planning).areas,{count:1,summary:'Institucional'});
+ const empty=activityTileSummaries({responsibleAreaId:'',collaboratorAreaIds:[],calendarIds:[],predecessorIds:[],institutional:false},planning);
+ assert.deepEqual(empty.areas,{count:0,summary:'Elige área y persona'});assert.equal(empty.calendars.count,0);assert.equal(empty.predecessors.summary,'Ninguna');
+ assert.deepEqual(activityTileSummaries({...selection,responsibleAreaId:'area-institucional',collaboratorAreaIds:[]},planning).areas,{count:1,summary:'Elige área y persona'});
 });
 test('Errores existentes abren su mosaico, sin asociar errores de fechas o título a otra sección',()=>{
  for(const message of ['La dependencia formaría un ciclo.','Una actividad no puede depender de sí misma.','Selecciona una actividad predecesora válida.'])assert.equal(activityErrorSection(message),'predecessors');

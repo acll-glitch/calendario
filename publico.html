@@ -90,28 +90,27 @@
           <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-theme aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="d-none d-sm-inline"> Tema</span><span class="visually-hidden d-sm-none"> Tema</span></button><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-fullscreen aria-pressed="false"><i class="bi bi-fullscreen" aria-hidden="true"></i><span class="d-none d-xxl-inline" data-fullscreen-label> Pantalla completa</span><span class="visually-hidden d-xxl-none" data-fullscreen-label-sr> Pantalla completa</span></button><div class="d-flex align-items-center gap-1" data-maqueta>
             <button type="button" class="btn btn-sm btn-link text-body position-relative pe-3" aria-label="Notificaciones: 3 (maqueta)" title="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span class="isur-badge-mini position-absolute top-0 end-0 badge rounded-pill bg-danger">3</span></button>
             <button type="button" class="btn btn-sm btn-success" aria-label="WhatsApp (maqueta)" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></button>
-          </div></nav><nav class="planning-studio-bar planning-calendar-bar d-flex align-items-center gap-1 px-2 border-bottom bg-body" aria-label="Barra del calendario"><div class="dropdown" data-roles="administrativo">
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Nuevo</span><span class="visually-hidden d-sm-none"> Nuevo</span></button>
-            <ul class="dropdown-menu" data-studio-new-menu></ul>
-          </div>
-          <div class="dropdown planning-time-dropdown"><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-time-toggle aria-expanded="false" aria-label="Filtrar por tiempo"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="d-none d-sm-inline" data-time-label> 2026</span><i class="bi bi-chevron-down ms-1" aria-hidden="true"></i></button><div class="dropdown-menu p-2 planning-time-menu" data-time-menu data-planning-host="scope">
+          </div></nav><nav class="planning-studio-bar planning-calendar-bar d-flex align-items-center gap-1 px-2 border-bottom bg-body" aria-label="Barra del calendario"><div class="dropdown planning-time-dropdown"><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-time-toggle aria-expanded="false" aria-label="Filtrar por tiempo"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="d-inline-block text-truncate align-middle ms-1 fw-bold planning-time-label" data-time-label>2026</span><i class="bi bi-chevron-down ms-1" aria-hidden="true"></i></button><div class="dropdown-menu p-2 planning-time-menu" data-time-menu data-planning-host="scope">
               <ul class="nav nav-tabs mb-2" role="tablist" aria-label="Filtrar por tiempo">
                 <li class="nav-item" role="presentation"><button type="button" class="nav-link py-0 px-2 small" data-time-tab="year" role="tab" aria-selected="false">Año</button></li>
                 <li class="nav-item" role="presentation"><button type="button" class="nav-link py-0 px-2 small" data-time-tab="range" role="tab" aria-selected="false">Rango</button></li>
               </ul>
               <section data-time-pane="year" role="tabpanel" aria-label="Año" hidden>
-                <div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Año"><input type="text" data-year-field placeholder="aaaa" maxlength="4" autocomplete="off" inputmode="numeric" aria-label="Año"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-year-open aria-label="Elegir año" title="Elegir año"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div>
-              </section>
-              <section data-time-pane="range" role="tabpanel" aria-label="Rango de fechas" hidden>
-                <div class="d-flex align-items-center gap-2" data-date-range>
-                  <div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Desde"><input type="text" id="planning-range-from" data-range-from placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Desde"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="0" aria-label="Elegir fecha Desde" title="Elegir fecha Desde"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div><i class="bi bi-arrow-right text-body-secondary" aria-hidden="true"></i><div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Hasta"><input type="text" id="planning-range-to" data-range-to placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Hasta"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="1" aria-label="Elegir fecha Hasta" title="Elegir fecha Hasta"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div>
-                  <button type="button" class="btn btn-sm btn-link text-body-secondary px-1" data-range-clear aria-label="Limpiar fechas" title="Limpiar fechas"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
-                </div>
-              </section>
+              <div class="d-flex align-items-center gap-2"><label class="small text-body-secondary flex-shrink-0 planning-time-caption" for="planning-year-field">Año:</label><div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Año"><input type="text" id="planning-year-field" data-year-field placeholder="aaaa" maxlength="4" autocomplete="off" inputmode="numeric" aria-label="Año"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-year-open aria-label="Elegir año" title="Elegir año"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div></div>
+            </section>
+            <section data-time-pane="range" role="tabpanel" aria-label="Rango de fechas" hidden>
+              <div class="d-flex flex-column gap-2" data-date-range>
+                <div class="d-flex align-items-center gap-2"><label class="small text-body-secondary flex-shrink-0 planning-time-caption" for="planning-range-from">De:</label><div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="De"><input type="text" id="planning-range-from" data-range-from placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="De"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="0" aria-label="Elegir fecha De" title="Elegir fecha De"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div></div>
+                <div class="d-flex align-items-center gap-2"><label class="small text-body-secondary flex-shrink-0 planning-time-caption" for="planning-range-to">Hasta:</label><div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Hasta"><input type="text" id="planning-range-to" data-range-to placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Hasta"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="1" aria-label="Elegir fecha Hasta" title="Elegir fecha Hasta"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div></div>
+              </div>
+            </section>
               <p class="small text-danger mt-1 mb-0" data-range-invalid role="alert" hidden>Fecha no válida</p>
-              <div class="d-flex justify-content-end gap-2 mt-2 pt-2 border-top"><button type="button" class="btn btn-sm btn-light py-0 px-2" data-time-today>Hoy</button><button type="button" class="btn btn-sm btn-primary py-0 px-3" data-time-accept>Aceptar</button></div>
-            </div></div><div class="planning-studio-context text-sm-center flex-grow-1 py-2 me-2 isur-min-w-0"><span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span></div><div class="dropdown">
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-panels aria-label="Paneles"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="d-none d-sm-inline"> Paneles</span></button>
+              <div class="d-flex justify-content-end align-items-center gap-2 mt-2 pt-2 border-top"><button type="button" class="btn btn-sm btn-link text-body-secondary text-decoration-none p-0 me-auto" data-range-clear data-time-pane="range" aria-label="Limpiar fechas" hidden>Limpiar</button><button type="button" class="btn btn-sm btn-light py-0 px-2" data-time-today>Hoy</button><button type="button" class="btn btn-sm btn-primary py-0 px-3" data-time-accept>Aceptar</button></div>
+            </div></div><div class="planning-studio-context text-sm-center flex-grow-1 py-2 me-2 isur-min-w-0"><span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span></div><div class="dropdown" data-roles="administrativo">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Nuevo</span><span class="visually-hidden d-sm-none"> Nuevo</span></button>
+            <ul class="dropdown-menu dropdown-menu-end" data-studio-new-menu></ul>
+          </div><div class="dropdown">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" data-studio-panels aria-label="Paneles"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="d-none d-sm-inline"> Paneles</span></button>
             <ul class="dropdown-menu" data-studio-panels-menu></ul>
           </div><div class="d-flex align-items-center" data-planning-host="view-switch" role="group" aria-label="Contenido" hidden>
             <button type="button" class="btn btn-sm btn-link text-body text-decoration-none active" data-planning-view="year" aria-label="Calendario" aria-pressed="true"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="d-none d-sm-inline"> Calendario</span></button>
@@ -123,12 +122,24 @@
 
           <section data-as="app-studio-panel" data-id="calendario" data-title="Calendario" data-icono="&#xF214;" data-dock="left">
             <div class="tool-panel planning-studio-panel">
-              <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
-                <button type="button" class="btn btn-sm btn-outline-primary" data-planning-command="calendar" data-roles="administrativo"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agregar</button>
-                <div class="planning-calendar-actions d-flex align-items-center gap-1 ms-auto" data-planning-host="calendar-actions" hidden>
-                  <button class="planning-open-tool" type="button" data-edit-calendar>Editar</button>
-                  <button class="planning-open-tool" type="button" data-retire-calendar>Retirar</button>
-                  <button class="btn btn-sm btn-primary" type="button" data-publish-calendar hidden>Publicar</button>
+              <div class="d-flex flex-nowrap align-items-center gap-1 mb-2 planning-panel-actions">
+                <button type="button" class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" data-planning-command="calendar" data-roles="administrativo"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agregar</button>
+                <div class="planning-calendar-actions d-flex align-items-center gap-1 ms-auto flex-shrink-0" data-planning-host="calendar-actions" hidden>
+                  <div class="d-flex align-items-center gap-1" data-calendar-actions-inline>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Calendario elegido">
+                      <button type="button" class="btn btn-outline-secondary" data-edit-calendar>Editar</button>
+                      <button type="button" class="btn btn-outline-secondary" data-retire-calendar>Retirar</button>
+                    </div>
+                    <button class="btn btn-sm btn-primary text-nowrap" type="button" data-publish-calendar hidden>Publicar</button>
+                  </div>
+                  <div class="dropdown" data-calendar-actions-more hidden>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Más acciones del calendario" title="Más acciones"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-calendar-menu="edit"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</button></li>
+                      <li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-calendar-menu="retire"><i class="bi bi-trash" aria-hidden="true"></i> Retirar</button></li>
+                      <li data-calendar-menu-publish hidden><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-calendar-menu="publish"><i class="bi bi-send" aria-hidden="true"></i> Publicar</button></li>
+                    </ul>
+                  </div>
                 </div>
               </div>
               <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-filter-search="calendars" aria-label="Buscar calendarios" placeholder="Buscar calendarios"></label>

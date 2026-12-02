@@ -9,7 +9,7 @@ export function preparePeopleCatalog(planning){
 export function validatePeopleSelection(activity,planning,{required=false}={}){
  const id=activity.responsiblePersonId,collaborators=activity.collaboratorPersonIds||[],people=planning.people||[];
  if(required&&!id)throw Error('Elige un responsable');
- if(id&&!people.some(person=>person.id===id&&activity.areaIds.includes(person.areaId)))throw Error('Elige un responsable del área seleccionada');
+ if(id&&!people.some(person=>person.id===id&&activity.responsibleAreaId===person.areaId))throw Error('Elige un responsable del área responsable');
  if(!Array.isArray(collaborators)||new Set(collaborators).size!==collaborators.length||collaborators.some(value=>value===id||!people.some(person=>person.id===value)))throw Error('Revisa los colaboradores');
  return true;
 }

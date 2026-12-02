@@ -8,7 +8,7 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 import {createPlanningService} from '../../src/planning/service.js';
 import {projectGanttState} from '../../src/planning/ganttAdapter.js';
 
-const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',areaIds:['area-institucional']};
+const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]};
 async function fixture(){
  const store=createStore(planningReducer,{...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}});
  let count=0,saved=null;
@@ -103,8 +103,9 @@ test('Las referencias consolidadas se pueden editar, pero no se puede registrar 
 
 test('Cada escritura exige una categoría y fechas válidas sin hora',async()=>{
  const {service}=await fixture();
- for(const category of ['',null,[],['clases','pago'],'sin_clasificar','inexistente'])await assert.rejects(service.saveActivity({...payload,category}),/categoría/);
+ for(const category of ['',null,[],['clases','pago'],'inexistente'])await assert.rejects(service.saveActivity({...payload,category}),/categoría/);
  for(const dates of [{start:'2027-02-30'},{start:'2027-03-01T08:00:00'},{end:'2027-02-28'}])await assert.rejects(service.saveActivity({...payload,...dates}),/Fecha inválida|fecha final/);
+ await assert.doesNotReject(service.saveActivity({...payload,category:'sin_clasificar'})); // ronda 18: categoría provisional
 });
 
 test('La presentación dice tramo sin alterar los títulos de origen ni colores de categorías',()=>{

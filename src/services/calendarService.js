@@ -3,7 +3,7 @@ import {prepareBackup} from '../domain/backupImport.js';
 import { actions } from '../state/actions.js';
 import { generateCalendar } from '../domain/calendarGenerator.js';
 import {createAnnualCalendar,calendarRangeWeeks,monthCount,validMonth} from '../domain/periodDefinitions.js';
-import {isReadOnlyScope,activityBelongsToArea} from '../domain/areaContext.js';
+import {isReadOnlyScope,activityAreaIds,activityBelongsToArea} from '../domain/areaContext.js';
 export function createCalendarService({ store, repository,categoryService=null, sampleFactory, referenceFactory, organizeCalendars = calendars=>calendars, idFactory = () => globalThis.crypto?.randomUUID?.() ?? ('actividad-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10)) }) {
   let unsubscribe = null,restoring=false;
   function persist(calendars) {
@@ -91,11 +91,11 @@ export function createCalendarService({ store, repository,categoryService=null, 
       if(destination?.kind==='academic'&&destination.treasurySplitVersion&&activity.category==='pago')throw new Error('Selecciona un calendario de Tesorería como destino del pago.');
       if(!destination)throw Error('Calendario de destino no encontrado.');
       const previous=destination.activities.find(a=>a.id===activity.id);
-      if(previous&&!activityBelongsToArea(destination,previous,store.getState().ui.area))throw Error('La actividad no está asignada a tu área de trabajo.');
+      if(previous&&(previous.responsibleAreaId||activityAreaIds(destination,previous)[0])!==store.getState().ui.area)throw Error('La actividad no está asignada a tu área de trabajo.');
       if(!previous){
-        const areas=Array.isArray(activity.areaIds)&&activity.areaIds.length?activity.areaIds:[store.getState().ui.area];
-        if(!areas.includes(store.getState().ui.area))throw Error('Debes asociar la actividad a tu área.');
-        activity={...activity,areaIds:areas};
+        const area=activity.responsibleAreaId||store.getState().ui.area;
+        if(area!==store.getState().ui.area)throw Error('Debes asociar la actividad a tu área.');
+        activity={...activity,responsibleAreaId:area,collaboratorAreaIds:activity.collaboratorAreaIds||[]};
       }
       const changed = previous && ['title', 'category', 'start', 'end'].some(key => previous[key] !== activity[key]);
       const source = activity.source && changed ? { ...activity.source, locallyModified: true } : activity.source;

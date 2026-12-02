@@ -44,7 +44,7 @@ test('Los solapamientos no impiden crear periodos y tampoco recodifican activida
 test('Registrar, mover, modificar y retirar una actividad independiente conserva historial',async()=>{
  const {store,service,repo}=makeFixture();await service.initialize();
  const period=store.getState().planning.periods.find(p=>p.code==='2026-III');
- await service.saveActivity({title:'Prueba ficticia',category:'matricula',periodId:period.id,start:'2027-02-01',end:'2027-02-03',audience:'public',responsibilityType:'area',areaIds:['area-institucional']});
+ await service.saveActivity({title:'Prueba ficticia',category:'matricula',periodId:period.id,start:'2027-02-01',end:'2027-02-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]});
  let p=store.getState().planning;const a=p.activities.find(x=>x.title==='Prueba ficticia');assert.ok(a?.id);
  await service.moveActivity(a.id,'2027-03-01');
  p=store.getState().planning;const moved=p.activities.find(x=>x.id===a.id);assert.equal(moved.periodId,undefined);assert.equal(moved.end,'2027-03-03');
@@ -74,7 +74,7 @@ test('Consulta pública excluye internas; dirección filtra por áreas simuladas
  const p=store.getState().planning,period=p.periods.find(x=>x.code==='2026-III');
  await service.addArea({name:'Área de prueba',directionId:'direccion-1'});
  const area=store.getState().planning.areas.at(-1);
- await service.saveActivity({title:'Interna de prueba',category:'clases',periodId:period.id,start:'2026-11-12',end:'2026-11-12',audience:'internal',responsibilityType:'area',areaIds:[area.id]});
+ await service.saveActivity({title:'Interna de prueba',category:'clases',periodId:period.id,start:'2026-11-12',end:'2026-11-12',audience:'internal',responsibilityType:'area',responsibleAreaId:area.id,collaboratorAreaIds:[]});
  const current=store.getState().planning;
  assert.ok(visibleActivities(current,{role:'administrativo',scope:'period',periodId:period.id,directionId:'direccion-1'}).some(x=>x.title==='Interna de prueba'));
  assert.ok(!visibleActivities(current,{role:'administrativo',scope:'period',periodId:period.id,directionId:'direccion-2'}).some(x=>x.title==='Interna de prueba'));
@@ -100,7 +100,7 @@ test('Las fechas propias se guardan fuera de los tramos y aparecen en un tramo n
  const {store,service}=makeFixture();await service.initialize();
  const period=store.getState().planning.periods.find(p=>p.code==='2026-III');
  const count=store.getState().planning.activities.length;
- await service.saveActivity({title:'Caso fuera del intervalo',category:'matricula',start:'2027-03-02',end:'2027-03-02',audience:'public',responsibilityType:'area',areaIds:['area-institucional']});
+ await service.saveActivity({title:'Caso fuera del intervalo',category:'matricula',start:'2027-03-02',end:'2027-03-02',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]});
  let planning=store.getState().planning;
  assert.equal(planning.activities.length,count+1);
  assert.equal(planning.activities.at(-1).periodId,undefined);

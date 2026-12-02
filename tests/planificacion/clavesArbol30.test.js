@@ -11,7 +11,7 @@ import {iconDescriptor} from '../../src/planning/iconControls.js';
 test('Claves de periodo, mayúsculas y caracteres HTML se conservan al desplegar y seleccionar',()=>{
  const category='periodos & "cierre"',categories={[category]:{label:'Periodos',color:'#003060'}};
  const titles=['Consolidado del periodo académico','Inicio del periodo','Nombre & "uno"'];
- const activities=titles.map((title,i)=>({id:String(i),title,category,start:'2026-06-01',end:'2026-06-01',areaIds:[],audience:'public'}));
+ const activities=titles.map((title,i)=>({id:String(i),title,category,start:'2026-06-01',end:'2026-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
  const expanded=new Set([`category:${category}`,...titles.map(title=>`name:${category}:${activityNameKey(title)}`)]);
  const html=activityTreeMarkup({activities,categories,ui:nameSelectionPatch(activities,titles.map(activityNameKey)),expanded,renderOccurrence:a=>`<button data-date="${a.id}">Fecha</button>`});
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');

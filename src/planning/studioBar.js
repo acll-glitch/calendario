@@ -1,5 +1,5 @@
 import {escapeHtml as esc} from '../utils/dom.js';
-import {createResetConfirmation} from './resetConfirmation.js';
+import {resetConfirmationMarkup,resetLayout} from './resetConfirmation.js';
 
 /** Íconos de Bootstrap Icons de cada panel (el maquetado usa el mismo glifo en data-icono). */
 export const studioPanelIcons=Object.freeze({tiempo:'calendar-week',calendario:'calendar3',organizacion:'diagram-3',colisiones:'exclamation-triangle',actividades:'list-ul',historial:'clock-history',almanaque:'calendar-event','mi-calendario':'star'});
@@ -54,7 +54,7 @@ export function triggerSide(trigger){
 /** Dos barras: controles del portal y herramientas propias del calendario. */
 export function createStudioBar({root,studio,role}){
  const doc=root.ownerDocument,view=doc.defaultView,bar=root.querySelector('[data-studio-bars]'),newMenu=bar.querySelector('[data-studio-new-menu]'),panelsMenu=bar.querySelector('[data-studio-panels-menu]'),themeButton=bar.querySelector('[data-studio-theme]'),fullButton=bar.querySelector('[data-studio-fullscreen]'),menuButton=bar.querySelector('[data-portal-menu]');
- let controller,offPanels,resetConfirmation;
+ let controller,offPanels;
  const icon=name=>`<i class="bi bi-${name}" aria-hidden="true"></i>`;
  const attrs=values=>Object.entries(values).map(([k,v])=>`${k}="${esc(v)}"`).join(' ');
  const save=(key,value)=>{try{view.localStorage.setItem(key,value);}catch{/* sin almacenamiento: dura hasta recargar */}};
@@ -88,7 +88,6 @@ export function createStudioBar({root,studio,role}){
  return {
   openPanel,
   mount(){
-   resetConfirmation=createResetConfirmation({root,studio});
    controller=new AbortController();const signal=controller.signal;
    applyTheme(doc.documentElement.getAttribute('data-bs-theme')==='dark'?'dark':'light');syncMenu();syncFullscreen();
    bar.querySelectorAll('[data-role-link]').forEach(link=>{
@@ -101,8 +100,17 @@ export function createStudioBar({root,studio,role}){
    doc.addEventListener('fullscreenchange',syncFullscreen,{signal});
    view.matchMedia('(min-width: 992px)').addEventListener('change',syncMenu,{signal});
    bar.addEventListener('click',event=>{
-    const toggle=event.target.closest('[data-studio-toggle]');if(toggle){studio.comandos.ejecutar(toggle.dataset.abierto==='true'?'panel.cerrar':'panel.abrir',toggle.dataset.studioToggle);if(toggle.dataset.abierto!=='true')focusPanel(toggle.dataset.studioToggle);return;}
-    if(event.target.closest('[data-studio-reset]')){resetConfirmation.show();return;}
+    // Ronda 13: elegir un panel cierra el menú. En celular (modo compacto) los paneles son pestañas laterales:
+    // elegirlo lo despliega desde su costado (nunca lo cierra). En PC sigue siendo mostrar u ocultar.
+    const toggle=event.target.closest('[data-studio-toggle]');if(toggle){
+     const id=toggle.dataset.studioToggle,open=toggle.dataset.abierto==='true',compact=!!studio.store.getState().ui?.compacto;
+     view.bootstrap.Dropdown.getOrCreateInstance(bar.querySelector('[data-studio-panels]')).hide();
+     if(compact){if(open)studio.store.dispatch(view.AppStudio.acciones.flyoutMostrar(id));else studio.comandos.ejecutar('panel.abrir',id);focusPanel(id);return;}
+     studio.comandos.ejecutar(open?'panel.cerrar':'panel.abrir',id);if(!open)focusPanel(id);return;
+    }
+    // Ronda 12: la confirmación reemplaza a "Restablecer distribución" en el mismo renglón del menú.
+    const reset=event.target.closest('[data-studio-reset]');if(reset){const slot=reset.closest('li');slot.innerHTML=resetConfirmationMarkup();slot.querySelector('[data-studio-reset-accept]').focus({preventScroll:true});return;}
+    if(event.target.closest('[data-studio-reset-accept]')){resetLayout({studio,view});const paneles=bar.querySelector('[data-studio-panels]');view.bootstrap.Dropdown.getOrCreateInstance(paneles).hide();paneles.focus({preventScroll:true});return;}
     if(event.target.closest('[data-portal-menu]')){
      if(wide()){const next=doc.body.dataset.menuLateral==='oculto'?'visible':'oculto';doc.body.dataset.menuLateral=next;save(MENU_KEY,next);}
      else doc.body.dataset.menuLateralMovil=doc.body.dataset.menuLateralMovil==='abierto'?'cerrado':'abierto';
@@ -125,6 +133,6 @@ export function createStudioBar({root,studio,role}){
     studio.store.dispatch(view.AppStudio.acciones.flyoutMostrar(tab.dataset.flyout));
    },{signal});
   },
-  destroy(){resetConfirmation?.destroy();controller?.abort();offPanels?.();}
+  destroy(){controller?.abort();offPanels?.();}
  };
 }

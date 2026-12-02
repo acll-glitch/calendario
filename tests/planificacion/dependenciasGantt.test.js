@@ -15,7 +15,7 @@ async function fixture(){
  let saved;const service=createPlanningService({store,repository:{load:async()=>null,save:async p=>{saved=structuredClone(p);}}});
  await service.initialize();return {store,service,saved:()=>saved,model:()=>service.getPlanning()};
 }
-const activity=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',areaIds:['area-institucional'],...patch});
+const activity=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],...patch});
 test('La depuración carga la cadena exacta y no vuelve a imponerla tras editar',()=>{
  const p=createReferencePlanning(),linked=p.activities.filter(a=>a.predecessorIds.length);
  assert.equal(linked.length,3);

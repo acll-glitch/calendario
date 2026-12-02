@@ -17,7 +17,7 @@ test('Elegir mes cruza sus límites sin perder los filtros anteriores ni cambiar
  }
 });
 test('Favoritas: próximas y en curso primero, pasadas después, sin internas ni retiradas',()=>{
- const base={category:'pago',audience:'public',areaIds:[],start:'2026-01-01',end:'2026-01-01'};
+ const base={category:'pago',audience:'public',responsibleAreaId:'',collaboratorAreaIds:[],start:'2026-01-01',end:'2026-01-01'};
  const activities=[{...base,id:'past'},{...base,id:'next',start:'2027-01-01',end:'2027-01-01'},
  {...base,id:'current',start:'2026-11-01',end:'2026-12-01'},{...base,id:'internal',audience:'internal'},{...base,id:'deleted',deletedAt:'2026-01-01'}];
  assert.deepEqual(favoriteActivities({activities},activities.map(a=>a.id),'2026-11-24').map(a=>a.id),['current','next','past']);

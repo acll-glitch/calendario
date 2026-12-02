@@ -36,11 +36,11 @@ test('los feriados son 25 días del almanaque y no aparecen como actividades',()
 });
 
 test('no agrupa registros manuales, orígenes dentro de la misma hoja ni áreas distintas',()=>{
- const one={id:'a',periodId:'p',title:'Cierre',start:'2026-01-01',end:'2026-01-02',category:'cierre',audience:'public',areaIds:[],source:{kind:'excel-reference',calendarId:'sheet-1'}};
+ const one={id:'a',periodId:'p',title:'Cierre',start:'2026-01-01',end:'2026-01-02',category:'cierre',audience:'public',responsibleAreaId:'',collaboratorAreaIds:[],source:{kind:'excel-reference',calendarId:'sheet-1'}};
  const two={...one,id:'b',source:{kind:'excel-reference',calendarId:'sheet-2'}};
  const sameSheet={...one,id:'c'};
  const manual={...one,id:'d',source:{kind:'manual'}};
- const assigned={...two,id:'e',areaIds:['area-1']};
+ const assigned={...two,id:'e',responsibleAreaId:'area-1',collaboratorAreaIds:[]};
  const groups=groupDisplayActivities([one,two,sameSheet,manual,assigned]);
  assert.equal(groups.length,4);
  assert.equal(groups[0].displayMembers.length,2);

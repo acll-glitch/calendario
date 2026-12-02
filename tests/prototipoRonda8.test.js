@@ -49,7 +49,7 @@ test('Mi calendario sin favoritas conserva la tarjeta y las estrellas, sin selec
 });
 
 test('Restablecer explica solo la distribución original y permite desistir con la cabecera',()=>{
- assert.equal(RESET_MESSAGE,'Se restablecerá la vista original de los paneles.');const html=resetConfirmationMarkup();assert.match(html,/>Restablecer<\/button>/);assert.doesNotMatch(html,/>Cancelar<\/button>/);assert.match(html,/btn-close[^>]+data-bs-dismiss/);assert.doesNotMatch(html,/plantillas|cerrará/);
+ assert.equal(RESET_MESSAGE,'Se restablecerá la vista original de los paneles.');const html=resetConfirmationMarkup();assert.match(html,/>Restablecer<\/button>/);assert.doesNotMatch(html,/>Cancelar<\/button>/);assert.doesNotMatch(html,/modal|btn-close/);assert.match(html,/data-studio-reset-accept/); // ronda 12: confirmación en línea en el menú Panelesassert.doesNotMatch(html,/plantillas|cerrará/);
 });
 
 test('El historial muestra autor y calendario, y deja el botón de deshacer a la derecha',()=>{
@@ -60,15 +60,15 @@ test('El historial muestra autor y calendario, y deja el botón de deshacer a la
 });
 
 test('La selección exige un responsable del área, admite colaboradores de otras áreas y excluye al responsable',()=>{
- const area=seed.areas[0],responsible=seed.people.find(p=>p.areaId===area.id),other=seed.people.find(p=>p.areaId!==area.id),base={areaIds:[area.id],responsiblePersonId:responsible.id,collaboratorPersonIds:[]};
+ const area=seed.areas[0],responsible=seed.people.find(p=>p.areaId===area.id),other=seed.people.find(p=>p.areaId!==area.id),base={responsibleAreaId:area.id,collaboratorAreaIds:[],responsiblePersonId:responsible.id,collaboratorPersonIds:[]};
  assert.equal(validatePeopleSelection(base,seed,{required:true}),true);assert.throws(()=>validatePeopleSelection({...base,responsiblePersonId:''},seed,{required:true}),/Elige un responsable/);
- assert.throws(()=>validatePeopleSelection({...base,responsiblePersonId:other.id},seed,{required:true}),/área seleccionada/);
+ assert.throws(()=>validatePeopleSelection({...base,responsiblePersonId:other.id},seed,{required:true}),/área responsable/);
  assert.equal(validatePeopleSelection({...base,collaboratorPersonIds:[other.id]},seed,{required:true}),true);
  for(const ids of [[responsible.id],[other.id,other.id],['inexistente']])assert.throws(()=>validatePeopleSelection({...base,collaboratorPersonIds:ids},seed),/colaboradores/);
  assert.match(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed),/Persona A.*1 colaborador/);
  assert.equal(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed),'Responsable: Persona A · 1 colaborador');
  assert.ok(peopleSummary(base,seed,{full:true}).includes(area.name));
- assert.equal(validatePeopleSelection({areaIds:[area.id]},seed),true,'Las actividades heredadas se pueden consultar sin asignar personas');
+ assert.equal(validatePeopleSelection({responsibleAreaId:area.id,collaboratorAreaIds:[]},seed),true,'Las actividades heredadas se pueden consultar sin asignar personas');
 });
 
 async function fixture(){
@@ -80,7 +80,7 @@ async function fixture(){
 
 test('Guardar desde el formulario exige responsable, persiste personas y autor y permite deshacer sin cambiar las demás actividades',async()=>{
  const f=await fixture(),p=f.planning(),area=p.areas[0],responsible=p.people.find(person=>person.areaId===area.id),collaborator=p.people.find(person=>person.areaId!==area.id),calendar=p.calendars[0];
- const draft={title:'Actividad con personas R8',category:'clases',start:'2026-06-15',end:'2026-06-15',audience:'public',responsibilityType:'area',areaIds:[area.id],calendarIds:[calendar.id]};
+ const draft={title:'Actividad con personas R8',category:'clases',start:'2026-06-15',end:'2026-06-15',audience:'public',responsibilityType:'area',responsibleAreaId:area.id,collaboratorAreaIds:[],calendarIds:[calendar.id]};
  const before=f.db.get('r8-test');await assert.rejects(f.service.saveActivity(draft,{requireResponsible:true}),/Elige un responsable/);assert.equal(f.db.get('r8-test'),before);assert.equal(f.planning(),p);
  await f.service.saveActivity({...draft,responsiblePersonId:responsible.id,collaboratorPersonIds:[collaborator.id]},{requireResponsible:true});
  const saved=f.planning().activities.at(-1),entry=f.service.getHistory()[0];assert.equal(saved.responsiblePersonId,responsible.id);assert.deepEqual(saved.collaboratorPersonIds,[collaborator.id]);assert.equal(entry.actorLabel,'Usuario actual');assert.deepEqual(entry.calendarNames,[calendar.name]);assert.ok(entry.changes.responsiblePersonId);

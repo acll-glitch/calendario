@@ -14,6 +14,8 @@ export function validateActivity(activity, allowedCategories=new Set()) {
   if (activity.periodId!==undefined&&(typeof activity.periodId!=='string'||activity.periodId.length>24))throw Error('El periodo asociado no es válido.');
   if (activity.parentActivityId!==undefined&&(typeof activity.parentActivityId!=='string'||activity.parentActivityId.length>120))throw Error('La referencia de subactividad no es válida.');
   if (activity.predecessorIds!==undefined&&(!Array.isArray(activity.predecessorIds)||activity.predecessorIds.length>100||activity.predecessorIds.some(id=>typeof id!=='string'||!id||id.length>120||id===activity.id)))throw Error('Las referencias de dependencias no son válidas.');
+  // Compatibilidad de respaldos anteriores; las escrituras nuevas usan roles.
+  if(activity.responsibleAreaId!==undefined&&(typeof activity.responsibleAreaId!=='string'||!activity.responsibleAreaId||!Array.isArray(activity.collaboratorAreaIds)||new Set(activity.collaboratorAreaIds).size!==activity.collaboratorAreaIds.length||activity.collaboratorAreaIds.includes(activity.responsibleAreaId)))throw Error('Revisa el área responsable y las colaboradoras');
   if (activity.areaIds!==undefined&&(!Array.isArray(activity.areaIds)||activity.areaIds.length>50||activity.areaIds.some(id=>typeof id!=='string'||!/^[a-z][a-z0-9-]{2,49}$/.test(id))))throw Error('Las áreas de la actividad no son válidas.');
   if (activity.end < activity.start) throw new Error('La fecha final debe ser igual o posterior al inicio.');
 }

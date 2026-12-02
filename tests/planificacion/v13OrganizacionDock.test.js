@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import {expandHolidays} from '../../src/planning/nonWorkingDays.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,8 +19,8 @@ test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de r
  assert.equal(model.areas.length,demoAreas.length+1);
  assert.ok(model.areas.filter(a=>a.id!=='area-institucional').every(a=>a.provisional&&a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
- assert.ok(model.activities.filter(a=>a.responsibilityType==='area').every(a=>a.areaIds.length>0));
- assert.ok(model.activities.every(a=>a.areaIds.length>0));
+ assert.ok(model.activities.filter(a=>a.responsibilityType==='area').every(a=>involvedAreaIds(a).length>0));
+ assert.ok(model.activities.every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>a.classification?.status==='provisional'));
  assert.ok(model.activities.every(a=>a.source?.calendarId&&a.source?.originalActivityId));
  assert.equal(model.periods.length,4);
@@ -33,8 +34,8 @@ test('Las vistas filtran la visibilidad y el área Institucional aparece en amba
  const all=visibleActivities(model,{role:'administrativo',year:2026});
  assert.equal(all.length,123);
  assert.ok(academic.length>0&&admin.length>0&&academic.length<all.length&&admin.length<all.length);
- assert.ok(academic.some(a=>a.areaIds.includes('area-institucional')));
- assert.ok(admin.some(a=>a.areaIds.includes('area-institucional')));
+ assert.ok(academic.some(a=>involvedAreaIds(a).includes('area-institucional')));
+ assert.ok(admin.some(a=>involvedAreaIds(a).includes('area-institucional')));
  assert.deepEqual(new Set([...academic,...admin].map(a=>a.id)),new Set(all.map(a=>a.id)));
  assert.ok(model.periods.every(p=>p.start&&p.end));
 });
@@ -43,14 +44,14 @@ test('La clasificación provisional es idempotente y respeta áreas editadas man
  const first=createReferencePlanning(),second=prepareDemoPlanning(first);
  assert.equal(second.areas.length,first.areas.length);
  assert.deepEqual(second.activities,first.activities);
- const activity={...first.activities[0],areaIds:['demo-tesoreria'],responsibilityType:'area',classification:{status:'manual'}};
+ const activity={...first.activities[0],responsibleAreaId:'demo-tesoreria',collaboratorAreaIds:[],responsibilityType:'area',classification:{status:'manual'}};
  const update=prepareDemoPlanning({...first,activities:[activity,...first.activities.slice(1)]});
  assert.deepEqual(update.activities[0],activity);
 });
 
 test('La versión depurada inicia con una clave nueva y conserva intactas las versiones anteriores',async()=>{
  const {storage,db}=memory();const original=createReferencePlanning();
- const previous={...original,areas:[],activities:original.activities.map(({responsibilityType,classification,...a})=>({...a,areaIds:[]}))};
+ const previous={...original,areas:[],activities:original.activities.map(({responsibilityType,classification,...a})=>({...a,responsibleAreaId:'',collaboratorAreaIds:[]}))};
  const oldRaw=JSON.stringify(previous);db.set('isur:planificacion:base-funcional-v1',oldRaw);db.set('isur:planificacion:prueba-v1_3',oldRaw);
  const repo=createLocalPlanningRepository({storage});const loaded=await repo.load();
  assert.equal(loaded,null);
@@ -66,12 +67,12 @@ test('La versión depurada inicia con una clave nueva y conserva intactas las ve
 test('Nuevas actividades exigen un área real, incluida Institucional',async()=>{
  const {store,service}=await fixture();const p=store.getState().planning,period=p.periods[0];
  const base={title:'Actividad de prueba',category:'matricula',periodId:period.id,start:'2026-03-15',end:'2026-03-15',audience:'internal'};
- await assert.rejects(service.saveActivity({...base,responsibilityType:'area',areaIds:[]}),/área responsable/i);
- await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',areaIds:['demo-tesoreria']}),/área responsable/i);
- await service.saveActivity({...base,responsibilityType:'area',areaIds:['demo-registro-academico']});
- await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',areaIds:['area-institucional']});
- assert.ok(store.getState().planning.activities.some(a=>a.title==='Actividad de prueba'&&a.areaIds[0]==='demo-registro-academico'));
- assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&a.areaIds.includes('area-institucional')));
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',collaboratorAreaIds:[]}),/área responsable/i);
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',collaboratorAreaIds:[]}),/área responsable/i);
+ await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',collaboratorAreaIds:[]});
+ await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]});
+ assert.ok(store.getState().planning.activities.some(a=>a.title==='Actividad de prueba'&&involvedAreaIds(a)[0]==='demo-registro-academico'));
+ assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&involvedAreaIds(a).includes('area-institucional')));
 });
 
 test('Dock V9: desanclar, ocultar y reanclar una ventana sin afectar el otro panel',()=>{

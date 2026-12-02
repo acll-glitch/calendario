@@ -3,7 +3,7 @@ import {activityNameKey} from './domain.js';
 export const activityNameMembers=(planning,category,title)=>planning.activities.filter(a=>!a.deletedAt&&a.category===category&&activityNameKey(a.title)===activityNameKey(title));
 
 export function newActivityDateDraft(activity){
- return {title:activity.title,category:activity.category,areaIds:[...activity.areaIds],audience:activity.audience,responsibilityType:activity.responsibilityType,start:'',end:'',calendarIds:[]};
+ return {title:activity.title,category:activity.category,responsibleAreaId:activity.responsibleAreaId,collaboratorAreaIds:[...(activity.collaboratorAreaIds||[])],audience:activity.audience,responsibilityType:activity.responsibilityType,start:'',end:'',calendarIds:[]};
 }
 
 export function renameActivityNameChanges(planning,category,oldTitle,title){

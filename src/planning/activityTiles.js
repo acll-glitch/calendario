@@ -1,14 +1,14 @@
 import {visibleVocabulary} from './presentation.js';
-import {peopleSummary} from './people.js';
 import {mountLayerActions} from './layerActions.js';
 
-const definitions=[['areas','people','Áreas responsables'],['calendars','calendar3','Calendarios'],['predecessors','diagram-3','Predecesoras']];
+const definitions=[['areas','person-check','Responsable'],['collaborators','people','Colaboradores'],['calendars','calendar3','Calendarios'],['predecessors','diagram-3','Predecesoras']];
 const views=new WeakMap();
 const shortList=(names,empty)=>names.length?`${visibleVocabulary(names[0])}${names.length>1?` y ${names.length-1} más`:''}`:empty;
 export function activityTileSummaries(selection,planning){
  const names=(ids,items,key)=>ids.map(id=>items.find(item=>item.id===id)?.[key]).filter(Boolean);
  return {
-  areas:{count:selection.areaIds.length,summary:shortList(names(selection.areaIds,planning.areas,'name'),'Ninguna')},
+  areas:{count:selection.responsibleAreaId?1:0,summary:selection.responsibleAreaId&&selection.responsiblePersonId?visibleVocabulary(names([selection.responsibleAreaId],planning.areas,'name')[0]||'')+' · '+(planning.people?.find(p=>p.id===selection.responsiblePersonId)?.name.split(' · ')[0]||''):'Elige área y persona'},
+  collaborators:{count:(selection.collaboratorAreaIds||[]).length+(selection.collaboratorPersonIds||[]).length,summary:(selection.collaboratorAreaIds?.length||selection.collaboratorPersonIds?.length)?[(selection.collaboratorAreaIds||[]).length+' áreas',(selection.collaboratorPersonIds||[]).length+' personas'].join(' · '):'Ninguno'},
   calendars:{count:selection.calendarIds.length,summary:shortList(names(selection.calendarIds,planning.calendars,'name'),'Ninguno')},
   predecessors:{count:selection.predecessorIds.length,summary:shortList(names(selection.predecessorIds,planning.activities,'title'),'Ninguna')},
  };
@@ -16,15 +16,12 @@ export function activityTileSummaries(selection,planning){
 export function updateActivityTiles(form,planning){
  if(!form?.querySelector('[data-activity-tile]'))return;
  const checked=name=>[...form.querySelectorAll(`[name="${name}"]:checked`)].map(input=>input.value);
- const summaries=activityTileSummaries({areaIds:checked('areaIds'),calendarIds:checked('calendarIds'),predecessorIds:[...form.querySelectorAll('[name="predecessorIds"]')].map(input=>input.value)},planning);
+ const summaries=activityTileSummaries({responsibleAreaId:form.querySelector('[name="responsibleAreaId"]')?.value||'',responsiblePersonId:form.querySelector('[name="responsiblePersonId"]')?.value||'',collaboratorAreaIds:[...form.querySelectorAll('[name="collaboratorAreaIds"]')].map(i=>i.value),collaboratorPersonIds:[...form.querySelectorAll('[name="collaboratorPersonIds"]')].map(i=>i.value),calendarIds:checked('calendarIds'),predecessorIds:[...form.querySelectorAll('[name="predecessorIds"]')].map(input=>input.value)},planning);
  for(const [key,value] of Object.entries(summaries)){
   const tile=form.querySelector(`[data-activity-tile="${key}"]`);
   tile.querySelector('[data-tile-count]').textContent=value.count;
   tile.querySelector('[data-tile-summary]').textContent=value.summary;
-  if(key==='areas'&&form.querySelector('[name="responsiblePersonId"]')){
-   const selection={responsiblePersonId:form.querySelector('[name="responsiblePersonId"]').value,collaboratorPersonIds:[...form.querySelectorAll('[name="collaboratorPersonIds"]')].map(input=>input.value)};
-   tile.querySelector('[data-tile-summary]').textContent=peopleSummary(selection,planning);tile.querySelector('[data-tile-summary]').title=peopleSummary(selection,planning,{full:true});
-  }
+
  }
 }
 export function openActivityTile(form,key){
@@ -79,7 +76,8 @@ export function destroyActivityTiles(form){
  else view.instance.dispose();
 }
 export function mountActivityTiles(form,planning){
- const sections=[form.querySelector('[data-responsibility-areas]'),form.querySelector('[data-calendar-choices]'),form.querySelector('[data-dependency-tags]')?.closest('fieldset')];
+ const collaborators=form.ownerDocument.createElement('fieldset');collaborators.className='planning-areas-field';collaborators.dataset.collaborationChoices='';form.querySelector('[data-responsibility-areas]').after(collaborators);
+ const sections=[form.querySelector('[data-responsibility-areas]'),collaborators,form.querySelector('[data-calendar-choices]'),form.querySelector('[data-dependency-tags]')?.closest('fieldset')];
  const row=form.ownerDocument.createElement('div');row.className='planning-activity-tiles';
  const content=form.ownerDocument.createElement('section'),side=form.closest('[data-layer-side]')?.dataset.layerSide==='left'?'start':'end';content.className=`offcanvas offcanvas-${side} planning-activity-selection-panel`;content.dataset.activitySelectionPanel='';content.hidden=true;content.tabIndex=-1;content.setAttribute('role','dialog');content.setAttribute('aria-modal','true');content.setAttribute('aria-labelledby','planning-activity-panel-title');
  content.innerHTML='<header class="offcanvas-header border-bottom"><button type="button" class="btn btn-sm btn-link text-body p-0 me-2" data-activity-panel-back aria-label="Volver al formulario"><i class="bi bi-arrow-left" aria-hidden="true"></i></button><h2 class="offcanvas-title fw-semibold m-0 flex-grow-1" id="planning-activity-panel-title" data-activity-panel-title></h2><button type="button" class="btn-close ms-2" data-activity-panel-done aria-label="Cerrar"></button></header><div class="offcanvas-body planning-activity-panel-body"></div><footer><button type="button" class="btn btn-primary" data-activity-panel-done>Listo</button></footer>';

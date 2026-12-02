@@ -1,3 +1,4 @@
+import {involvedAreaIds} from './involvedAreas.js';
 /** Áreas configurables del prototipo; la asignación institucional sigue pendiente de validación. */
 export const areaContexts=Object.freeze({
  todos:{name:'TODOS',short:'Consulta transversal',description:'Contrasta actividades de todas las áreas. No permite modificaciones.',theme:'#17639c'},
@@ -15,6 +16,7 @@ const oldArea={academica:'gestion',admision:'administracion',tesoreria:'administ
 export const normalizeAreaId=id=>oldArea[id]||id;
 /** El Excel no asigna áreas: estas equivalencias son únicamente de DEMOSTRACIÓN y no se escriben en el dato de origen. */
 export function activityAreaIds(calendar,activity){
+ if(activity.responsibleAreaId)return involvedAreaIds(activity).map(normalizeAreaId);
  if(Array.isArray(activity.areaIds)&&activity.areaIds.length)return [...new Set(activity.areaIds.map(normalizeAreaId))];
  if(activity.ownerArea)return [normalizeAreaId(activity.ownerArea)];
  if(Array.isArray(calendar.areaIds)&&calendar.areaIds.length)return [...new Set(calendar.areaIds.map(normalizeAreaId))];

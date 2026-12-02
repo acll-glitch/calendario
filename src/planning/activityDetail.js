@@ -8,5 +8,5 @@ export function detailCalendars(ui,names){
 export function detailPeople(ui,activity,planning){
  if(ui.role!=='administrativo')return '';
  const name=id=>planning.people?.find(person=>person.id===id)?.name||'—';
- return `<dt data-detail-responsible>Responsable</dt><dd>${esc(name(activity.responsiblePersonId))}</dd><dt data-detail-collaborators>Colaboradores</dt><dd>${activity.collaboratorPersonIds?.length?esc(activity.collaboratorPersonIds.map(name).join(', ')):'—'}</dd>`;
+ return `<dt data-detail-responsible>Persona responsable</dt><dd>${esc(name(activity.responsiblePersonId))}</dd><dt data-detail-collaborators>Personas colaboradoras</dt><dd>${activity.collaboratorPersonIds?.length?esc(activity.collaboratorPersonIds.map(name).join(', ')):'—'}</dd>`;
 }

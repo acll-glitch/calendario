@@ -4,7 +4,7 @@ import {activityTreeGroups,activityTreeMarkup} from '../../src/planning/activity
 import {activityNameKey} from '../../src/planning/domain.js';
 import {nameSelectionPatch} from '../../src/planning/nameSelection.js';
 const categories={matricula:{label:'Matrícula',color:'#005599'},clases:{label:'Clases',color:'#337755'}};
-const activity=(id,title,category,start)=>({id,title,category,start,end:start,areaIds:[],audience:'public'});
+const activity=(id,title,category,start)=>({id,title,category,start,end:start,responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'});
 const activities=[activity('a','Matrículas','matricula','2026-03-18'),activity('b','Matrículas','matricula','2026-03-16'),activity('c','Matrícula de recuperación','matricula','2026-01-08'),activity('d','Dictado de clases','clases','2026-03-24')];
 test('Árbol conserva categorías, nombres y apariciones en orden cronológico',()=>{
  const groups=activityTreeGroups(activities,categories);

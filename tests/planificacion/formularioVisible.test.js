@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createStore} from '../../src/core/createStore.js';
@@ -12,7 +13,7 @@ import {readFile} from 'node:fs/promises';
 const model=createReferencePlanning(),ui={...planningInitialState.ui,role:'administrativo',ownAreaId:model.areas[0].id};
 test('Propuestas por consulta y día elegido; Tu área no cambia filtros',()=>{
  const c=model.calendars[0];
- assert.deepEqual(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id}),{day:c.start,calendarIds:[c.id],areaIds:[ui.ownAreaId]});
+ assert.deepEqual(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id}),{day:c.start,calendarIds:[c.id],responsibleAreaId:ui.ownAreaId,collaboratorAreaIds:[]});
  assert.equal(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id,selectedDay:'2026-05-05'}).day,'2026-05-05');
  assert.equal(activityDefaults(model,{...ui,timeScope:'dates',dateFrom:'2026-08-08'}).day,'2026-08-08');
  assert.equal(activityDefaults(model,ui).day,'2026-01-01');
@@ -46,12 +47,12 @@ test('Calendario retirado libera nombre y grupo; deshacer no duplica activos; el
  await assert.rejects(service.undoChange(retirement),/activo/);
  await service.deleteCalendar(second.id);await service.undoChange(retirement);
  assert.equal(service.getPlanning().calendars.filter(c=>c.name===data.name&&!c.deletedAt).length,1);
- await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',areaIds:[],calendarIds:[first.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
- await service.saveActivity({title:'Institucional',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',areaIds:['area-institucional'],calendarIds:[first.id],responsibilityType:'area',predecessorIds:[]});
+ await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
+ await service.saveActivity({title:'Institucional',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'area',predecessorIds:[]});
  const saved=service.getPlanning().activities.at(-1);
  assert.ok(visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role:'administrativo'}).some(a=>a.id===saved.id));
  for(const role of ['publico','alumno'])assert.ok(!visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role}).some(a=>a.id===saved.id));
- assert.equal((await repository.load()).activities.at(-1).responsibilityType,'area');assert.deepEqual(saved.areaIds,['area-institucional']);
+ assert.equal((await repository.load()).activities.at(-1).responsibilityType,'area');assert.deepEqual(involvedAreaIds(saved),['area-institucional']);
 });
 test('Nombre del consolidado, áreas sin simulación y domingos con contraste mínimo',async()=>{
  assert.equal(visibleVocabulary('Consolidado del tramo académico'),'Consolidado del periodo académico');

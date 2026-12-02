@@ -10,7 +10,7 @@ test('Barras: subtítulo antes de Nuevo y Paneles; identidad en el portal',()=>{
   const page=readFileSync(new URL(`../${name}.html`,import.meta.url),'utf8'),start=page.indexOf('<nav class="planning-studio-bar'),bar=page.slice(start,page.indexOf('</nav>',start));
   const at=mark=>bar.indexOf(mark);
   assert.ok(at('data-time-toggle')<at('planning-studio-context')&&at('planning-studio-context')<at('data-studio-panels')); // ronda 11
-  if(name==='administracion')assert.ok(at('data-studio-new')<at('planning-studio-context')&&at('data-studio-new')<at('data-studio-panels'));
+  if(name==='administracion')assert.ok(at('planning-studio-context')<at('data-studio-new')&&at('data-studio-new')<at('data-studio-panels')); // ronda 15
   assert.match(page,/<h1 class="fs-5 fw-semibold lh-sm m-0 text-truncate"/);assert.match(page,/class="d-block small lh-sm text-body-secondary text-truncate"/);assert.match(page,/planning-studio-identity[^"]*py-1/);
  }
 });

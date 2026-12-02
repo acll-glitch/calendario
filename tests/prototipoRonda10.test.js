@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Ronda 10: roles en el portal y herramientas antes del contexto del calendario',()=>{
  for(const page of ['administracion','publico']){
   const html=read(page+'.html'),portal=html.match(/<nav class="planning-portal-bar[\s\S]*?<\/nav>/)[0],calendar=html.match(/<nav class="planning-studio-bar[\s\S]*?<\/nav>/)[0];
-  for(const [bar,order] of [[portal,['data-portal-menu','Calendario Institucional','data-role-switch','data-studio-theme','data-studio-fullscreen','Notificaciones','WhatsApp']],[calendar,['data-studio-new','data-time-toggle','planning-studio-context','data-studio-panels','data-planning-view="year"']] /* ronda 11 */]){
+  for(const [bar,order] of [[portal,['data-portal-menu','Calendario Institucional','data-role-switch','data-studio-theme','data-studio-fullscreen','Notificaciones','WhatsApp']],[calendar,['data-time-toggle','planning-studio-context','data-studio-new','data-studio-panels','data-planning-view="year"']] /* ronda 15: Nuevo junto a Paneles */]){
    const positions=order.map(mark=>bar.indexOf(mark));assert.ok(positions.every((n,i)=>n>=0&&(!i||n>positions[i-1])),order.join(','));
   }
   assert.doesNotMatch(calendar,/data-role-link/);assert.doesNotMatch(calendar,/btn-close[^>]+data-cancelar/); // ronda 11: el desplegable Filtrar ya no tiene fila de título ni ✕ (se cierra con Aceptar, Escape o clic afuera)

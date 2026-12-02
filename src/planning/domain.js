@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../domain/involvedAreas.js';
 import {removeOctober} from './removeOctober.js';
 /** Modelo funcional de demostración. Sin dependencias de navegador, Store ni datos institucionales. */
 import {createExcelCalendars} from '../data/excelCalendars.js';
@@ -54,11 +55,10 @@ export function validateActivity(activity,planning){
  parseDate(activity.start);parseDate(activity.end);
  if(activity.end<activity.start)throw Error('La fecha final no puede ser anterior al inicio.');
  if(!['public','internal'].includes(activity.audience))throw Error('Selecciona una visibilidad válida.');
- if(!Array.isArray(activity.areaIds)||activity.areaIds.some(id=>!planning.areas.some(a=>a.id===id)))throw Error('Una de las áreas asociadas no está registrada.');
- if(activity.responsibilityType&&!['area','institutional','unassigned'].includes(activity.responsibilityType))throw Error('Tipo de responsabilidad no reconocido.');
- if(planning.meta?.institutionalAreaVersion===1&&(!activity.areaIds.length||activity.responsibilityType!=='area'))throw Error('Selecciona al menos un área responsable.');
- if(planning.meta?.institutionalAreaVersion!==1&&activity.responsibilityType==='institutional'&&activity.areaIds.length)throw Error('Una actividad institucional no tiene área responsable.');
- if(activity.responsibilityType==='area'&&!activity.areaIds.length)throw Error('Selecciona al menos un área responsable.');
+ if(typeof activity.responsibleAreaId!=='string'||!activity.responsibleAreaId)throw Error('Elige el área responsable');
+ const collaborators=activity.collaboratorAreaIds;
+ if(!Array.isArray(collaborators)||new Set(collaborators).size!==collaborators.length||collaborators.includes(activity.responsibleAreaId))throw Error('Revisa las áreas colaboradoras');
+ if(involvedAreaIds(activity).some(id=>!planning.areas.some(a=>a.id===id&&!a.deletedAt&&a.active!==false&&a.activo!==false)))throw Error('Elige áreas registradas y activas');
  validateDependency(activity,planning);
  validatePeopleSelection(activity,planning);
  return activity;
@@ -99,7 +99,7 @@ export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
   activities.push({
    id,periodId:`ref-period-${calendar.id}`,title:referenceTitle(original.title),category:original.category,
    start:original.start,end:original.end,audience:['cierre','registro'].includes(original.category)?'internal':'public',
-   areaIds:[],deletedAt:null,
+   responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],deletedAt:null,classification:{status:'provisional',basis:'Importación sin área asignada; responsable Institucional'},
    source:{...structuredClone(original.source||{}),kind:calendar.id.startsWith('provisional-')?'provisional':'excel-reference',calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,periodAssociation:original.periodId?'provided':'inferred-for-demo',originalPeriodCandidates:inferred,periodCodes:[code],visibilityBasis:original.audience?'indicada en el proceso provisional':'asumida para demostración; pendiente de validar',appearance:original.source?.appearance||null,origins:[{...structuredClone(original.source||{}),calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,originalTitle:original.title,category:original.category,audience:original.audience==='internal'?'internal':'public',start:original.start,end:original.end,periodCodes:[code]}]}
   });
  }
@@ -155,9 +155,9 @@ export function visibleActivities(planning,{scope='year',year=2026,periodId=null
   .filter(a=>!categories.length||categories.includes(a.category))
   .filter(a=>(!activityNamesRestricted&&!names.size)||names.has(activityNameKey(a.title)))
   .filter(a=>belongsToView(a,planning,role!=='administrativo'?'all':viewScope))
-  .filter(a=>!areaIds.length||a.areaIds.some(id=>areaIds.includes(id)))
-  .filter(a=>areaId==='all'||areaId==='unassigned'&&!a.areaIds.length||a.areaIds.includes(areaId))
-  .filter(a=>directionId==='all'||a.areaIds.some(id=>planning.areas.some(area=>area.id===id&&area.directionId===directionId)))
+  .filter(a=>!areaIds.length||involvedAreaIds(a).some(id=>areaIds.includes(id)))
+  .filter(a=>areaId==='all'||areaId==='unassigned'&&!involvedAreaIds(a).length||involvedAreaIds(a).includes(areaId))
+  .filter(a=>directionId==='all'||involvedAreaIds(a).some(id=>planning.areas.some(area=>area.id===id&&area.directionId===directionId)))
   .sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title));
 }
 export const eventPeriod=(planning,activity)=>planning.periods.find(p=>p.id===activity.periodId)||null;
@@ -168,6 +168,6 @@ export const activeYears=planning=>{
  return [...years].sort((a,b)=>a-b);
 };
 export function changeSet(before,after){
- const keys=['title','category','start','end','audience','areaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
+ const keys=['title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
  return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));
 }

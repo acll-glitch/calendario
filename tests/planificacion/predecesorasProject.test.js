@@ -17,7 +17,7 @@ async function fixture(){
  const service=createPlanningService({store,repository});await service.initialize();
  return {store,service,repository,model:()=>service.getPlanning(),fail:()=>{fail=true;}};
 }
-const payload=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',areaIds:['area-institucional'],responsibilityType:'area',...patch});
+const payload=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],responsibilityType:'area',...patch});
 async function add(f,title,patch){await f.service.saveActivity(payload(title,patch));return f.model().activities.at(-1);}
 
 test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al retirar o deshacer',async()=>{

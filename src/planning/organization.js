@@ -16,21 +16,6 @@ export const calendarViews=Object.freeze([
  {id:'administrative',name:'Administrativa'}
 ]);
 export const viewHelpText='Perspectiva de visualización';
-const areaForCategory=Object.freeze({
- clases:'demo-docencia',evaluacion:'demo-evaluaciones',matricula:'demo-registro-academico',
- modificatoria:'demo-registro-academico',registro:'demo-registro-academico',
- pago:'demo-tesoreria',admision:'demo-admision',bienvenida:'demo-vida-estudiantil'
-});
-const institutionalCategories=new Set(['feriado','cierre','inicio','sin_clasificar']);
-/** Sugerencia reproducible sobre las referencias, no asignación institucional certificada. */
-export function suggestDemoAssignment(activity){
- const title=String(activity.title||'').toLocaleLowerCase('es');
- if(/\b(pago|pagos|cuota|tesorer[ií]a|pensi[oó]n)\b/.test(title))return {responsibilityType:'area',areaIds:['demo-tesoreria']};
- if(institutionalCategories.has(activity.category))return {responsibilityType:'institutional',areaIds:[]};
- const area=areaForCategory[activity.category];
- if(area)return {responsibilityType:'area',areaIds:[area]};
- return {responsibilityType:'institutional',areaIds:[]};
-}
 /** Migra una COPIA local de prueba; no elimina fuentes ni reescribe archivos previos.
  * Conserva las asociaciones efectuadas manualmente; sólo clasifica importaciones sin área.
  */
@@ -39,11 +24,11 @@ export function prepareDemoPlanning(planning){
  for(const area of demoAreas)if(!areas.some(a=>a.id===area.id))areas.push({...area});
  const activities=planning.activities.map(original=>{
   const activity={...original,title:original.title==='Consolidado del tramo académico'?'Consolidado del periodo académico':original.title};
-  if(activity.responsibilityType)return {...activity,areaIds:[...activity.areaIds]};
-  if(activity.areaIds.length)return {...activity,responsibilityType:'area'};
+  if(activity.responsibleAreaId||activity.responsibilityType)return {...activity};
+  if(activity.areaIds?.length)return {...activity,responsibilityType:'area'};
   const imported=['excel-reference','provisional'].includes(activity.source?.kind);
   if(!imported)return {...activity,responsibilityType:'unassigned'};
-  return {...activity,...suggestDemoAssignment(activity),classification:{status:'provisional',basis:'regla de demostración; requiere validación institucional'}};
+  return {...activity,responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],classification:{status:'provisional',basis:'regla de demostración; requiere validación institucional'}};
  });
  return {...planning,periods:planning.periods.map(period=>({...period,type:period.type||'academic'})),areas,activities,meta:{...planning.meta,demoOrganizationVersion:1,organizationWarning:'Áreas y asociaciones ficticias; NO son organigrama ni responsabilidades oficiales'}};
 }

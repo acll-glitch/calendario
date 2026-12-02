@@ -16,6 +16,8 @@ const snapshot=a=>a?structuredClone(a):null;
 export function createPlanningService({store,repository,seed=createReferencePlanning,idFactory=defaultId,now=()=>new Date().toISOString()}={}){
  let busy=false;
  const get=()=>store.getState().planning;
+ // Editan el área responsable y la persona responsable; las áreas colaboradoras solo ven.
+ // El prototipo aplica únicamente permisos por rol.
  const assertEdit=()=>{if(!isAdministrator(store.getState().ui))throw Error('Este rol es exclusivamente de consulta.');};
  async function transaction(makeNext){
   assertEdit();if(busy)throw Error('Hay una operación en curso.');busy=true;
@@ -70,16 +72,15 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
     if(payload.id&&!found)throw Error('La actividad que intentas editar no existe.');
     const links=Object.hasOwn(payload,'predecessorIds')||Object.hasOwn(payload,'predecessorId')?predecessorIds(payload):predecessorIds(found);
-    const activity={...found,...payload,id:found?.id||idFactory(),activityNumber:found?.activityNumber||current.meta.nextActivityNumber,predecessorIds:Array.isArray(links)?[...links]:links,areaIds:[...new Set(payload.areaIds||[])],deletedAt:null};
-    delete activity.predecessorId;
+    const activity={...found,...payload,id:found?.id||idFactory(),activityNumber:found?.activityNumber||current.meta.nextActivityNumber,predecessorIds:Array.isArray(links)?[...links]:links,collaboratorAreaIds:Object.hasOwn(payload,'collaboratorAreaIds')?payload.collaboratorAreaIds:found?.collaboratorAreaIds||[],deletedAt:null};
+    delete activity.predecessorId;delete activity.areaIds;
     // Los vínculos antiguos se conservan únicamente en los registros de referencia;
     // no se crean ni se guardan asociaciones al registrar o modificar actividades.
     delete activity.periodId;
-    if(activity.responsibilityType!=='area'||!activity.areaIds.length)throw Error('Selecciona al menos un área responsable.');
     if(found?.deletedAt)throw Error('No puedes editar una actividad retirada.');
     validateActivity(activity,current);
     validatePeopleSelection(activity,current,{required:requireResponsible});
-    if(activity.category==='sin_clasificar')throw Error('Selecciona una categoría válida.');
+    // Ronda 18: "Sin clasificar" es una categoría provisional válida (reemplaza el rechazo anterior).
     const identity=activityIdentity(activity);
     // Las coincidencias importadas se mantienen; una escritura no puede añadir otra.
     if((!found||activityIdentity(found)!==identity)&&current.activities.some(a=>a.id!==activity.id&&!a.deletedAt&&activityIdentity(a)===identity))throw Error('Ya existe una actividad con el mismo nombre y las mismas fechas.');
@@ -218,7 +219,10 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   getHistory(activityId=null){
    assertEdit();
-   return get().history.map(entry=>historyEntry(entry,get())).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).reverse().map(entry=>{const value=entry.after||entry.before,calendarIds=value?.calendarIds||[],calendarNames=entry.entityType==='calendar'?[entry.entityName]:calendarIds.map(id=>get().calendars.find(calendar=>calendar.id===id)?.name).filter(Boolean);return {...entry,calendarNames,undo:undoStatus(get(),entry.id)};});
+   return get().history.map(entry=>historyEntry(entry,get())).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).reverse().map(entry=>{const value=entry.after||entry.before,calendarIds=value?.calendarIds||[],calendarNames=entry.entityType==='calendar'?[entry.entityName]:calendarIds.map(id=>get().calendars.find(calendar=>calendar.id===id)?.name).filter(Boolean);const areaName=id=>get().areas.find(a=>a.id===id)?.name||id||'Ninguna';const areaChanges=[];
+ if(entry.changes?.responsibleAreaId){const c=entry.changes.responsibleAreaId;areaChanges.push('Área responsable: '+areaName(c.from)+' → '+areaName(c.to));}
+ if(entry.changes?.collaboratorAreaIds){const c=entry.changes.collaboratorAreaIds,from=c.from||[],to=c.to||[];areaChanges.push('Áreas colaboradoras: '+[...to.filter(id=>!from.includes(id)).map(id=>'+ '+areaName(id)),...from.filter(id=>!to.includes(id)).map(id=>'− '+areaName(id))].join(', '));}
+ return {...entry,areaChanges,calendarNames,undo:undoStatus(get(),entry.id)};});
   },
   async undoChange(id){
    return transaction(current=>{

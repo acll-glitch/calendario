@@ -3,7 +3,7 @@ import {selectedCalendars,selectedCalendarIds} from './calendarSelection.js';
 
 export function activityDefaults(planning,ui){
  const calendars=selectedCalendars(planning,ui);
- return {day:ui.selectedDay||calendars.map(c=>c.start).sort()[0]||(ui.timeScope==='dates'?ui.dateFrom:null)||`${ui.year}-01-01`,calendarIds:calendars.map(c=>c.id),areaIds:ui.ownAreaId?[ui.ownAreaId]:[]};
+ return {day:ui.selectedDay||calendars.map(c=>c.start).sort()[0]||(ui.timeScope==='dates'?ui.dateFrom:null)||`${ui.year}-01-01`,calendarIds:calendars.map(c=>c.id),responsibleAreaId:ui.ownAreaId||'area-institucional',collaboratorAreaIds:[]};
 }
 export function outsideCalendars(planning,activity){
  return planning.calendars.filter(c=>!c.deletedAt&&activity.calendarIds.includes(c.id)&&(activity.start<c.start||activity.end>c.end));

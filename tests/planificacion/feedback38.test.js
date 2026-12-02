@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReferencePlanning,validatePlanning,visibleActivities,queryOptions} from '../../src/planning/domain.js';
@@ -12,7 +13,8 @@ import {iconDescriptor,workModeTooltip} from '../../src/planning/iconControls.js
 
 function legacyModel(){
  const model=createReferencePlanning(),id=institutionalArea(model).id;
- delete model.meta.institutionalAreaVersion;
+ delete model.meta.institutionalAreaVersion;delete model.meta.areaRolesVersion;
+ model.activities=model.activities.map(({responsibleAreaId,collaboratorAreaIds,...a})=>({...a,areaIds:[responsibleAreaId,...collaboratorAreaIds]}));
  delete model.meta.historyResetVersion;
  model.areas=model.areas.filter(area=>area.id!==id);
  model.activities=model.activities.map(activity=>activity.areaIds.includes(id)?{...activity,areaIds:[],responsibilityType:'institutional'}:activity);
@@ -26,26 +28,26 @@ test('Institucional migra áreas vacías y retiros sin reescribir ediciones, cal
  const old=legacyModel(),raw=JSON.stringify(old),db=new Map([[PLANNING_STORAGE_KEY,raw]]);let writes=0;
  const repository=createLocalPlanningRepository({storage:{getItem:key=>db.get(key)??null,setItem:(key,value)=>{db.set(key,value);writes++;}}});
  const migrated=await repository.load(),area=institutionalArea(migrated);assert.equal(area.name,'Institucional');
- assert.ok(migrated.activities.every(activity=>activity.areaIds.length&&activity.responsibilityType==='area'));
- assert.deepEqual(migrated.history,old.history);assert.deepEqual(migrated.calendars,old.calendars.map(calendar=>({...calendar,status:calendar.status||'publicado'})));assert.deepEqual(migrated.almanaque,old.almanaque);
- for(let i=0;i<old.activities.length;i++){const {areaIds,responsibilityType,...activity}=old.activities[i],{areaIds:nextIds,responsibilityType:nextType,...next}=migrated.activities[i];assert.deepEqual(next,activity);if(areaIds.length)assert.deepEqual(nextIds,areaIds);else assert.deepEqual(nextIds,[area.id]);}
+ assert.ok(migrated.activities.every(activity=>activity.responsibleAreaId&&activity.responsibilityType==='area'));
+ assert.deepEqual(migrated.history,prepareInstitutionalArea(old).history);assert.deepEqual(migrated.calendars,old.calendars.map(calendar=>({...calendar,status:calendar.status||'publicado'})));assert.deepEqual(migrated.almanaque,old.almanaque);
+ for(let i=0;i<old.activities.length;i++){const {areaIds,responsibilityType,...activity}=old.activities[i],{responsibleAreaId,collaboratorAreaIds,responsibilityType:nextType,...next}=migrated.activities[i],nextIds=[responsibleAreaId,...collaboratorAreaIds];assert.deepEqual(next,activity);if(areaIds.length)assert.deepEqual(nextIds,areaIds);else assert.deepEqual(nextIds,[area.id]);}
  assert.equal(writes,1);assert.deepEqual(await repository.load(),migrated);assert.equal(writes,1);assert.strictEqual(prepareInstitutionalArea(migrated),migrated);
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),service=createPlanningService({store,repository});await service.initialize();
  await service.undoChange('retiro-previo');const restored=service.getPlanning().activities.find(activity=>activity.id===old.history[0].entityId);
- assert.equal(restored.title,'Nombre editado por el usuario');assert.equal(restored.deletedAt,null);assert.deepEqual(restored.areaIds,[area.id]);assert.deepEqual(service.getPlanning().history[0],old.history[0]);
- await assert.rejects(service.saveActivity({...restored,areaIds:[]}),/área responsable/);validatePlanning(service.getPlanning());
+ assert.equal(restored.title,'Nombre editado por el usuario');assert.equal(restored.deletedAt,null);assert.deepEqual(involvedAreaIds(restored),[area.id]);assert.deepEqual(service.getPlanning().history[0],prepareInstitutionalArea(old).history[0]);
+ await assert.rejects(service.saveActivity({...restored,responsibleAreaId:''}),/área responsable/);validatePlanning(service.getPlanning());
 });
 test('Historial por lotes anterior también restaura áreas obligatorias en un solo deshacer',async()=>{
  const old=legacyModel(),entry=old.history[0];old.history=[{...entry,id:'lote-previo',batch:[{entityId:entry.entityId,before:entry.before,after:entry.after}]}];
  let saved=old;const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),service=createPlanningService({store,repository:{load:async()=>saved,save:async model=>{saved=model;}}});await service.initialize();await service.undoChange('lote-previo');
- assert.equal(saved.history.length,2);assert.equal(saved.history[1].undoOf,'lote-previo');assert.ok(saved.activities.every(activity=>activity.areaIds.length));validatePlanning(saved);
+ assert.equal(saved.history.length,2);assert.equal(saved.history[1].undoOf,'lote-previo');assert.ok(saved.activities.every(activity=>activity.responsibleAreaId));validatePlanning(saved);
 });
 test('Institucional es una casilla de área real, migra su selección y filtra junto a otras áreas',()=>{
  const planning=createReferencePlanning(),id=institutionalArea(planning).id;
  const state=planningReducer({...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo',organizationInstitutional:true,organizationAreaIds:['demo-docencia']}},planningActions.hydrate(planning));
  assert.deepEqual(state.ui.organizationAreaIds,['demo-docencia',id]);assert.equal(Object.hasOwn(state.ui,'organizationInstitutional'),false);
  const tree=organizationTree(planning,state.ui);assert.match(tree,new RegExp(`data-organization-area value="${id}" checked`));assert.ok(tree.indexOf(`value="${id}"`)<tree.indexOf('data-organization-toggle'));assert.doesNotMatch(tree,/sin área|data-organization-institutional/);
- assert.ok(visibleActivities(planning,queryOptions(state.ui)).every(activity=>activity.areaIds.some(area=>['demo-docencia',id].includes(area))));
+ assert.ok(visibleActivities(planning,queryOptions(state.ui)).every(activity=>involvedAreaIds(activity).some(area=>['demo-docencia',id].includes(area))));
 });
 test('Calendarios creados y editados pertenecen a su grupo, incluidos los grupos nuevos',()=>{
  const planning=createReferencePlanning(),original=planning.calendars[0];planning.calendars.push({...original,id:'nuevo',name:'Nuevo',group:'Regulares',created:true},{...original,id:'curso',name:'Curso propio',group:'Cursos nuevos',created:true});

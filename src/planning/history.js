@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../domain/involvedAreas.js';
 import {activityNameKey,activityIdentity} from './domain.js';
 import {predecessorIds} from './dependencies.js';
 import {validateAlmanac} from './nonWorkingDays.js';
@@ -33,7 +34,7 @@ export function undoStatus(planning,id){
   catch{return {allowed:false,message:'No se puede deshacer: una de sus fechas ya está en el almanaque.'};}
  }
  if(entry.entityType==='almanac'&&entry.before&&entry.after===null&&planning.almanaque?.some(h=>h.fecha===entry.entityId))return {allowed:false,message:'No se puede deshacer: esa fecha ya está en el almanaque.'};
- if(entry.before===null&&entry.entityType==='area'&&planning.activities.some(a=>a.areaIds.includes(entry.entityId)||(planning.people||[]).some(person=>person.areaId===entry.entityId&&(person.id===a.responsiblePersonId||a.collaboratorPersonIds?.includes(person.id)))))return {allowed:false,message:'Primero deshaz las actividades que usan esta área.'};
+ if(entry.before===null&&entry.entityType==='area'&&planning.activities.some(a=>involvedAreaIds(a).includes(entry.entityId)||(planning.people||[]).some(person=>person.areaId===entry.entityId&&(person.id===a.responsiblePersonId||a.collaboratorPersonIds?.includes(person.id)))))return {allowed:false,message:'Primero deshaz las actividades que usan esta área.'};
  if(entry.before===null&&entry.entityType==='category'&&planning.activities.some(a=>a.category===entry.entityId))return {allowed:false,message:'Primero deshaz las actividades que usan esta categoría.'};
  if(entry.before===null&&entry.entityType==='calendar'&&planning.activities.some(a=>a.calendarIds?.includes(entry.entityId)))return {allowed:false,message:'Primero deshaz las actividades asignadas a este calendario.'};
  if(entry.before===null&&entry.entityType==='activity'&&planning.activities.some(a=>predecessorIds(a).includes(entry.entityId)))return {allowed:false,message:'Primero deshaz las actividades que dependen de esta actividad.'};

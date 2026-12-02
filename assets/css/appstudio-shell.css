@@ -201,7 +201,7 @@ body { overflow: hidden; }
 #app .planning-root.planning-studio .planning-layer-body > form { display: flex; flex-direction: column; gap: 12px; }
 body:has(.planning-studio) .offcanvas-backdrop { background-color: var(--bs-black); }
 body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
-#app .planning-root.planning-studio .planning-filter-layer .planning-activity-tiles { grid-template-columns: minmax(0, 1fr); }
+#app .planning-root.planning-studio .planning-filter-layer .planning-activity-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #app .planning-root.planning-studio .planning-activity-selection-panel.offcanvas {
   position: fixed; inset-block: 0; height: 100dvh; max-height: 100dvh; width: var(--planning-filter-width, 400px); max-width: 100vw;
   animation: none; z-index: 6; --bs-offcanvas-transition: transform .2s ease-in-out;
@@ -281,7 +281,7 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 #app .planning-studio-context [data-view-heading] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #app .planning-portal-bar .btn { white-space: nowrap; flex-shrink: 0; --bs-btn-padding-y: .125rem; --bs-btn-padding-x: .375rem; }
 /* Ronda 11: Filtrar por tiempo = pestañas Año | Rango; los calendarios se abren con el ícono, como ventanita. */
-#app .planning-time-menu { width: min(360px, calc(100vw - 16px)); font-size: .75rem; }
+#app .planning-time-menu { width: min(15.5rem, calc(100vw - 16px)); /* ronda 16: angosto, las fechas van una debajo de otra */ font-size: .75rem; }
 /* Un solo borde por campo (institucional 8): fecha, ícono a la derecha con aire, flecha simple. */
 /* Las dos fechas se reparten el ancho por igual y nunca se salen del desplegable. */
 #app [data-date-range] .planning-time-field { flex: 1 1 0; width: auto; min-width: 0; }
@@ -350,3 +350,51 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 #app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-date-actions,
 #app .planning-root.planning-studio .planning-name-heading > .planning-tree-actions { gap: 6px; }
 @media (max-width: 575.98px) { #app .planning-studio-context { margin-left: 4px; } }
+
+/* Ronda 12 ---------------------------------------------------------------------------------- */
+/* Fila de herramientas de un panel: si no le queda nada visible (vista pública), no ocupa lugar. */
+#app .planning-panel-actions:not(:has(> :not([hidden]))) { display: none !important; }
+/* Por categoría: filas más juntas (sin el "＋", el público veía la lista muy espaciada). */
+/* Ronda 13: cada categoría con un borde suave (como las tarjetas de Listado); al abrirla, el borde
+   envuelve lo que se despliega (grupos y actividades). Grupos y actividades internas, sin borde propio. */
+#app .planning-root.planning-studio .planning-activity-tree > li.planning-tree-category { border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); background: var(--bs-body-bg); overflow: hidden; }
+#app .planning-root.planning-studio .planning-activity-tree > li.planning-tree-category + li { margin-top: 4px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-category-heading { padding-block: 3px; }
+/* Sangría: cada nivel más adentro que su padre; las actividades, bajo el nombre del grupo y con aire. */
+#app .planning-root.planning-studio .planning-activity-tree .planning-tree-category > ul { padding-left: 16px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-tree-name > ul { padding-left: 40px; gap: 8px; padding-top: 4px; padding-bottom: 8px; }
+/* Celular: el botón de tiempo muestra el año o el rango, recortado si no cabe. */
+#app .planning-time-label { max-width: 16rem; }
+@media (max-width: 575.98px) { #app .planning-time-label { max-width: 9rem; } }
+
+/* Ronda 14 ---------------------------------------------------------------------------------- */
+/* Panel Calendario: Agregar | [candado · editar · retirar] Publicar, todos de 26 px de alto y alineados.
+   El bloque es un btn-group de Bootstrap; aquí solo se anulan los 40 px heredados de los botones-ícono. */
+#app .planning-root.planning-studio .planning-panel-actions > .btn,
+#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn { height: 26px; min-height: 26px; max-height: 26px; padding-block: 0; display: inline-flex; align-items: center; gap: 4px; line-height: 1; font-size: var(--isur-texto) !important; }
+#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn { width: 28px; min-width: 28px; max-width: 28px; justify-content: center; padding-inline: 0; color: var(--bs-secondary-color); }
+#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn > .bi { font-size: .8125rem !important; }
+#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn:hover { color: var(--bs-primary); background: var(--bs-secondary-bg); }
+/* Reglas antiguas del panel le daban 6 px arriba al bloque y su propio fondo a los botones presionados. */
+#app .planning-root.planning-studio .planning-panel-actions > [data-planning-host="calendar-actions"] { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* Ronda 15 ---------------------------------------------------------------------------------- */
+/* Candado a la izquierda del calendario elegido, en el hueco de la sangría (la casilla no se mueve). */
+#app .planning-root .planning-calendar-lock-row { margin-left: -24px; }
+#app .planning-root .planning-calendar-lock-row > .planning-calendar-lock { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: .8125rem; }
+/* Candado cerrado: lo bloqueado se ve apagado; el calendario fijado sigue con su contraste normal. */
+#app .planning-root :is(.planning-calendar-option, .planning-time-row, .planning-filter-all):has(input:disabled) { opacity: .55; }
+#app .planning-root .planning-calendar-lock-row > .planning-calendar-option:has(> input:disabled) { opacity: 1; }
+/* "⋯" de las acciones plegadas, del mismo alto que Agregar. */
+#app .planning-root.planning-studio [data-calendar-actions-more] > .btn { width: 28px; padding-inline: 0; justify-content: center; }
+
+/* Ronda 16 ---------------------------------------------------------------------------------- */
+/* Tiempo: rótulos "Año:", "De:", "Hasta:" en una columna fija para que los campos queden alineados. */
+#app .planning-time-menu .planning-time-caption { width: 2.75rem; margin: 0; }
+#app .planning-time-menu .planning-time-field { flex: 1 1 0; min-width: 0; }
+/* app.css (heredado) da 40 px mínimos a todo .form-control; aquí el campo usa su alto natural de form-control-sm. */
+#app .planning-time-menu .planning-time-field { min-height: 0; }
+/* El calendario desplegable se centra en el menú angosto (si se alinea al campo, se sale por la derecha). */
+#app .planning-time-menu .datepicker.datepicker-dropdown { left: 50% !important; transform: translateX(-50%); }
+/* La librería fija la cuadrícula en 15.75rem (252 px) y el marco mide 14rem: el domingo quedaba cortado. */
+#app .planning-time-menu .datepicker-view, #app .planning-time-menu .datepicker-view :is(.days-of-week, .datepicker-grid) { width: 100%; }

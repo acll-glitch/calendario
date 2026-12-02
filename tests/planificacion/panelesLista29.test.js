@@ -1,3 +1,4 @@
+import {involvedAreaIds} from '../../src/domain/involvedAreas.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlanningService} from '../../src/planning/service.js';
@@ -11,15 +12,15 @@ async function fixture(){
  let saved,fail=false;
  const service=createPlanningService({store,repository:{load:async()=>null,save:async value=>{if(fail)throw Error('Sin espacio');saved=structuredClone(value);}}});
  await service.initialize();
- const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',areaIds:['area-institucional'],responsibilityType:'area',calendarIds:[]});return service.getPlanning().activities.at(-1);};
+ const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],responsibilityType:'area',calendarIds:[]});return service.getPlanning().activities.at(-1);};
  return {store,service,add,persisted:()=>saved,fail:()=>{fail=true;}};
 }
 
 test('Agregar fecha propone los mismos datos sin fechas, calendarios, Id ni dependencias',()=>{
- const activity={id:'a',title:'Actividad',category:'clases',areaIds:['area'],audience:'internal',responsibilityType:'area',start:'2026-05-01',end:'2026-05-02',calendarIds:['c'],predecessorIds:['b']};
+ const activity={id:'a',title:'Actividad',category:'clases',responsibleAreaId:'area',collaboratorAreaIds:[],audience:'internal',responsibilityType:'area',start:'2026-05-01',end:'2026-05-02',calendarIds:['c'],predecessorIds:['b']};
  const draft=newActivityDateDraft(activity);
- assert.deepEqual(draft,{title:'Actividad',category:'clases',areaIds:['area'],audience:'internal',responsibilityType:'area',start:'',end:'',calendarIds:[]});
- draft.areaIds.push('otra');assert.deepEqual(activity.areaIds,['area']);
+ assert.deepEqual(draft,{title:'Actividad',category:'clases',responsibleAreaId:'area',collaboratorAreaIds:[],audience:'internal',responsibilityType:'area',start:'',end:'',calendarIds:[]});
+ involvedAreaIds(draft).push('otra');assert.deepEqual(involvedAreaIds(activity),['area']);
 });
 
 test('Renombrar todas las fechas de una categoría es persistente y se deshace como un solo cambio',async()=>{

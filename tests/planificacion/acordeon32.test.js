@@ -15,13 +15,13 @@ test('La búsqueda permite varias categorías y plegar coincidencias sin cambiar
  let state=toggleActivityTreeNode({...initial,key:'category:segunda',open:true,search:'coincide'});
  assert.ok(state.collapsed.has('category:segunda'));assert.deepEqual([...state.expanded],['category:primera']);
  state=toggleActivityTreeNode({...state,key:'category:segunda',open:false,search:'coincide'});assert.equal(state.collapsed.size,0);
- const activities=['primera','segunda'].map((category,i)=>({id:String(i),category,title:'Coincide',start:'2026-06-01',end:'2026-06-01',areaIds:[],audience:'public'}));
+ const activities=['primera','segunda'].map((category,i)=>({id:String(i),category,title:'Coincide',start:'2026-06-01',end:'2026-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
  const html=activityTreeMarkup({activities,categories:{},ui:{},search:'coincide',...state,renderOccurrence:a=>a.id});
  assert.equal((html.match(/planning-category-heading is-open/g)||[]).length,2);
 });
 
 test('Cabeceras y nombres tienen cantidades en píldora, numeración y controles accesibles',()=>{
- const activities=['Segunda actividad','Primera actividad'].map((title,i)=>({id:String(i),title,category:'categoria',start:'2026-06-01',end:'2026-06-01',areaIds:[],audience:'public'}));
+ const activities=['Segunda actividad','Primera actividad'].map((title,i)=>({id:String(i),title,category:'categoria',start:'2026-06-01',end:'2026-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
  const html=activityTreeMarkup({activities,categories:{categoria:{label:'Categoría',color:'#003060'}},ui:{activityNameFilters:['primera actividad'],unifiedNameSelection:true},expanded:new Set(['category:categoria']),admin:true,renderOccurrence:a=>a.id});
  assert.match(html,/planning-category-heading is-open/);assert.equal((html.match(/class="planning-tree-count"/g)||[]).length,3);
  assert.ok(html.indexOf('>01</span>')<html.indexOf('Primera actividad</span>'));assert.ok(html.indexOf('>02</span>')<html.indexOf('Segunda actividad</span>'));
