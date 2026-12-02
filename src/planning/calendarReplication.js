@@ -1,3 +1,4 @@
+import {validatePeopleSelection} from './people.js';
 import {addDays,parseDate} from '../utils/dates.js';
 import {activityIdentity,activityNameKey,belongsToCalendar} from './domain.js';
 import {predecessorIds} from './dependencies.js';
@@ -41,9 +42,10 @@ export function buildCalendarReplica(planning,sourceId,data,idFactory){
  const activities=preview.dates.map(({activity:a,start,end})=>({
   id:mapping.get(a.id),activityNumber:number++,title:a.title,category:data.copyCategories===false?'sin_clasificar':a.category,
   start,end,audience:a.audience,responsibleAreaId:a.responsibleAreaId,collaboratorAreaIds:[...(a.collaboratorAreaIds||[])],responsibilityType:a.responsibilityType||'area',calendarIds:[calendar.id],deletedAt:null,
-  responsiblePersonId:data.copyPeople?a.responsiblePersonId||null:null,collaboratorPersonIds:data.copyPeople?[...(a.collaboratorPersonIds||[])]:[],
+  responsiblePersonId:a.responsiblePersonId||null /* R22 reemplaza responsable opcional: siempre se conserva */,collaboratorPersonIds:data.copyPeople?[...(a.collaboratorPersonIds||[])]:[],
   predecessorIds:data.copyDependencies?predecessorIds(a).filter(id=>mapping.has(id)).map(id=>mapping.get(id)):[]
  }));
+ activities.forEach(activity=>validatePeopleSelection(activity,planning,{required:true}));
  calendar.activityIds=activities.map(a=>a.id);
  return {calendar,activities,nextActivityNumber:number,source};
 }

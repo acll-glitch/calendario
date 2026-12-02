@@ -47,8 +47,8 @@ test('Calendario retirado libera nombre y grupo; deshacer no duplica activos; el
  await assert.rejects(service.undoChange(retirement),/activo/);
  await service.deleteCalendar(second.id);await service.undoChange(retirement);
  assert.equal(service.getPlanning().calendars.filter(c=>c.name===data.name&&!c.deletedAt).length,1);
- await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
- await service.saveActivity({title:'Institucional',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'area',predecessorIds:[]});
+ await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
+ await service.saveActivity({title:'Institucional',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],calendarIds:[first.id],responsibilityType:'area',predecessorIds:[]});
  const saved=service.getPlanning().activities.at(-1);
  assert.ok(visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role:'administrativo'}).some(a=>a.id===saved.id));
  for(const role of ['publico','alumno'])assert.ok(!visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role}).some(a=>a.id===saved.id));
@@ -56,7 +56,7 @@ test('Calendario retirado libera nombre y grupo; deshacer no duplica activos; el
 });
 test('Nombre del consolidado, áreas sin simulación y domingos con contraste mínimo',async()=>{
  assert.equal(visibleVocabulary('Consolidado del tramo académico'),'Consolidado del periodo académico');
- assert.equal(visibleVocabulary('Tesorería (simulación)'),'Tesorería');
+ assert.equal(visibleVocabulary('Tesorería'),'Tesorería');
  assert.ok(model.activities.some(a=>a.title==='Consolidado del periodo académico'));
  const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');
  const hex=css.match(/\.range-day\.sunday:not\(\.almanac-day\)\{[^}]*color:#([a-f\d]{6})/i)[1];

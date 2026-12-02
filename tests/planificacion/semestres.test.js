@@ -65,9 +65,9 @@ test('Los bloques compartidos tienen nombre genérico y todos sus grupos incluso
 });
 
 test('Alumno y público excluyen tramos administrativos, también al intentar seleccionarlos',()=>{
- const model=createReferencePlanning(),administrative=model.periods.find(p=>p.type==='administrative');
+ const model=createReferencePlanning(),administrative={...model.periods[0],id:'periodo-administrativo-propio',type:'administrative'};model.periods.push(administrative);
  for(const role of ['alumno','publico','desconocido']){
-  assert.equal(visiblePeriods(model,role).length,3);
+  assert.equal(visiblePeriods(model,role).length,4);
   assert.ok(visiblePeriods(model,role).every(p=>p.type==='academic'));
   assert.deepEqual(visibleActivities(model,{role,scope:'period',periodId:administrative.id}),[]);
   const store=createStore(planningReducer,{...planningInitialState,ui:{...planningInitialState.ui,role}});
@@ -77,24 +77,24 @@ test('Alumno y público excluyen tramos administrativos, también al intentar se
   assert.notEqual(store.getState().ui.periodId,administrative.id);
  }
  const store=createStore(planningReducer,{...planningInitialState,planning:model,ui:{...planningInitialState.ui,role:'administrativo',periodId:administrative.id}});
- assert.equal(visiblePeriods(model,'administrativo').length,4);
+ assert.equal(visiblePeriods(model,'administrativo').length,5);
  store.dispatch(planningActions.ui({role:'alumno'}));
  assert.notEqual(store.getState().ui.periodId,administrative.id);
 });
 
-test('Grupos y procedencias no revelan Admisión 2026 a roles de consulta',()=>{
+test('R22: grupos y procedencias incluyen Admisión 2026 para consulta',()=>{
  const model=createReferencePlanning();
  for(const role of ['alumno','publico'])for(const activity of visibleActivities(model,{role})){
   const context={planning:model,role};
-  assert.ok(!activityGroups(activity,context).includes('Admisión 2026'));
-  assert.doesNotMatch(activityProvenance(activity,context),/Admisión 2026/);
+  if(activity.calendarIds.includes('excel-2026-v1-0'))assert.ok(activityGroups(activity,context).includes('Admisión 2026'));
+  if(activity.source.origins.every(o=>o.calendarTitle==='Admisión 2026'))assert.match(activityProvenance(activity,context),/Admisión 2026/);
  }
  const admission=model.activities.find(a=>a.source.origins.every(o=>o.calendarTitle==='Admisión 2026'));
  assert.ok(admission);
  assert.deepEqual(activityGroups(admission),['Admisión 2026']);
  assert.match(activityProvenance(admission),/Admisión 2026/);
  const projection=projectGanttState({planning:model,ui:{...planningInitialState.ui,role:'alumno'}});
- assert.ok(projection.calendars.every(c=>c.title!=='Admisión 2026'));
+ assert.ok(projection.calendars.flatMap(c=>c.activities).some(a=>model.activities.find(original=>original.id===a.id)?.calendarIds.includes('excel-2026-v1-0')));
  assert.equal(projection.calendars.flatMap(c=>c.activities).length,visibleActivities(model,{role:'alumno'}).length);
 });
 

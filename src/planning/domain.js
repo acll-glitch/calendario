@@ -1,3 +1,4 @@
+import {prepareRonda22} from './demoPeople.js';
 import {prepareDemoAssignments} from './demoAssignments.js';
 import {validateActivityTemplates} from './activityCatalog.js';
 import {involvedAreaIds} from '../domain/involvedAreas.js';
@@ -19,7 +20,7 @@ import {prepareQueryModel} from './queryModel.js';
 import {validateDependency} from './dependencies.js';
 import {validateAlmanac,prepareNonWorkingPlanning} from './nonWorkingDays.js';
 import {prepareInstitutionalArea} from './institutionalArea.js';
-import {preparePeopleCatalog,validatePeopleSelection,validatePeopleCatalog} from './people.js';
+import {validatePeopleSelection,validatePeopleCatalog} from './people.js';
 
 const codePattern=/^20\d{2}-(?:I|II|III|IV|V|[A-Z][A-Z0-9-]{0,19})$/;
 export const DEMO_DIRECTIONS=Object.freeze(Object.entries(referenceDirectionNames).map(([id,name])=>({id,name,provisional:true})));
@@ -92,7 +93,7 @@ export function validatePlanning(planning){
 export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
  sourceCalendars=sourceCalendars.filter(c=>c.id!=='provisional-2026-ing-octubre');
  const activities=[];
- const periods=sourceCalendars.map((calendar,index)=>({id:`ref-period-${calendar.id}`,code:`${calendar.start.slice(0,4)}-G${index+1}`,name:calendar.title,type:calendar.id==='excel-2026-v1-0'||calendar.title==='Admisión 2026'?'administrative':'academic',start:calendar.start,end:addDays(calendar.start,calendar.weeks*7-1),sourceCalendarId:calendar.id,provisional:true,rangeBasis:'inicio y semanas del calendario de origen'}));
+ const periods=sourceCalendars.map((calendar,index)=>({id:`ref-period-${calendar.id}`,code:`${calendar.start.slice(0,4)}-G${index+1}`,name:calendar.title,type:'academic' /* R22 reemplaza Admisión solo administrativa por Todos. */,start:calendar.start,end:addDays(calendar.start,calendar.weeks*7-1),sourceCalendarId:calendar.id,provisional:true,rangeBasis:'inicio y semanas del calendario de origen'}));
  const seen=new Set();
  for(const calendar of sourceCalendars)for(const original of calendar.activities){
   const inferred=activityPeriodKeys(calendar,original);
@@ -110,7 +111,7 @@ export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
  const teachingBlocks=mergeTeachingBlocks(extracted.activities);
  const cleaned=consolidateReferences(teachingBlocks);
  const planning=prepareDemoPlanning(prepareQueryModel({schemaVersion:1,periods,activities:cleaned,almanaque:extracted.almanaque,directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],meta:{origin:'7 hojas Excel',referenceCount:sourceCalendars.length,initialActivityCount:activities.length,referenceCleanupVersion:3,almanacOrigins:extracted.almanacOrigins}},sourceCalendars));
- const prepared=preparePeopleCatalog(prepareDemoAssignments(prepareInstitutionalArea(prepareNonWorkingPlanning(planning))));validatePlanning(prepared);
+ const prepared=prepareRonda22(prepareDemoAssignments(prepareInstitutionalArea(prepareNonWorkingPlanning(planning))));validatePlanning(prepared);
  return prepareCalendarPublication(removeOctober(prepared));
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */

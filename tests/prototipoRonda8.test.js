@@ -18,8 +18,8 @@ test('El catálogo agrega tres personas por área sin asignar ni cambiar las act
  const legacy=structuredClone(seed);delete legacy.people;const snapshot=structuredClone(legacy.activities);
  const migrated=preparePeopleCatalog(legacy);assert.deepEqual(migrated.activities,snapshot);assert.equal(migrated.activities,legacy.activities);
  assert.equal(migrated.people.length,migrated.areas.length*3);assert.equal(preparePeopleCatalog(migrated),migrated);
- assert.ok(migrated.activities.every(a=>a.responsiblePersonId===undefined));
- for(const area of migrated.areas){const people=migrated.people.filter(p=>p.areaId===area.id);assert.equal(people.length,3);assert.match(people[0].name,/^Persona A · /);}
+ assert.ok(migrated.activities.every(a=>a.responsiblePersonId));
+ for(const area of migrated.areas){const people=migrated.people.filter(p=>p.areaId===area.id);assert.equal(people.length,3);assert.doesNotMatch(people[0].name,/Persona [ABC]|simulación/);}
  validatePlanning(migrated);assert.throws(()=>validatePlanning({...migrated,people:[migrated.people[0],migrated.people[0]]}),/Persona/);
 });
 
@@ -65,9 +65,9 @@ test('La selección exige un responsable del área, admite colaboradores de otra
  assert.throws(()=>validatePeopleSelection({...base,responsiblePersonId:other.id},seed,{required:true}),/área responsable/);
  assert.equal(validatePeopleSelection({...base,collaboratorPersonIds:[other.id]},seed,{required:true}),true);
  for(const ids of [[responsible.id],[other.id,other.id],['inexistente']])assert.throws(()=>validatePeopleSelection({...base,collaboratorPersonIds:ids},seed),/colaboradores/);
- assert.match(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed),/Persona A.*1 colaborador/);
- assert.equal(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed),'Responsable: Persona A · 1 colaborador');
- assert.ok(peopleSummary(base,seed,{full:true}).includes(area.name));
+ assert.ok(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed).includes(responsible.name));
+ assert.equal(peopleSummary({...base,collaboratorPersonIds:[other.id]},seed),'Responsable: '+responsible.name+' · 1 colaborador');
+ assert.ok(peopleSummary(base,seed,{full:true}).includes(responsible.name));
  assert.equal(validatePeopleSelection({responsibleAreaId:area.id,collaboratorAreaIds:[]},seed),true,'Las actividades heredadas se pueden consultar sin asignar personas');
 });
 
@@ -89,9 +89,9 @@ test('Guardar desde el formulario exige responsable, persiste personas y autor y
  await f.service.undoChange(entry.id);assert.deepEqual(f.planning().activities,p.activities);assert.equal(f.service.getHistory()[0].actorLabel,'Usuario actual');
 });
 
-test('Una actividad heredada pide responsable al editar el formulario; reprogramarla conserva su compatibilidad',async()=>{
+test('R22: editar/reprogramar una actividad importada conserva su responsable asignado',async()=>{
  const f=await fixture(),old=f.planning().activities.find(a=>a.category!=='sin_clasificar');
- await assert.rejects(f.service.saveActivity({...old,title:'Edición R8'},{requireResponsible:true}),/Elige un responsable/);
- assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,undefined);
- await f.service.moveActivity(old.id,old.start);assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,undefined);
+ await f.service.saveActivity({...old,title:'Edición R22'});
+ assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,old.responsiblePersonId);
+ await f.service.moveActivity(old.id,old.start);assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,old.responsiblePersonId);
 });

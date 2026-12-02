@@ -1,14 +1,14 @@
-/** Catálogo y clasificación estrictamente ficticios para ensayar el modelo institucional.
+/** R22: nombres de áreas normales reemplazan las etiquetas con sufijo; los ids demo-* se conservan.
  * Las asignaciones NO representan responsabilidades oficiales de ISUR.
  * Una vista es un filtro; un periodo conserva su intervalo temporal real.
  */
 export const demoAreas=Object.freeze([
- {id:'demo-vida-estudiantil',name:'Vida Estudiantil (simulación)',directionId:'direccion-1',provisional:true},
- {id:'demo-docencia',name:'Coordinación de Docencia (simulación)',directionId:'direccion-2',provisional:true},
- {id:'demo-evaluaciones',name:'Coordinación de Evaluaciones (simulación)',directionId:'direccion-2',provisional:true},
- {id:'demo-registro-academico',name:'Registro Académico (simulación)',directionId:'direccion-3',provisional:true},
- {id:'demo-tesoreria',name:'Tesorería (simulación)',directionId:'direccion-4',provisional:true},
- {id:'demo-admision',name:'Admisión (simulación)',directionId:'direccion-5',provisional:true}
+ {id:'demo-vida-estudiantil',name:'Vida Estudiantil',directionId:'direccion-1',provisional:true},
+ {id:'demo-docencia',name:'Coordinación de Docencia',directionId:'direccion-2',provisional:true},
+ {id:'demo-evaluaciones',name:'Coordinación de Evaluaciones',directionId:'direccion-2',provisional:true},
+ {id:'demo-registro-academico',name:'Registro Académico',directionId:'direccion-3',provisional:true},
+ {id:'demo-tesoreria',name:'Tesorería',directionId:'direccion-4',provisional:true},
+ {id:'demo-admision',name:'Admisión',directionId:'direccion-5',provisional:true}
 ]);
 export const calendarViews=Object.freeze([
  {id:'all',name:'General'},

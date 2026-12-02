@@ -24,8 +24,9 @@ export function directionOptionLabel(direction){
  return direction.name===oldName?(referenceDirectionNames[direction.id]||direction.name):direction.name;
 }
 
-/** Cambia solo la presentación, sin reescribir los títulos importados. */
-export const visibleVocabulary=value=>/^Consolidado del (?:tramo|periodo) académico$/iu.test(String(value))?'Consolidado del periodo académico':readableCalendarText(value).replace(/\s*\(simulación\)/giu,'').replace(/\bInicio del (?:tramo|periodo)\b/giu,'Inicio del periodo').replace(/\btramos?\b/giu,word=>(word[0]==='T'?'Periodo':'periodo')+(word.toLowerCase().endsWith('s')?'s':''));
+/** Cambia solo la presentación de títulos importados.
+ * R22: la migración limpia los nombres de área; reemplaza quitar el sufijo de nombres solo al mostrarlos. */
+export const visibleVocabulary=value=>/^Consolidado del (?:tramo|periodo) académico$/iu.test(String(value))?'Consolidado del periodo académico':readableCalendarText(value).replace(/\bInicio del (?:tramo|periodo)\b/giu,'Inicio del periodo').replace(/\btramos?\b/giu,word=>(word[0]==='T'?'Periodo':'periodo')+(word.toLowerCase().endsWith('s')?'s':''));
 export const periodTypeLabel=period=>period?.type==='administrative'?'Administrativo':'Académico';
 function visibleOrigins(activity,{planning=null,role='administrativo'}={}){
  const hidden=new Set((planning?.periods||[]).filter(p=>p.type==='administrative').map(p=>p.sourceCalendarId).filter(Boolean));

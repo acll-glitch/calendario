@@ -8,7 +8,7 @@ export function activityTileSummaries(selection,planning){
  const parts=[[(selection.collaboratorAreaIds||[]).length,'área','áreas'],[(selection.collaboratorPersonIds||[]).length,'persona','personas']].filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`);
  const names=(ids,items,key)=>ids.map(id=>items.find(item=>item.id===id)?.[key]).filter(Boolean);
  return {
-  areas:{count:selection.responsibleAreaId?1:0,summary:selection.responsibleAreaId?visibleVocabulary(names([selection.responsibleAreaId],planning.areas,'name')[0]||'')+' · '+(planning.people?.find(p=>p.id===selection.responsiblePersonId)?.name.split(' · ')[0]||'falta persona'):'Elige área y persona'},
+  areas:{count:selection.responsibleAreaId?1:0,summary:selection.responsibleAreaId?visibleVocabulary(names([selection.responsibleAreaId],planning.areas,'name')[0]||'')+' · '+(planning.people?.find(p=>p.id===selection.responsiblePersonId)?.name||'falta persona'):'Elige área y persona'},
   collaborators:{count:(selection.collaboratorAreaIds||[]).length+(selection.collaboratorPersonIds||[]).length,summary:parts.join(' · ')||'Ninguno'},
   calendars:{count:selection.calendarIds.length,summary:shortList(names(selection.calendarIds,planning.calendars,'name'),'Ninguno')},
   predecessors:{count:selection.predecessorIds.length,summary:shortList(names(selection.predecessorIds,planning.activities,'title'),'Ninguna')},

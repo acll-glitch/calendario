@@ -7,7 +7,7 @@ function preparePeriodStarts(planning,sources){
  const admission='excel-2026-v1-0',targets={'2026-03-24':'excel-2026-v1-2','2026-04-20':'excel-2026-v1-3','2026-08-31':'excel-2026-v1-4'};
  const fromAdmission=a=>(a.source?.origins||[]).some(o=>o.calendarId===admission)||a.source?.calendarId===admission;
  const calendars=[...planning.calendars];
- if(!calendars.some(c=>c.id===admission)&&sources.some(c=>c.id===admission))calendars.push({id:admission,sourceCalendarId:admission,name:'Admisión 2026',group:'Admisión',type:'administrative',start:'2026-01-01',end:'2026-12-30'});
+ if(!calendars.some(c=>c.id===admission)&&sources.some(c=>c.id===admission))calendars.push({id:admission,sourceCalendarId:admission,name:'Admisión 2026',group:'Admisión',type:'academic' /* R22: reemplaza Solo administración. */,start:'2026-01-01',end:'2026-12-30'});
  const activities=planning.activities.map(a=>{
   if(!fromAdmission(a))return a;
   const isStart=a.category==='inicio'&&targets[a.start];
@@ -28,7 +28,7 @@ export const defaultPeriods=()=>[
  {id:'ref-period-2026-I',code:'2026-I',name:'2026-I',type:'academic',start:'2026-03-23',end:'2026-08-09'},
  {id:'ref-period-2026-II',code:'2026-II',name:'2026-II',type:'academic',start:'2026-08-24',end:'2026-12-20'},
  {id:'ref-period-2026-III',code:'2026-III',name:'2026-III',type:'academic',start:'2026-10-24',end:'2027-02-12'},
- {id:'ref-period-admission-2026',code:'2026-ADM',name:'Admisión 2026',type:'administrative',start:'2026-01-01',end:'2026-12-30',sourceCalendarId:'excel-2026-v1-0'}
+ {id:'ref-period-admission-2026',code:'2026-ADM',name:'Admisión 2026',type:'academic',start:'2026-01-01',end:'2026-12-30',sourceCalendarId:'excel-2026-v1-0'}
 ];
 
 /** Cambia solo el modelo de consulta; conserva actividades, historial y categorías. */

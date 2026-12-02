@@ -12,7 +12,7 @@ import {visibleVocabulary,activityGroups} from '../../src/planning/presentation.
 import {historyContent} from '../../src/planning/historyPanel.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
 
-const payload=(patch={})=>({title:'Ensayo de uso',start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],...patch});
+const payload=(patch={})=>({title:'Ensayo de uso',start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],...patch});
 async function fixture(){
  const db=new Map();let fail=false,id=0;
  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('Cuota llena');db.set(k,v);}};
@@ -83,7 +83,7 @@ test('Áreas y categorías usadas se conservan hasta deshacer sus actividades de
  const f=await fixture(),s=f.service;
  await s.addArea({name:'Área dependencia',directionId:'direccion-1'});const area=f.model().areas.at(-1),areaChange=f.model().history.at(-1).id;
  await s.addCategory({name:'Categoría dependencia',color:'#123456'});const category=f.model().categories.at(-1),categoryChange=f.model().history.at(-1).id;
- await s.saveActivity(payload({category:category.id,responsibleAreaId:area.id,collaboratorAreaIds:[],responsibilityType:'area'}));
+ await s.saveActivity(payload({category:category.id,responsibleAreaId:area.id,responsiblePersonId:'persona-'+area.id+'-A',collaboratorAreaIds:[],responsibilityType:'area'}));
  const activity=f.model().activities.at(-1),creation=f.model().history.at(-1).id;
  await s.deleteActivity(activity.id);const retirement=f.model().history.at(-1).id;
  for(const id of [areaChange,categoryChange])await assert.rejects(s.undoChange(id),/usan esta/);
@@ -92,7 +92,7 @@ test('Áreas y categorías usadas se conservan hasta deshacer sus actividades de
  assert.ok(!f.model().areas.some(a=>a.id===area.id));assert.equal(f.model().categories.length,0);
  // Una entrada global de categoría obsoleta no habilita el formulario tras deshacerla.
  activityCategories[category.id]={label:category.label,color:category.color};
- try{assert.throws(()=>validateActivity({...activity,responsibleAreaId:'area-institucional',collaboratorAreaIds:[],responsibilityType:'area'},f.model()),/categoría válida/);}
+ try{assert.throws(()=>validateActivity({...activity,responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],responsibilityType:'area'},f.model()),/categoría válida/);}
  finally{delete activityCategories[category.id];}
 });
 

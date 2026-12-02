@@ -17,7 +17,7 @@ test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de r
  const model=createReferencePlanning();
  assert.equal(model.activities.length,128);
  assert.equal(model.areas.length,demoAreas.length+1);
- assert.ok(model.areas.filter(a=>a.id!=='area-institucional').every(a=>a.provisional&&a.name.includes('(simulación)')));
+ assert.ok(model.areas.filter(a=>a.id!=='area-institucional').every(a=>a.provisional&&!a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
  assert.ok(model.activities.filter(a=>a.responsibilityType==='area').every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>involvedAreaIds(a).length>0));
@@ -44,14 +44,14 @@ test('La clasificación provisional es idempotente y respeta áreas editadas man
  const first=createReferencePlanning(),second=prepareDemoPlanning(first);
  assert.equal(second.areas.length,first.areas.length);
  assert.deepEqual(second.activities,first.activities);
- const activity={...first.activities[0],responsibleAreaId:'demo-tesoreria',collaboratorAreaIds:[],responsibilityType:'area',classification:{status:'manual'}};
+ const activity={...first.activities[0],responsibleAreaId:'demo-tesoreria',responsiblePersonId:'persona-'+'demo-tesoreria'+'-A',collaboratorAreaIds:[],responsibilityType:'area',classification:{status:'manual'}};
  const update=prepareDemoPlanning({...first,activities:[activity,...first.activities.slice(1)]});
  assert.deepEqual(update.activities[0],activity);
 });
 
 test('La versión depurada inicia con una clave nueva y conserva intactas las versiones anteriores',async()=>{
  const {storage,db}=memory();const original=createReferencePlanning();
- const previous={...original,areas:[],activities:original.activities.map(({responsibilityType,classification,...a})=>({...a,responsibleAreaId:'',collaboratorAreaIds:[]}))};
+ const previous={...original,areas:[],activities:original.activities.map(({responsibilityType,classification,...a})=>({...a,responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}))};
  const oldRaw=JSON.stringify(previous);db.set('isur:planificacion:base-funcional-v1',oldRaw);db.set('isur:planificacion:prueba-v1_3',oldRaw);
  const repo=createLocalPlanningRepository({storage});const loaded=await repo.load();
  assert.equal(loaded,null);
@@ -67,10 +67,10 @@ test('La versión depurada inicia con una clave nueva y conserva intactas las ve
 test('Nuevas actividades exigen un área real, incluida Institucional',async()=>{
  const {store,service}=await fixture();const p=store.getState().planning,period=p.periods[0];
  const base={title:'Actividad de prueba',category:'matricula',periodId:period.id,start:'2026-03-15',end:'2026-03-15',audience:'internal'};
- await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',collaboratorAreaIds:[]}),/área responsable/i);
- await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',collaboratorAreaIds:[]}),/área responsable/i);
- await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',collaboratorAreaIds:[]});
- await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]});
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
+ await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',responsiblePersonId:'persona-'+'demo-registro-academico'+'-A',collaboratorAreaIds:[]});
+ await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]});
  assert.ok(store.getState().planning.activities.some(a=>a.title==='Actividad de prueba'&&involvedAreaIds(a)[0]==='demo-registro-academico'));
  assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&involvedAreaIds(a).includes('area-institucional')));
 });

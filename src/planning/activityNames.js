@@ -3,7 +3,14 @@ import {activityNameKey} from './domain.js';
 export const activityNameMembers=(planning,category,title)=>planning.activities.filter(a=>!a.deletedAt&&a.category===category&&activityNameKey(a.title)===activityNameKey(title));
 
 export function newActivityDateDraft(activity){
- return {title:activity.title,category:activity.category,responsibleAreaId:activity.responsibleAreaId,collaboratorAreaIds:[...(activity.collaboratorAreaIds||[])],audience:activity.audience,responsibilityType:activity.responsibilityType,start:'',end:'',calendarIds:[]};
+ // R22 reemplaza descartar las personas al agregar fecha: se conserva el responsable obligatorio y sus colaboradoras.
+ return {
+  title:activity.title,category:activity.category,responsibleAreaId:activity.responsibleAreaId,
+  ...(Object.hasOwn(activity,'responsiblePersonId')?{responsiblePersonId:activity.responsiblePersonId}:{}),
+  ...(activity.collaboratorPersonIds?{collaboratorPersonIds:[...activity.collaboratorPersonIds]}:{}),
+  collaboratorAreaIds:[...(activity.collaboratorAreaIds||[])],audience:activity.audience,responsibilityType:activity.responsibilityType,
+  start:'',end:'',calendarIds:[]
+ };
 }
 
 export function renameActivityNameChanges(planning,category,oldTitle,title){

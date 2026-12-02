@@ -42,8 +42,8 @@ test('Volver a Borrador oculta el calendario a alumnos y público, queda en Hist
  await f.service.undoChange(entry.id);assert.equal(f.get().calendars.find(c=>c.id===published.id).status,'publicado');
  for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.unpublishCalendar(published.id),/consulta/);}
 });
-test('Los calendarios existentes conservan su visibilidad (Admisión 2026 sigue solo para administración)',()=>{
- const admission=createReferencePlanning().calendars.find(c=>/Admisión 2026/.test(c.name));assert.equal(admission.type,'administrative');
+test('Los calendarios existentes conservan su visibilidad (Admisión 2026 queda para todos desde R22)',()=>{
+ const admission=createReferencePlanning().calendars.find(c=>/Admisión 2026/.test(c.name));assert.equal(admission.type,'academic');
 });
 test('Maquetado ronda 4: Tiempo sin título ni Mes; ＋ Nuevo y Paneles antes que los roles',()=>{
  for(const name of ['administracion','publico']){

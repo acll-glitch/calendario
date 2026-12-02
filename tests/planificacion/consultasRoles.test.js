@@ -15,10 +15,10 @@ test('Tramos temporales, siete calendarios académicos y Admisión son coleccion
  const model=createReferencePlanning();
  assert.deepEqual(model.periods.map(p=>[p.name,p.type,p.start,p.end]),[
   ['2026-I','academic','2026-03-23','2026-08-09'],['2026-II','academic','2026-08-24','2026-12-20'],
-  ['2026-III','academic','2026-10-24','2027-02-12'],['Admisión 2026','administrative','2026-01-01','2026-12-30']
+  ['2026-III','academic','2026-10-24','2027-02-12'],['Admisión 2026','academic','2026-01-01','2026-12-30']
  ]);
  assert.deepEqual(model.calendars.map(c=>c.name),['Regulares 2026','Ingresantes marzo 2026','Ingresantes abril 2026','Ingresantes agosto 2026','Titulación 2025 · Demás carreras','Titulación 2025 · Turismo','Admisión 2026']);
- assert.equal(model.calendars.filter(c=>c.type==='academic').length,6);assert.equal(model.calendars.at(-1).type,'administrative');
+ assert.equal(model.calendars.filter(c=>c.type==='academic').length,7);assert.equal(model.calendars.at(-1).type,'academic');
  assert.equal(model.activities.length,128);assert.equal(model.activities.filter(a=>a.audience==='internal').length,22);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 

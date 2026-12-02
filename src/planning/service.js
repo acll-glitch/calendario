@@ -1,3 +1,4 @@
+import {prepareRonda22} from './demoPeople.js';
 import {prepareDemoAssignments} from './demoAssignments.js';
 import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
@@ -32,7 +33,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  }
  return {
   async initialize(){
-   try{const loaded=await repository.load();const model=preparePeopleCatalog(prepareDemoAssignments(prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true}))))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
+   try{const loaded=await repository.load();const model=prepareRonda22(prepareDemoAssignments(prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true}))))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
    catch(error){store.dispatch(planningActions.ui({loading:false,error:`No se pudo abrir la planificación local: ${error.message}. No se sobrescribieron los datos.`}));throw error;}
   },
   getPlanning:get,
@@ -75,7 +76,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async removeActivityTemplate(id){
    return transaction(current=>({...current,activityTemplates:(current.activityTemplates||[]).filter(t=>t.id!==id)}));
   },
-  async saveActivity(payload,{operation='actualización',requireResponsible=false}={}){
+  async saveActivity(payload,{operation='actualización'}={}){
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
@@ -88,7 +89,8 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     delete activity.periodId;
     if(found?.deletedAt)throw Error('No puedes editar una actividad retirada.');
     validateActivity(activity,current);
-    validatePeopleSelection(activity,current,{required:requireResponsible});
+    // R22 reemplaza el guardado opcional: toda escritura de actividad exige persona responsable.
+    validatePeopleSelection(activity,current,{required:true});
     // Ronda 18: "Sin clasificar" es una categoría provisional válida (reemplaza el rechazo anterior).
     const identity=activityIdentity(activity);
     // Las coincidencias importadas se mantienen; una escritura no puede añadir otra.

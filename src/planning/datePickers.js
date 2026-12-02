@@ -96,8 +96,14 @@ export function createDateRangeControl({element,DateRangePicker,onApply,isHolida
  };
 }
 
+/** R22 reemplaza el intercambio automático: la última fecha editada manda y ajusta solo su pareja. */
+export function reconcileDatePair(start,end,changed){
+ if(start&&end&&start>end)return changed==='start'?[start,start]:[end,end];
+ return [start,end];
+}
 const RANGE_PAIRS=[['start','end'],['desde','hasta']];
-/** Campos de fecha de un formulario (actividad, calendario, Almanaque). Donde hay inicio y fin, un rango.
+/** R22: calendario y Almanaque mantienen dos selectores independientes, en lugar del rango que intercambiaba fechas.
+ * Actividad conserva su rango anterior para Fecha única, Catálogo y avisos de fuera de rango.
  * Los selectores de día y mes sin año (recurrencia anual fija) no son type="date" y quedan como están. */
 export function attachFormDatePickers(form,{Datepicker,DateRangePicker,isHoliday=()=>false}){
  const natives=[...form.querySelectorAll('input[type="date"]')];
@@ -115,12 +121,12 @@ export function attachFormDatePickers(form,{Datepicker,DateRangePicker,isHoliday
   const note=doc.createElement('div');note.className='invalid-feedback';note.textContent='Fecha no válida';text.after(note);
   fields.set(hidden.name,{hidden,text});
  }
- const wire=(dp,hidden)=>{
-  dp.element.addEventListener('changeDate',()=>setHidden(hidden,isoFromDate(dp.getDate())||''),{signal});
+ const wire=(dp,hidden,onDate=iso=>setHidden(hidden,iso))=>{
+  dp.element.addEventListener('changeDate',()=>onDate(isoFromDate(dp.getDate())||''),{signal});
   keepInView(dp,signal);
-  typing(dp,{signal,clearInvalid,onComplete:(iso,text)=>{if(iso||!text)setHidden(hidden,iso);}});
+  typing(dp,{signal,clearInvalid,onComplete:(iso,text)=>{if(iso||!text)onDate(iso);}});
   // Lo escrito se confirma ANTES que la librería reaccione (captura): si no, ella reescribe su fecha anterior.
-  const commit=()=>{const value=dp.element.value.trim(),iso=parseDisplayDate(value);if(iso){if(isoFromDate(dp.getDate())!==iso)dp.setDate(dateFromIso(iso));setHidden(hidden,iso);}else if(!value)setHidden(hidden,'');if(value&&!iso){dp.element.classList.add('is-invalid');dp.element.setCustomValidity('Fecha no válida');}};
+  const commit=()=>{const value=dp.element.value.trim(),iso=parseDisplayDate(value);if(iso){if(isoFromDate(dp.getDate())!==iso)dp.setDate(dateFromIso(iso));onDate(iso);}else if(!value)onDate('');if(value&&!iso){dp.element.classList.add('is-invalid');dp.element.setCustomValidity('Fecha no válida');}};
   dp.element.addEventListener('blur',commit,{capture:true,signal});
   dp.element.addEventListener('keydown',e=>{if(e.key==='Tab')commit();},{capture:true,signal});
   // Enter confirma la fecha escrita y no envía el formulario desde el campo de fecha.
@@ -128,13 +134,35 @@ export function attachFormDatePickers(form,{Datepicker,DateRangePicker,isHoliday
    if(e.key!=='Enter')return;e.preventDefault();e.stopImmediatePropagation();
    const value=dp.element.value.trim(),iso=parseDisplayDate(value);
    if(value&&!iso){dp.element.classList.add('is-invalid');dp.element.setCustomValidity('Fecha no válida');return;}
-   if(iso){dp.setDate(dateFromIso(iso));setHidden(hidden,iso);}dp.hide();
+   if(iso){dp.setDate(dateFromIso(iso));onDate(iso);}dp.hide();
   },{capture:true,signal});
  };
  const options={...baseOptions(isHoliday),todayButton:true,todayButtonMode:1,clearButton:true};
  const used=new Set();
  for(const [a,b] of RANGE_PAIRS){
-  const first=fields.get(a),second=fields.get(b);if(!first||!second||!DateRangePicker)continue;
+  const first=fields.get(a),second=fields.get(b);if(!first||!second)continue;
+  if(!form.querySelector('[data-single-date]')){
+   // R22: calendario/almanaque usan dos Datepicker independientes; actividad conserva su rango anterior.
+   const pair=[first,second],dps=pair.map(field=>new Datepicker(field.text,options));let syncing=false;
+   const apply=(index,iso)=>{
+    if(syncing)return;syncing=true;
+    try{
+     const values=pair.map(field=>field.hidden.value);values[index]=iso;
+     const next=reconcileDatePair(...values,index===0?'start':'end'),changed=[];
+     pair.forEach((field,i)=>{
+      if(field.hidden.value!==next[i])changed.push(field.hidden);
+      field.hidden.value=next[i];
+      // No completar un texto parcial del campo editado; el otro siempre refleja su ISO.
+      if(i!==index||iso){field.text.value=displayFromIso(next[i]);clearInvalid(field.text);}
+      if(isoFromDate(dps[i].getDate())!==next[i])dps[i].setDate(dateFromIso(next[i])??{clear:true});
+     });
+     changed.forEach(fire); // ambos ISO y ambos textos ya coinciden al avisar al formulario.
+    }finally{syncing=false;}
+   };
+   dps.forEach((dp,i)=>{wire(dp,pair[i].hidden,iso=>apply(i,iso));pickers.push({picker:dp,parts:[[dp,pair[i]]]});});
+   used.add(a);used.add(b);continue;
+  }
+  if(!DateRangePicker)continue;
   const range=new DateRangePicker(form,{...options,inputs:[first.text,second.text]});
   range.datepickers.forEach((dp,i)=>wire(dp,[first,second][i].hidden));
   pickers.push({picker:range,parts:[[range.datepickers[0],first],[range.datepickers[1],second]]});used.add(a);used.add(b);

@@ -8,7 +8,7 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 import {createPlanningService} from '../../src/planning/service.js';
 import {projectGanttState} from '../../src/planning/ganttAdapter.js';
 
-const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[]};
+const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]};
 async function fixture(){
  const store=createStore(planningReducer,{...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}});
  let count=0,saved=null;

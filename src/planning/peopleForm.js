@@ -22,8 +22,8 @@ export function createActivityPeople({form,planning,activity={},onChange}){
    const items=isArea?areas:(p.people||[]).filter(person=>key!=='person'||person.areaId===selected.responsibleAreaId);
    form.querySelector('[data-role-options="'+key+'"]').innerHTML=items.filter(item=>(item.name+' '+(p.areas.find(a=>a.id===item.areaId)?.name||'')).toLocaleLowerCase('es').includes(query)).map(item=>{
     const disabled=multiple&&item.id===(isArea?selected.responsibleAreaId:selected.responsiblePersonId),checked=multiple?selected[field].includes(item.id):selected[field]===item.id;
-    const label=(key==='people'?item.name.split(' · ')[0]:item.name)+(key==='people'?' · '+(p.areas.find(a=>a.id===item.areaId)?.name||''):'');
-    return '<label class="d-flex align-items-center gap-2 mb-2"><input type="'+(multiple?'checkbox':'radio')+'" name="role-'+key+'" data-role-field="'+field+'" value="'+esc(item.id)+'" '+(checked?'checked ':'')+(disabled?'disabled ':'')+'>'+esc(label)+(disabled?' <span class="badge text-bg-secondary">Responsable</span>':'')+'</label>';
+    const label=item.name,areaLabel=key==='people'?(p.areas.find(a=>a.id===item.areaId)?.name||''):'';
+    return '<label class="d-flex align-items-center gap-2 mb-2"><input type="'+(multiple?'checkbox':'radio')+'" name="role-'+key+'" data-role-field="'+field+'" value="'+esc(item.id)+'" '+(checked?'checked ':'')+(disabled?'disabled ':'')+'>'+'<span>'+esc(label)+(areaLabel?'<small class="d-block text-body-secondary">'+esc(areaLabel)+'</small>':'')+'</span>'+(disabled?' <span class="badge text-bg-secondary">Responsable</span>':'')+'</label>';
    }).join('')||'<p class="small text-body-secondary">Sin coincidencias</p>';
   }
  }
