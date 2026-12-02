@@ -57,5 +57,5 @@ test('Calendarios creados y editados pertenecen a su grupo, incluidos los grupos
 test('Resaltador separa el aviso corto del nombre accesible; Calendario mantiene su nombre',()=>{
  const button=active=>({matches:selector=>selector==='[data-highlight]',getAttribute:key=>key==='aria-pressed'?String(active):key==='aria-label'?'Resaltar Charla de BCP':null});
  assert.deepEqual(iconDescriptor(button(false)),{icon:'highlighter',label:'Resaltar Charla de BCP',tooltip:'Resaltar'});assert.equal(iconDescriptor(button(true)).tooltip,'Quitar resaltado');
- assert.equal(workModeTooltip({getAttribute:()=> 'year'}),'Calendario');assert.equal(workModeTooltip({getAttribute:()=> 'gantt'}),'Presentación');
+ assert.equal(workModeTooltip({getAttribute:()=> 'year'}),'Meses');assert.equal(workModeTooltip({getAttribute:()=> 'gantt'}),'Presentación');
 });

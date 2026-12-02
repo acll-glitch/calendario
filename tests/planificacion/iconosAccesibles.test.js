@@ -27,7 +27,7 @@ test('Accesos e iconos activos tienen nombres y existen en la biblioteca local',
 });
 test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar, sin recorrer días ni barras',()=>{
  const instances=[],listeners=new Map(),frames=new Map();let callback,disconnected=false,frameId=0;
- const first=button({'data-important':'a','aria-pressed':'false'}),traditional=button({'data-planning-view':'year','aria-label':'Calendario'}),gantt=button({'data-planning-view':'gantt','aria-label':'Gantt','aria-disabled':'false'}),perspective=button({'data-view-scope':'academic'}),clear=button({'data-clear-selection':''});let buttons=[first,traditional,gantt,perspective,clear];
+ const first=button({'data-important':'a','aria-pressed':'false'}),traditional=button({'data-planning-view':'year','aria-label':'Meses'}),gantt=button({'data-planning-view':'gantt','aria-label':'Gantt','aria-disabled':'false'}),perspective=button({'data-view-scope':'academic'}),clear=button({'data-clear-selection':''});let buttons=[first,traditional,gantt,perspective,clear];
  perspective.innerHTML='Académica';
  traditional.innerHTML='<i class="bi bi-calendar3" aria-hidden="true"></i> Calendario';gantt.innerHTML='<i class="bi bi-bar-chart-steps" aria-hidden="true"></i> Gantt';
  const traditionalContent=traditional.innerHTML,ganttContent=gantt.innerHTML;
@@ -70,12 +70,12 @@ test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar
  const day={nodeType:1,closest:()=>true,querySelectorAll(){throw Error('No se debe recorrer un día o barra');}};
  callback([{type:'childList',target:day,addedNodes:[day],removedNodes:[]}]);assert.equal(scans,1);
  const beforeModes=instances.length;
- event('mouseover',traditional);assert.equal(instances.length,beforeModes+1);assert.equal(instances.at(-1).config.title,'Calendario');
+ event('mouseover',traditional);assert.equal(instances.length,beforeModes+1);assert.equal(instances.at(-1).config.title,'Meses');
  event('focusin',traditional);assert.equal(instances.length,beforeModes+1);event('mouseout',traditional);assert.equal(instances.at(-1).disposed,false);event('focusout',traditional);assert.equal(instances.at(-1).disposed,true);
  event('focusin',gantt);assert.equal(instances.at(-1).config.title,'Presentación');
  gantt.setAttribute('aria-disabled','true');attribute(gantt,'aria-disabled');assert.equal(instances.at(-1).disposed,false);
  event('focusin',gantt);assert.equal(instances.at(-1).config.title,'Presentación');event('focusout',gantt);
- assert.equal(traditional.innerHTML,traditionalContent);assert.equal(gantt.innerHTML,ganttContent);assert.equal(traditional.getAttribute('aria-label'),'Calendario');assert.equal(gantt.getAttribute('aria-label'),'Gantt');
+ assert.equal(traditional.innerHTML,traditionalContent);assert.equal(gantt.innerHTML,ganttContent);assert.equal(traditional.getAttribute('aria-label'),'Meses');assert.equal(gantt.getAttribute('aria-label'),'Gantt');
  const beforePerspective=instances.length;event('mouseover',perspective);event('focusin',perspective);event('mouseout',perspective);event('focusout',perspective);assert.equal(instances.length,beforePerspective,'Las pestañas no crean avisos');
  assert.equal(perspective.innerHTML,'Académica');assert.equal(perspective.getAttribute('aria-label'),null);assert.equal(perspective.classList.contains('planning-icon-button'),false);
  const beforeClear=instances.length;clear.disabled=true;event('mouseover',clear);assert.equal(instances.length,beforeClear);
@@ -88,7 +88,7 @@ test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar
 });
 
 test('Los modos conservan sus nombres y las pestañas no tienen aviso propio',()=>{
- assert.equal(workModeTooltip(button({'data-planning-view':'year'})),'Calendario');
+ assert.equal(workModeTooltip(button({'data-planning-view':'year'})),'Meses');
  assert.equal(workModeTooltip(button({'data-planning-view':'gantt','aria-disabled':'false'})),'Presentación');
  assert.equal(workModeTooltip(button({'data-planning-view':'gantt','aria-disabled':'true'})),'Presentación');
  assert.equal(workModeTooltip(button({'data-panel-access':'filters'})),null);

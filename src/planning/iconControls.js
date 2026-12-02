@@ -33,7 +33,7 @@ export function iconDescriptor(button){
 
 export function workModeTooltip(button){
  const mode=button.getAttribute('data-planning-view');
- if(mode==='year')return 'Calendario';
+ if(mode==='year')return 'Meses';
  if(mode==='gantt')return 'Presentación';
  return null;
 }
