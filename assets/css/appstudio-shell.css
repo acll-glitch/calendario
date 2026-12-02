@@ -1,7 +1,9 @@
 /* Marco del portal + AppStudio. Solo lo que Bootstrap no cubre; cada regla dice por qué. */
+:root { --isur-texto: 13px; --isur-texto-sec: 12px; --isur-insignia: 11px; }
 
 /* La página ocupa la ventana: cada zona (portal, paneles, calendario) desplaza su propio contenido. */
 html, body { height: 100%; }
+html:has(.planning-studio) { scrollbar-gutter: auto; }
 body { overflow: hidden; }
 .isur-portal { height: 100vh; height: 100dvh; }
 .isur-portal-side { width: 280px; }
@@ -16,7 +18,7 @@ body { overflow: hidden; }
 #app .planning-root.planning-studio { min-height: 0; flex: 1 1 auto; }
 #app .planning-studio-bar { flex: none; min-height: 44px; }
 #app .planning-studio-identity { min-width: 0; flex: 0 1 auto; }
-#app .planning-studio-bar .btn { white-space: nowrap; flex-shrink: 0; --bs-btn-padding-y: .125rem; --bs-btn-padding-x: .375rem; --bs-btn-font-size: .8125rem; }
+#app .planning-studio-bar .btn { white-space: nowrap; flex-shrink: 0; --bs-btn-padding-y: .125rem; --bs-btn-padding-x: .375rem; --bs-btn-font-size: var(--isur-texto); }
 /* Año y rango compactos en la columna de 240 px. */
 #app .planning-studio-panel .planning-year-nav button { width: auto; height: auto; font-size: inherit; }
 #app .planning-studio-panel [data-date-range] > .col { min-width: 7rem; }
@@ -26,15 +28,15 @@ body { overflow: hidden; }
 #app .planning-studio-root { min-height: 0; }
 
 /* AppStudio con la tipografía y el acento de ISUR (el componente no se modifica). */
-#app .planning-studio-root[data-as="app-studio"] { font-family: inherit; font-size: 13px; --accent-color: var(--bs-primary); }
+#app .planning-studio-root[data-as="app-studio"] { font-family: inherit; font-size: var(--isur-texto); --accent-color: var(--bs-primary); }
 /* data-icono lleva el glifo de Bootstrap Icons: se dibuja con su fuente. */
 #app .planning-studio-root :is(.as-icono-panel, .as-gtab-icono) { font-family: bootstrap-icons; font-style: normal; font-weight: 400; }
 
 /* Contenido de cada panel: compacto y con desplazamiento propio. */
 #app .planning-studio-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; overflow: auto; }
-#app .planning-studio-panel h3 { font-size: 12px; font-weight: 700; margin: 0 0 6px; }
+#app .planning-studio-panel h3 { font-size: var(--isur-texto-sec); font-weight: 700; margin: 0 0 6px; }
 /* Títulos de sección de los paneles (h2 para respetar el orden de encabezados): mismo estilo que "POR TIEMPO". */
-#app .planning-studio-panel h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #4d5b6c; margin: 0 0 6px; }
+#app .planning-studio-panel h2 { font-size: var(--isur-texto-sec); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--bs-secondary-color); margin: 0 0 6px; }
 #app .planning-studio-fill { overflow: hidden; }
 #app .planning-studio-fill > .planning-tool-content { height: auto; flex: 1 1 auto; min-height: 0; }
 #app [data-planning-host="almanac-panel"] :is(.planning-holiday-tiles, .planning-almanac-heading) { flex: none; }
@@ -47,16 +49,16 @@ body { overflow: hidden; }
 #app .planning-studio-center .planning-calendar-wrapper { min-height: 0; padding: 8px; }
 
 /* Paneles compactos (como la imagen de referencia): mismas piezas de la demostración, con menos aire. */
-#app .planning-studio .planning-studio-panel :is(.planning-time-row, .planning-calendar-option, .planning-filter-all) { min-height: 28px; font-size: 13px; }
-#app .planning-studio .planning-studio-panel .planning-time-row > label { font-size: 13px; }
+#app .planning-studio .planning-studio-panel :is(.planning-time-row, .planning-calendar-option, .planning-filter-all) { min-height: 28px; font-size: var(--isur-texto); }
+#app .planning-studio .planning-studio-panel .planning-time-row > label { font-size: var(--isur-texto); }
 #app .planning-studio .planning-studio-panel .planning-filter-all { margin: 2px 0; }
 #app .planning-studio .planning-studio-panel .planning-search { padding: 5px 9px; }
-#app .planning-studio .planning-studio-panel .planning-search input { font-size: 13px; }
-#app .planning-studio .planning-studio-panel .planning-show-tabs button { min-height: 28px; padding: 3px 10px; font-size: 12px; line-height: 18px; }
+#app .planning-studio .planning-studio-panel .planning-search input { font-size: var(--isur-texto); }
+#app .planning-studio .planning-studio-panel .planning-show-tabs button { min-height: 28px; padding: 3px 10px; font-size: var(--isur-texto-sec); line-height: 18px; }
 #app .planning-studio .planning-studio-panel .planning-tree-heading { min-height: 30px; padding: 4px 8px; gap: 8px; }
-#app .planning-studio .planning-studio-panel .planning-tree-heading > [data-tree-toggle] { min-height: 28px; font-size: 13px; line-height: 18px; }
-#app .planning-studio .planning-studio-panel :is(.planning-tree-heading, .planning-tree-actions) > .planning-icon-button { width: 28px; min-width: 28px; max-width: 28px; height: 28px; min-height: 28px; max-height: 28px; font-size: 14px !important; }
-#app .planning-studio .planning-studio-panel .planning-tree-count { padding: 0 6px; font-size: 11px; line-height: 18px; min-width: 20px; }
+#app .planning-studio .planning-studio-panel .planning-tree-heading > [data-tree-toggle] { min-height: 28px; font-size: var(--isur-texto); line-height: 18px; }
+#app .planning-studio .planning-studio-panel :is(.planning-tree-heading, .planning-tree-actions) > .planning-icon-button { width: 28px; min-width: 28px; max-width: 28px; height: 28px; min-height: 28px; max-height: 28px; font-size: var(--isur-texto) !important; }
+#app .planning-studio .planning-studio-panel .planning-tree-count { padding: 0 6px; font-size: var(--isur-texto-sec); line-height: 18px; min-width: 20px; }
 #app .planning-studio .planning-studio-panel .planning-list-topline { flex-wrap: wrap; row-gap: 6px; }
 #app .planning-studio .planning-studio-panel .planning-show-tabs { flex-wrap: nowrap; }
 
@@ -67,19 +69,13 @@ body { overflow: hidden; }
   body[data-menu-lateral-movil="abierto"] .isur-portal-side { display: flex !important; position: fixed; inset: 0 auto 0 0; z-index: 1060; box-shadow: var(--bs-box-shadow-lg); }
 }
 
-/* Capas: el mismo aspecto que un panel de AppStudio y del ancho de la columna que las pidió. */
-#app .planning-filter-layer.offcanvas { font-size: 13px; --bs-offcanvas-transition: transform .2s ease-in-out; border-top: 0; border-bottom: 0; }
-#app .planning-filter-layer > .planning-layer-header { min-height: 0; }
-#app .planning-filter-layer .planning-layer-header h2 { font-size: inherit; font-weight: inherit; }
-#app .planning-root .planning-filter-layer > .offcanvas-body.planning-studio-panel { display: flex; overflow: auto; padding: 10px 12px; font-size: 13px; }
-#app .planning-root .planning-filter-layer > .offcanvas-body.planning-studio-panel > form { display: flex; flex-direction: column; gap: 10px; }
-body:has(.planning-studio) .offcanvas-backdrop, body:has(.planning-studio) .offcanvas-backdrop.show { background: transparent; opacity: 0; }
-
 /* Selector de fechas (vanillajs-datepicker): lo que la librería no trae. Igual que la maqueta probada. */
 .datepicker { z-index: 2100; }
 .datepicker-footer .datepicker-controls { display: flex; gap: .5rem; padding: .5rem; }
 .datepicker-footer .datepicker-controls .today-button { flex: 0 0 auto; margin-right: auto; }
 .datepicker .view-switch { white-space: nowrap; }
+/* Mes centrado entre « y » en el encabezado del selector de fechas */
+.datepicker .datepicker-header .datepicker-controls .view-switch { flex: 1 1 auto; justify-content: center; text-align: center; }
 .datepicker .datepicker-footer .btn-primary { background-color: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
 .datepicker .datepicker-footer .btn-outline-secondary { background-color: transparent; border-color: var(--bs-secondary); color: var(--bs-secondary); }
 .datepicker .datepicker-footer .today-button { color: var(--bs-primary); }
@@ -88,7 +84,7 @@ body:has(.planning-studio) .offcanvas-backdrop, body:has(.planning-studio) .offc
 .datepicker .datepicker-cell.today:not(.selected):not(.range-start):not(.range-end) { background-color: transparent; color: var(--bs-primary); box-shadow: inset 0 0 0 1px var(--bs-primary); }
 .datepicker .datepicker-cell.feriado:not(.range-start):not(.range-end) { color: var(--bs-danger); }
 /* Insignia de notificaciones contenida arriba a la derecha del botón (Bootstrap la saca afuera con translate-middle). */
-#app .planning-studio-bar .isur-badge-mini { font-size: .6rem; padding: .2em .4em; margin-top: 1px; }
+#app .planning-studio-bar .isur-badge-mini { font-size: var(--isur-insignia); padding: .2em .4em; margin-top: 1px; }
 
 /* Tema claro ISUR por variables de Bootstrap. El calendario usa estas variables en lugar de colores fijos;
    en oscuro rigen las de Bootstrap (y las de AppStudio), sin colores fijos que las pisen. */
@@ -103,17 +99,6 @@ body:has(.planning-studio) .offcanvas-backdrop, body:has(.planning-studio) .offc
 /* Pestañas de perspectiva: la activa usa el color de texto del tema. */
 #app .planning-root .planning-view-tabs { --bs-nav-link-hover-color: var(--bs-body-color); --bs-nav-tabs-link-active-color: var(--bs-body-color); }
 #app .planning-root .planning-view-tabs .nav-link.active { color: var(--bs-body-color); }
-/* La cabecera de la capa mide lo mismo que la de un panel: las reglas antiguas de .planning-dialog header y de los
-   botones de ícono (40 px) no aplican aquí. */
-#app .planning-root .planning-filter-layer > header.planning-layer-header { padding: 4px 6px 4px 10px; gap: 6px; border-bottom: 1px solid var(--border-color); }
-#app .planning-root .planning-filter-layer > header.planning-layer-header h2 { font-size: .76rem; font-weight: 600; letter-spacing: normal; color: inherit; }
-#app .planning-root .planning-filter-layer > header.planning-layer-header .as-icon { width: auto; height: auto; min-width: 0; min-height: 0; max-width: none; max-height: none; padding: 1px 5px !important; font-size: .85rem !important; border-radius: 3px; background: none; color: var(--text-muted); }
-#app .planning-root .planning-filter-layer > header.planning-layer-header .as-icon:hover { color: var(--text-color); background-color: var(--hover-bg); }
-/* Formularios dentro de la capa: letra de panel y mosaicos en una columna (la capa mide lo que su columna). */
-#app .planning-root .planning-filter-layer .planning-studio-panel :is(.planning-form-field > span, .planning-areas-field legend, .planning-form-field > input, .planning-form-field > select, .planning-category-picker select, .planning-areas-field label) { font-size: 13px; }
-#app .planning-root .planning-filter-layer .planning-studio-panel :is(.planning-form-field > input, .planning-form-field > select, .planning-category-picker select) { min-height: 31px; padding: 4px 8px; }
-#app .planning-root .planning-filter-layer .planning-activity-tiles { grid-template-columns: minmax(0, 1fr); }
-#app .planning-root .planning-filter-layer .planning-activity-tile { height: auto; min-height: 48px; }
 /* Selector de fechas con los colores del tema (la hoja de la librería fija blanco y grises). */
 .datepicker-picker, .datepicker-picker .datepicker-header, .datepicker-picker .datepicker-footer, .datepicker-picker .datepicker-controls .btn:not(.btn-primary):not(.btn-outline-secondary) { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
 .datepicker-dropdown .datepicker-picker { box-shadow: var(--bs-box-shadow); border: 1px solid var(--bs-border-color); }
@@ -124,19 +109,19 @@ body:has(.planning-studio) .offcanvas-backdrop, body:has(.planning-studio) .offc
 
 
 /* Actividades › Listado: filas compactas como las de Por categoría. */
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item { min-height: 0; padding: 4px 8px; gap: 6px; border-radius: 6px; flex-wrap: nowrap; contain-intrinsic-block-size: auto 44px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-list-row { gap: 6px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-copy { gap: 1px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-copy > strong { display: block; -webkit-line-clamp: unset; line-clamp: none; max-height: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 18px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-dates { font-size: 11px; white-space: nowrap; margin: 0; overflow: hidden; text-overflow: ellipsis; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-badges { display: flex; flex-wrap: nowrap; gap: 4px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-occurrence-badges .badge { font-size: 10px; }
-#app .planning-studio [data-planning-host="activity-list"] > .planning-list-item .planning-date-actions { gap: 4px; }
-#app .planning-root.planning-studio :is([data-planning-host="activity-list"] > .planning-list-item .planning-date-actions, [data-planning-host="calendar-actions"]) > .planning-icon-button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; max-width: 28px; max-height: 28px; font-size: 14px !important; border-radius: 6px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item { min-height: 0; padding: 4px 8px; gap: 6px; border-radius: 6px; flex-wrap: nowrap; contain-intrinsic-block-size: auto 44px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-list-row { gap: 6px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-copy { gap: 1px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-copy > strong { display: block; -webkit-line-clamp: unset; line-clamp: none; max-height: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--isur-texto); line-height: 18px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-dates { font-size: var(--isur-texto-sec); white-space: nowrap; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-badges { display: flex; flex-wrap: nowrap; gap: 4px; }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-occurrence-badges .badge { font-size: var(--isur-insignia); }
+#app .planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-date-actions { gap: 4px; }
+#app .planning-root.planning-studio :is([data-planning-host="activity-list"] .planning-list-item .planning-date-actions, [data-planning-host="calendar-actions"]) > .planning-icon-button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; max-width: 28px; max-height: 28px; font-size: var(--isur-texto) !important; border-radius: 6px; }
 
 /* Calendario: editar, retirar y publicar del tamaño de los demás botones del panel. */
-#app .planning-studio [data-planning-host="calendar-actions"] .btn { --bs-btn-padding-y: .2rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .8125rem; }
+#app .planning-studio [data-planning-host="calendar-actions"] .btn { --bs-btn-padding-y: .2rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: var(--isur-texto); }
 /* El encabezado de la tarjeta compensa el relleno real (8 px), así nada sobresale ni se corta a la derecha. */
 #app .planning-studio-center .planning-view-header { margin: -8px -8px 8px; padding: 8px 8px 0; }
 
@@ -147,3 +132,221 @@ body:has(.planning-studio) .offcanvas-backdrop, body:has(.planning-studio) .offc
 /* Por categoría: el nombre nunca se parte a mitad de palabra; una línea con … y el nombre completo en el tooltip. */
 #app .planning-studio .planning-tree-heading > .planning-tree-label-button { min-width: 0; }
 #app .planning-studio .planning-tree-heading .planning-tree-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
+
+/* Dos variantes dentro de una caja fija: cambiar el tema no desplaza el menú. */
+.isur-portal-logo { display: block; position: relative; width: 100px; height: 40px; }
+.isur-logo-normal { object-fit: contain; }
+.isur-logo-claro { position: absolute; inset: 0; display: none; align-items: center; gap: 5px; padding-left: 8px; } /* Alinea los SVG con el margen transparente del PNG. */
+[data-bs-theme="dark"] .isur-logo-normal { visibility: hidden; }
+[data-bs-theme="dark"] .isur-logo-claro { display: flex; }
+
+/* La fila oculta ocupa solo el alto del contador y el ojo. Las pestañas pueden bajar en móvil. */
+#app .planning-studio .planning-view-header { align-items: center !important; flex-wrap: wrap; padding-block: 3px !important; }
+#app .planning-studio .planning-view-tabs { min-width: 0; margin-bottom: 0; }
+#app .planning-studio .planning-view-tabs .nav-link { padding: 4px 8px; }
+#app .planning-studio .planning-perspective-summary { min-height: 24px; }
+#app .planning-root.planning-studio [data-perspective-toggle] { width: 24px; height: 24px; min-width: 24px; max-width: 24px; min-height: 24px; max-height: 24px; padding: 0 !important; }
+
+/* Escala única de texto. Prioridad sobre las escalas anteriores y utilidades fs-*;
+   los glifos mantienen el tamaño y las métricas de sus controles. AppStudio queda intacto. */
+.isur-portal, .isur-portal :where(*:not(.bi, .bi *)),
+#app .planning-root.planning-studio :where(*:not(.bi, .bi *, .as-icon, .as-icon *, .as-icono-panel, .as-gtab-icono)),
+.datepicker, .datepicker :where(*), .tooltip {
+  font-size: var(--isur-texto) !important;
+}
+#app .planning-root.planning-studio :is(h1, h2, h3, h4, h5, h6, legend, .as-titulo-panel, .as-gtab-titulo, .as-tab-titulo, .as-grupo-titulo, .as-group-title, .as-dialogo-titulo, .planning-detail-title, .month-title, .planning-section-title) {
+  font-size: var(--isur-texto) !important; font-weight: 600 !important;
+}
+#app .planning-root.planning-studio :is(small, .small, .small *, .planning-form-note, .planning-field-help, .planning-empty, .planning-occurrence-dates, .planning-list-toolbar, .planning-tree-count, .planning-tree-order, .range-weekday, .calendar-range-hint, .isur-gantt-caption, .isur-gantt-caption *, .isur-gantt-date, .planning-day-preview small),
+.isur-portal-side :is(small, .small, .small *), .tooltip .tooltip-inner {
+  font-size: var(--isur-texto-sec) !important;
+}
+#app .planning-root.planning-studio :is(.badge, .badge *, .isur-badge-mini), .isur-portal-side .badge {
+  font-size: var(--isur-insignia) !important;
+}
+
+/* Ocurrencias del árbol: altura compacta, nombre truncado y acciones sin saltos. */
+#app .planning-root.planning-studio .planning-list-item { flex-wrap: nowrap; }
+#app .planning-root.planning-studio .planning-list-item > .planning-list-row { flex: 1 1 0; min-width: 0; overflow: hidden; }
+#app .planning-root.planning-studio .planning-date-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+#app .planning-root.planning-studio .planning-name-heading { grid-template-columns: 20px 18px minmax(0, 1fr) auto; }
+#app .planning-root.planning-studio .planning-name-heading > .planning-tree-actions { grid-column: 4; grid-row: 1; gap: 4px; margin-left: 0; flex-wrap: nowrap; }
+#app .planning-root.planning-studio .planning-tree-date .planning-list-item { min-height: 38px; padding: 4px 8px; }
+#app .planning-root.planning-studio .planning-tree-date .planning-occurrence-copy { gap: 0; }
+#app .planning-root.planning-studio .planning-tree-date .planning-occurrence-copy > strong,
+#app .planning-root.planning-studio .planning-tree-date .planning-occurrence-meta,
+#app .planning-root.planning-studio .planning-tree-date .planning-occurrence-dates { line-height: 14px; }
+#app .planning-root.planning-studio [data-clear-selection] { flex: none; text-align: left; }
+
+/* El borde azul destaca también sobre los tonos oscuros del Gantt. */
+#app .planning-root.planning-studio :is(.highlighted-band, .highlighted-row .isur-gantt-bar, .highlighted-row .isur-gantt-diamond) { outline-color: var(--bs-primary); box-shadow: 0 0 0 2px var(--bs-primary); }
+#app .planning-root.planning-studio .planning-calendar-wrapper .range-day.highlighted-day { background: var(--bs-primary-bg-subtle); border-color: var(--bs-primary); color: var(--bs-body-color); }
+#app .planning-root.planning-studio .isur-gantt-row.selected { background: var(--bs-primary-bg-subtle) !important; box-shadow: inset 0 0 0 1px var(--bs-primary); }
+
+/* Ronda 7: hojas Bootstrap desde el borde y a toda altura (sustituye ronda 2, punto 7). */
+#app .planning-root.planning-studio .planning-filter-layer.offcanvas {
+  top: 0; bottom: 0; height: 100dvh; max-height: 100dvh; margin: 0;
+  background: var(--bs-body-bg); color: var(--bs-body-color); border-color: var(--bs-border-color);
+  --bs-offcanvas-transition: transform .2s ease-in-out;
+}
+#app .planning-root.planning-studio .planning-filter-layer > .offcanvas-header,
+#app .planning-root.planning-studio .planning-activity-selection-panel > .offcanvas-header {
+  padding: 16px; min-height: 60px; gap: 8px; background: var(--bs-body-bg); color: var(--bs-body-color); flex: none;
+}
+#app .planning-root.planning-studio .offcanvas-header .offcanvas-title { color: var(--bs-body-color); text-transform: none; letter-spacing: normal; }
+#app .planning-root.planning-studio .offcanvas-header > [data-filter-layer-back],
+#app .planning-root.planning-studio .offcanvas-header > [data-activity-panel-back] { width: 28px; height: 28px; min-width: 28px; min-height: 28px; max-height: 28px; max-width: 28px; padding: 0 !important; background: transparent; color: var(--bs-body-color); }
+#app .planning-root.planning-studio .offcanvas-header > .btn-close { width: 1em; height: 1em; padding: .25em; flex: none; background: transparent var(--bs-btn-close-bg) center / 1em auto no-repeat; filter: var(--bs-btn-close-filter); }
+#app .planning-root.planning-studio .planning-layer-body { display: block; padding: 16px; overflow: auto; }
+#app .planning-root.planning-studio .planning-layer-body > form { display: flex; flex-direction: column; gap: 12px; }
+body:has(.planning-studio) .offcanvas-backdrop { background-color: var(--bs-black); }
+body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
+#app .planning-root.planning-studio .planning-filter-layer .planning-activity-tiles { grid-template-columns: minmax(0, 1fr); }
+#app .planning-root.planning-studio .planning-activity-selection-panel.offcanvas {
+  position: fixed; inset-block: 0; height: 100dvh; max-height: 100dvh; width: var(--planning-filter-width, 400px); max-width: 100vw;
+  animation: none; z-index: 6; --bs-offcanvas-transition: transform .2s ease-in-out;
+}
+#app .planning-root.planning-studio .planning-activity-selection-panel.offcanvas-start { left: 0; right: auto; }
+#app .planning-root.planning-studio .planning-activity-selection-panel.offcanvas-end { right: 0; left: auto; }
+#app .planning-root.planning-studio .planning-activity-selection-panel > footer { padding: 16px; }
+@media (max-width: 760px) {
+  #app .planning-root.planning-studio :is(.planning-filter-layer, .planning-activity-selection-panel).offcanvas { width: 100vw !important; max-width: 100vw !important; }
+}
+
+/* El nombre recibe el espacio; orden y controles dejan de competir con él. */
+#app .planning-root.planning-studio .planning-name-heading { grid-template-columns: 14px 16px minmax(0, 1fr) auto; gap: 4px; padding: 4px; }
+#app .planning-root.planning-studio .planning-name-heading > .planning-tree-expander { width: 14px; min-width: 14px; max-width: 14px; }
+#app .planning-root.planning-studio .planning-name-heading > input { width: 16px; min-width: 16px; height: 16px; }
+#app .planning-root.planning-studio .planning-name-heading .planning-tree-order { display: none; }
+#app .planning-root.planning-studio .planning-name-heading .planning-tree-label { flex: 1 1 auto; }
+#app .planning-root.planning-studio .planning-name-heading .planning-tree-count { min-width: 16px; padding-inline: 2px; }
+#app .planning-root.planning-studio :is(.planning-tree-actions, .planning-date-actions) { gap: 2px; }
+#app .planning-root.planning-studio :is(.planning-tree-actions, .planning-date-actions) :is(.planning-icon-button, [data-row-more]) {
+  flex: none; width: 22px; min-width: 22px; max-width: 22px; height: 26px; min-height: 26px; max-height: 26px; padding: 0 !important; border-width: 1px; border-radius: 4px;
+}
+.planning-row-more { display: none; }
+@container (max-width: 260px) {
+  .planning-row-secondary { display: none; }
+  .planning-row-more { display: inline-block; }
+}
+#app .planning-root.planning-studio .planning-activity-tree > .planning-tree-category { overflow: visible; }
+#app .planning-root.planning-studio .planning-list-item:has(.planning-row-more) { content-visibility: visible; }
+#app .planning-root.planning-studio .planning-row-more .dropdown-menu { z-index: 1100; }
+#app .planning-root.planning-studio .planning-row-more .dropdown-item { border: 0; border-radius: 0; background: var(--bs-dropdown-bg); color: var(--bs-dropdown-color); }
+
+/* Solo el nombre se trunca. Las fechas completas y las insignias pueden bajar de línea. */
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-occurrence-meta { flex-wrap: wrap; gap: 2px 6px; overflow: visible; }
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-occurrence-dates { flex: 0 0 auto; max-width: 100%; white-space: normal; overflow-wrap: normal; overflow: visible; text-overflow: clip; }
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-occurrence-badges { flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; }
+#app .planning-root.planning-studio .planning-tree-date .planning-list-item { height: auto; }
+
+/* Activo e inactivo conservan caja; el glifo activo siempre contrasta. */
+#app .planning-root.planning-studio .planning-date-actions [data-highlight][aria-pressed="true"] { background: var(--bs-primary); color: var(--bs-white); border: 1px solid var(--bs-primary); }
+#app .planning-root.planning-studio .planning-date-actions [data-highlight][aria-pressed="true"] .bi { color: var(--bs-white); }
+#app .planning-root.planning-studio [data-clear-selection] { padding: .25rem .5rem; font-weight: 400; }
+
+/* La identidad es la única excepción a la escala: fs-6, con subtítulo de 12 px. */
+#app .planning-root.planning-studio .planning-studio-identity > h1 { font-size: 1rem !important; font-weight: 600 !important; }
+#app .planning-root.planning-studio .planning-studio-identity [data-view-heading],
+#app .planning-root.planning-studio .planning-studio-identity [data-view-heading] * { font-size: var(--isur-texto-sec) !important; color: var(--bs-secondary-color); }
+
+/* Ronda 8: filas livianas; los títulos y encabezados conservan la seminegrita. */
+#app .planning-root.planning-studio :is(.planning-list-row, .planning-tree-label-button, .planning-tree-label, .planning-day-item, .event-band, .range-day, .isur-gantt-row),
+#app .planning-root.planning-studio :is(.planning-list-row, .planning-name-heading, .planning-category-heading, .planning-day-item, .event-band, .range-day, .isur-gantt-row) :is(b, strong, span, small, button) { font-weight: 400 !important; }
+#app .planning-root.planning-studio .badge { font-weight: 500 !important; }
+#app .planning-root.planning-studio :is(.planning-detail-title, .planning-detail dt, .planning-form-field > span, .planning-form-field > span label, .planning-show-tabs button) { font-weight: 500 !important; }
+#app .planning-root.planning-studio .btn { font-weight: 400 !important; }
+
+/* Un solo espacio entre las ocurrencias y también bajo la última. */
+#app .planning-root.planning-studio .planning-tree-name > ul { display: flex; flex-direction: column; gap: 5px; padding-bottom: 5px; }
+#app .planning-root.planning-studio .planning-tree-name > ul > .planning-tree-date { margin-block: 0; }
+
+#app .planning-root.planning-studio .planning-student-calendar-card.is-empty { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); border-color: var(--bs-border-color); box-shadow: none; }
+#app .planning-root.planning-studio .planning-student-calendar-card.is-empty .planning-favorites-star { color: var(--bs-secondary-color); }
+
+#app .planning-root.planning-studio .planning-history-entry { padding: 6px 8px; margin: 0 0 6px; border-radius: 6px; }
+#app .planning-root.planning-studio .planning-history-entry p { margin: 0; font-weight: 400; }
+#app .planning-root.planning-studio .planning-history-entry .planning-history-undo { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; min-height: 26px; max-width: 26px; max-height: 26px; margin-top: 0; }
+#app .planning-root.planning-studio [data-person-options] label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+#app .planning-root.planning-studio [data-person-options] input { flex: none; }
+
+/* Ronda 9: el portal y las herramientas del calendario tienen barras propias. */
+#app .planning-studio-bars { min-width: 0; }
+#app .planning-portal-bar { min-height: 52px; }
+#app .planning-calendar-bar { min-height: 44px; }
+#app .planning-root.planning-studio .planning-portal-bar .planning-studio-identity > h1 { font-size: 1.25rem !important; font-weight: 600 !important; }
+#app .planning-studio-context { min-width: 0; }
+#app .planning-root.planning-studio .planning-studio-context [data-view-heading],
+#app .planning-root.planning-studio .planning-studio-context [data-view-heading] * { font-size: var(--isur-texto-sec) !important; color: var(--bs-secondary-color); }
+#app .planning-studio-context [data-view-heading] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#app .planning-portal-bar .btn { white-space: nowrap; flex-shrink: 0; --bs-btn-padding-y: .125rem; --bs-btn-padding-x: .375rem; }
+/* Ronda 11: Filtrar por tiempo = pestañas Año | Rango; los calendarios se abren con el ícono, como ventanita. */
+#app .planning-time-menu { width: min(360px, calc(100vw - 16px)); font-size: .75rem; }
+/* Un solo borde por campo (institucional 8): fecha, ícono a la derecha con aire, flecha simple. */
+/* Las dos fechas se reparten el ancho por igual y nunca se salen del desplegable. */
+#app [data-date-range] .planning-time-field { flex: 1 1 0; width: auto; min-width: 0; }
+#app .planning-time-field input { flex: 1 1 0; width: 100%; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent; color: inherit; font: inherit; }
+#app .planning-time-field .btn-link { flex: none; }
+#app [data-date-range] > .bi-arrow-right, #app [data-date-range] > [data-range-clear] { flex: none; }
+#app .planning-time-field:focus-within { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .2); }
+#app .planning-time-field:has(.is-invalid) { border-color: var(--bs-danger); }
+#app .planning-time-field .btn-link { font-size: .875rem; }
+/* El calendario que se despliega, más chico. */
+#app .planning-time-menu .datepicker { font-size: .75rem; }
+#app .planning-time-menu .datepicker-picker { width: 14rem; }
+#app .planning-time-menu .datepicker-cell, #app .planning-time-menu .datepicker-view .dow { height: 1.75rem; line-height: 1.75rem; }
+#app .planning-root [data-planning-host="scope"].planning-time-menu { display: none; }
+#app .planning-root [data-planning-host="scope"].planning-time-menu.show { display: block; }
+#app .planning-time-menu .datepicker { z-index: 1; }
+#app .planning-time-menu .datepicker-cell.feriado:not(.selected):not(.range-start):not(.range-end) { color: var(--bs-danger); }
+@media (max-width: 575.98px) {
+  #app .planning-portal-bar, #app .planning-calendar-bar { gap: 2px !important; padding-inline: 4px !important; }
+  #app .planning-portal-bar .btn, #app .planning-calendar-bar .btn { --bs-btn-padding-x: .25rem; }
+  #app .planning-studio-context { flex-basis: 0; margin-right: 2px !important; }
+  #app .planning-studio-context [data-view-heading] { min-width: 0; }
+}
+
+/* Franja fija bajo la cabecera; solo el contenido se desplaza. Los botones
+   permanecen en su formulario para conservar validación, envío y Enter. */
+#app .planning-root.planning-studio .planning-layer-body-fixed { display: flex; padding: 0; overflow: hidden; min-height: 0; }
+#app .planning-root.planning-studio .planning-layer-body > form.planning-layer-form { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+#app .planning-root.planning-studio .planning-form-content { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+#app .planning-root.planning-studio .planning-layer-actions { flex: 0 0 auto; position: relative; }
+#app .planning-root.planning-studio .planning-layer-actions :is(.planning-form-actions, .planning-confirmation-actions, footer, .modal-footer) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+#app .planning-root.planning-studio .planning-layer-actions .btn { width: auto; }
+#app .planning-root.planning-studio .planning-confirmation-dialog.planning-has-actions { overflow: hidden; padding: 0; gap: 0; }
+#app .planning-root.planning-studio .planning-confirmation-dialog.planning-has-actions > h2 { flex: none; padding: 16px; }
+#app .planning-root.planning-studio .planning-confirmation-content { min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Listado: la franja es el borde de la tarjeta, sin una segunda pieza interior. */
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-list-item { border: 1px solid var(--bs-border-color-translucent); border-left: 4px solid var(--planning-activity-color, var(--bs-primary)); }
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-color { display: none; }
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-list-item.planning-highlighted { border-color: var(--bs-primary); background: var(--bs-primary-bg-subtle); }
+
+/* Árbol: filas simples, sangría uniforme por nivel y aire entre ocurrencias. */
+#app .planning-root.planning-studio .planning-activity-tree > .planning-tree-category { border: 0; border-radius: 0; background: transparent; }
+#app .planning-root.planning-studio :is(.planning-tree-category.is-open, .planning-tree-name, .planning-tree-date, .planning-name-heading, .planning-category-heading) { background: transparent; border: 0; border-radius: 0; }
+#app .planning-root.planning-studio .planning-activity-tree li > ul { margin: 0; padding-left: 12px; }
+#app .planning-root.planning-studio .planning-activity-tree :is(.planning-name-heading, .planning-category-heading) { min-height: 38px; padding-block: 6px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-tree-heading { padding-inline: 4px; }
+#app .planning-root.planning-studio .planning-activity-tree .planning-tree-date { padding-inline: 0; }
+#app .planning-root.planning-studio .planning-tree-date .planning-list-item { min-height: 42px; border: 0; border-radius: 0; background: transparent; padding: 6px 4px; }
+#app .planning-root.planning-studio .planning-tree-date .planning-color { display: none; }
+#app .planning-root.planning-studio .planning-tree-date .planning-list-item.planning-highlighted { background: var(--bs-primary-bg-subtle); box-shadow: inset 3px 0 var(--bs-primary); }
+
+/* Ronda 10: herramientas al inicio, contexto flexible y acciones pequeñas con aire. */
+#app .planning-studio-context { margin-left: 12px; }
+#app .planning-root.planning-studio :is(.planning-tree-actions, .planning-date-actions) { gap: 6px; }
+#app .planning-root.planning-studio :is(.planning-tree-actions, .planning-date-actions) :is(.planning-icon-button, [data-row-more]),
+#app .planning-root.planning-studio .planning-category-heading > [data-tree-add-category],
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-list-item .planning-date-actions > .planning-icon-button {
+  flex: none; width: 24px; min-width: 24px; max-width: 24px; height: 24px; min-height: 24px; max-height: 24px;
+  padding: 3px !important; border-radius: 4px; line-height: 16px;
+}
+#app .planning-root.planning-studio .planning-confirmation-header { flex: none; }
+#app .planning-root.planning-studio .planning-confirmation-header h2 { margin: 0; }
+#app .planning-root.planning-studio :is(.planning-date-actions, .planning-tree-actions) .planning-row-secondary { display: inline-block; }
+#app .planning-root.planning-studio :is(.planning-date-actions, .planning-tree-actions) .planning-row-more { display: none; }
+#app .planning-root.planning-studio [data-planning-host="activity-list"] .planning-date-actions,
+#app .planning-root.planning-studio .planning-name-heading > .planning-tree-actions { gap: 6px; }
+@media (max-width: 575.98px) { #app .planning-studio-context { margin-left: 4px; } }

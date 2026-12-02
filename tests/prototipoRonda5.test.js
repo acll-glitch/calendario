@@ -5,13 +5,13 @@ import {activityTreeMarkup} from '../src/planning/activityTree.js';
 import {createReferencePlanning} from '../src/planning/domain.js';
 import {activityCategories} from '../src/domain/activityCategories.js';
 
-test('Barra ronda 5: ＋ Nuevo y Paneles a la izquierda, justo después del título; el resto a la derecha',()=>{
+test('Barras: subtítulo antes de Nuevo y Paneles; identidad en el portal',()=>{
  for(const name of ['administracion','publico']){
   const page=readFileSync(new URL(`../${name}.html`,import.meta.url),'utf8'),start=page.indexOf('<nav class="planning-studio-bar'),bar=page.slice(start,page.indexOf('</nav>',start));
   const at=mark=>bar.indexOf(mark);
-  assert.ok(at('planning-studio-identity')<at('data-studio-panels')&&at('data-studio-panels')<at('<span class="flex-grow-1"></span>')&&at('<span class="flex-grow-1"></span>')<at('data-role-switch'));
-  if(name==='administracion')assert.ok(at('planning-studio-identity')<at('data-studio-new')&&at('data-studio-new')<at('data-studio-panels'));
-  assert.match(bar,/<h1 class="fs-6 fw-bold lh-sm m-0 text-truncate"/);assert.match(bar,/class="d-block small lh-sm text-body-secondary text-truncate"/);assert.match(bar,/planning-studio-identity[^"]*py-1/);
+  assert.ok(at('data-time-toggle')<at('planning-studio-context')&&at('planning-studio-context')<at('data-studio-panels')); // ronda 11
+  if(name==='administracion')assert.ok(at('data-studio-new')<at('planning-studio-context')&&at('data-studio-new')<at('data-studio-panels'));
+  assert.match(page,/<h1 class="fs-5 fw-semibold lh-sm m-0 text-truncate"/);assert.match(page,/class="d-block small lh-sm text-body-secondary text-truncate"/);assert.match(page,/planning-studio-identity[^"]*py-1/);
  }
 });
 test('Por categoría: cada nombre lleva el texto completo como tooltip',()=>{

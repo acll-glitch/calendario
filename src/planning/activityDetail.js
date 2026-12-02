@@ -1,0 +1,12 @@
+import {escapeHtml as esc} from '../utils/dom.js';
+export const isPublicDetail=ui=>ui.page==='public'&&ui.role==='publico';
+export const detailHasCancel=()=>false;
+export const detailVisibility=(ui,activity)=>isPublicDetail(ui)?'':`<dt>Visibilidad</dt><dd>${activity.audience==='public'?'Pública':'Administrativa'}</dd>`;
+export function detailCalendars(ui,names){
+ return isPublicDetail(ui)||!names.length?'':`<section class="planning-detail-groups" data-detail-calendars><h3>Calendarios:</h3><p>${esc(names.join(', '))}</p></section>`;
+}
+export function detailPeople(ui,activity,planning){
+ if(ui.role!=='administrativo')return '';
+ const name=id=>planning.people?.find(person=>person.id===id)?.name||'—';
+ return `<dt data-detail-responsible>Responsable</dt><dd>${esc(name(activity.responsiblePersonId))}</dd><dt data-detail-collaborators>Colaboradores</dt><dd>${activity.collaboratorPersonIds?.length?esc(activity.collaboratorPersonIds.map(name).join(', ')):'—'}</dd>`;
+}

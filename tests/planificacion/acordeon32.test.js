@@ -26,5 +26,5 @@ test('Cabeceras y nombres tienen cantidades en píldora, numeración y controles
  assert.match(html,/planning-category-heading is-open/);assert.equal((html.match(/class="planning-tree-count"/g)||[]).length,3);
  assert.ok(html.indexOf('>01</span>')<html.indexOf('Primera actividad</span>'));assert.ok(html.indexOf('>02</span>')<html.indexOf('Segunda actividad</span>'));
  assert.match(html,/data-indeterminate aria-checked="mixed"/);assert.match(html,/data-activity-name value="primera actividad"[^>]*checked/);
- assert.equal((html.match(/data-tree-add-date=/g)||[]).length,2);assert.equal((html.match(/data-tree-rename=/g)||[]).length,2);
+ assert.equal((html.match(/data-tree-add-date=/g)||[]).length,2);assert.equal((html.match(/data-tree-rename=/g)||[]).length,4);
 });

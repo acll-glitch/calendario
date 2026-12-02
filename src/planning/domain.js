@@ -16,6 +16,7 @@ import {prepareQueryModel} from './queryModel.js';
 import {validateDependency} from './dependencies.js';
 import {validateAlmanac,prepareNonWorkingPlanning} from './nonWorkingDays.js';
 import {prepareInstitutionalArea} from './institutionalArea.js';
+import {preparePeopleCatalog,validatePeopleSelection,validatePeopleCatalog} from './people.js';
 
 const codePattern=/^20\d{2}-(?:I|II|III|IV|V|[A-Z][A-Z0-9-]{0,19})$/;
 export const DEMO_DIRECTIONS=Object.freeze(Object.entries(referenceDirectionNames).map(([id,name])=>({id,name,provisional:true})));
@@ -59,11 +60,13 @@ export function validateActivity(activity,planning){
  if(planning.meta?.institutionalAreaVersion!==1&&activity.responsibilityType==='institutional'&&activity.areaIds.length)throw Error('Una actividad institucional no tiene área responsable.');
  if(activity.responsibilityType==='area'&&!activity.areaIds.length)throw Error('Selecciona al menos un área responsable.');
  validateDependency(activity,planning);
+ validatePeopleSelection(activity,planning);
  return activity;
 }
 export function validatePlanning(planning){
  if(!planning||planning.schemaVersion!==1||!Array.isArray(planning.periods)||!Array.isArray(planning.activities)||!Array.isArray(planning.directions)||!Array.isArray(planning.areas)||!Array.isArray(planning.categories)||!Array.isArray(planning.history))throw Error('Formato de planificación no compatible.');
  if(planning.periods.length>100||planning.activities.length>15000||planning.areas.length>500)throw Error('El archivo de planificación excede los límites permitidos.');
+ validatePeopleCatalog(planning);
  const periodCodes=new Set(),periodIds=new Set(),activityIds=new Set(),activityNumbers=new Set();
  for(const p of planning.periods){validatePeriod(p);if(periodCodes.has(p.code)||periodIds.has(p.id))throw Error('Tramos duplicados.');periodCodes.add(p.code);periodIds.add(p.id);}
  for(const a of planning.activities){
@@ -104,7 +107,7 @@ export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
  const teachingBlocks=mergeTeachingBlocks(extracted.activities);
  const cleaned=consolidateReferences(teachingBlocks);
  const planning=prepareDemoPlanning(prepareQueryModel({schemaVersion:1,periods,activities:cleaned,almanaque:extracted.almanaque,directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],meta:{origin:'7 hojas Excel',referenceCount:sourceCalendars.length,initialActivityCount:activities.length,referenceCleanupVersion:3,almanacOrigins:extracted.almanacOrigins}},sourceCalendars));
- const prepared=prepareInstitutionalArea(prepareNonWorkingPlanning(planning));validatePlanning(prepared);
+ const prepared=preparePeopleCatalog(prepareInstitutionalArea(prepareNonWorkingPlanning(planning)));validatePlanning(prepared);
  return prepareCalendarPublication(removeOctober(prepared));
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */
@@ -165,6 +168,6 @@ export const activeYears=planning=>{
  return [...years].sort((a,b)=>a-b);
 };
 export function changeSet(before,after){
- const keys=['title','category','start','end','audience','areaIds','responsibilityType','calendarIds','predecessorIds'];
+ const keys=['title','category','start','end','audience','areaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
  return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));
 }

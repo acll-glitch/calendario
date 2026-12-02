@@ -24,7 +24,7 @@ export function renderMonthBands({year,month,activities,selectedDay,inspectedEve
       const holiday=almanacByDate.get(day);
       const label=`${formatDate(day)}${holiday?' · '+holiday:''}${matches.length?': '+matches.map(a=>`${a.calendarTag} ${a.title}`.trim()).join(', '):', sin actividades'}`;
       const overflow=hiddenSegments.filter(segment=>segment.start<=day&&segment.end>=day).length;
-      return `<button type="button" class="range-day ${selectedDay===day?'selected':''} ${isSelectedActivity?'selected-event-day':''}${column===6?' sunday':''}${holiday?' almanac-day':''}${matches.some(a=>a.highlighted)?' highlighted-day':''}" style="grid-column:${column+2};grid-row:1/-1" data-day="${day}" aria-pressed="${selectedDay===day}" aria-label="${html(label)}"${holiday?` title="${html(holiday)}"`:''}><span class="range-day-number">${Number(day.slice(-2))}</span>${overflow?`<span class="range-overflow" aria-hidden="true">+${overflow}</span>`:''}</button>`;
+      return `<button type="button" class="range-day ${selectedDay===day?'selected':''} ${isSelectedActivity?'selected-event-day':''}${column===6?' sunday':''}${holiday?' almanac-day':''}" style="grid-column:${column+2};grid-row:1/-1" data-day="${day}" aria-pressed="${selectedDay===day}" aria-label="${html(label)}"${holiday?` title="${html(holiday)}"`:''}><span class="range-day-number">${Number(day.slice(-2))}</span>${overflow?`<span class="range-overflow" aria-hidden="true">+${overflow}</span>`:''}</button>`;
     }).join('');
     const bands=visibleSegments.map(segment=>{
       const a=segment.activity,span=segment.endColumn-segment.startColumn+1;

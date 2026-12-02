@@ -84,7 +84,7 @@ export function createDateRangeControl({element,DateRangePicker,onApply,isHolida
    dp.setDate(dateFromIso(iso));accept(dp);
   },{capture:true,signal});
   const controls=dp.picker.element.querySelector('.datepicker-footer .datepicker-controls');
-  controls.insertAdjacentHTML('beforeend','<button type="button" class="btn btn-sm btn-outline-secondary" data-cancelar>Cancelar</button><button type="button" class="btn btn-sm btn-primary" data-aceptar>Aceptar</button>');
+  controls.insertAdjacentHTML('beforeend','<button type="button" class="btn btn-sm btn-primary" data-aceptar>Aceptar</button>');
   controls.addEventListener('click',e=>{if(e.target.closest('[data-aceptar]'))accept(dp);if(e.target.closest('[data-cancelar]')){restore();dp.hide();}},{signal});
   field.addEventListener('hide',()=>setTimeout(()=>{if(!accepting&&!range.datepickers.some(x=>x.active))restore();}),{signal});
  });
@@ -146,3 +146,5 @@ export function attachFormDatePickers(form,{Datepicker,DateRangePicker,isHoliday
   destroy(){controller.abort();pickers.forEach(({picker})=>picker.destroy());pickers.length=0;}
  };
 }
+
+export {baseOptions};

@@ -59,7 +59,7 @@ test('Solo administración ve la insignia de borrador; los publicados no la llev
  assert.doesNotMatch(calendarControls(planning,{role:'alumno',calendarIds:[]}),new RegExp(`value="${planning.calendars[0].id}"`));
 });
 test('Mi calendario guía sin favoritas, cuenta el singular y conserva el almacenamiento de las estrellas',()=>{
- const ui={role:'alumno',onlyFavorites:true};assert.match(studentCalendarControl(ui),/data-only-favorites\s+disabled/);assert.doesNotMatch(studentCalendarControl(ui),/checked/);assert.match(studentCalendarControl(ui),/Marca favoritas con ★/);assert.match(studentCalendarControl(ui),/data-choose-favorites/);
+ const ui={role:'alumno',onlyFavorites:true};assert.match(studentCalendarControl(ui),/data-only-favorites\s+disabled/);assert.doesNotMatch(studentCalendarControl(ui),/checked/);assert.match(studentCalendarControl(ui),/Marca favoritas con ★/);assert.doesNotMatch(studentCalendarControl(ui),/data-choose-favorites/);
  assert.match(studentCalendarControl(ui,1),/>1 favorita</);assert.match(studentCalendarControl(ui,3),/>3 favoritas</);assert.match(studentCalendarControl(ui,1),/data-only-favorites checked/);
  for(const role of ['publico','administrativo'])assert.equal(studentCalendarControl({role},5),'');
  const db=new Map(),storage={getItem:key=>db.get(key),setItem:(key,value)=>db.set(key,value)};saveImportantActivities(storage,['id43']);assert.deepEqual(loadImportantActivities(storage),['id43']);assert.equal(db.get(IMPORTANT_STORAGE_KEY),'["id43"]');

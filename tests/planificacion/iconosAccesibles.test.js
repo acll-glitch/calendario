@@ -36,7 +36,7 @@ test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar
  class Observer{constructor(cb){callback=cb;}observe(_,opts){options=opts;}disconnect(){disconnected=true;}}
  class Tooltip{constructor(target,config){this.target=target;this.config=config;this.disposed=false;this.shown=0;instances.push(this);}dispose(){this.disposed=true;}show(){this.shown++;}}
  const controls=createIconControls({root,Tooltip,Observer});controls.mount();
- assert.match(clear.innerHTML,/bi-highlighter/);assert.match(clear.innerHTML,/bi-x-circle-fill planning-clear-badge position-absolute" aria-hidden="true"/);assert.doesNotMatch(clear.innerHTML,/translate-middle|start-100|top-0/);
+ assert.equal(clear.innerHTML,'Texto anterior');assert.equal(clear.classList.contains('planning-icon-button'),false);
  assert.equal(traditional.innerHTML,traditionalContent);assert.equal(gantt.innerHTML,ganttContent);assert.equal(traditional.classList.contains('planning-icon-button'),false);
  assert.match(first.innerHTML,/bi-star" aria-hidden="true"/);assert.equal(first.getAttribute('aria-label'),'Marcar como favorita');
  assert.equal(instances.length,0);assert.equal(first.measurements||0,0,'Pintar no mide ni crea cientos de avisos');
@@ -79,7 +79,7 @@ test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar
  const beforePerspective=instances.length;event('mouseover',perspective);event('focusin',perspective);event('mouseout',perspective);event('focusout',perspective);assert.equal(instances.length,beforePerspective,'Las pestañas no crean avisos');
  assert.equal(perspective.innerHTML,'Académica');assert.equal(perspective.getAttribute('aria-label'),null);assert.equal(perspective.classList.contains('planning-icon-button'),false);
  const beforeClear=instances.length;clear.disabled=true;event('mouseover',clear);assert.equal(instances.length,beforeClear);
- clear.disabled=false;event('focusin',clear);assert.equal(instances.at(-1).config.title,'Quitar selección y resaltados');assert.equal(clear.getAttribute('aria-label'),'Quitar selección y resaltados');event('focusout',clear);
+ clear.disabled=false;event('focusin',clear);assert.equal(instances.length,beforeClear);assert.equal(clear.getAttribute('aria-label'),null);event('focusout',clear);
  const beforeSlide=instances.length,originalClosest=next.closest;let moving=true;
  next.closest=selector=>selector==='.offcanvas.showing,.offcanvas.hiding'?(moving?{}:null):originalClosest.call(next,selector);
  event('mouseover',next);assert.equal(instances.length,beforeSlide,'El aviso espera a que la capa termine de deslizarse');flush();assert.equal(instances.length,beforeSlide);moving=false;flush();assert.equal(instances.length,beforeSlide+1);event('mouseout',next);

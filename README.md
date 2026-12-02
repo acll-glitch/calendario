@@ -108,12 +108,25 @@ El antiguo punto de entrada `src/main.js`, la interfaz paralela y las páginas e
 
 **Atención:** los documentos de `docs/historial/` describen versiones anteriores y **contradicen a la 1.3** en varios puntos: calendarios separados por hoja, otras áreas, barras sin límite o componentes que ya no existen. Sirven para entender por qué se tomó cada decisión, no para saber cómo funciona hoy el prototipo. Ninguno equivale a un esquema de base de datos aprobado. `README_SENIOR_ORIGINAL.md` describe los patrones de arquitectura que la 1.3 conserva (Store, Event Bus, componentes), pero sus rutas y funciones ya no coinciden.
 
+## Prototipo AppStudio · ronda 9
+
+- El portal y el calendario tienen barras separadas. El título del portal usa 20 px; los controles se reducen a iconos en celular.
+- Tiempo está en un desplegable con calendario incrustado. Solo Aceptar o Enter aplica el rango; Cancelar, Escape y clic afuera descartan el borrador. La ✕ limpia el borrador y Aceptar vuelve al año actual.
+- Listado usa el color de categoría como borde izquierdo. Por categoría usa filas sin tarjetas, con sangría constante.
+- Las acciones de las capas quedan fijas bajo la cabecera. Los campos se desplazan conservando su formulario, las validaciones y el cierre por niveles.
+- AppStudio y su persistencia no se modifican. Las verificaciones usan un perfil aislado y guardan sus capturas e informe en `.ronda9-browser/`; los registros de consola van en `test-*.log`.
+
+## Prototipo AppStudio · ronda 10
+
+- Los roles pasan al portal, antes de Tema. Nuevo, Paneles y Tiempo inician la barra del calendario, seguidos del contexto y Calendario/Gantt.
+- Se eliminan los botones Cancelar. La ✕, Escape y clic afuera conservan el cierre sin guardar.
+- Por categoría no ofrece resaltar; se conserva la edición y las estrellas del alumno. Las acciones de ambas listas usan 24 px, relleno y separación.
+
 ## Validaciones de la entrega
 
-- `npm test`: **130 de 130 pruebas correctas**, incluidas ocho específicas para la versión 1.3.
-- Comprobación de sintaxis de los módulos cargados y hoja CSS.
-- Comprobación visual e interactiva en Chromium con ejecución aislada del código: render, lista, formularios, anclaje, ocultación automática, reapertura, cambio de vista y vista previa de fecha; sin errores JavaScript observados.
-- La navegación automatizada directa al servidor HTTP local quedó restringida por el entorno de pruebas. Es necesaria la validación final en tu computadora y en distintos tamaños de pantalla.
+- `npm test`: **428 pruebas correctas**, incluidas las de rango, separación de barras y acciones de las capas de la ronda 9.
+- `npm run test:browser`: ejecuta `scripts/verificar-ronda10.js` en Chrome o Edge, con los archivos locales servidos mediante CDP por tuberías. No necesita abrir un puerto ni usa el almacenamiento del navegador del usuario.
+- La matriz cubre ambas páginas, tres roles, anchos de 1366, 1920 y 375 px, en claro y oscuro: **36 de 36 combinaciones correctas, sin errores de consola**. El informe queda en `.ronda10-browser/resultado.json`. Se repitieron escritorio claro y celular oscuro tras ajustar la visibilidad de los avisos de validación.
 
 **Fuera de alcance por ahora:** diseñar tablas definitivas, integrar sistemas existentes, autenticación y permisos institucionales, decidir el catálogo organizativo oficial, resolver duplicados reales de negocio o programar dependencias automáticas del Gantt.
 

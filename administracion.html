@@ -23,7 +23,7 @@
 <div class="isur-portal d-flex">
   <!-- Marco del portal: MAQUETA. Responde al clic, pero no hace nada. -->
   <aside class="isur-portal-side d-none d-lg-flex flex-column flex-shrink-0 border-end bg-body" data-maqueta aria-label="Portal ISUR (maqueta)">
-    <a href="#" class="d-block px-3 py-2 border-bottom"><img src="./assets/images/isur-logo-2026.png" alt="Instituto del Sur" height="40"></a>
+    <a href="#" class="d-block px-3 py-2 border-bottom" aria-label="Instituto del Sur"><span class="isur-portal-logo"><img class="isur-logo-normal" src="./assets/images/isur-logo-2026.png" alt="Instituto del Sur" width="100" height="40"><span class="isur-logo-claro" aria-hidden="true"><img src="./assets/images/logo-light-icon.svg" alt="" width="25" height="28"><img src="./assets/images/logo-light-text.svg" alt="" width="57" height="28"></span></span></a>
     <div class="p-3 border-bottom">
       <div class="d-flex align-items-center gap-2">
         <span class="isur-avatar rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center flex-shrink-0">AN</span>
@@ -72,23 +72,8 @@
   <div class="isur-portal-main flex-grow-1 d-flex flex-column">
     <div id="app" class="isur-portal-app flex-grow-1 d-flex flex-column">
       <div class="planning-root planning-docked planning-studio d-flex flex-column">
-        <!-- Una sola barra: identidad · roles · calendario · pantalla · portal (maqueta) -->
-        <nav class="planning-studio-bar d-flex align-items-center gap-1 px-2 border-bottom bg-body no-print" aria-label="Barra del calendario">
-          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-portal-menu aria-pressed="true" aria-label="Mostrar u ocultar el menú lateral" title="Menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button>
-          <div class="planning-studio-identity d-flex flex-column justify-content-center py-1 me-2">
-            <h1 class="fs-6 fw-bold lh-sm m-0 text-truncate" title="Calendario Institucional">Calendario Institucional</h1>
-            <span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span>
-          </div>
-          <div class="dropdown" data-roles="administrativo">
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-xl-inline"> Nuevo</span><span class="visually-hidden d-xl-none"> Nuevo</span></button>
-            <ul class="dropdown-menu" data-studio-new-menu></ul>
-          </div>
-          <div class="dropdown">
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-panels aria-label="Paneles"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="d-none d-xl-inline"> Paneles</span></button>
-            <ul class="dropdown-menu" data-studio-panels-menu></ul>
-          </div>
-          <span class="flex-grow-1"></span>
-          <div class="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="Probar como" data-role-switch>
+        <!-- Dos barras: portal y herramientas del calendario. -->
+        <div class="planning-studio-bars flex-shrink-0 no-print" data-studio-bars><nav class="planning-portal-bar d-flex align-items-center gap-1 px-2 py-1 border-bottom bg-body" aria-label="Barra del portal"><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-portal-menu aria-pressed="true" aria-label="Mostrar u ocultar el menú lateral" title="Menú lateral"><i class="bi bi-list" aria-hidden="true"></i></button><div class="planning-studio-identity flex-grow-1 py-1 me-2"><h1 class="fs-5 fw-semibold lh-sm m-0 text-truncate" title="Calendario Institucional">Calendario Institucional</h1></div><div class="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="Probar como" data-role-switch>
             <a class="btn btn-outline-secondary" href="administracion.html?rol=administrativo" data-role-link="administrativo" aria-label="Ver como administración" title="Ver como administración"><i class="bi bi-person-badge-fill" aria-hidden="true"></i></a>
             <a class="btn btn-outline-secondary" href="publico.html?rol=alumno" data-role-link="alumno" aria-label="Ver como alumno" title="Ver como alumno"><i class="bi bi-person-fill" aria-hidden="true"></i></a>
             <a class="btn btn-outline-secondary" href="publico.html" data-role-link="publico" aria-label="Ver como público" title="Ver como público"><i class="bi bi-people" aria-hidden="true"></i></a>
@@ -102,35 +87,39 @@
               <li><a class="dropdown-item" href="publico.html" data-role-link="publico"><i class="bi bi-people" aria-hidden="true"></i> Público</a></li>
             </ul>
           </div>
-          <span class="vr mx-1"></span>
-          <div class="d-flex align-items-center" data-planning-host="view-switch" role="group" aria-label="Contenido" hidden>
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none active" data-planning-view="year" aria-label="Calendario" aria-pressed="true"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="d-none d-xl-inline"> Calendario</span></button>
-            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-planning-view="gantt" data-planning-host="gantt-choice" aria-label="Gantt" aria-pressed="false"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i><span class="d-none d-xl-inline"> Gantt</span></button>
-          </div>
-          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-theme aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="d-none d-xl-inline"> Tema</span><span class="visually-hidden d-xl-none"> Tema</span></button>
-          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none d-none d-sm-inline-block" data-studio-fullscreen aria-pressed="false"><i class="bi bi-fullscreen" aria-hidden="true"></i><span class="d-none d-xxl-inline" data-fullscreen-label> Pantalla completa</span><span class="visually-hidden d-xxl-none" data-fullscreen-label-sr> Pantalla completa</span></button>
-          <span class="vr mx-1"></span>
-          <div class="d-flex align-items-center gap-1" data-maqueta>
+          <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-theme aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i><span class="d-none d-sm-inline"> Tema</span><span class="visually-hidden d-sm-none"> Tema</span></button><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-studio-fullscreen aria-pressed="false"><i class="bi bi-fullscreen" aria-hidden="true"></i><span class="d-none d-xxl-inline" data-fullscreen-label> Pantalla completa</span><span class="visually-hidden d-xxl-none" data-fullscreen-label-sr> Pantalla completa</span></button><div class="d-flex align-items-center gap-1" data-maqueta>
             <button type="button" class="btn btn-sm btn-link text-body position-relative pe-3" aria-label="Notificaciones: 3 (maqueta)" title="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span class="isur-badge-mini position-absolute top-0 end-0 badge rounded-pill bg-danger">3</span></button>
             <button type="button" class="btn btn-sm btn-success" aria-label="WhatsApp (maqueta)" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></button>
+          </div></nav><nav class="planning-studio-bar planning-calendar-bar d-flex align-items-center gap-1 px-2 border-bottom bg-body" aria-label="Barra del calendario"><div class="dropdown" data-roles="administrativo">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Nuevo</span><span class="visually-hidden d-sm-none"> Nuevo</span></button>
+            <ul class="dropdown-menu" data-studio-new-menu></ul>
           </div>
-        </nav>
+          <div class="dropdown planning-time-dropdown"><button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-time-toggle aria-expanded="false" aria-label="Filtrar por tiempo"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="d-none d-sm-inline" data-time-label> 2026</span><i class="bi bi-chevron-down ms-1" aria-hidden="true"></i></button><div class="dropdown-menu p-2 planning-time-menu" data-time-menu data-planning-host="scope">
+              <ul class="nav nav-tabs mb-2" role="tablist" aria-label="Filtrar por tiempo">
+                <li class="nav-item" role="presentation"><button type="button" class="nav-link py-0 px-2 small" data-time-tab="year" role="tab" aria-selected="false">Año</button></li>
+                <li class="nav-item" role="presentation"><button type="button" class="nav-link py-0 px-2 small" data-time-tab="range" role="tab" aria-selected="false">Rango</button></li>
+              </ul>
+              <section data-time-pane="year" role="tabpanel" aria-label="Año" hidden>
+                <div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Año"><input type="text" data-year-field placeholder="aaaa" maxlength="4" autocomplete="off" inputmode="numeric" aria-label="Año"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-year-open aria-label="Elegir año" title="Elegir año"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div>
+              </section>
+              <section data-time-pane="range" role="tabpanel" aria-label="Rango de fechas" hidden>
+                <div class="d-flex align-items-center gap-2" data-date-range>
+                  <div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Desde"><input type="text" id="planning-range-from" data-range-from placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Desde"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="0" aria-label="Elegir fecha Desde" title="Elegir fecha Desde"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div><i class="bi bi-arrow-right text-body-secondary" aria-hidden="true"></i><div class="form-control form-control-sm d-flex align-items-center gap-2 planning-time-field" role="group" aria-label="Hasta"><input type="text" id="planning-range-to" data-range-to placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="Hasta"><button type="button" class="btn btn-link btn-sm p-0 lh-1 text-body-secondary" data-range-open="1" aria-label="Elegir fecha Hasta" title="Elegir fecha Hasta"><i class="bi bi-calendar3" aria-hidden="true"></i></button></div>
+                  <button type="button" class="btn btn-sm btn-link text-body-secondary px-1" data-range-clear aria-label="Limpiar fechas" title="Limpiar fechas"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                </div>
+              </section>
+              <p class="small text-danger mt-1 mb-0" data-range-invalid role="alert" hidden>Fecha no válida</p>
+              <div class="d-flex justify-content-end gap-2 mt-2 pt-2 border-top"><button type="button" class="btn btn-sm btn-light py-0 px-2" data-time-today>Hoy</button><button type="button" class="btn btn-sm btn-primary py-0 px-3" data-time-accept>Aceptar</button></div>
+            </div></div><div class="planning-studio-context text-sm-center flex-grow-1 py-2 me-2 isur-min-w-0"><span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span></div><div class="dropdown">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-panels aria-label="Paneles"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="d-none d-sm-inline"> Paneles</span></button>
+            <ul class="dropdown-menu" data-studio-panels-menu></ul>
+          </div><div class="d-flex align-items-center" data-planning-host="view-switch" role="group" aria-label="Contenido" hidden>
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none active" data-planning-view="year" aria-label="Calendario" aria-pressed="true"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="d-none d-sm-inline"> Calendario</span></button>
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-planning-view="gantt" data-planning-host="gantt-choice" aria-label="Gantt" aria-pressed="false"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i><span class="d-none d-sm-inline"> Gantt</span></button>
+          </div></nav></div>
 
         <!-- Maquetado AppStudio: el HTML decide los paneles; el componente da el comportamiento. -->
         <div data-as="app-studio" data-id="isur-calendario-administracion" data-ancho-izquierda="240" data-ancho-derecha="270" data-alto-inferior="170" class="planning-studio-root flex-grow-1">
-
-          <section data-as="app-studio-panel" data-id="tiempo" data-title="Tiempo" data-icono="&#xF1F3;" data-dock="left">
-            <div class="tool-panel planning-studio-panel" data-planning-host="scope">
-              <section class="planning-studio-block" aria-label="Rango de fechas">
-              <div class="row g-2 align-items-end" data-date-range>
-              <div class="col"><label class="form-label small mb-1" for="planning-range-from">Desde</label><input type="text" class="form-control form-control-sm" id="planning-range-from" data-range-from placeholder="dd/mm/aaaa" autocomplete="off" inputmode="numeric" maxlength="10"></div>
-              <div class="col-auto pb-1"><i class="bi bi-arrow-right text-body-secondary" aria-hidden="true"></i></div>
-              <div class="col"><label class="form-label small mb-1" for="planning-range-to">Hasta</label><input type="text" class="form-control form-control-sm" id="planning-range-to" data-range-to placeholder="dd/mm/aaaa" autocomplete="off" inputmode="numeric" maxlength="10"></div>
-              <div class="col-auto"><button type="button" class="btn btn-sm btn-link text-body-secondary" data-range-clear aria-label="Limpiar fechas" title="Limpiar fechas"><i class="bi bi-x-circle" aria-hidden="true"></i></button></div>
-              </div>
-              <p class="small text-danger mt-1 mb-0" data-range-invalid role="alert" hidden>Fecha no válida</p></section>
-            </div>
-          </section>
 
           <section data-as="app-studio-panel" data-id="calendario" data-title="Calendario" data-icono="&#xF214;" data-dock="left">
             <div class="tool-panel planning-studio-panel">
@@ -162,7 +151,7 @@
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="colisiones" data-title="Colisiones / cruces" data-icono="&#xF33B;" data-dock="bottom" data-auto-ocultar="true">
+          <section data-as="app-studio-panel" data-id="colisiones" data-title="Colisiones / cruces" data-roles="administrativo" data-icono="&#xF33B;" data-dock="bottom" data-auto-ocultar="true">
             <div class="tool-panel planning-studio-panel" data-planning-host="collisions" aria-live="polite"></div>
           </section>
 
@@ -174,7 +163,9 @@
                   <span class="planning-list-toolbar text-nowrap" data-planning-host="list-count"></span>
                   <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-planning-command="activity" data-roles="administrativo"><i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar</button>
                 </div>
-                <div class="planning-tree-search"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="Buscar categorías, actividades o fechas…" aria-label="Buscar actividades"></label><button type="button" data-clear-selection data-planning-host="clear-selection" aria-label="Quitar selección y resaltados"><i class="bi bi-x-circle" aria-hidden="true"></i></button></div>
+                <div class="planning-tree-search"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="Buscar categorías, actividades o fechas…" aria-label="Buscar actividades"></label></div>
+                <!-- Ronda 6: reemplaza al resaltador con ✕ de la parte 36. -->
+                <button type="button" class="btn btn-sm btn-outline-primary align-self-start" data-clear-selection data-planning-host="clear-selection" hidden><i class="bi bi-x-circle" aria-hidden="true"></i> <span data-clear-label>Quitar resaltados (0)</span></button>
                 <div class="planning-list-scroll" data-planning-host="activity-list"></div>
               </div>
             </div>
@@ -203,12 +194,16 @@
             <div class="planning-workarea planning-studio-center">
               <div class="planning-calendar-wrapper card">
                 <div class="card-header d-flex align-items-end gap-2 pb-0 planning-view-header">
-                  <div class="nav nav-tabs card-header-tabs planning-view-tabs" data-planning-host="view-tabs" role="group" aria-label="Perspectiva" hidden>
+                  <div class="nav nav-tabs card-header-tabs planning-view-tabs" data-planning-host="view-tabs" id="planning-perspective-tabs" role="group" aria-label="Perspectiva" hidden>
                     <button type="button" class="nav-link active" data-view-scope="all" aria-pressed="true">General</button>
                     <button type="button" class="nav-link" data-view-scope="academic" aria-pressed="false">Académica</button>
                     <button type="button" class="nav-link" data-view-scope="administrative" aria-pressed="false">Administrativa</button>
                   </div>
-                  <b class="ms-auto small pb-2" data-planning-host="view-count"></b>
+                  <div class="ms-auto d-flex align-items-center justify-content-end gap-2 flex-wrap planning-perspective-summary">
+                    <span class="small text-body-secondary" data-planning-host="view-count"></span>
+                    <button type="button" class="badge bg-primary-subtle text-primary-emphasis rounded-pill border-0" data-perspective-badge aria-controls="planning-perspective-tabs" title="Mostrar perspectiva" hidden></button>
+                    <button type="button" class="btn btn-sm btn-link text-body p-1" data-perspective-toggle aria-controls="planning-perspective-tabs" aria-pressed="false" aria-expanded="false" aria-label="Mostrar perspectiva" title="Mostrar perspectiva" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+                  </div>
                 </div>
                 <div data-planning-host="calendar" class="calendar-canvas"><p class="p-4" role="status">Cargando calendario…</p></div>
                 <div data-planning-host="gantt" class="isur-gantt" hidden></div>

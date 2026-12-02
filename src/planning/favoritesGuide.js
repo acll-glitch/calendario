@@ -12,7 +12,7 @@ export function createFavoritesGuide({root,Popover}){
    anchor=target;
    target.setAttribute('data-favorites-guide-anchor','');
    target.dispatchEvent(new view.CustomEvent('planning:guide-anchor',{bubbles:true}));
-   const container=target.closest('.tool-panel');container.append(announcement);
+   const container=target.closest('.offcanvas-body')||target.closest('.tool-panel')||root;container.append(announcement);
    popover=new Popover(target,{trigger:'manual',animation:false,placement:'bottom',fallbackPlacements:['top','left','right'],container,html:true,sanitize:false,
     template:'<div class="popover planning-favorites-guide" role="dialog" aria-label="Ayuda para Mi calendario"><div class="popover-arrow"></div><div class="popover-body"></div></div>',
     content:`<span>${message}</span><button type="button" class="btn btn-sm btn-link" data-favorites-guide-skip>Saltar</button>`});

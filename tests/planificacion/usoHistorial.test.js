@@ -45,7 +45,7 @@ test('Deshacer exige el último cambio por elemento y permite retroceder sucesiv
  await s.saveActivity({...original,title:'Nombre modificado'});const modification=f.model().history.at(-1).id;
  await s.addArea({name:'Cambio independiente',directionId:'direccion-1'});
  assert.equal(s.getHistory().find(e=>e.id===creation).undo.message,'Primero deshaz los cambios posteriores');
- assert.match(historyContent(s.getHistory()),/disabled>Deshacer<\/button><small>Primero deshaz los cambios posteriores/);
+ assert.match(historyContent(s.getHistory()),/Primero deshaz los cambios posteriores/);assert.match(historyContent(s.getHistory()),/aria-label="Deshacer" disabled/);
  await assert.rejects(s.undoChange(creation),/Primero deshaz/);
  await s.undoChange(modification);
  assert.deepEqual(f.model().activities.find(a=>a.id===original.id),original);

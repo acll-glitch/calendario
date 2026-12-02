@@ -17,9 +17,9 @@ test('La parte 40 recupera la lista corta y separa cada contenido del panel prin
  }
 });
 
-test('Las hojas comparten el encabezado de los paneles AppStudio, volver y cerrar con nombres accesibles',()=>{
- // Prototipo AppStudio ronda 2: las capas se ven como un panel (as-group-header).
- const header=filterLayerHeader('Crear calendario','planning-filter-dialog');assert.match(header,/class="as-group-header planning-layer-header"/);assert.ok(header.indexOf('data-filter-layer-back')<header.indexOf('planning-filter-dialog-title')&&header.indexOf('planning-filter-dialog-title')<header.indexOf('data-filter-layer-close'));assert.match(header,/data-filter-layer-back aria-label="Volver"/);assert.match(header,/bi-arrow-left.*aria-hidden="true"/);assert.match(header,/data-filter-layer-close aria-label="Cerrar"/);assert.match(header,/id="planning-filter-dialog-title"/);
+test('Las hojas usan el encabezado Bootstrap, volver y cerrar con nombres accesibles',()=>{
+ // Ronda 7: las capas vuelven a ser offcanvas de Bootstrap.
+ const header=filterLayerHeader('Crear calendario','planning-filter-dialog');assert.match(header,/class="offcanvas-header planning-layer-header border-bottom"/);assert.ok(header.indexOf('data-filter-layer-back')<header.indexOf('planning-filter-dialog-title')&&header.indexOf('planning-filter-dialog-title')<header.indexOf('data-filter-layer-close'));assert.match(header,/data-filter-layer-back aria-label="Volver"/);assert.match(header,/bi-arrow-left.*aria-hidden="true"/);assert.match(header,/data-filter-layer-close aria-label="Cerrar"/);assert.match(header,/id="planning-filter-dialog-title"/);
  const organization=filterSheetContent('organization',true);assert.match(organization,/data-filter-search="organization"/);assert.match(organization,/data-filter-all="organization"/);assert.doesNotMatch(organization,/data-planning-command/);
 });
 

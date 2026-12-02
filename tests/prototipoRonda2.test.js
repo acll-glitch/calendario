@@ -24,18 +24,18 @@ const panel=(id,titulo,extra={})=>({id,titulo,icono:'',abierto:true,zona:'left',
 const all=[panel('tiempo','Tiempo'),panel('calendario','Calendario'),panel('organizacion','Organización'),panel('colisiones','Colisiones · 4',{zona:'bottom',autoOcultar:true}),panel('actividades','Actividades',{zona:'right'}),panel('historial','Historial',{zona:'right',abierto:false}),panel('almanaque','Almanaque',{zona:'floating'}),panel('mi-calendario','Mi calendario',{zona:'right'})];
 test('Paneles se agrupa por función y respeta el rol',()=>{
  const admin=panelsMenuModel(all,'administrativo');
- assert.deepEqual(admin.map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['tiempo','calendario','organizacion']],['Actividades',['actividades','colisiones']],['Administración',['almanaque','historial']]]);
+ assert.deepEqual(admin.map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['calendario','organizacion']],['Actividades',['actividades','colisiones']],['Administración',['almanaque','historial']]]);
  const zones=Object.fromEntries(admin.flatMap(group=>group.items).map(item=>[item.id,[item.open,item.zone]]));
- assert.deepEqual(zones.colisiones,[true,'Oculto']);assert.deepEqual(zones.almanaque,[true,'Flotante']);assert.deepEqual(zones.historial,[false,'']);assert.deepEqual(zones.tiempo,[true,'Izquierda']);
+ assert.deepEqual(zones.colisiones,[true,'Oculto']);assert.deepEqual(zones.almanaque,[true,'Flotante']);assert.deepEqual(zones.historial,[false,'']);assert.deepEqual(zones.calendario,[true,'Izquierda']);
  // Las páginas ya quitan los paneles que el rol no ve; aun así el menú no los ofrece.
- assert.deepEqual(panelsMenuModel(all,'alumno').map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['tiempo','calendario']],['Actividades',['actividades','mi-calendario','colisiones']]]);
- assert.deepEqual(panelsMenuModel(all,'publico').map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['tiempo','calendario']],['Actividades',['actividades','colisiones']]]);
+ assert.deepEqual(panelsMenuModel(all,'alumno').map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['calendario']],['Actividades',['actividades','mi-calendario']]]);
+ assert.deepEqual(panelsMenuModel(all,'publico').map(group=>[group.title,group.items.map(item=>item.id)]),[['Consulta',['calendario']],['Actividades',['actividades']]]);
 });
-test('Maquetado ronda 2: una sola barra, panel Tiempo, Colisiones oculto y librerías locales',()=>{
+test('Maquetado ronda 2: dos barras, Tiempo desplegable, Colisiones oculto y librerías locales',()=>{
  for(const name of ['administracion','publico']){
   const page=readFileSync(new URL(`../${name}.html`,import.meta.url),'utf8');
-  assert.equal((page.match(/class="planning-studio-bar/g)||[]).length,1);assert.doesNotMatch(page,/bi-infinity|Off-canvas|Calendario institucional · prototipo|>\s*Guardar/);
-  assert.match(page,/data-id="tiempo" data-title="Tiempo"/);assert.doesNotMatch(page,/Cuadro de herramientas/);
+  assert.equal((page.match(/<nav class="planning-(?:portal|studio)-bar/g)||[]).length,2);assert.doesNotMatch(page,/bi-infinity|Off-canvas|Calendario institucional · prototipo|>\s*Guardar/);
+  assert.doesNotMatch(page,/data-id="tiempo"/);assert.match(page,/data-time-menu/);assert.doesNotMatch(page,/Cuadro de herramientas/);
   assert.match(page,/data-id="colisiones"[^>]*data-auto-ocultar="true"/);
   assert.match(page,/data-ancho-izquierda="240" data-ancho-derecha="270"/);
   for(const label of ['Ver como administración','Ver como alumno','Ver como público'])assert.match(page,new RegExp(`aria-label="${label}"`));

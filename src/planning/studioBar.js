@@ -1,4 +1,5 @@
 import {escapeHtml as esc} from '../utils/dom.js';
+import {createResetConfirmation} from './resetConfirmation.js';
 
 /** Íconos de Bootstrap Icons de cada panel (el maquetado usa el mismo glifo en data-icono). */
 export const studioPanelIcons=Object.freeze({tiempo:'calendar-week',calendario:'calendar3',organizacion:'diagram-3',colisiones:'exclamation-triangle',actividades:'list-ul',historial:'clock-history',almanaque:'calendar-event','mi-calendario':'star'});
@@ -18,16 +19,23 @@ export function newMenuModel(role){
 export function panelsMenuModel(panels,role){
  const byId=new Map(panels.map(panel=>[panel.id,panel]));
  const groups=[
-  {title:'Consulta',ids:['tiempo','calendario',...(role==='administrativo'?['organizacion']:[])]},
-  {title:'Actividades',ids:['actividades',...(role==='alumno'?['mi-calendario']:[]),'colisiones']},
+  {title:'Consulta',ids:['calendario',...(role==='administrativo'?['organizacion']:[])]},
+  {title:'Actividades',ids:['actividades',...(role==='alumno'?['mi-calendario']:[]),...(role==='administrativo'?['colisiones']:[])]},
   ...(role==='administrativo'?[{title:'Administración',ids:['almanaque','historial']}]:[])
  ];
  return groups.map(group=>({title:group.title,items:group.ids.filter(id=>byId.has(id)).map(id=>{const panel=byId.get(id);return {id,label:panel.titulo,icon:studioPanelIcons[id]||'window',open:panel.abierto,zone:!panel.abierto?'':panel.autoOcultar?'Oculto':zoneLabels[panel.zona]||''};})})).filter(group=>group.items.length);
 }
 
 /** Lado de pantalla de un panel: por su posición real si se ve; si no, por su zona en AppStudio. */
+function dockSide(element){
+ const flyout=element?.closest?.('.as-flyout-left,.as-flyout-right');
+ if(flyout)return flyout.classList.contains('as-flyout-left')?'left':'right';
+ const zone=element?.closest?.('[data-drop-zona]')?.dataset.dropZona;
+ return zone==='left'||zone==='right'?zone:null;
+}
 export function panelSide(studio,panelId,fallback='right'){
  const section=studio?.root.querySelector(`[data-as="app-studio-panel"][data-id="${CSS.escape(panelId)}"]`);
+ const side=dockSide(section);if(side)return side;
  const rect=section&&!section.closest('[hidden],.as-parking')?section.getBoundingClientRect():null;
  if(rect?.width)return rect.left+rect.width/2<window.innerWidth/2?'left':'right';
  const zone=studio?.paneles().find(panel=>panel.id===panelId)?.zona;
@@ -36,16 +44,17 @@ export function panelSide(studio,panelId,fallback='right'){
 /** Lado del elemento que pide una capa: el de su capa, el de su panel o ninguno (centro). */
 export function triggerSide(trigger){
  const layer=trigger?.closest?.('[data-filter-layer]');if(layer)return layer.dataset.layerSide==='right'?'right':'left';
+ const side=dockSide(trigger);if(side)return side;
  const panel=trigger?.closest?.('[data-as="app-studio-panel"],.as-flyout,.as-float-win');
  if(!panel||!trigger.isConnected)return null;
  const rect=panel.getBoundingClientRect();if(!rect.width)return null;
  return rect.left+rect.width/2<window.innerWidth/2?'left':'right';
 }
 
-/** Barra única: menú lateral, roles, ＋ Nuevo, Paneles, Tema y Pantalla completa; el resto es maqueta. */
+/** Dos barras: controles del portal y herramientas propias del calendario. */
 export function createStudioBar({root,studio,role}){
- const doc=root.ownerDocument,view=doc.defaultView,bar=root.querySelector('.planning-studio-bar'),newMenu=bar.querySelector('[data-studio-new-menu]'),panelsMenu=bar.querySelector('[data-studio-panels-menu]'),themeButton=bar.querySelector('[data-studio-theme]'),fullButton=bar.querySelector('[data-studio-fullscreen]'),menuButton=bar.querySelector('[data-portal-menu]');
- let controller,offPanels;
+ const doc=root.ownerDocument,view=doc.defaultView,bar=root.querySelector('[data-studio-bars]'),newMenu=bar.querySelector('[data-studio-new-menu]'),panelsMenu=bar.querySelector('[data-studio-panels-menu]'),themeButton=bar.querySelector('[data-studio-theme]'),fullButton=bar.querySelector('[data-studio-fullscreen]'),menuButton=bar.querySelector('[data-portal-menu]');
+ let controller,offPanels,resetConfirmation;
  const icon=name=>`<i class="bi bi-${name}" aria-hidden="true"></i>`;
  const attrs=values=>Object.entries(values).map(([k,v])=>`${k}="${esc(v)}"`).join(' ');
  const save=(key,value)=>{try{view.localStorage.setItem(key,value);}catch{/* sin almacenamiento: dura hasta recargar */}};
@@ -79,6 +88,7 @@ export function createStudioBar({root,studio,role}){
  return {
   openPanel,
   mount(){
+   resetConfirmation=createResetConfirmation({root,studio});
    controller=new AbortController();const signal=controller.signal;
    applyTheme(doc.documentElement.getAttribute('data-bs-theme')==='dark'?'dark':'light');syncMenu();syncFullscreen();
    bar.querySelectorAll('[data-role-link]').forEach(link=>{
@@ -92,7 +102,7 @@ export function createStudioBar({root,studio,role}){
    view.matchMedia('(min-width: 992px)').addEventListener('change',syncMenu,{signal});
    bar.addEventListener('click',event=>{
     const toggle=event.target.closest('[data-studio-toggle]');if(toggle){studio.comandos.ejecutar(toggle.dataset.abierto==='true'?'panel.cerrar':'panel.abrir',toggle.dataset.studioToggle);if(toggle.dataset.abierto!=='true')focusPanel(toggle.dataset.studioToggle);return;}
-    if(event.target.closest('[data-studio-reset]')){studio.comandos.ejecutar('vista.restablecer');return;}
+    if(event.target.closest('[data-studio-reset]')){resetConfirmation.show();return;}
     if(event.target.closest('[data-portal-menu]')){
      if(wide()){const next=doc.body.dataset.menuLateral==='oculto'?'visible':'oculto';doc.body.dataset.menuLateral=next;save(MENU_KEY,next);}
      else doc.body.dataset.menuLateralMovil=doc.body.dataset.menuLateralMovil==='abierto'?'cerrado':'abierto';
@@ -115,6 +125,6 @@ export function createStudioBar({root,studio,role}){
     studio.store.dispatch(view.AppStudio.acciones.flyoutMostrar(tab.dataset.flyout));
    },{signal});
   },
-  destroy(){controller?.abort();offPanels?.();}
+  destroy(){resetConfirmation?.destroy();controller?.abort();offPanels?.();}
  };
 }

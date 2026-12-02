@@ -163,7 +163,7 @@ body, #app .planning-root, #app .planning-root .app-main {
 #app .planning-root .planning-calendar-wrapper .range-day-number { font-variant-numeric: tabular-nums; font-weight: 600; }
 #app .planning-root .planning-calendar-wrapper .event-band { box-shadow: none; font-weight: 600; }
 #app .planning-root .planning-calendar-wrapper .event-band:hover { filter: brightness(.96); }
-#app .planning-root .planning-calendar-wrapper .highlighted-band { box-shadow: 0 0 0 2px #f4d68e; }
+#app .planning-root .planning-calendar-wrapper .highlighted-band { box-shadow: 0 0 0 2px var(--bs-primary); }
 #app .planning-root .planning-calendar-wrapper .focused-month .month-title h3 { font-size: 20px; }
 /* 3. Paneles Bootstrap Offcanvas: mantener anclaje, tamaños y controles. */
 #app .planning-root .dock-zone { background: var(--bs-tertiary-bg); }

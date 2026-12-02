@@ -95,7 +95,7 @@ test('La UI mantiene controles independientes y creación de categoría dentro d
  // Prototipo AppStudio: los paneles están en el maquetado de la página (data-as) y app.js los llena.
  const source=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');
  const page=await readFile(new URL('../../administracion.html',import.meta.url),'utf8');
- for(const id of ['tiempo','calendario','organizacion','colisiones','actividades','historial','almanaque','mi-calendario'])assert.match(page,new RegExp(`data-as="app-studio-panel" data-id="${id}"`));
+ for(const id of ['calendario','organizacion','colisiones','actividades','historial','almanaque','mi-calendario'])assert.match(page,new RegExp(`data-as="app-studio-panel" data-id="${id}"`));
  assert.match(page,/data-planning-host="tools"/);assert.match(page,/data-planning-host="scope"/);assert.match(page,/data-planning-host="calendars-choices"/);
  assert.match(source,/createStudioBar/);assert.match(source,/createFilterLayers/);
  assert.match(source,/data-planning-command="new-category"/);

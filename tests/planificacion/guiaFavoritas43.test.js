@@ -7,7 +7,7 @@ test('La guía solo empieza por elección, avanza al guardar y volver, y se pued
  const view={requestAnimationFrame:fn=>{frames.set(++sequence,fn);return sequence;},cancelAnimationFrame:id=>frames.delete(id),CustomEvent:class{constructor(type,options){this.type=type;Object.assign(this,options);}}};
  const announcement={attrs:new Map(),setAttribute(name,value){this.attrs.set(name,value);},remove(){this.removed=true;}};
  const root={ownerDocument:{defaultView:view,createElement:()=>announcement},append(){},addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
- const target=()=>({isConnected:true,attrs:new Map(),closest:selector=>selector==='.tool-panel'?root:null,setAttribute(name,value){this.attrs.set(name,value);},removeAttribute(name){this.attrs.delete(name);},dispatchEvent(){},focus(){this.focused=true;}}),star=target(),toggle=target();
+ const target=()=>({isConnected:true,attrs:new Map(),closest:selector=>selector==='.offcanvas-body'?root:null,setAttribute(name,value){this.attrs.set(name,value);},removeAttribute(name){this.attrs.delete(name);},dispatchEvent(){},focus(){this.focused=true;}}),star=target(),toggle=target();
  class Popover{constructor(target,config){Object.assign(this,{target,config});instances.push(this);}show(){this.shown=true;}dispose(){this.disposed=true;}}
  const flush=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn());},guide=createFavoritesGuide({root,Popover});
  guide.choice(star,false);flush();assert.equal(instances.length,0);assert.equal(guide.close(),false);

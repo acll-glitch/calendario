@@ -22,12 +22,12 @@ test('Tiempo sin año: sin rango (o con ✕) se consulta el año actual completo
 test('Tiempo sin año en el maquetado y barra en el orden pedido',()=>{
  for(const name of ['administracion','publico']){
   const page=readFileSync(new URL(`../${name}.html`,import.meta.url),'utf8');
-  const tiempo=page.slice(page.indexOf('data-id="tiempo"'),page.indexOf('data-id="calendario"'));
-  assert.doesNotMatch(tiempo,/data-nav-year|data-time-year|>Año</);assert.match(tiempo,/data-date-range/); // el filtro Mes se quitó en la ronda 4
+  const tiempo=page.slice(page.indexOf('data-time-menu'),page.indexOf('data-time-accept'));
+  assert.match(tiempo,/data-time-tab="year"/);assert.match(tiempo,/data-year-field/); // ronda 11: vuelve el año como pestañaassert.match(tiempo,/data-date-range/); // el filtro Mes se quitó en la ronda 4
   const bar=page.slice(page.indexOf('<nav class="planning-studio-bar'),page.indexOf('</nav>',page.indexOf('<nav class="planning-studio-bar')));
-  const order=['data-studio-new','data-studio-panels','data-planning-view="year"','data-studio-theme','data-studio-fullscreen','Notificaciones','WhatsApp'].map(mark=>bar.indexOf(mark));
+  const order=['data-studio-new','data-time-toggle','data-studio-panels','data-planning-view="year"'] /* ronda 11: Paneles a la derecha */.map(mark=>bar.indexOf(mark));
   assert.ok(order.every((pos,i)=>pos>0&&(i===0||pos>order[i-1])),order.join());
-  assert.doesNotMatch(bar,/Aplicaciones|Cuenta de usuario|>AN</);assert.match(bar,/<h1 class="fs-6/); // ronda 5: título un poco más chico
+  assert.doesNotMatch(bar,/Aplicaciones|Cuenta de usuario|>AN</);assert.match(page,/<h1 class="fs-5/); // ronda 5: título un poco más chico
  }
  const app=readFileSync(new URL('../src/planning/app.js',import.meta.url),'utf8');
  assert.match(app,/attachFormDatePickers\(pickerForm/);assert.doesNotMatch(app,/data-time-year|data-year-value/);

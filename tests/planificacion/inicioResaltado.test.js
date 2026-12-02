@@ -45,14 +45,14 @@ test('El buscador de categorías ignora tildes y conserva el filtro aunque su ca
  assert.ok(panel.indexOf('>Todas</button>')<panel.indexOf('Buscar categoría'));
  assert.match(panel,/type="checkbox" data-category-filter/);
 });
-test('Varios resaltados muestran todas sus barras y días aunque excedan las dos bandas anuales',()=>{
+test('Varios resaltados muestran sus barras sin pintar los días aunque excedan las dos bandas anuales',()=>{
  const events=Array.from({length:5},(_,i)=>({id:`a${i}`,calendarId:'institutional',title:`Actividad ${i}`,category:'pago',start:'2026-04-06',end:'2026-04-10',highlighted:i===3||i===4}));
  const markup=renderMonthBands({year:2026,month:3,activities:events,maxVisibleLanes:2});
  assert.match(markup,/highlighted-band[^>]*data-event-id="a4"/);
  assert.equal((markup.match(/highlighted-band/g)||[]).length,2);
- assert.equal((markup.match(/highlighted-day/g)||[]).length,5);
+ assert.equal((markup.match(/highlighted-day/g)||[]).length,0);
  const oneRemoved=renderMonthBands({year:2026,month:3,activities:events.map(a=>a.id==='a4'?{...a,highlighted:false}:a),maxVisibleLanes:2});
- assert.equal((oneRemoved.match(/highlighted-band/g)||[]).length,1);assert.equal((oneRemoved.match(/highlighted-day/g)||[]).length,5);
+ assert.equal((oneRemoved.match(/highlighted-band/g)||[]).length,1);assert.equal((oneRemoved.match(/highlighted-day/g)||[]).length,0);
  const cleared=renderMonthBands({year:2026,month:3,activities:events.map(a=>({...a,highlighted:false})),maxVisibleLanes:2});
  assert.doesNotMatch(cleared,/highlighted-band|highlighted-day/);assert.equal((cleared.match(/class="event-band /g)||[]).length,2);
 });

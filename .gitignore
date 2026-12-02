@@ -1,0 +1,4 @@
+# Temporales de las verificaciones en navegador (capturas y registros)
+.ronda*-browser/
+test-*.log
+node_modules/

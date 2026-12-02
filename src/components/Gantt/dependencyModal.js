@@ -32,7 +32,7 @@ export function createDependencyModal({catalog,eventBus,actions}){
   close(false);trigger=document.activeElement;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
   app=document.querySelector('#app');previousInert=app?.inert||false;if(app)app.inert=true;
   overlay=document.createElement('div');overlay.className='gantt-dependency-modal';
-  overlay.innerHTML=`<div class="gantt-dependency-backdrop" data-modal-cancel></div><section role="dialog" aria-modal="true" aria-labelledby="gantt-dependency-title"><h2 id="gantt-dependency-title">${esc(title)}</h2>${body}</section>`;
+  overlay.innerHTML=`<div class="gantt-dependency-backdrop" data-modal-cancel></div><section role="dialog" aria-modal="true" aria-labelledby="gantt-dependency-title"><header class="d-flex justify-content-between align-items-start gap-3 mb-3"><h2 class="m-0" id="gantt-dependency-title">${esc(title)}</h2><button type="button" class="btn-close flex-shrink-0" data-modal-cancel aria-label="Cerrar"></button></header>${body}</section>`;
   document.body.append(overlay);
   keyboard=new AbortController();
   document.addEventListener('keydown',e=>{
@@ -65,7 +65,7 @@ export function createDependencyModal({catalog,eventBus,actions}){
  }
  return {
   open(activity){
-   shell(`Predecesoras de ${activity.title}`,`<form data-predecessor-modal="${esc(activity.id)}"><h3>Predecesoras actuales</h3><div data-modal-current></div><label class="gantt-modal-search">Buscar por nombre, Id o fecha<input type="search" data-modal-search aria-label="Buscar por nombre, Id o fecha" autocomplete="off"></label><div class="gantt-modal-results" data-modal-results></div><div role="alert" data-modal-error hidden></div><div class="gantt-modal-actions"><button type="submit">Guardar</button><button type="button" data-modal-cancel>Cancelar</button></div></form>`);
+   shell(`Predecesoras de ${activity.title}`,`<form data-predecessor-modal="${esc(activity.id)}"><h3>Predecesoras actuales</h3><div data-modal-current></div><label class="gantt-modal-search">Buscar por nombre, Id o fecha<input type="search" data-modal-search aria-label="Buscar por nombre, Id o fecha" autocomplete="off"></label><div class="gantt-modal-results" data-modal-results></div><div role="alert" data-modal-error hidden></div><div class="gantt-modal-actions"><button type="submit">Guardar</button></div></form>`);
    current=activity;draft=[...predecessorIds(activity)];renderLists();
    overlay.querySelector('[data-modal-search]').addEventListener('input',renderLists);
    overlay.querySelector('form').addEventListener('submit',async e=>{

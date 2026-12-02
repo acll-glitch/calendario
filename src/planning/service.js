@@ -1,6 +1,7 @@
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
 import {isAdministrator} from './access.js';
 import {prepareCalendarPublication,calendarStatus} from './calendarPublication.js';
+import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
 import {planningActions} from './state.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
@@ -18,21 +19,21 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  const assertEdit=()=>{if(!isAdministrator(store.getState().ui))throw Error('Este rol es exclusivamente de consulta.');};
  async function transaction(makeNext){
   assertEdit();if(busy)throw Error('Hay una operación en curso.');busy=true;
-  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const next=makeNext(current);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
+  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const next=preparePeopleCatalog(makeNext(current));validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
   finally{busy=false;}
  }
  function audit(operation,type,id,before,after,extra={}){
-  return {id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorLabel:'Operador local (demostración; sin identidad verificada)',changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
+  return {id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorLabel:'Usuario actual',changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
  }
  return {
   async initialize(){
-   try{const loaded=await repository.load();const model=prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true}))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
+   try{const loaded=await repository.load();const model=preparePeopleCatalog(prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true})))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
    catch(error){store.dispatch(planningActions.ui({loading:false,error:`No se pudo abrir la planificación local: ${error.message}. No se sobrescribieron los datos.`}));throw error;}
   },
   getPlanning:get,
   async refresh(){
    const loaded=await repository.load();if(!loaded)return get();
-   const model=prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(loaded,{preserveHistory:true})));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.replace(model));return model;
+   const model=preparePeopleCatalog(prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(loaded,{preserveHistory:true}))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.replace(model));return model;
   },
   async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
    return transaction(current=>{
@@ -63,7 +64,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,almanaque:sortHolidays([...current.almanaque.filter(h=>h.id!==key),...(after?[after]:[])]),history:[...current.history,audit(after?'actualización':'retiro','almanac',key,before,after,{entityName:`${year!==null?'Fecha quitada':'Día no laborable quitado'}: ${before.nombre}${year!==null?' · '+year:''}`})]};
    });
   },
-  async saveActivity(payload,{operation='actualización'}={}){
+  async saveActivity(payload,{operation='actualización',requireResponsible=false}={}){
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
@@ -77,6 +78,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(activity.responsibilityType!=='area'||!activity.areaIds.length)throw Error('Selecciona al menos un área responsable.');
     if(found?.deletedAt)throw Error('No puedes editar una actividad retirada.');
     validateActivity(activity,current);
+    validatePeopleSelection(activity,current,{required:requireResponsible});
     if(activity.category==='sin_clasificar')throw Error('Selecciona una categoría válida.');
     const identity=activityIdentity(activity);
     // Las coincidencias importadas se mantienen; una escritura no puede añadir otra.
@@ -216,7 +218,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   getHistory(activityId=null){
    assertEdit();
-   return get().history.map(entry=>historyEntry(entry,get())).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).reverse().map(entry=>({...entry,undo:undoStatus(get(),entry.id)}));
+   return get().history.map(entry=>historyEntry(entry,get())).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).reverse().map(entry=>{const value=entry.after||entry.before,calendarIds=value?.calendarIds||[],calendarNames=entry.entityType==='calendar'?[entry.entityName]:calendarIds.map(id=>get().calendars.find(calendar=>calendar.id===id)?.name).filter(Boolean);return {...entry,calendarNames,undo:undoStatus(get(),entry.id)};});
   },
   async undoChange(id){
    return transaction(current=>{

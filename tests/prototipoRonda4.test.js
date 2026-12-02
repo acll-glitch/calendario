@@ -48,10 +48,10 @@ test('Los calendarios existentes conservan su visibilidad (Admisión 2026 sigue 
 test('Maquetado ronda 4: Tiempo sin título ni Mes; ＋ Nuevo y Paneles antes que los roles',()=>{
  for(const name of ['administracion','publico']){
   const page=readFileSync(new URL(`../${name}.html`,import.meta.url),'utf8');
-  const tiempo=page.slice(page.indexOf('data-id="tiempo"'),page.indexOf('data-id="calendario"'));
+  const tiempo=page.slice(page.indexOf('data-time-menu'),page.indexOf('data-time-accept'));
   assert.doesNotMatch(tiempo,/<h2|data-focus-month|Rango de fechas<\//);assert.match(tiempo,/data-range-from/);assert.match(tiempo,/data-range-clear/);
   const barStart=page.indexOf('<nav class="planning-studio-bar'),bar=page.slice(barStart,page.indexOf('</nav>',barStart));
-  const order=['data-studio-new','data-studio-panels','data-role-switch','data-planning-view="year"','data-studio-theme'].map(m=>bar.indexOf(m));
+  const order=['data-studio-new','data-time-toggle','data-studio-panels','data-planning-view="year"'] /* ronda 11: Paneles a la derecha */.map(m=>bar.indexOf(m));
   assert.ok(order.every((p,i)=>p>0&&(i===0||p>order[i-1])),order.join());
  }
  const app=readFileSync(new URL('../src/planning/app.js',import.meta.url),'utf8');

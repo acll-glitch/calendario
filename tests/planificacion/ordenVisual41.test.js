@@ -36,6 +36,6 @@ test('Fecha de otro año conserva identidad, tipo y nombre; la lista sigue agrup
 });
 test('El nombre se separa de una única línea flexible de fecha e insignias, escapando los datos',()=>{
  const html=occurrenceCopyMarkup({title:'Charla <BCP>',dates:'8 ene. 2026 – 9 ene. 2026',status:{className:'text-bg-danger',label:'Vencida'},administrative:true});
- assert.match(html,/<strong>Charla &lt;BCP&gt;<\/strong><span class="planning-occurrence-meta"><small/);assert.match(html,/<\/small><span class="planning-occurrence-badges">/);assert.match(html,/badge text-bg-danger">Vencida/);assert.match(html,/badge text-bg-secondary">Administrativa/);
+ assert.match(html,/<strong title="Charla &lt;BCP&gt;">Charla &lt;BCP&gt;<\/strong><span class="planning-occurrence-meta"><small/);assert.match(html,/<\/small><span class="planning-occurrence-badges">/);assert.match(html,/badge text-bg-danger">Vencida/);assert.match(html,/badge text-bg-secondary">Administrativa/);
  assert.doesNotMatch(occurrenceCopyMarkup({title:'Pública',dates:'8 ene. 2026',status:{className:'text-bg-success',label:'Pendiente'}}),/Administrativa/);
 });

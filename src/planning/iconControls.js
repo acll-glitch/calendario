@@ -6,8 +6,8 @@ const rules=[
  ['[data-edit-current],[data-gantt-edit]','pencil','Editar actividad'],['[data-edit-calendar]','pencil','Editar calendario'],
  ['[data-panel-close]','x-lg','Cerrar panel'],['[data-dismiss-dialog]','x-lg','Cerrar'],
  ['[data-activity-panel-back]','arrow-left','Volver al formulario'],
- ['[data-filter-layer-back]','arrow-left','Volver'],['[data-filter-layer-close]','x-lg','Cerrar'],
- ['[data-clear-selection]','highlighter','Quitar selección y resaltados'],
+ ['[data-filter-layer-back]','arrow-left','Volver'],
+ ['[data-perspective-toggle]','eye','Mostrar perspectiva'],
  ['[data-tree-add-date]','calendar-plus','Agregar fecha'],['[data-tree-rename]','pencil-square','Renombrar'],['[data-tree-add-category]','plus-lg','Agregar actividad'],
  ['[data-undo-change]','arrow-counterclockwise','Deshacer'],['[data-delete-current]','trash','Retirar actividad'],['[data-retire-calendar]','trash','Retirar calendario'],
  ['[data-planning-command="area"]','plus-lg','Agregar área'],['[data-download-calendar]','download','Descargar .ics'],
@@ -16,10 +16,13 @@ const rules=[
  ['[data-remove-holiday]','trash','Quitar del almanaque'],['[data-remove-predecessor],[data-modal-remove]','x-lg','Quitar predecesora'],
 ];
 export function iconDescriptor(button){
+ if(button.matches('[data-filter-layer-close],[data-row-menu-action]'))return null;
  if(button.matches('[data-area-create]'))return null;
  if(button.matches('[type="submit"],[data-accept-confirmation],[data-cancel-confirmation]'))return null;
  const active=button.getAttribute('aria-pressed')==='true';
- if(button.matches('[data-clear-selection]'))return {icon:'highlighter',label:'Quitar selección y resaltados',badge:'x-circle-fill'};
+ // Ronda 6 sustituye el resaltador con ✕ de la parte 36 por un botón con texto.
+ if(button.matches('[data-clear-selection]'))return null;
+ if(button.matches('[data-perspective-toggle]'))return {icon:active?'eye-slash':'eye',label:active?'Ocultar perspectiva':'Mostrar perspectiva'};
  if(button.matches('[data-panel-pin]'))return {icon:active?'pin-angle-fill':'pin-angle',label:active?'Soltar panel':'Fijar panel'};
  if(button.matches('[data-important]'))return {icon:active?'star-fill':'star',label:active?'Quitar de favoritas':'Marcar como favorita'};
  if(button.matches('[data-highlight]'))return {icon:'highlighter',label:button.getAttribute('aria-label')||'Resaltar',tooltip:active?'Quitar resaltado':'Resaltar'};

@@ -44,7 +44,7 @@ test('Arranque y preferencias restauradas dejan todos los paneles cerrados y sin
  const restored=restoredDockPreferences({panels:{filters:{open:true,pinned:true},activities:{open:true,pinned:true},history:{open:true,pinned:true}},dockWidths:{left:390,right:420}});
  assert.ok(Object.values(restored.panels).every(p=>!p.open&&!p.pinned));assert.deepEqual(restored.dockWidths,{left:390,right:420});
 });
-test('Quitar selección y resaltados tiene resaltador y distintivo de cierre con nombre accesible',()=>{
+test('Ronda 6 conserva el texto del boton que reemplaza al resaltador de la parte 36',()=>{
  const descriptor=iconDescriptor({matches:selector=>selector==='[data-clear-selection]',getAttribute:()=>null});
- assert.deepEqual(descriptor,{icon:'highlighter',label:'Quitar selección y resaltados',badge:'x-circle-fill'});
+ assert.equal(descriptor,null);
 });

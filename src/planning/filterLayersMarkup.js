@@ -10,9 +10,8 @@ export function filterSheetContent(kind,admin){
  const label=kind==='calendars'?'Buscar calendarios':'Buscar direcciones o áreas';
  return `${kind==='calendars'&&admin?'<div class="mb-2"><button type="button" class="btn btn-primary w-100" data-planning-command="calendar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Calendario</button></div>':''}<label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-filter-search="${kind}" aria-label="${label}" placeholder="${label}"></label><label class="planning-filter-all"><input type="checkbox" data-filter-all="${kind}"> Todos</label><div data-planning-host="${kind}-choices"></div>`;
 }
-/** Cabecera con el aspecto de un panel de AppStudio: ← y título a la izquierda, ✕ a la derecha. */
+/** Ronda 7: cabecera Bootstrap; reemplaza el aspecto AppStudio de la ronda 2, punto 7. */
 export function filterLayerHeader(title,id){
- return `<header class="as-group-header planning-layer-header"><span class="d-flex align-items-center gap-1 overflow-hidden"><button type="button" class="as-icon" data-filter-layer-back aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i></button><h2 class="as-group-title m-0" id="${esc(id)}-title">${esc(title)}</h2></span><button type="button" class="as-icon" data-filter-layer-close aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>`;
+ return `<header class="offcanvas-header planning-layer-header border-bottom"><button type="button" class="btn btn-sm btn-link text-body p-0 me-2" data-filter-layer-back aria-label="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i></button><h2 class="offcanvas-title fw-semibold m-0 flex-grow-1" id="${esc(id)}-title">${esc(title)}</h2><button type="button" class="btn-close ms-2" data-filter-layer-close aria-label="Cerrar"></button></header>`;
 }
-/** Cuerpo de una capa: el mismo que el de los paneles. */
-export const LAYER_BODY_CLASS="offcanvas-body tool-panel planning-studio-panel";
+export const LAYER_BODY_CLASS="offcanvas-body planning-layer-body";

@@ -1,4 +1,4 @@
-const keys=['data-choose-favorites','data-important','data-publish-calendar','data-holiday-type-tile','data-holiday-add-year','data-planning-command','data-tree-add-category','data-tree-add-date','data-tree-rename','data-edit-current','data-open-activity','data-detail-source','data-detail','data-day','data-undo-change','data-remove-holiday','data-mark-holiday','data-panel-access'];
+const keys=['data-row-more','data-choose-favorites','data-important','data-publish-calendar','data-holiday-type-tile','data-holiday-add-year','data-planning-command','data-tree-add-category','data-tree-add-date','data-tree-rename','data-edit-current','data-open-activity','data-detail-source','data-detail','data-day','data-undo-change','data-remove-holiday','data-mark-holiday','data-panel-access'];
 export function rememberFocusTarget(element){
  if(!element)return null;
  const key=keys.find(key=>element.hasAttribute?.(key));
