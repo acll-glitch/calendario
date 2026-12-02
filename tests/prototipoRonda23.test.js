@@ -14,7 +14,7 @@ test('Categorías tiene panel propio, solo para administración; Actividades ya 
  for(const html of pages){
   assert.match(html,/data-id="categorias" data-title="Categorías"[^>]*data-dock="right"[^>]*data-roles="administrativo"/);
   assert.match(html,/data-planning-host="categories-panel"[\s\S]*data-category-search[\s\S]*data-category-state-filter="inactive"[\s\S]*data-category-list/);
-  assert.match(html,/Cantidades totales, sin filtros\./);
+  assert.doesNotMatch(html,/Cantidades totales/);
   assert.doesNotMatch(html,/data-category-manage|planning-category-manage-button|bi-gear/);
   // Sin subtítulo: el panel ya se llama Categorías. Filas como tarjetas sueltas, sin marco común.
   const start=html.indexOf('data-id="categorias"'),section=html.slice(start,html.indexOf('</section>',start));
@@ -71,10 +71,13 @@ test('El menú "⋯" no se mide desde la lista y el árbol deja la cantidad bajo
  const ronda23=shell.slice(shell.indexOf('/* Ronda 23'));
  assert.match(ronda23,/\.planning-activity-tree > li\.planning-tree-category \+ li \{ margin-top: 8px; \}/);
  assert.doesNotMatch(ronda23,/\.planning-activity-tree \{|border-top: 1px solid/);
- // El aviso de desactivar trae "Ver", que abre Categorías en Inactivas.
+ // El aviso de después ya no trae "Ver" (se quitó a pedido del usuario).
  const app=read('src/planning/app.js');
- assert.match(app,/function notifyCategoryDeactivated[\s\S]*?dataset\.showInactiveCategories=''[\s\S]*?textContent='Ver'/);
- assert.match(app,/function showInactiveCategories\(\)\{[\s\S]*?categoryStateFilter='inactive'[\s\S]*?studioBar\.openPanel\('categorias'\)/);
+ assert.doesNotMatch(app,/showInactiveCategories|notifyCategoryDeactivated/);
+ // Antes de confirmar, "Ver actividades" despliega cuáles pasarán a Sin clasificar (vigentes, con fechas y calendario).
+ assert.match(app,/data-bs-toggle="collapse" data-bs-target="#planning-confirm-affected"[^>]*><i class="bi bi-list-ul" aria-hidden="true"><\/i> Ver actividades<\/button>/);
+ assert.match(app,/const affected=model\(\)\.activities\.filter\(a=>a\.category===category\.id&&!a\.deletedAt\)/);
+ assert.match(app,/affected:category\.active\?affected\.map\(a=>\(\{title:a\.title,detail:/);
  const activities=[{id:'a',title:'Matrícula de recuperación',category:'matricula',start:'2026-01-05',end:'2026-01-09'},{id:'b',title:'Matrícula de recuperación',category:'matricula',start:'2026-03-02',end:'2026-03-06'}];
  const html=activityTreeMarkup({activities,categories:{matricula:{label:'Matrícula',color:'#246b9b'}},ui:{},expanded:new Set(['category:matricula']),admin:true,renderOccurrence:a=>a.id});
  assert.match(html,/<span class="planning-tree-label" title="Matrícula">Matrícula<\/span><small class="text-body-secondary" data-tree-count>2 actividades<\/small>/);

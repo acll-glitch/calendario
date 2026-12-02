@@ -23,7 +23,7 @@ export function categoryActivityCounts(planning){
  return counts;
 }
 export const activityCountLabel=n=>n===1?'1 actividad':`${n} actividades`;
-/** Filas del panel Categorías (ronda 23). Cuenta sin filtros (lo avisa el panel): desactivar afecta a todas.
+/** Filas del panel Categorías (ronda 23). Cuenta sin filtros: desactivar afecta a todas.
  *  Sin clasificar va al final y sin botón: recibe las actividades de las categorías inactivas. */
 export function categoryManagementMarkup(planning,{filter='active',search=''}={}){
  const counts=categoryActivityCounts(planning),fixed=c=>c.id==='sin_clasificar';

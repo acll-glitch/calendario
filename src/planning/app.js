@@ -1,4 +1,4 @@
-import {categoryRecords,categoryChoices,categoryForNewActivity,categoryManagementMarkup,categoryActivityCounts} from './categoryManagement.js';
+import {categoryRecords,categoryChoices,categoryForNewActivity,categoryManagementMarkup} from './categoryManagement.js';
 import {appliedTimePatch} from './timeSelection.js';
 import {catalogMarkup,catalogActivityDraft,activityDuration} from './activityCatalog.js';
 import {addDays} from '../utils/dates.js';
@@ -144,10 +144,10 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const {trigger,fallback}=confirmation;confirmation=null;host('confirmation').hidden=true;host('confirmation').replaceChildren();syncLayerInteraction();
   if(restore){const root=dialog?host('modal'):document.body;if(!restoreFocusTarget(trigger,root)&&!restoreFocusTarget(fallback,root)){const parent=dialog?host('modal'):currentLayers()?.top()?.element||(trigger?.panelId?element.querySelector(`[data-panel="${trigger.panelId}"]`):null);parent?.querySelector('button:not(:disabled)')?.focus({preventScroll:true});}}
  }
- function openConfirmation({title,name,dates='',message,label='Retirar',danger=true,run,items=[],literalName=false,categoryWarning=false}){
+ function openConfirmation({title,name,dates='',message,label='Retirar',danger=true,run,items=[],literalName=false,categoryWarning=false,affected=[]}){
   confirmation={trigger:rememberFocusTarget(document.activeElement),fallback:dialog?.trigger,run,busy:false};syncLayerInteraction();
   const target=host('confirmation');target.hidden=false;
-  target.innerHTML=`<div class="planning-confirmation-backdrop" data-cancel-confirmation></div><section class="planning-confirmation-dialog planning-has-actions" role="alertdialog" aria-modal="true" aria-labelledby="planning-confirm-title" aria-describedby="planning-confirm-message"><header class="planning-confirmation-header d-flex align-items-center justify-content-between gap-2 p-3 border-bottom"><h2 id="planning-confirm-title">${esc(title)}</h2><button type="button" class="btn-close" data-cancel-confirmation aria-label="Cerrar"></button></header><div class="planning-confirmation-content">${categoryWarning?'':`<p id="planning-confirm-message">${esc(message)}</p>`}${name?`<strong>${literalName?escapeHtml(name):esc(name)}</strong>`:''}${dates?`<p>${esc(dates)}</p>`:''}${categoryWarning?`<p>¿Desea desactivar esta categoría?</p><div id="planning-confirm-message" class="alert alert-warning d-flex align-items-start gap-2 mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>${esc(message)}</span></div>`:''}<div class="alert alert-danger mb-0" data-confirmation-error role="alert" hidden></div></div><footer class="planning-confirmation-actions d-flex justify-content-end align-items-center gap-2 flex-shrink-0 m-0 px-3 py-2 border-top">${categoryWarning?'<button type="button" class="btn btn-sm btn-outline-secondary" data-cancel-confirmation>Cancelar</button>':''}<button type="button" class="btn btn-sm ${danger?'btn-danger':'btn-primary'}" data-accept-confirmation>${esc(label)}</button></footer></section>`;
+  target.innerHTML=`<div class="planning-confirmation-backdrop" data-cancel-confirmation></div><section class="planning-confirmation-dialog planning-has-actions" role="alertdialog" aria-modal="true" aria-labelledby="planning-confirm-title" aria-describedby="planning-confirm-message"><header class="planning-confirmation-header d-flex align-items-center justify-content-between gap-2 p-3 border-bottom"><h2 id="planning-confirm-title">${esc(title)}</h2><button type="button" class="btn-close" data-cancel-confirmation aria-label="Cerrar"></button></header><div class="planning-confirmation-content">${categoryWarning?'':`<p id="planning-confirm-message">${esc(message)}</p>`}${name?`<strong>${literalName?escapeHtml(name):esc(name)}</strong>`:''}${dates?`<p>${esc(dates)}</p>`:''}${categoryWarning?`<p>¿Desea desactivar esta categoría?</p><div id="planning-confirm-message" class="alert alert-warning d-flex align-items-start gap-2 mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>${esc(message)}</span></div>`:''}${affected.length?`<div><button type="button" class="btn btn-sm btn-link p-0" data-bs-toggle="collapse" data-bs-target="#planning-confirm-affected" aria-expanded="false" aria-controls="planning-confirm-affected"><i class="bi bi-list-ul" aria-hidden="true"></i> Ver actividades</button><ul class="collapse list-group list-group-flush mt-2" id="planning-confirm-affected" data-confirm-affected>${affected.map(a=>`<li class="list-group-item px-0 py-1"><span class="d-block">${esc(a.title)}</span><small class="text-body-secondary">${esc(a.detail)}</small></li>`).join('')}</ul></div>`:''}<div class="alert alert-danger mb-0" data-confirmation-error role="alert" hidden></div></div><footer class="planning-confirmation-actions d-flex justify-content-end align-items-center gap-2 flex-shrink-0 m-0 px-3 py-2 border-top">${categoryWarning?'<button type="button" class="btn btn-sm btn-outline-secondary" data-cancel-confirmation>Cancelar</button>':''}<button type="button" class="btn btn-sm ${danger?'btn-danger':'btn-primary'}" data-accept-confirmation>${esc(label)}</button></footer></section>`;
   if(items.length){
    target.querySelector('button[data-cancel-confirmation]').dataset.keepSuccessors='';
    target.querySelector('[data-confirmation-error]').insertAdjacentHTML('beforebegin',`<ul class="planning-successor-summary">${items.map(m=>`<li>${esc(m.after.activityNumber)} · ${esc(m.after.title)}<br><small>${esc(short(m.before.start))} → ${esc(short(m.after.start))} – ${esc(short(m.after.end))}</small></li>`).join('')}</ul>`);
@@ -311,18 +311,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const panel=host('categories-panel');if(!panel)return;
   panel.querySelectorAll('[data-category-state-filter]').forEach(b=>{const selected=b.dataset.categoryStateFilter===categoryStateFilter;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
   panel.querySelector('[data-category-list]').innerHTML=categoryManagementMarkup(model(),{filter:categoryStateFilter,search:categorySearch});
- }
- // Ronda 23: el aviso de desactivar trae "Ver", que abre Categorías en la pestaña Inactivas.
- function notifyCategoryDeactivated(label){
-  notify(`Se desactivó la categoría ${visibleVocabulary(label)}.`);
-  const button=document.createElement('button');button.type='button';button.className='btn btn-light';button.dataset.showInactiveCategories='';button.textContent='Ver';
-  host('notice').append(' ',button);clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>host('notice').hidden=true,8000);
- }
- function showInactiveCategories(){
-  host('notice').hidden=true;clearTimeout(noticeTimeout);
-  categoryStateFilter='inactive';categorySearch='';
-  const input=host('categories-panel')?.querySelector('[data-category-search]');if(input)input.value='';
-  studioBar.openPanel('categorias');renderCategories();
  }
  function openAlmanac(){if(isAdmin())studioBar.openPanel('almanaque');}
  const tilesLayerId=stack=>`planning-${stack===rightLayers?'right':'left'}-almanac-tiles`;
@@ -685,13 +673,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    return;
   }
 
-  if(e.target.closest('[data-show-inactive-categories]')&&isAdmin()){showInactiveCategories();return;}
   const categoryFilter=e.target.closest('[data-category-state-filter]');if(categoryFilter&&isAdmin()){categoryStateFilter=categoryFilter.dataset.categoryStateFilter;renderCategories();return;}
   const categoryToggle=e.target.closest('[data-category-toggle-state]');if(categoryToggle&&isAdmin()){
    const category=categoryRecords(model()).find(c=>c.id===categoryToggle.dataset.categoryToggleState);if(!category)return;
    const label=category.active?'Desactivar':'Activar';
-   const count=categoryActivityCounts(model()).get(category.id)||0;
-   openConfirmation({title:label+' categoría',name:category.label,message:category.active?(count===1?'La actividad asociada pasará a Sin clasificar.':count?`Las ${count} actividades asociadas pasarán a Sin clasificar.`:'No hay actividades asociadas. La categoría dejará de estar disponible.'):'La categoría volverá a estar disponible para nuevas asignaciones.',label,danger:category.active,categoryWarning:category.active,run:async()=>{await service.setCategoryActive(category.id,!category.active);if(category.active)notifyCategoryDeactivated(category.label);else notify('Categoría activada.');}});return;
+   // Ronda 23: "Ver" lista qué actividades pasarán a Sin clasificar (nombre, fechas y calendario).
+   const calendarName=id=>model().calendars.find(c=>c.id===id)?.name||'';
+   const affected=model().activities.filter(a=>a.category===category.id&&!a.deletedAt).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es'));
+   const count=affected.length;
+   openConfirmation({title:label+' categoría',name:category.label,message:category.active?(count===1?'La actividad asociada pasará a Sin clasificar.':count?`Las ${count} actividades asociadas pasarán a Sin clasificar.`:'No hay actividades asociadas. La categoría dejará de estar disponible.'):'La categoría volverá a estar disponible para nuevas asignaciones.',label,danger:category.active,categoryWarning:category.active,affected:category.active?affected.map(a=>({title:a.title,detail:[short(a.start)+(a.start===a.end?'':' – '+short(a.end)),...(a.calendarIds||[]).map(calendarName).filter(Boolean)].join(' · ')})):[],run:async()=>{await service.setCategoryActive(category.id,!category.active);notify(category.active?`Se desactivó la categoría ${visibleVocabulary(category.label)}.`:'Categoría activada.');}});return;
   }
   const treeAction=e.target.closest('[data-tree-add-category],[data-tree-add-date],[data-tree-rename]');
   if(treeAction){
