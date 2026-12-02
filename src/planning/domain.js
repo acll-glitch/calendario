@@ -1,3 +1,4 @@
+import {validateActivityTemplates} from './activityCatalog.js';
 import {involvedAreaIds} from '../domain/involvedAreas.js';
 import {removeOctober} from './removeOctober.js';
 /** Modelo funcional de demostración. Sin dependencias de navegador, Store ni datos institucionales. */
@@ -67,6 +68,7 @@ export function validatePlanning(planning){
  if(!planning||planning.schemaVersion!==1||!Array.isArray(planning.periods)||!Array.isArray(planning.activities)||!Array.isArray(planning.directions)||!Array.isArray(planning.areas)||!Array.isArray(planning.categories)||!Array.isArray(planning.history))throw Error('Formato de planificación no compatible.');
  if(planning.periods.length>100||planning.activities.length>15000||planning.areas.length>500)throw Error('El archivo de planificación excede los límites permitidos.');
  validatePeopleCatalog(planning);
+ validateActivityTemplates(planning);
  const periodCodes=new Set(),periodIds=new Set(),activityIds=new Set(),activityNumbers=new Set();
  for(const p of planning.periods){validatePeriod(p);if(periodCodes.has(p.code)||periodIds.has(p.id))throw Error('Tramos duplicados.');periodCodes.add(p.code);periodIds.add(p.id);}
  for(const a of planning.activities){

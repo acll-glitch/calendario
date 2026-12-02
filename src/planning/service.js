@@ -1,7 +1,9 @@
+import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
 import {isAdministrator} from './access.js';
 import {prepareCalendarPublication,calendarStatus} from './calendarPublication.js';
 import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
+import {buildCalendarReplica} from './calendarReplication.js';
 import {planningActions} from './state.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
@@ -65,6 +67,12 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     }
     return {...current,almanaque:sortHolidays([...current.almanaque.filter(h=>h.id!==key),...(after?[after]:[])]),history:[...current.history,audit(after?'actualización':'retiro','almanac',key,before,after,{entityName:`${year!==null?'Fecha quitada':'Día no laborable quitado'}: ${before.nombre}${year!==null?' · '+year:''}`})]};
    });
+  },
+  async saveActivityTemplate(activityId){
+   return transaction(current=>{const t=makeActivityTemplate(current.activities.find(a=>a.id===activityId),idFactory());const templates=current.activityTemplates||[];const signature=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([key])=>key!=='id')));if(templates.some(item=>signature(item)===signature(t)))throw Error('Esta plantilla ya existe.');return {...current,activityTemplates:[...templates,t]};});
+  },
+  async removeActivityTemplate(id){
+   return transaction(current=>({...current,activityTemplates:(current.activityTemplates||[]).filter(t=>t.id!==id)}));
   },
   async saveActivity(payload,{operation='actualización',requireResponsible=false}={}){
    return transaction(current=>{
@@ -169,6 +177,15 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,calendars:found?current.calendars.map(c=>c.id===found.id?calendar:c):[...current.calendars,calendar],history:[...current.history,audit(found?'actualización':'creación','calendar',calendar.id,found,calendar)]};
    });
   },
+  /** Una transacción: calendario, actividades nuevas y sus registros de auditoría. */
+  async replicateCalendar(sourceId,data){
+   return transaction(current=>{
+    const replica=buildCalendarReplica(current,sourceId,data,idFactory),{calendar,activities,source}=replica;
+    const operationId=idFactory();
+    const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
+    return {...current,calendars:[...current.calendars,calendar],activities:[...current.activities,...activities],meta:{...current.meta,nextActivityNumber:replica.nextActivityNumber},history:[...current.history,...entries]};
+   });
+  },
   /** Publicar pide para quién es: type ('academic' = todos, 'administrative' = solo administración). Sin type se conserva. */
   async publishCalendar(id,type=null){
    return transaction(current=>{
@@ -217,12 +234,18 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,categories:[...current.categories,category],history:[...current.history,audit('creación','category',id,null,category)]};
    });
   },
-  getHistory(activityId=null){
+  getHistory(activityId=null,{calendarId=null,operation=null}={}){
    assertEdit();
-   return get().history.map(entry=>historyEntry(entry,get())).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).reverse().map(entry=>{const value=entry.after||entry.before,calendarIds=value?.calendarIds||[],calendarNames=entry.entityType==='calendar'?[entry.entityName]:calendarIds.map(id=>get().calendars.find(calendar=>calendar.id===id)?.name).filter(Boolean);const areaName=id=>get().areas.find(a=>a.id===id)?.name||id||'Ninguna';const areaChanges=[];
+   const planning=get();
+   return planning.history.map(entry=>historyEntry(entry,planning)).filter(entry=>!activityId||entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId))).map(entry=>{
+    const values=[entry.before,entry.after,...(entry.batch||[]).flatMap(m=>[m.before,m.after])].filter(Boolean);
+    const calendarIds=entry.entityType==='calendar'?[entry.entityId]:entry.entityType==='activity'?[...new Set(values.flatMap(v=>v.calendarIds||planning.calendars.filter(c=>c.activityIds?.includes(v.id)).map(c=>c.id)))]:[];
+    const calendarNames=calendarIds.map(id=>planning.calendars.find(c=>c.id===id)?.name|| (entry.entityType==='calendar'?entry.entityName:id));
+    const areaName=id=>get().areas.find(a=>a.id===id)?.name||id||'Ninguna';const areaChanges=[];
  if(entry.changes?.responsibleAreaId){const c=entry.changes.responsibleAreaId;areaChanges.push('Área responsable: '+areaName(c.from)+' → '+areaName(c.to));}
  if(entry.changes?.collaboratorAreaIds){const c=entry.changes.collaboratorAreaIds,from=c.from||[],to=c.to||[];areaChanges.push('Áreas colaboradoras: '+[...to.filter(id=>!from.includes(id)).map(id=>'+ '+areaName(id)),...from.filter(id=>!to.includes(id)).map(id=>'− '+areaName(id))].join(', '));}
- return {...entry,areaChanges,calendarNames,undo:undoStatus(get(),entry.id)};});
+ return {...entry,calendarIds,calendarNames,areaChanges};
+   }).filter(e=>(!calendarId||e.calendarIds.includes(calendarId))&&(!operation||e.operation===operation)).reverse().map(entry=>({...entry,undo:undoStatus(planning,entry.id)}));
   },
   async undoChange(id){
    return transaction(current=>{

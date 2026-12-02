@@ -372,9 +372,6 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
    El bloque es un btn-group de Bootstrap; aquí solo se anulan los 40 px heredados de los botones-ícono. */
 #app .planning-root.planning-studio .planning-panel-actions > .btn,
 #app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn { height: 26px; min-height: 26px; max-height: 26px; padding-block: 0; display: inline-flex; align-items: center; gap: 4px; line-height: 1; font-size: var(--isur-texto) !important; }
-#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn { width: 28px; min-width: 28px; max-width: 28px; justify-content: center; padding-inline: 0; color: var(--bs-secondary-color); }
-#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn > .bi { font-size: .8125rem !important; }
-#app .planning-root.planning-studio [data-planning-host="calendar-actions"] .btn-group > .btn:hover { color: var(--bs-primary); background: var(--bs-secondary-bg); }
 /* Reglas antiguas del panel le daban 6 px arriba al bloque y su propio fondo a los botones presionados. */
 #app .planning-root.planning-studio .planning-panel-actions > [data-planning-host="calendar-actions"] { margin-top: 0 !important; margin-bottom: 0 !important; }
 
@@ -385,8 +382,8 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 /* Candado cerrado: lo bloqueado se ve apagado; el calendario fijado sigue con su contraste normal. */
 #app .planning-root :is(.planning-calendar-option, .planning-time-row, .planning-filter-all):has(input:disabled) { opacity: .55; }
 #app .planning-root .planning-calendar-lock-row > .planning-calendar-option:has(> input:disabled) { opacity: 1; }
-/* "⋯" de las acciones plegadas, del mismo alto que Agregar. */
-#app .planning-root.planning-studio [data-calendar-actions-more] > .btn { width: 28px; padding-inline: 0; justify-content: center; }
+/* "⋯" de las acciones del calendario, del mismo alto que Agregar (ronda 20: es el único botón). */
+#app .planning-root.planning-studio [data-planning-host="calendar-actions"] > .btn { width: 28px; padding-inline: 0; justify-content: center; }
 
 /* Ronda 16 ---------------------------------------------------------------------------------- */
 /* Tiempo: rótulos "Año:", "De:", "Hasta:" en una columna fija para que los campos queden alineados. */
@@ -398,3 +395,41 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 #app .planning-time-menu .datepicker.datepicker-dropdown { left: 50% !important; transform: translateX(-50%); }
 /* La librería fija la cuadrícula en 15.75rem (252 px) y el marco mide 14rem: el domingo quedaba cortado. */
 #app .planning-time-menu .datepicker-view, #app .planning-time-menu .datepicker-view :is(.days-of-week, .datepicker-grid) { width: 100%; }
+
+/* Catálogo y compactación de los paneles de trabajo. */
+#app .planning-root.planning-studio [data-id="calendario"] .planning-studio-panel {padding-top:4px;gap:7px;}
+#app .planning-root.planning-studio .planning-panel-actions > .planning-add-calendar {flex:1 1 0;min-width:76px;justify-content:center;}
+#app .planning-root.planning-studio [data-planning-host="tools"] {padding-top:4px;}
+#app .planning-root.planning-studio [data-planning-host="tools"] .planning-tool-content {padding-top:0;gap:8px;}
+#app .planning-root.planning-studio .planning-create-activity .planning-layer-actions {padding-block:5px!important;}
+#app .planning-root.planning-studio .planning-create-activity .planning-layer-actions .planning-form-actions {width:100%;flex-wrap:nowrap;gap:6px;}
+#app .planning-root.planning-studio .planning-create-activity .planning-form-actions > [type="submit"] {flex:1 1 auto;min-width:0;}
+#app .planning-root.planning-studio .planning-create-activity .planning-form-actions > [data-activity-catalog-toggle] {flex:0 0 auto;white-space:nowrap;}
+#app .planning-root.planning-studio .planning-create-activity.is-catalog-open .planning-form-content > :not([data-activity-catalog]) {display:none!important;}
+/* Ronda 20: "Usar actividad" toma el ancho de "Registrar actividad" mientras el catálogo está abierto. */
+#app .planning-root.planning-studio .planning-create-activity .planning-form-actions > [data-catalog-use] {flex:1 1 auto;min-width:0;}
+.planning-catalog-list {display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+.planning-catalog-item {display:flex;align-items:center;gap:5px;padding:7px;border:1px solid var(--bs-border-color);border-radius:6px;background:var(--bs-body-bg);}
+.planning-catalog-item[hidden] {display:none!important;}
+.planning-catalog-use {display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1 1 auto;text-align:left;background:none;border:0;color:var(--bs-body-color);padding:0;overflow-wrap:anywhere;}
+.planning-catalog-use small {color:var(--bs-secondary-color);}
+.planning-replica-details>summary {display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;}
+.planning-replica-details>summary::-webkit-details-marker {display:none;}
+.planning-replica-details[open]>summary>.bi-chevron-right {transform:rotate(90deg);}
+/* El montaje de acciones deja los controles dentro de planning-form-content. */
+#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;display:flex;flex-direction:column;gap:6px;}
+#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > :not([data-replica-preview]) {flex-shrink:0;}
+/* Réplica: conservar el borde inferior y el margen incluso con muchas filas. */
+#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) {padding-bottom:20px;}
+#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;margin-bottom:4px;}
+.planning-replica-selection {overflow:hidden;}
+.planning-replica-search {flex:none;margin:8px 10px 4px;}
+.planning-replica-row[hidden] {display:none!important;}
+.planning-catalog-item:has(input[type=radio]) {cursor:pointer;}
+.planning-catalog-item:has(input[type=radio]:checked) {border-color:var(--bs-primary);background:var(--bs-primary-bg-subtle);}
+.planning-catalog-item>input[type=radio] {flex:none;margin:0 4px;}
+
+/* Ronda 20 ---------------------------------------------------------------------------------- */
+/* Catálogo: el buscador baja con el desplazamiento. Se pega al borde del área que se desplaza (sobre sus
+   16 px de relleno) para que las filas no se asomen por encima. */
+#app .planning-root.planning-studio .planning-form-content .planning-catalog-toolbar { top: -16px; margin-top: -16px; padding-top: 16px; }

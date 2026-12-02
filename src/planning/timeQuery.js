@@ -5,5 +5,7 @@ export function timeQuery(ui){
  const hasDates=!!(ui.dateFrom||ui.dateTo);
  let valid=false;
  try{parseDate(ui.dateFrom);parseDate(ui.dateTo);valid=ui.dateFrom<=ui.dateTo;}catch{/* El año sigue disponible mientras se corrigen las fechas. */}
- return {scope:valid?'dates':selectedCalendarIds(ui).length?'calendar':'year',hasDates,valid,error:hasDates&&!valid};
+ // Ronda 20: manda el último filtro aplicado. Fechas > (calendario o año, el que se eligió después).
+ // yearOverCalendars: el año se aplicó después de elegir calendarios; elegir otro calendario lo apaga.
+ return {scope:valid?'dates':selectedCalendarIds(ui).length&&!ui.yearOverCalendars?'calendar':'year',hasDates,valid,error:hasDates&&!valid};
 }

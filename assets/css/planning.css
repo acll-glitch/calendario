@@ -623,3 +623,24 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 
 /* Los títulos de las secciones por rol siguen la escala del formulario. */
 .planning-role-heading{font-size:13px}
+
+/* Replicación: lista seleccionable, ocupa el espacio libre del panel. */
+#app .planning-root .planning-filter-layer.planning-replica-dialog.offcanvas:has(.planning-replica-details[open]){width:min(660px,100vw)}
+#app .planning-root .planning-replica-dialog>.planning-dialog-scroll{display:flex;flex-direction:column;min-height:0}
+.planning-replica-dialog .planning-dialog-scroll>form{flex:1;min-height:0}
+.planning-replica-dialog form:has(.planning-replica-details[open])>[data-replica-preview]{flex:1 1 260px;min-height:220px;display:flex;flex-direction:column;gap:8px}
+.planning-replica-dialog .planning-replica-details[open]{flex:1;display:flex;flex-direction:column;min-height:0}
+.planning-replica-details>summary{cursor:pointer;padding:10px 0}
+.planning-replica-selection{display:flex;flex-direction:column;flex:1;min-height:0;border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-body-bg)}
+.planning-replica-all,.planning-replica-row{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;margin:0;cursor:pointer}
+.planning-replica-all{flex-shrink:0;border-bottom:1px solid var(--bs-border-color);font-weight:600}
+.planning-replica-list{flex:1;min-height:120px;overflow:auto;overscroll-behavior:contain}
+.planning-replica-row{border-bottom:1px solid var(--bs-border-color)}
+.planning-replica-row:last-child{border-bottom:0}
+.planning-replica-row>input,.planning-replica-all>input{margin-top:4px;flex-shrink:0}
+.planning-replica-row>span{min-width:0;overflow-wrap:anywhere}
+.planning-replica-title,.planning-replica-row small{display:block}
+.planning-replica-row small{color:var(--bs-secondary-color)}
+.planning-replica-row.is-excluded .planning-replica-title{text-decoration:line-through;color:var(--bs-secondary-color)}
+.planning-replica-dialog .planning-form-actions{flex-shrink:0}
+@media(max-height:720px){.planning-replica-dialog form:has(.planning-replica-details[open])>[data-replica-preview]{flex-basis:280px;min-height:280px}}

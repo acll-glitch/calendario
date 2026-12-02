@@ -61,7 +61,7 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
    if(tab==='year'){const year=readYear(yearField.value);confirmed={from:'',to:'',year};label();onApplyYear(year);}
    else{
     const [a,b]=readTimeRange(from.value,to.value);
-    if(!a){confirmed={...confirmed,from:'',to:''};label();onApplyYear(confirmed.year);} // rango vacío: vuelve al año
+    if(!a){confirmed={...confirmed,from:'',to:''};label();onApply('','');} // rango vacío: quita el recorte y vuelve a lo anterior (calendario o año)
     else{confirmed={...confirmed,from:a,to:b};label();onApply(a,b);}
    }
    dropdown.hide();

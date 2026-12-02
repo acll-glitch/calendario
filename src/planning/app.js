@@ -1,3 +1,5 @@
+import {catalogMarkup,catalogActivityDraft,activityDuration} from './activityCatalog.js';
+import {addDays} from '../utils/dates.js';
 import {onlyCollaborates} from '../domain/involvedAreas.js';
 import {createMonthGrid} from '../components/Calendar/MonthGrid.js';
 import {createGanttView} from '../components/Gantt/GanttView.js';
@@ -19,7 +21,8 @@ import {activityTreeGroups,activityTreeMarkup,activityTreeKeydown,toggleActivity
 import {newActivityDateDraft} from './activityNames.js';
 import {buildStudentCalendar,saveImportantActivities,favoriteActivities} from './studentTools.js';
 import {activityStatus,todayInLima} from './activityStatus.js';
-import {historyContent} from './historyPanel.js';
+import {historyContent,historyFilters} from './historyPanel.js';
+import {replicationDefaults,replicationPreview,filterReplicaRows} from './calendarReplication.js';
 import {entityLabels} from './history.js';
 import {panelVisibilityOnlyChange} from './layout.js';
 import {institutionalArea} from './institutionalArea.js';
@@ -56,11 +59,11 @@ const short=iso=>formatDate(iso);
 
 /** Dos páginas, misma implementación. Core/Store/EventBus de la V9 sin duplicar lógica. */
 export function createPlanningApp({element,store,eventBus,service,studio}){
- let jumpSequence=0,dialogSequence=0,historySubject=null,listToday;
+ let jumpSequence=0,dialogSequence=0,historySubject=null,historyCalendar=null,historyOperation=null,listToday;
  let ganttElement=null,lastMobileNotice=0,monthLayout;
  let treeExpanded=new Set(),treeSearchClosed=new Set();
- let lockedCalendarId=null,calendarActionsObserver=null; // ronda 14-15: candado del calendario elegido; plegado en "⋯"
- let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
+ let lockedCalendarId=null; // ronda 15: candado del calendario elegido
+ let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,lastHistoryCalendar,lastHistoryOperation,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
  const filterSearch={calendars:'',organization:''};
  const personForms=new Map();
  let controller,unsubscribe,gantt,monthViews=[],dialog=null,confirmation=null,previousBodyOverflow='',search='',listTab='all',noticeTimeout=null;
@@ -200,8 +203,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   host('gantt-choice').setAttribute('aria-disabled',String(isAdmin()&&!!s.compactPanels));
   if(s.ganttMobileNotice!==lastMobileNotice){lastMobileNotice=s.ganttMobileNotice;if(isAdmin()&&lastMobileNotice)notify(GANTT_MOBILE_MESSAGE);}
   host('calendar-actions').hidden=!(isAdmin()&&calendars.length===1);
-  element.querySelectorAll('[data-publish-calendar],[data-calendar-menu-publish]').forEach(node=>node.hidden=!(isAdmin()&&calendars.length===1&&calendarStatus(calendars[0])==='borrador'));
-  fitCalendarActions();
+  element.querySelectorAll('[data-calendar-menu-publish]').forEach(node=>node.hidden=!(isAdmin()&&calendars.length===1&&calendarStatus(calendars[0])==='borrador'));
  }
  function isHoliday(iso){
   if(!iso)return false;
@@ -214,7 +216,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const scope=host('scope');
   // Con calendarios elegidos, el botón de tiempo muestra sus fechas (si son varios, el intervalo sumado).
   const chosen=selectedCalendars(p,s).filter(c=>c.start&&c.end);
-  const span=chosen.length?{from:chosen.reduce((m,c)=>c.start<m?c.start:m,chosen[0].start),to:chosen.reduce((m,c)=>c.end>m?c.end:m,chosen[0].end)}:null;
+  const span=chosen.length&&!s.yearOverCalendars?{from:chosen.reduce((m,c)=>c.start<m?c.start:m,chosen[0].start),to:chosen.reduce((m,c)=>c.end>m?c.end:m,chosen[0].end)}:null;
   dateControl?.sync(s.dateFrom||'',s.dateTo||'',s.year,span);
   if(isStudent()){
    const count=favoriteCount(),card=host('student-calendar-filter');
@@ -250,13 +252,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  function applyCalendarLock(){
   if(!lockedCalendarId)return; // al soltarlo, la lista se vuelve a pintar habilitada
   element.querySelectorAll('[data-calendar-choice],[data-calendar-filter-group],[data-filter-all="calendars"]').forEach(input=>{input.disabled=true;});
- }
- /** Ronda 15: editar, retirar y publicar se pliegan en "⋯" cuando no caben junto a Agregar. */
- function fitCalendarActions(){
-  const actions=host('calendar-actions');if(!actions||actions.hidden)return;
-  const row=actions.parentElement,inline=actions.querySelector('[data-calendar-actions-inline]'),more=actions.querySelector('[data-calendar-actions-more]');
-  inline.hidden=false;more.hidden=true;
-  if(row.scrollWidth>row.clientWidth+1){inline.hidden=true;more.hidden=false;}
  }
  function renderMonths(){
   monthViews.forEach(view=>view.destroy());monthViews=[];
@@ -296,8 +291,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   syncIndeterminate();
  }
  function render(){if(!model())return;for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories)activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCollisions();}
- function renderHistory(){if(historyPlanning===model()&&lastHistorySubject===historySubject)return;const body=host('history-panel');if(!body)return;historyPlanning=model();lastHistorySubject=historySubject;body.innerHTML=(historySubject?'<div class="d-flex align-items-center justify-content-between gap-2 mb-2"><h3 class="planning-almanac-heading m-0">Historial de actividad</h3><button type="button" class="btn btn-sm btn-link p-0" data-history-all>Ver todo</button></div>':'')+'<p class="planning-form-note">Puedes deshacer el último cambio pendiente de cada elemento.</p>'+historyContent(service.getHistory(historySubject));}
- function openHistory(subject=null){if(!isAdmin())return;historySubject=subject;renderHistory();studioBar.openPanel('historial');}
+ function renderHistory(){
+  if(!isAdmin()||!model())return;
+  if(historyPlanning===model()&&lastHistorySubject===historySubject&&lastHistoryCalendar===historyCalendar&&lastHistoryOperation===historyOperation)return;
+  const body=host('history-panel');if(!body)return;
+  historyPlanning=model();lastHistorySubject=historySubject;lastHistoryCalendar=historyCalendar;lastHistoryOperation=historyOperation;
+  body.innerHTML=historyFilters(model(),{calendarId:historyCalendar,operation:historyOperation,activityId:historySubject})+'<p class="planning-form-note">Puedes deshacer el último cambio pendiente de cada elemento.</p>'+historyContent(service.getHistory(historySubject,{calendarId:historyCalendar,operation:historyOperation}));
+ }
+ function openHistory(subject=null){if(!isAdmin())return;historySubject=subject;historyCalendar=null;historyOperation=null;renderHistory();studioBar.openPanel('historial');}
+ function openCalendarHistory(id){if(!isAdmin())return;historySubject=null;historyCalendar=id;historyOperation=null;renderHistory();studioBar.openPanel('historial');}
  function currentLayers(){return dialog?.stack||(rightLayers?.depth()?rightLayers:leftLayers);}
  function renderAlmanac(){
   const list=host('almanac-panel')?.querySelector('[data-almanac-list]');if(!list||lastAlmanac===model().almanaque)return;lastAlmanac=model().almanaque;list.innerHTML=almanacListMarkup(lastAlmanac);
@@ -378,7 +380,18 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(!dialog)return;const closing=dialog;closeActivityTile(host('modal').querySelector('form'),{immediate:true,restoreFocus:false});
   if(closing.layer)closing.stack.close(closing.layer.element.id);else finishDialog(closing);
  }
- function requestDialogClose(){if(!closeActivityTile(host('modal').querySelector('form')))closeDialog();}
+ function requestDialogClose(){const form=host('modal').querySelector('form');if(!closeActivityTile(form)&&!closeActivityCatalog(form))closeDialog();}
+ /** Ronda 20: el catálogo es un paso dentro del formulario. La flecha ← (o Escape) vuelve al formulario;
+  * "Usar actividad" ocupa el lugar de "Registrar actividad" en la barra de acciones mientras está abierto. */
+ function setActivityCatalog(form,open){
+  const panel=form?.querySelector('[data-activity-catalog]');if(!panel)return false;
+  const toggle=form.querySelector('[data-activity-catalog-toggle]'),use=form.querySelector('[data-catalog-use]'),submit=form.querySelector('.planning-form-actions [type="submit"]');
+  panel.hidden=!open;form.classList.toggle('is-catalog-open',open);toggle.setAttribute('aria-expanded',String(open));
+  toggle.hidden=open;if(submit)submit.hidden=open;use.hidden=!open;use.disabled=true;
+  if(open){panel.innerHTML=catalogMarkup(model());panel.querySelector('[data-catalog-search]').focus();}else toggle.focus({preventScroll:true});
+  return true;
+ }
+ function closeActivityCatalog(form){return form?.classList.contains('is-catalog-open')?setActivityCatalog(form,false):false;}
  function openAreaFromActivity(trigger){
   const parent=dialog,stack=parent.stack||rightLayers,id=stack===leftLayers?'planning-left-area-dialog':'planning-right-area-dialog';
   let layer=stack.get(id);
@@ -420,6 +433,10 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    const c=p.calendars.find(c=>c.id===data),current=dialog.draft?.type||c?.type||'academic',name=dialog.draft?.name||c?.name||'';
    return {title:'¿Para quién es?',body:`<p class="planning-form-note">Al publicar «${esc(name)}», ¿quién lo verá?</p><fieldset class="planning-areas-field"><legend class="visually-hidden">Para quién es</legend>${audienceChoices.map(([value,label])=>`<label class="d-flex align-items-center gap-2"><input type="radio" name="audienceType" value="${value}" ${value===current?'checked':''} required> ${label}</label>`).join('')}</fieldset><button type="submit" class="btn btn-primary">Publicar</button>`};
   }
+  if(dialog.kind==='replicate-calendar'){
+   const c=p.calendars.find(c=>c.id===data&&!c.deletedAt),d=replicationDefaults(c,p);
+   return {title:'Replicar calendario',body:`<div class="mb-2"><strong>${esc(c.name)}</strong></div>${field('Nombre','name','text',d.name,'required maxlength="120"')}<div class="text-danger small" data-replica-name-error hidden>Ya existe un calendario con ese nombre.</div><div class="planning-form-row">${field('Fecha inicial','start','date',d.start,'required')}${field('Fecha final','end','text','','readonly aria-label="Fecha final calculada"')}</div><fieldset class="planning-areas-field"><legend>Conservar</legend><label><input type="checkbox" name="copyCategories" checked> Categorías</label><label><input type="checkbox" name="copyPeople"> Personas responsables y colaboradoras</label><label><input type="checkbox" name="copyDependencies"> Dependencias</label></fieldset><div data-replica-preview></div><div class="planning-form-actions"><button type="submit" class="btn btn-primary">Replicar</button></div>`};
+  }
   if(dialog.kind==='calendar'){
    const c=p.calendars.find(c=>c.id===data),groups=[...new Set(['Ingresantes','Regulares','Titulación',...p.calendars.filter(c=>!c.deletedAt).map(c=>c.group)])].filter(Boolean);
    return {title:c?'Editar calendario':'Crear calendario',body:field('Nombre','name','text',c?.name||'','required maxlength="120"')+'<label class="planning-form-field"><span>Grupo</span><select name="group" data-calendar-group>'+options(groups.map(g=>[g,g]),c?.group||'Ingresantes')+'</select></label><button type="button" class="planning-inline-add" data-new-group><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo</button><div class="planning-new-category planning-new-group" data-group-editor hidden><label>Nombre del grupo<input type="text" data-group-name maxlength="70" autocomplete="off" placeholder="Ej.: Cursos de extensión"></label><button type="button" class="planning-inline-save" data-save-group>Crear y seleccionar</button><small class="planning-inline-error" data-group-error role="alert"></small></div>'+calendarStatusFields(c)+field('Fecha inicial','start','date',c?.start||s.year+'-01-01','required')+field('Fecha final','end','date',c?.end||s.year+'-12-31','required')+(c?'<p class="planning-form-note">Las asignaciones de actividades se conservan.</p>':'')+'<button type="submit" class="btn btn-primary">Guardar calendario</button>'};
@@ -429,7 +446,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(dialog.kind==='activity'){
    const a=data&&p.activities.find(x=>x.id===data),proposed=dialog.draft||{};const defaults=activityDefaults(p,s),day=proposed.start??defaults.day;
    const assigned=[a?.responsibleAreaId||proposed.responsibleAreaId||defaults.responsibleAreaId];
-   return {title:a?'Modificar actividad':'Agregar actividad',body:`${field('Nombre de la actividad','title','text',a?.title||proposed.title||'','required maxlength="120"')}<div class="planning-form-row">${field('Fecha inicial','start','date',a?.start||day,'required')}${field('Fecha final','end','date',a?.end??proposed.end??day,'required')}</div><label><input type="checkbox" data-single-date ${!a||a.start===a.end?'checked':''}> Fecha única</label><div class="planning-form-field"><span><label for="planning-activity-category">Categoría</label></span><div class="planning-category-picker"><select id="planning-activity-category" name="category" required data-activity-category>${options([...Object.entries(cat).filter(([id])=>id!=='sin_clasificar'),...Object.entries(cat).filter(([id])=>id==='sin_clasificar')].map(([id,c])=>[id,c.label]),a?.category||proposed.category||'clases')}</select><button type="button" class="planning-inline-add" data-planning-command="new-category" aria-expanded="false" aria-controls="planning-new-category"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva</button></div><div class="planning-new-category" id="planning-new-category" data-planning-host="new-category" hidden><label>Nombre de categoría<input type="text" data-new-category-name maxlength="70" autocomplete="off" placeholder="Ej.: Ceremonias"></label><label>Color<input type="color" data-new-category-color value="#246b9b" aria-label="Color de la nueva categoría"></label><button type="button" class="planning-inline-save" data-planning-command="save-inline-category">Crear y seleccionar</button><div class="planning-inline-error" role="alert" data-inline-category-error hidden></div></div></div><label class="planning-form-field"><span>Visibilidad</span><select name="audience">${options([['public','Pública'],['internal','Administrativa']],a?.audience||proposed.audience||'public')}</select></label><fieldset class="planning-areas-field" data-responsibility-areas><legend>Responsable</legend><input type="search" class="planning-area-search" data-area-search placeholder="Buscar área…" aria-label="Buscar área responsable">${p.areas.length?[...p.areas].sort((a,b)=>Number(b.id===institutionalArea(p)?.id)-Number(a.id===institutionalArea(p)?.id)).map(area=>areaOptionMarkup(area,p,assigned)).join(''):'<p class="planning-form-note">No hay áreas disponibles.</p>'}</fieldset><fieldset class="planning-areas-field" data-calendar-choices><legend>Calendarios</legend><input type="search" class="planning-area-search" data-calendar-search placeholder="Buscar calendario…" aria-label="Buscar calendario">${visibleCalendars(p,'administrativo').map(c=>`<label data-calendar-name="${esc(c.name)}"><input type="checkbox" name="calendarIds" value="${escapeHtml(c.id)}" ${(a?.calendarIds||proposed.calendarIds||defaults.calendarIds).includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')}</fieldset><div class="planning-form-actions">${a?'<button type="button" class="btn btn-outline-danger" data-delete-current>Retirar actividad</button>':''}<button type="submit" class="btn btn-primary">${a?'Guardar cambios':'Registrar actividad'}</button></div>${a?'<p class="planning-form-note">Las fechas pueden cambiar y el historial conserva los valores anteriores.</p>':''}`};
+   return {title:a?'Modificar actividad':'Agregar actividad',body:`${field('Nombre de la actividad','title','text',a?.title||proposed.title||'','required maxlength="120"')}<div class="planning-form-row">${field('Fecha inicial','start','date',a?.start||day,'required')}${field('Fecha final','end','date',a?.end??proposed.end??day,'required')}</div><label><input type="checkbox" data-single-date ${(a?a.start===a.end:(proposed.end??day)===day)?'checked':''}> Fecha única</label><div class="planning-form-field"><span><label for="planning-activity-category">Categoría</label></span><div class="planning-category-picker"><select id="planning-activity-category" name="category" required data-activity-category>${options([...Object.entries(cat).filter(([id])=>id!=='sin_clasificar'),...Object.entries(cat).filter(([id])=>id==='sin_clasificar')].map(([id,c])=>[id,c.label]),a?.category||proposed.category||'clases')}</select><button type="button" class="planning-inline-add" data-planning-command="new-category" aria-expanded="false" aria-controls="planning-new-category"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva</button></div><div class="planning-new-category" id="planning-new-category" data-planning-host="new-category" hidden><label>Nombre de categoría<input type="text" data-new-category-name maxlength="70" autocomplete="off" placeholder="Ej.: Ceremonias"></label><label>Color<input type="color" data-new-category-color value="#246b9b" aria-label="Color de la nueva categoría"></label><button type="button" class="planning-inline-save" data-planning-command="save-inline-category">Crear y seleccionar</button><div class="planning-inline-error" role="alert" data-inline-category-error hidden></div></div></div><label class="planning-form-field"><span>Visibilidad</span><select name="audience">${options([['public','Pública'],['internal','Administrativa']],a?.audience||proposed.audience||'public')}</select></label><fieldset class="planning-areas-field" data-responsibility-areas><legend>Responsable</legend><input type="search" class="planning-area-search" data-area-search placeholder="Buscar área…" aria-label="Buscar área responsable">${p.areas.length?[...p.areas].sort((a,b)=>Number(b.id===institutionalArea(p)?.id)-Number(a.id===institutionalArea(p)?.id)).map(area=>areaOptionMarkup(area,p,assigned)).join(''):'<p class="planning-form-note">No hay áreas disponibles.</p>'}</fieldset><fieldset class="planning-areas-field" data-calendar-choices><legend>Calendarios</legend><input type="search" class="planning-area-search" data-calendar-search placeholder="Buscar calendario…" aria-label="Buscar calendario">${visibleCalendars(p,'administrativo').map(c=>`<label data-calendar-name="${esc(c.name)}"><input type="checkbox" name="calendarIds" value="${escapeHtml(c.id)}" ${(a?.calendarIds||proposed.calendarIds||defaults.calendarIds).includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')}</fieldset><div class="planning-form-actions">${a?'<button type="button" class="btn btn-outline-danger" data-delete-current>Retirar actividad</button>':''}<button type="submit" class="btn btn-primary">${a?'Guardar cambios':'Registrar actividad'}</button>${a?'':'<button type="button" class="btn btn-outline-primary" data-activity-catalog-toggle aria-expanded="false"><i class="bi bi-book" aria-hidden="true"></i> Catálogo</button><button type="button" class="btn btn-primary" data-catalog-use disabled hidden><i class="bi bi-check2" aria-hidden="true"></i> Usar actividad</button>'}</div>${a?'<p class="planning-form-note">Las fechas pueden cambiar y el historial conserva los valores anteriores.</p>':''}`};
   }
   if(dialog.kind==='day'){
    const day=data;const items=currentList().filter(a=>a.start<=day&&a.end>=day);
@@ -457,22 +474,23 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   destroyActivityTiles(modal.querySelector('form'));
   if(!dialog.parent)previousBodyOverflow=modal.hidden?document.body.style.overflow:previousBodyOverflow;
   if(!dialog.layer)modal.hidden=false;document.body.classList.add('planning-dialog-open');document.body.style.overflow='hidden';
-  modal.classList.toggle('planning-readable-detail',['detail','source-detail','group'].includes(dialog.kind));modal.setAttribute('aria-label',title);
+  modal.classList.toggle('planning-replica-dialog',dialog.kind==='replicate-calendar');modal.classList.toggle('planning-readable-detail',['detail','source-detail','group'].includes(dialog.kind));modal.setAttribute('aria-label',title);
   modal.innerHTML=filterLayerHeader(title,modal.id)+`<div class="${LAYER_BODY_CLASS} planning-dialog-scroll"><form data-planning-form>`+body+'<div class="alert alert-danger small" data-dialog-error role="alert" hidden></div>'+'</form></div>';
   if(dialog.kind==='activity'&&isAdmin()){
    const a=model().activities.find(a=>a.id===dialog.subject),selected=predecessorIds(a),candidates=model().activities.filter(p=>p.id!==a?.id&&(!p.deletedAt||selected.includes(p.id))).sort((a,b)=>a.activityNumber-b.activityNumber);
    modal.querySelector('.planning-form-actions').insertAdjacentHTML('beforebegin',`<fieldset class="planning-areas-field"><legend>Predecesoras</legend><div class="planning-predecessor-tags" data-dependency-tags>${selected.map(id=>dependencyTag(model().activities.find(p=>p.id===id))).join('')}</div><input type="search" class="planning-area-search" data-dependency-search placeholder="Buscar por Id, nombre o fechas…" aria-label="Buscar predecesoras por Id, nombre o fechas"><label class="planning-form-field"><span>Agregar predecesora (opcional)</span><select data-dependency-select>${options([['','Seleccionar actividad…'],...candidates.map(p=>[p.id,`${p.activityNumber} · ${p.title} · ${short(p.start)}${p.end===p.start?'':' – '+short(p.end)}${p.deletedAt?' (retirada)':''}`])],'')}</select></label></fieldset>`);
    refreshDependencyOptions(modal.querySelector('form'));
    mountActivityTiles(modal.querySelector('form'),model());
-   const form=modal.querySelector('form');personForms.set(form,createActivityPeople({form,planning:model,stack:dialog.stack,activity:a||dialog.draft||{},onChange:()=>updateActivityTiles(form,model())}));
+   const form=modal.querySelector('form');if(!a){form.classList.add('planning-create-activity');form.insertAdjacentHTML('beforeend','<section data-activity-catalog hidden></section>');if(dialog.draft?.templateDuration)form.dataset.templateDuration=dialog.draft.templateDuration;}personForms.set(form,createActivityPeople({form,planning:model,stack:dialog.stack,activity:a||dialog.draft||{},onChange:()=>updateActivityTiles(form,model())}));
   }
   if(isAdmin()&&['detail','source-detail'].includes(dialog.kind)){
    const a=model().activities.find(a=>a.id===dialog.subject),parents=predecessorIds(a).map(id=>model().activities.find(p=>p.id===id&&!p.deletedAt)).filter(Boolean),following=model().activities.filter(p=>predecessorIds(p).includes(a?.id)&&!p.deletedAt);
    const label=p=>`<button type="button" class="planning-dependency-link" data-detail="${esc(p.id)}">${esc(p.activityNumber)} · ${esc(p.title)} · ${esc(short(p.start))}${p.end===p.start?'':' – '+esc(short(p.end))}</button>`;
    modal.querySelector('.planning-detail')?.insertAdjacentHTML('beforeend',`<dt>Id</dt><dd>${esc(a?.activityNumber)}</dd><dt>Predecesoras:</dt><dd>${parents.map(label).join('<br>')||'Ninguna'}</dd><dt>Sucesoras:</dt><dd>${following.map(label).join('<br>')||'Ninguna'}</dd>`);
   }
-  releaseFormPickers();const pickerForm=modal.querySelector('form');if(pickerForm)formPickers.set(pickerForm,attachFormDatePickers(pickerForm,{Datepicker:window.Datepicker,DateRangePicker:window.DateRangePicker,isHoliday}));
+  releaseFormPickers();const pickerForm=modal.querySelector('form');if(pickerForm)formPickers.set(pickerForm,attachFormDatePickers(pickerForm,{Datepicker:window.Datepicker,DateRangePicker:pickerForm.dataset.templateDuration?null:window.DateRangePicker,isHoliday}));
   syncActivityFields(modal.querySelector('form'));
+  if(dialog.kind==='replicate-calendar'){const form=modal.querySelector('form');updateReplicaPreview(form);form.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('[data-replica-search]'))event.preventDefault();});}
   if(dialog.kind==='almanac'){modal.querySelector('form').noValidate=true;syncAlmanacForm(modal.querySelector('form'));}
   mountLayerActions(modal);
   // El foco pertenece a esta apertura: no dejar callbacks que puedan intervenir
@@ -480,6 +498,31 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const initial=modal.querySelector('[name]:not([type="hidden"]):not([readonly]):not(:disabled)')||modal.querySelector('header button');
   initial?.focus({preventScroll:true});
  }
+ function updateReplicaPreview(form){
+  const box=form?.querySelector('[data-replica-preview]');if(!box)return;
+  const excluded=dialog.replicaExcluded??=new Set();
+  const expanded=box.querySelector('details')?.open??dialog.replicaExpanded??false;
+  const query=dialog.replicaSearch||'';
+  const previousScroll=box.querySelector('[data-replica-list]')?.scrollTop||0;
+  const focused=document.activeElement?.dataset?.replicaActivity;
+  try{
+   const data=Object.fromEntries(new FormData(form)),preview=replicationPreview(model(),dialog.subject,{...data,excludedActivityIds:[...excluded]});
+   form.elements.end.value=preview.end.split('-').reverse().join('/');
+   const name=form.elements.name,duplicate=model().calendars.some(c=>!c.deletedAt&&activityNameKey(c.name)===activityNameKey(name.value));
+   name.setCustomValidity(duplicate?'Ya existe un calendario con ese nombre.':'');
+   form.querySelector('[data-replica-name-error]').hidden=!duplicate;
+   const conflicts=new Set(preview.conflicts.map(a=>a.activity.id));
+   const count=preview.dates.length,total=preview.candidatesDates.length;
+   box.innerHTML=`${preview.conflicts.length?`<div class="text-danger small" role="alert">${preview.conflicts.length} actividades con nombre y fechas duplicados.</div>`:''}${data.copyDependencies&&preview.external?`<div class="text-warning small">${preview.external} dependencias de actividades no incluidas no se copiarán.</div>`:''}<details class="planning-replica-details" ${expanded?'open':''}><summary class="fw-semibold"><i class="bi bi-chevron-right" aria-hidden="true"></i> Ver actividades (${count}/${total})</summary><div class="planning-replica-selection"><label class="planning-search planning-replica-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-replica-search placeholder="Buscar actividades" aria-label="Buscar actividades a replicar" value="${esc(query)}"></label><label class="planning-replica-all"><input type="checkbox" data-replica-all ${count===total&&total?'checked':''} ${!total?'disabled':''}> Seleccionar todas</label><div data-replica-list class="planning-replica-list">${preview.candidatesDates.map(a=>`<label class="planning-replica-row ${excluded.has(a.activity.id)?'is-excluded':''}" data-replica-name="${esc(a.activity.title)}"><input type="checkbox" data-replica-activity="${esc(a.activity.id)}" ${excluded.has(a.activity.id)?'':'checked'}><span><span class="planning-replica-title">${esc(a.activity.title)}</span><small>${excluded.has(a.activity.id)?'Excluida':esc(short(a.start))+(a.end!==a.start?' – '+esc(short(a.end)):'')}${conflicts.has(a.activity.id)?' · Duplicada':''}</small></span></label>`).join('')||'<small>Sin actividades.</small>'}<p data-replica-empty class="small text-body-secondary m-2" hidden>Sin coincidencias.</p></div></div></details>`;
+   filterReplicaRows(box,query);
+   const all=box.querySelector('[data-replica-all]');all.indeterminate=count>0&&count<total;
+   const details=box.querySelector('details');details.addEventListener('toggle',()=>{if(!details.isConnected)return;dialog.replicaExpanded=details.open;});
+   box.querySelector('[data-replica-list]').scrollTop=previousScroll;
+   if(focused)Array.from(box.querySelectorAll('[data-replica-activity]')).find(n=>n.dataset.replicaActivity===focused)?.focus({preventScroll:true});
+   form.querySelector('[type="submit"]').disabled=duplicate||preview.conflicts.length>0;
+  }catch(error){form.elements.end.value='';box.textContent=error.message;form.querySelector('[type="submit"]').disabled=true;}
+ }
+
  function dependencyTag(a){return `<span class="planning-predecessor-tag"><input type="hidden" name="predecessorIds" value="${esc(a.id)}">${esc(a.activityNumber)} · ${esc(a.title)}<button type="button" data-remove-predecessor="${esc(a.id)}" aria-label="Quitar predecesora ${esc(a.title)}">×</button></span>`;}
  function refreshDependencyOptions(form){
   const selected=new FormData(form).getAll('predecessorIds'),q=activityNameKey(form.querySelector('[data-dependency-search]').value);
@@ -555,6 +598,12 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
     keepRenamedNameVisible({...before,title:data.title.trim()});
     closeDialog();notify('Nombre actualizado. Puedes deshacer todas sus fechas desde Historial.');return;
    }
+   else if(kind==='replicate-calendar'){
+    const next=await service.replicateCalendar(subject,{...data,excludedActivityIds:[...(dialog.replicaExcluded||[])],copyCategories:!!data.copyCategories,copyPeople:!!data.copyPeople,copyDependencies:!!data.copyDependencies});
+    const id=next.calendars.at(-1).id;
+    lockedCalendarId=null;selectSavedCalendar(id,next);dispatch({calendarIds:[id],year:Number(data.start.slice(0,4)),visibleMonth:'all',selectedDay:null,categoryFilters:[],activityNameFilters:[],activityNamesRestricted:false});
+    closeDialog();notify('Calendario replicado.');return;
+   }
    else if(kind==='calendar'){
     const existing=subject?model().calendars.find(c=>c.id===subject):null,wasPublished=!!existing&&calendarStatus(existing)==='publicado';
     if(data.status==='publicado'&&!wasPublished){openAudience(save,{calendarId:subject,form});return;} // nada se guarda hasta elegir
@@ -588,7 +637,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.closest('[data-perspective-toggle]')){perspective.toggle();return;}
   if(e.target.closest('[data-perspective-badge]')){perspective.show();return;}
   const collision=e.target.closest('[data-collision]');if(collision){focusCollision(collision.dataset.collision);return;}
-  if(e.target.closest('[data-history-all]')){historySubject=null;renderHistory();return;}
+  if(e.target.closest('[data-history-all]')){historySubject=null;historyCalendar=null;historyOperation=null;renderHistory();return;}
   if(e.target.closest('[data-clear-dates]')){dispatch({dateFrom:'',dateTo:'',visibleMonth:'all',selectedDay:null});host('scope').querySelector('[data-date-from]').focus({preventScroll:true});return;}
   const viewScope=e.target.closest('[data-view-scope]');if(viewScope&&isAdmin()){if(viewScope.dataset.viewScope!==ui().viewScope)dispatch({viewScope:viewScope.dataset.viewScope,selectedDay:null});return;}
   const calendarToggle=e.target.closest('[data-calendar-toggle]');if(calendarToggle){const key=calendarToggle.dataset.calendarToggle;calendarExpanded.has(key)?calendarExpanded.delete(key):calendarExpanded.add(key);renderSidebar();[...element.querySelectorAll('[data-calendar-toggle]')].find(b=>b.dataset.calendarToggle===key)?.focus({preventScroll:true});return;}
@@ -601,6 +650,20 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.closest('[data-cancel-confirmation]')){if(!confirmation?.busy){if(e.target.closest('[data-keep-successors]'))notify('Datos guardados. Las fechas se conservan y los conflictos se muestran en rojo.',{preserveActivityLink:true});closeConfirmation();}return;}
   if(e.target.closest('[data-accept-confirmation]')){void acceptConfirmation();return;}
   if(confirmation){e.preventDefault();return;}
+  const catalogToggle=e.target.closest('[data-activity-catalog-toggle]');
+  if(catalogToggle){setActivityCatalog(catalogToggle.form,true);return;}
+  const catalogAction=e.target.closest('[data-catalog-use]');
+  if(catalogAction&&dialog?.kind==='activity'&&!dialog.subject&&isAdmin()){
+   const form=catalogAction.form,panel=form.querySelector('[data-activity-catalog]');
+   const sourceId=panel.querySelector('[name="catalogSourceActivity"]:checked')?.value;
+   if(!sourceId)return;
+   try{
+    dialog.draft=catalogActivityDraft(model(),sourceId,form.elements.start.value||activityDefaults(model(),ui()).day,new FormData(form).getAll('calendarIds'));
+    renderDialog();
+   }catch(err){const error=panel.querySelector('[data-catalog-error]');error.textContent=err.message;error.hidden=false;}
+   return;
+  }
+
   const treeAction=e.target.closest('[data-tree-add-category],[data-tree-add-date],[data-tree-rename]');
   if(treeAction){
    if(!isAdmin())return;
@@ -625,12 +688,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const download=e.target.closest('[data-download-choice]');if(download){downloadCalendar(download.dataset.downloadChoice==='favorites');closeDialog();return;}
   const tab=e.target.closest('[data-list-tab]');if(tab){listTab=tab.dataset.listTab;renderList();return;}
   if(e.target.closest('[data-calendar-lock]')&&isAdmin()){const ids=selectedCalendarIds(ui());lockedCalendarId=lockedCalendarId||ids.length!==1?null:ids[0];renderFilterPanel();element.querySelector('[data-calendar-lock]')?.focus({preventScroll:true});return;}
-  const calendarMenu=e.target.closest('[data-calendar-menu]');if(calendarMenu){host('calendar-actions').querySelector({edit:'[data-edit-calendar]',retire:'[data-retire-calendar]',publish:'[data-publish-calendar]'}[calendarMenu.dataset.calendarMenu])?.click();return;}
-  if(e.target.closest('[data-edit-calendar]')){openDialog('calendar',selectedCalendarIds(ui())[0]);return;}
-  if(e.target.closest('[data-retire-calendar]')&&isAdmin()){const c=model().calendars.find(c=>c.id===selectedCalendarIds(ui())[0]);if(c)openConfirmation({title:'Retirar calendario',name:c.name,dates:short(c.start)+' – '+short(c.end),message:'Las actividades se conservan. Podrás deshacer este retiro desde Historial.',run:async()=>{await service.deleteCalendar(c.id);notify('Calendario retirado.');}});return;}
-  const publish=e.target.closest('[data-publish-calendar]');if(publish&&isAdmin()){
-   const calendar=selectedCalendars(model(),ui())[0];
-   if(calendar&&calendarStatus(calendar)==='borrador')openAudience(publish,{calendarId:calendar.id});
+  // Ronda 20: todas las acciones del calendario elegido viven en "⋯" (reemplaza los botones en línea).
+  const calendarMenu=e.target.closest('[data-calendar-menu]');if(calendarMenu&&isAdmin()){
+   const action=calendarMenu.dataset.calendarMenu,id=selectedCalendarIds(ui())[0],toggle=calendarMenu.closest('.dropdown').querySelector('[data-bs-toggle]');
+   if(action==='replicate'){openDialog('replicate-calendar',id,null,toggle);return;}
+   if(action==='history'){openCalendarHistory(id);return;}
+   if(action==='edit'){openDialog('calendar',id);return;}
+   const c=model().calendars.find(c=>c.id===id);if(!c)return;
+   if(action==='retire'){openConfirmation({title:'Retirar calendario',name:c.name,dates:short(c.start)+' – '+short(c.end),message:'Las actividades se conservan. Podrás deshacer este retiro desde Historial.',run:async()=>{await service.deleteCalendar(c.id);notify('Calendario retirado.');}});return;}
+   if(action==='publish'&&calendarStatus(c)==='borrador')openAudience(toggle,{calendarId:c.id});
    return;
   }
   if(e.target.closest('[data-new-group]')){host('modal').querySelector('[data-group-editor]').hidden=false;host('modal').querySelector('[data-group-name]').focus();return;}
@@ -660,6 +726,16 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.closest('[data-delete-current]')&&isEditable()&&dialog?.subject)confirmRetirement(dialog.subject);
  };
  function onChange(e){
+  if(e.target.matches('[name="catalogSourceActivity"]')){const form=e.target.closest('form');form.querySelector('[data-catalog-use]').disabled=!form.querySelector('[name="catalogSourceActivity"]:checked');return;}
+  if(e.target.matches('[data-replica-search]'))return;
+  if(e.target.matches('[data-history-calendar-filter],[data-history-operation]')){if(e.target.hasAttribute('data-history-calendar-filter')){historyCalendar=e.target.value||null;historySubject=null;}else historyOperation=e.target.value||null;const attr=e.target.hasAttribute('data-history-calendar-filter')?'data-history-calendar-filter':'data-history-operation';renderHistory();host('history-panel').querySelector('['+attr+']')?.focus();return;}
+  if(e.target.form?.querySelector('[data-replica-preview]')){
+   const excluded=dialog.replicaExcluded??=new Set();
+   if(e.target.matches('[data-replica-activity]')){const id=e.target.dataset.replicaActivity;if(e.target.checked)excluded.delete(id);else excluded.add(id);}
+   if(e.target.matches('[data-replica-all]')){excluded.clear();if(!e.target.checked)e.target.form.querySelectorAll('[data-replica-activity]').forEach(n=>excluded.add(n.dataset.replicaActivity));}
+   updateReplicaPreview(e.target.form);return;
+  }
+
   if(e.target.matches('[data-filter-all]')){const kind=e.target.dataset.filterAll,key=kind==='calendars'?'calendarIds':'organizationAreaIds',ids=kind==='calendars'?selectedCalendarIds(ui()):ui().organizationAreaIds||[];{const next=selectVisible(ids,visibleFilterIds(kind),e.target.checked);dispatch({[key]:next,...(kind==='calendars'&&next.length?{dateFrom:'',dateTo:''}:{})});}element.querySelector('[data-filter-all="'+kind+'"]').focus({preventScroll:true});return;}
   if(e.target.matches('[data-holiday-type],[data-holiday-recurrence]')){syncAlmanacForm(e.target.form,{proposeRecurrence:e.target.matches('[data-holiday-type]')});return;}
   if(e.target.matches('[data-only-favorites]')){dispatch({onlyFavorites:e.target.checked,visibleMonth:'all'});host('student-calendar-filter').querySelector('[data-only-favorites]').focus({preventScroll:true});return;}
@@ -677,7 +753,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    dispatch({organizationAreaIds:input.checked?[...new Set([...ids,...changed])]:ids.filter(id=>!changed.includes(id))});
    [...element.querySelectorAll(direction?'[data-organization-direction]':'[data-organization-area]')].find(node=>node.value===value)?.focus({preventScroll:true});return;
   }
-  if(e.target.matches('[data-single-date],[name="start"],[name="responsibleAreaId"]')){syncActivityFields(e.target.form);return;}
+  if(e.target.matches('[data-single-date],[name="start"],[name="responsibleAreaId"]')){const form=e.target.form;if(e.target.matches('[data-single-date]')&&form?.dataset.templateDuration&&e.target.checked)form.dataset.templateDuration='1';syncActivityFields(form);return;}
   if(e.target.matches('[name="calendarIds"]')){updateActivityTiles(e.target.form,model());return;}
   if(e.target.matches('[data-dependency-select]')){addPredecessor(e.target);return;}
   if(e.target.matches('[data-category-filter]')){const id=e.target.value;updateCategory(id,e.target.checked);restoreTreeControl('[data-category-filter]',id);return;}
@@ -687,16 +763,19 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.matches('[data-focus-month]'))dispatch({visibleMonth:e.target.value});
  }
  function onInput(e){
+  if(e.target.matches('[data-replica-search]')){dialog.replicaSearch=e.target.value;filterReplicaRows(e.target.closest('[data-replica-preview]'),e.target.value);return;}
+  if(e.target.form?.querySelector('[data-replica-preview]')){if(!e.target.matches('[type=checkbox]'))updateReplicaPreview(e.target.form);return;}
   if(e.target.matches('[data-filter-search]')){filterSearch[e.target.dataset.filterSearch]=e.target.value;renderFilterPanel();return;}
   if(e.target.matches('[data-date-from],[data-date-to]')){onChange(e);return;}
-  if(e.target.matches('[name="start"]'))syncActivityFields(e.target.form);
+  if(e.target.matches('[data-catalog-search]')){const attr='data-catalog-name',q=activityNameKey(e.target.value);e.target.closest('[data-activity-catalog]').querySelectorAll('['+attr+']').forEach(row=>row.hidden=!activityNameKey(row.getAttribute(attr)).includes(q));return;}
+  if(e.target.matches('[name="start"]')){const form=e.target.form;if(form?.dataset.templateDuration&&form.elements.start.value&&!form.querySelector('[data-single-date]').checked){try{form.elements.end.value=addDays(form.elements.start.value,Number(form.dataset.templateDuration)-1);}catch{}}syncActivityFields(form);}
+  if(e.target.matches('[name="end"]')&&e.target.form?.dataset.templateDuration){const form=e.target.form;try{const duration=activityDuration({start:form.elements.start.value,end:form.elements.end.value});if(duration>0)form.dataset.templateDuration=duration;}catch{}}
   if(e.target.matches('[data-calendar-search]')){const q=activityNameKey(e.target.value);e.target.form.querySelectorAll('[data-calendar-name]').forEach(label=>label.hidden=!activityNameKey(label.dataset.calendarName).includes(q));}
   if(e.target.matches('[data-area-search]')){const q=activityNameKey(e.target.value);e.target.form.querySelectorAll('[data-area-name]').forEach(label=>label.hidden=!activityNameKey(label.dataset.areaName).includes(q));}
   if(e.target.matches('[data-search]')){search=e.target.value;treeSearchClosed.clear();renderList();}
  }
  function mount(){
   monthLayout=createMonthLayout({element});
-  calendarActionsObserver=new window.ResizeObserver(()=>fitCalendarActions());calendarActionsObserver.observe(host('calendar-actions').parentElement);
   const Offcanvas=window.bootstrap?.Offcanvas;
   if(!Offcanvas)throw Error('No se pudo cargar el componente Offcanvas de Bootstrap.');
   if(!studio)throw Error('No se pudo cargar el componente de paneles AppStudio.');
@@ -714,7 +793,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(isAdmin())layers.create({id:`planning-${side}-almanac-tiles`,title:'Agregar día no laborable',content:almanacTilesMarkup()});
   }
   if(isAdmin())renderHistory();
-  dateControl=createTimeDropdown({element:root,Datepicker:window.Datepicker,Dropdown:window.bootstrap.Dropdown,isHoliday,initialYear:ui().year,onApply:(dateFrom,dateTo)=>{if(ui().dateFrom!==dateFrom||ui().dateTo!==dateTo)dispatch({dateFrom,dateTo,visibleMonth:'all',selectedDay:null});},onApplyYear:year=>{if(ui().dateFrom||ui().dateTo||ui().year!==year)dispatch({...currentYearPatch(),year});}});
+  dateControl=createTimeDropdown({element:root,Datepicker:window.Datepicker,Dropdown:window.bootstrap.Dropdown,isHoliday,initialYear:ui().year,onApply:(dateFrom,dateTo)=>{if(ui().dateFrom!==dateFrom||ui().dateTo!==dateTo)dispatch({dateFrom,dateTo,visibleMonth:'all',selectedDay:null});},onApplyYear:year=>{if(ui().dateFrom||ui().dateTo||ui().year!==year||!ui().yearOverCalendars)dispatch({...currentYearPatch(),year,yearOverCalendars:true});}});
   // Ronda 11: el año vuelve a elegirse (pestaña Año); se respeta el guardado.
   offStudioPanels=studio.bus.on('paneles:cambio',()=>setCollisionTitle(collisionCount));
   controller=new AbortController();
@@ -750,7 +829,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   element.addEventListener('focusin',e=>{const day=e.target.closest('[data-day]');if(day)openPreview(day);},{signal:controller.signal});
   element.addEventListener('focusout',e=>{if(e.target.closest('[data-day]'))closePreview();},{signal:controller.signal});
   element.addEventListener('click',e=>{if(e.target.closest('[data-day]'))closePreview();},{signal:controller.signal});
-  element.addEventListener('submit',e=>{const f=e.target.closest('[data-planning-form]');if(f){e.preventDefault();if(f.querySelector('[data-activity-selection-panel]:not([hidden])'))return;submitForm(f);}}, {signal:controller.signal});
+  element.addEventListener('submit',e=>{const f=e.target.closest('[data-planning-form]');if(f){e.preventDefault();if(f.classList.contains('is-catalog-open')||f.querySelector('[data-activity-selection-panel]:not([hidden])'))return;submitForm(f);}}, {signal:controller.signal});
   element.addEventListener('keydown',e=>{
    const organizationNode=e.target.closest('[data-organization-toggle]')||e.target.closest('.planning-organization-tree [data-organization-direction]')?.closest('.planning-time-row').querySelector('[data-organization-toggle]');
    if(organizationNode&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if((e.key==='ArrowRight')!==(organizationNode.getAttribute('aria-expanded')==='true'))organizationNode.click();return;}
@@ -771,7 +850,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
     return;
    }
    if(e.key==='Escape'&&dialog&&currentLayers()?.top()?.element!==host('modal')){e.preventDefault();e.stopImmediatePropagation();currentLayers().requestClose();return;}
-   if(e.key==='Escape'&&dialog){e.preventDefault();e.stopImmediatePropagation();if(!closeActivityTile(host('modal').querySelector('form')))closeDialog();return;}
+   if(e.key==='Escape'&&dialog){e.preventDefault();e.stopImmediatePropagation();requestDialogClose();return;}
    if(e.key==='Escape'&&currentLayers()?.depth()){e.preventDefault();e.stopImmediatePropagation();currentLayers().requestClose();return;}
    if(e.key==='Tab'&&dialog&&currentLayers()?.top()?.element===host('modal')){
     const controls=[...host('modal').querySelectorAll('button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(node=>!node.closest('[hidden],[inert]')&&node.getClientRects().length),first=controls[0],last=controls.at(-1);
@@ -799,5 +878,5 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(dialog?.kind==='day'&&next.planning!==previous?.planning)renderDialog();
   },{immediate:true});
  }
- return {mount,destroy(){calendarActionsObserver?.disconnect();personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
+ return {mount,destroy(){personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
 }

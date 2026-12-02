@@ -12,13 +12,14 @@ export function historyEntry(entry,planning){
  const current=(planning?.[entityCollections[entityType]]||[]).find(value=>entityKey(entityType,value)===entityId);
  return {...entry,entityType,entityId,entityName:entry.entityName||entityName(entry.after||entry.before||current)};
 }
-export const historyAction=entry=>entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':entry.operation==='vuelta a borrador'?'pasó a borrador':'modificó';
+export const historyAction=entry=>entry.operation==='replicación'?'replicó':entry.operation==='creación'?'registró':entry.operation==='retiro'?'retiró':entry.operation==='deshacer'?'deshizo':entry.operation==='publicación'?'publicó':entry.operation==='vuelta a borrador'?'pasó a borrador':'modificó';
 
 /** Los registros de deshacer son constancias; la pila avanza al cambio anterior. */
 export function undoStatus(planning,id){
  const raw=planning.history.find(entry=>entry.id===id);
  if(!raw)return {allowed:false,message:'Cambio no encontrado.'};
  const entry=historyEntry(raw,planning);
+ if(entry.operation==='replicación')return {allowed:false,message:'La réplica completa no se puede deshacer desde el historial.'};
  if(entry.operation==='deshacer')return {allowed:false,message:'Deshacer registrado.'};
  const undone=new Set(planning.history.filter(item=>item.operation==='deshacer').map(item=>item.undoOf));
  if(undone.has(id))return {allowed:false,message:'Este cambio ya fue deshecho.'};
