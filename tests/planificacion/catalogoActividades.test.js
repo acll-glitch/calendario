@@ -42,7 +42,7 @@ test('Validación de catálogo impide identificadores duplicados y duraciones in
 
 test('El catálogo muestra las actividades existentes; "Usar actividad" va en la barra de acciones (ronda 20)',async()=>{
  const f=await fixture(),p=f.get(),activities=p.activities.filter(a=>!a.deletedAt).slice(0,2),markup=catalogMarkup({...p,activities});
- assert.equal((markup.match(/type="radio" name="catalogSourceActivity"/g)||[]).length,2);
+ assert.equal((markup.match(/type="radio"[^>]*name="catalogSourceActivity"/g)||[]).length,2);
  assert.doesNotMatch(markup,/data-catalog-use/);assert.match(markup,/planning-catalog-toolbar sticky-top/); // ronda 20: "Usar actividad" va en la barra
  assert.doesNotMatch(markup,/data-catalog-save|data-catalog-remove|Añadir desde|<details/);
  const a=activities[0],before=structuredClone(f.get()),draft=catalogActivityDraft(p,a.id,'2029-06-01',['destino']);

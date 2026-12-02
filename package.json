@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test",
-    "test:browser": "node scripts/verificar-ronda10.js"
+    "test:browser": "node scripts/verificar-ronda21.mjs"
   }
 }

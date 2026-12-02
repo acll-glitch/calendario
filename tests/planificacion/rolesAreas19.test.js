@@ -23,8 +23,8 @@ test('R19: persona responsable pertenece al área responsable, colaboradoras de 
  assert.equal(validateActivity({...activity,collaboratorPersonIds:[other.id]},p).id,activity.id);
  assert.throws(()=>validateActivity({...activity,responsiblePersonId:other.id},p),/Elige un responsable del área responsable/);
 });
-test('R19: migración ordenada de tres áreas y vacío a Institucional; Excel solo Institucional',()=>{
- const {p}=fixture();assert.deepEqual(restoreActivityAreas({areaIds:['a','b','c']},p),{responsibilityType:'area',responsibleAreaId:'a',collaboratorAreaIds:['b','c']});assert.equal(restoreActivityAreas({areaIds:[]},p).responsibleAreaId,'area-institucional');assert.ok(p.activities.every(a=>a.responsibleAreaId==='area-institucional'&&!a.collaboratorAreaIds.length));
+test('R19: migración ordenada de tres áreas y vacío a Institucional; semilla con reparto de ejemplo R21',()=>{
+ const {p}=fixture();assert.deepEqual(restoreActivityAreas({areaIds:['a','b','c']},p),{responsibilityType:'area',responsibleAreaId:'a',collaboratorAreaIds:['b','c']});assert.equal(restoreActivityAreas({areaIds:[]},p).responsibleAreaId,'area-institucional');assert.ok(p.activities.some(a=>a.responsibleAreaId==='demo-docencia'));assert.ok(p.activities.some(a=>a.collaboratorAreaIds.includes('demo-tesoreria')));
 });
 test('R19: filtro incluye colaboración y marca solo cuando ninguna área filtrada es responsable',()=>{
  const {p,a,b,activity}=fixture();p.activities=[activity];const query={role:'administrativo',areaIds:[b.id]};assert.deepEqual(visibleActivities(p,query),[activity]);assert.equal(onlyCollaborates(activity,[b.id]),true);assert.equal(onlyCollaborates(activity,[a.id,b.id]),false);assert.equal(onlyCollaborates(activity,[]),false);

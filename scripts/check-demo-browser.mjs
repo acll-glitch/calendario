@@ -1,3 +1,4 @@
+// OBSOLETO desde R20: usa botones de calendario retirados. Sustituido para revisión puntual por verificar-ronda21.mjs; no ejecutar como verificación vigente.
 // Chrome CDP en 9229 y scripts/serve.js en 5183. Datos en contexto aislado.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';

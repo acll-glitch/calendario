@@ -417,12 +417,9 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 .planning-replica-details>summary::-webkit-details-marker {display:none;}
 .planning-replica-details[open]>summary>.bi-chevron-right {transform:rotate(90deg);}
 /* El montaje de acciones deja los controles dentro de planning-form-content. */
-#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;display:flex;flex-direction:column;gap:6px;}
 #app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > :not([data-replica-preview]) {flex-shrink:0;}
 /* Réplica: conservar el borde inferior y el margen incluso con muchas filas. */
 #app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) {padding-bottom:20px;}
-#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;margin-bottom:4px;}
-.planning-replica-selection {overflow:hidden;}
 .planning-replica-search {flex:none;margin:8px 10px 4px;}
 .planning-replica-row[hidden] {display:none!important;}
 .planning-catalog-item:has(input[type=radio]) {cursor:pointer;}
@@ -433,3 +430,7 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 /* Catálogo: el buscador baja con el desplazamiento. Se pega al borde del área que se desplaza (sobre sus
    16 px de relleno) para que las filas no se asomen por encima. */
 #app .planning-root.planning-studio .planning-form-content .planning-catalog-toolbar { top: -16px; margin-top: -16px; padding-top: 16px; }
+
+/* Ronda 21: única medida del preview; reemplaza cinco tamaños contradictorios de réplica.
+   El montaje de acciones mueve el preview a planning-form-content; flex conserva el desplazamiento interno. */
+#app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) > [data-replica-preview] {flex:1 0 260px;min-height:260px;margin-bottom:4px;}

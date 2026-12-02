@@ -5,10 +5,11 @@ const definitions=[['areas','person-check','Responsable'],['collaborators','peop
 const views=new WeakMap();
 const shortList=(names,empty)=>names.length?`${visibleVocabulary(names[0])}${names.length>1?` y ${names.length-1} más`:''}`:empty;
 export function activityTileSummaries(selection,planning){
+ const parts=[[(selection.collaboratorAreaIds||[]).length,'área','áreas'],[(selection.collaboratorPersonIds||[]).length,'persona','personas']].filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`);
  const names=(ids,items,key)=>ids.map(id=>items.find(item=>item.id===id)?.[key]).filter(Boolean);
  return {
-  areas:{count:selection.responsibleAreaId?1:0,summary:selection.responsibleAreaId&&selection.responsiblePersonId?visibleVocabulary(names([selection.responsibleAreaId],planning.areas,'name')[0]||'')+' · '+(planning.people?.find(p=>p.id===selection.responsiblePersonId)?.name.split(' · ')[0]||''):'Elige área y persona'},
-  collaborators:{count:(selection.collaboratorAreaIds||[]).length+(selection.collaboratorPersonIds||[]).length,summary:(selection.collaboratorAreaIds?.length||selection.collaboratorPersonIds?.length)?[(selection.collaboratorAreaIds||[]).length+' áreas',(selection.collaboratorPersonIds||[]).length+' personas'].join(' · '):'Ninguno'},
+  areas:{count:selection.responsibleAreaId?1:0,summary:selection.responsibleAreaId?visibleVocabulary(names([selection.responsibleAreaId],planning.areas,'name')[0]||'')+' · '+(planning.people?.find(p=>p.id===selection.responsiblePersonId)?.name.split(' · ')[0]||'falta persona'):'Elige área y persona'},
+  collaborators:{count:(selection.collaboratorAreaIds||[]).length+(selection.collaboratorPersonIds||[]).length,summary:parts.join(' · ')||'Ninguno'},
   calendars:{count:selection.calendarIds.length,summary:shortList(names(selection.calendarIds,planning.calendars,'name'),'Ninguno')},
   predecessors:{count:selection.predecessorIds.length,summary:shortList(names(selection.predecessorIds,planning.activities,'title'),'Ninguna')},
  };

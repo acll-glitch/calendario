@@ -1,3 +1,4 @@
+import {prepareDemoAssignments} from './demoAssignments.js';
 import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
 import {isAdministrator} from './access.js';
@@ -31,13 +32,13 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  }
  return {
   async initialize(){
-   try{const loaded=await repository.load();const model=preparePeopleCatalog(prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true})))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
+   try{const loaded=await repository.load();const model=preparePeopleCatalog(prepareDemoAssignments(prepareCalendarPublication(prepareInstitutionalArea(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true}))))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
    catch(error){store.dispatch(planningActions.ui({loading:false,error:`No se pudo abrir la planificación local: ${error.message}. No se sobrescribieron los datos.`}));throw error;}
   },
   getPlanning:get,
   async refresh(){
    const loaded=await repository.load();if(!loaded)return get();
-   const model=preparePeopleCatalog(prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(loaded,{preserveHistory:true}))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.replace(model));return model;
+   const model=preparePeopleCatalog(prepareDemoAssignments(prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(loaded,{preserveHistory:true})))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.replace(model));return model;
   },
   async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
    return transaction(current=>{

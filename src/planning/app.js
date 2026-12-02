@@ -1,3 +1,4 @@
+import {appliedTimePatch} from './timeSelection.js';
 import {catalogMarkup,catalogActivityDraft,activityDuration} from './activityCatalog.js';
 import {addDays} from '../utils/dates.js';
 import {onlyCollaborates} from '../domain/involvedAreas.js';
@@ -11,7 +12,7 @@ import {planningActions} from './state.js';
 import {createGanttStoreAdapter} from './ganttAdapter.js';
 import {directionOptionLabel,visibleVocabulary,activityGroups} from './presentation.js';
 import {studentCalendarControl,calendarControls,organizationControls} from './queryControls.js';
-import {attachFormDatePickers,currentYearPatch} from './datePickers.js';
+import {attachFormDatePickers} from './datePickers.js';
 import {timeQuery} from './timeQuery.js';
 import {selectedCalendars,selectedCalendarIds,calendarGroups} from './calendarSelection.js';
 import {holidayRangeLabel} from './holidayRanges.js';
@@ -216,7 +217,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const scope=host('scope');
   // Con calendarios elegidos, el botón de tiempo muestra sus fechas (si son varios, el intervalo sumado).
   const chosen=selectedCalendars(p,s).filter(c=>c.start&&c.end);
-  const span=chosen.length&&!s.yearOverCalendars?{from:chosen.reduce((m,c)=>c.start<m?c.start:m,chosen[0].start),to:chosen.reduce((m,c)=>c.end>m?c.end:m,chosen[0].end)}:null;
+  const span=chosen.length?{from:chosen.reduce((m,c)=>c.start<m?c.start:m,chosen[0].start),to:chosen.reduce((m,c)=>c.end>m?c.end:m,chosen[0].end)}:null;
   dateControl?.sync(s.dateFrom||'',s.dateTo||'',s.year,span);
   if(isStudent()){
    const count=favoriteCount(),card=host('student-calendar-filter');
@@ -435,7 +436,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   }
   if(dialog.kind==='replicate-calendar'){
    const c=p.calendars.find(c=>c.id===data&&!c.deletedAt),d=replicationDefaults(c,p);
-   return {title:'Replicar calendario',body:`<div class="mb-2"><strong>${esc(c.name)}</strong></div>${field('Nombre','name','text',d.name,'required maxlength="120"')}<div class="text-danger small" data-replica-name-error hidden>Ya existe un calendario con ese nombre.</div><div class="planning-form-row">${field('Fecha inicial','start','date',d.start,'required')}${field('Fecha final','end','text','','readonly aria-label="Fecha final calculada"')}</div><fieldset class="planning-areas-field"><legend>Conservar</legend><label><input type="checkbox" name="copyCategories" checked> Categorías</label><label><input type="checkbox" name="copyPeople"> Personas responsables y colaboradoras</label><label><input type="checkbox" name="copyDependencies"> Dependencias</label></fieldset><div data-replica-preview></div><div class="planning-form-actions"><button type="submit" class="btn btn-primary">Replicar</button></div>`};
+   return {title:'Replicar calendario',body:`<div class="mb-2"><strong>${esc(c.name)}</strong></div>${field('Nombre','name','text',d.name,'required maxlength="120"')}<div class="text-danger small" data-replica-name-error hidden>Ya existe un calendario con ese nombre.</div><div class="planning-form-row">${field('Fecha inicial','start','date',d.start,'required')}${field('Fecha final','end','text','','readonly class="form-control bg-body-tertiary" aria-label="Fecha final calculada"')}</div><fieldset class="planning-areas-field"><legend>Conservar</legend><label><input type="checkbox" name="copyCategories" checked> Categorías</label><label><input type="checkbox" name="copyPeople"> Personas responsables y colaboradoras</label><label><input type="checkbox" name="copyDependencies"> Dependencias</label></fieldset><div data-replica-preview class="d-flex flex-column gap-2"></div><div class="planning-form-actions"><button type="submit" class="btn btn-primary">Replicar</button></div>`};
   }
   if(dialog.kind==='calendar'){
    const c=p.calendars.find(c=>c.id===data),groups=[...new Set(['Ingresantes','Regulares','Titulación',...p.calendars.filter(c=>!c.deletedAt).map(c=>c.group)])].filter(Boolean);
@@ -513,7 +514,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    form.querySelector('[data-replica-name-error]').hidden=!duplicate;
    const conflicts=new Set(preview.conflicts.map(a=>a.activity.id));
    const count=preview.dates.length,total=preview.candidatesDates.length;
-   box.innerHTML=`${preview.conflicts.length?`<div class="text-danger small" role="alert">${preview.conflicts.length} actividades con nombre y fechas duplicados.</div>`:''}${data.copyDependencies&&preview.external?`<div class="text-warning small">${preview.external} dependencias de actividades no incluidas no se copiarán.</div>`:''}<details class="planning-replica-details" ${expanded?'open':''}><summary class="fw-semibold"><i class="bi bi-chevron-right" aria-hidden="true"></i> Ver actividades (${count}/${total})</summary><div class="planning-replica-selection"><label class="planning-search planning-replica-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-replica-search placeholder="Buscar actividades" aria-label="Buscar actividades a replicar" value="${esc(query)}"></label><label class="planning-replica-all"><input type="checkbox" data-replica-all ${count===total&&total?'checked':''} ${!total?'disabled':''}> Seleccionar todas</label><div data-replica-list class="planning-replica-list">${preview.candidatesDates.map(a=>`<label class="planning-replica-row ${excluded.has(a.activity.id)?'is-excluded':''}" data-replica-name="${esc(a.activity.title)}"><input type="checkbox" data-replica-activity="${esc(a.activity.id)}" ${excluded.has(a.activity.id)?'':'checked'}><span><span class="planning-replica-title">${esc(a.activity.title)}</span><small>${excluded.has(a.activity.id)?'Excluida':esc(short(a.start))+(a.end!==a.start?' – '+esc(short(a.end)):'')}${conflicts.has(a.activity.id)?' · Duplicada':''}</small></span></label>`).join('')||'<small>Sin actividades.</small>'}<p data-replica-empty class="small text-body-secondary m-2" hidden>Sin coincidencias.</p></div></div></details>`;
+   box.innerHTML=`${preview.outsideCount?`<div class="alert alert-warning py-2 small" role="alert">${preview.outsideCount} ${preview.outsideCount===1?'actividad está':'actividades están'} fuera del rango del calendario de origen.</div>`:''}${preview.conflicts.length?`<div class="text-danger small" role="alert">${preview.conflicts.length} actividades con nombre y fechas duplicados.</div>`:''}${data.copyDependencies&&preview.external?`<div class="text-warning small">${preview.external} dependencias de actividades no incluidas no se copiarán.</div>`:''}<details class="planning-replica-details" ${expanded?'open':''}><summary class="fw-semibold"><i class="bi bi-chevron-right" aria-hidden="true"></i> Ver actividades (${count}/${total})</summary><div class="planning-replica-selection d-flex flex-column border rounded bg-body"><label class="planning-search planning-replica-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-replica-search placeholder="Buscar actividades" aria-label="Buscar actividades a replicar" value="${esc(query)}"></label><label class="planning-replica-all d-flex align-items-start gap-2 px-3 py-2 border-bottom fw-semibold flex-shrink-0"><input type="checkbox" class="form-check-input flex-shrink-0" data-replica-all ${count===total&&total?'checked':''} ${!total?'disabled':''}> Seleccionar todas</label><div data-replica-list class="planning-replica-list list-group list-group-flush">${preview.candidatesDates.map(a=>`<label class="planning-replica-row list-group-item d-flex align-items-start gap-2 ${excluded.has(a.activity.id)?'is-excluded':''}" data-replica-name="${esc(a.activity.title)}"><input type="checkbox" class="form-check-input flex-shrink-0" data-replica-activity="${esc(a.activity.id)}" ${excluded.has(a.activity.id)?'':'checked'}><span><span class="planning-replica-title">${esc(a.activity.title)}</span><small>${excluded.has(a.activity.id)?'Excluida':esc(short(a.start))+(a.end!==a.start?' – '+esc(short(a.end)):'')}${conflicts.has(a.activity.id)?' · Duplicada':''}</small></span></label>`).join('')||'<small>Sin actividades.</small>'}<p data-replica-empty class="small text-body-secondary m-2" hidden>Sin coincidencias.</p></div></div></details>`;
    filterReplicaRows(box,query);
    const all=box.querySelector('[data-replica-all]');all.indeterminate=count>0&&count<total;
    const details=box.querySelector('details');details.addEventListener('toggle',()=>{if(!details.isConnected)return;dialog.replicaExpanded=details.open;});
@@ -793,7 +794,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(isAdmin())layers.create({id:`planning-${side}-almanac-tiles`,title:'Agregar día no laborable',content:almanacTilesMarkup()});
   }
   if(isAdmin())renderHistory();
-  dateControl=createTimeDropdown({element:root,Datepicker:window.Datepicker,Dropdown:window.bootstrap.Dropdown,isHoliday,initialYear:ui().year,onApply:(dateFrom,dateTo)=>{if(ui().dateFrom!==dateFrom||ui().dateTo!==dateTo)dispatch({dateFrom,dateTo,visibleMonth:'all',selectedDay:null});},onApplyYear:year=>{if(ui().dateFrom||ui().dateTo||ui().year!==year||!ui().yearOverCalendars)dispatch({...currentYearPatch(),year,yearOverCalendars:true});}});
+  dateControl=createTimeDropdown({element:root,Datepicker:window.Datepicker,Dropdown:window.bootstrap.Dropdown,isHoliday,initialYear:ui().year,onApply:(dateFrom,dateTo)=>{lockedCalendarId=null;dispatch(appliedTimePatch({dateFrom,dateTo}));},onApplyYear:year=>{lockedCalendarId=null;dispatch(appliedTimePatch({year}));}});
   // Ronda 11: el año vuelve a elegirse (pestaña Año); se respeta el guardado.
   offStudioPanels=studio.bus.on('paneles:cambio',()=>setCollisionTitle(collisionCount));
   controller=new AbortController();

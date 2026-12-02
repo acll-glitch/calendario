@@ -1,3 +1,4 @@
+import {prepareDemoAssignments} from './demoAssignments.js';
 /** Contrato mínimo intercambiable: load() / save(model) devuelven Promises.
  * La implementación futura podrá llamar a HttpService del portal sin exponer Oracle al navegador.
  */
@@ -17,7 +18,7 @@ export function discardLegacyPlanning(storage){
 export function createLocalPlanningRepository({storage,key=PLANNING_STORAGE_KEY}={}){
  if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')throw Error('Repositorio sin almacenamiento.');
  return {
-  async load(){if(key===PLANNING_STORAGE_KEY)discardLegacyPlanning(storage);const raw=storage.getItem(key);if(raw===null)return null;const original=JSON.parse(raw);validatePlanning(prepareInstitutionalArea(original));const demo=prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(removeOctober(prepareDemoPlanning(prepareQueryModel(original))),{preserveHistory:true})));validatePlanning(demo);if(original.meta?.areaRolesVersion!==1||original.meta?.dependencyDemoVersion!==2||original.meta?.octoberRemovedVersion!==1||original.meta?.almanacRecurrenceVersion!==1||original.meta?.historyResetVersion!==1||original.meta?.institutionalAreaVersion!==1||original.meta?.calendarPublicationVersion!==1||original.calendars?.some(calendar=>!calendar.status))storage.setItem(key,JSON.stringify(demo));return demo;},
+  async load(){if(key===PLANNING_STORAGE_KEY)discardLegacyPlanning(storage);const raw=storage.getItem(key);if(raw===null)return null;const original=JSON.parse(raw);validatePlanning(prepareInstitutionalArea(original));const demo=prepareDemoAssignments(prepareCalendarPublication(prepareInstitutionalArea(prepareNonWorkingPlanning(removeOctober(prepareDemoPlanning(prepareQueryModel(original))),{preserveHistory:true}))));validatePlanning(demo);if(original.meta?.demoCategoryAssignmentsVersion!==1||original.meta?.areaRolesVersion!==1||original.meta?.dependencyDemoVersion!==2||original.meta?.octoberRemovedVersion!==1||original.meta?.almanacRecurrenceVersion!==1||original.meta?.historyResetVersion!==1||original.meta?.institutionalAreaVersion!==1||original.meta?.calendarPublicationVersion!==1||original.calendars?.some(calendar=>!calendar.status))storage.setItem(key,JSON.stringify(demo));return demo;},
   async save(model){validatePlanning(model);storage.setItem(key,JSON.stringify(model));return true;}
  };
 }

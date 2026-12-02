@@ -1,3 +1,4 @@
+// OBSOLETO desde R20: usa botones de calendario retirados. Sustituido para revisión puntual por verificar-ronda21.mjs; no ejecutar como verificación vigente.
 // Chrome real, perfil aislado y datos de prueba: nunca usa el localStorage del usuario.
 // Ejecutar: npm run test:browser. CHROME_PATH indica otro Chromium; R9_RESUME=1 retoma casos pendientes.
 import assert from 'node:assert/strict';

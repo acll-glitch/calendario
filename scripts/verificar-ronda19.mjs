@@ -16,7 +16,7 @@ await page.locator('[data-activity-tile="areas"]').click();await page.locator('[
 await page.keyboard.press('Escape');await page.waitForTimeout(350);assert.equal(await page.locator('[data-activity-tile="areas"]').evaluate(n=>n===document.activeElement),true);
 await page.locator('[data-activity-tile="collaborators"]').click();
 const choice=page.locator('[data-role-field="collaboratorAreaIds"]:not(:disabled)').first();const area=await choice.inputValue();await choice.check();await page.locator('[data-role-field="collaboratorPersonIds"]:not(:disabled)').last().check();await page.keyboard.press('Escape');await page.waitForTimeout(350);
-assert.match(await page.locator('[data-activity-tile="collaborators"]').innerText(),/1 áreas · 1 personas/);
+assert.match(await page.locator('[data-activity-tile="collaborators"]').innerText(),/1 área · 1 persona/);
 await page.locator('[data-activity-tile="areas"]').click();await page.locator('[data-role-field="responsibleAreaId"][value="'+area+'"]').check();assert.equal(await page.locator('[name="collaboratorAreaIds"]').count(),0);assert.equal(await page.locator('[name="responsiblePersonId"]').inputValue(),'');assert.equal(await page.locator('[data-role-notice="person"]').isVisible(),true);
 await page.locator('[data-role-field="responsiblePersonId"]').first().check();await page.keyboard.press('Escape');await page.waitForTimeout(350);
 const grid=await page.locator('.planning-activity-tiles').evaluate(n=>getComputedStyle(n).gridTemplateColumns);assert.equal(grid.split(' ').length,2);

@@ -20,7 +20,7 @@ test('Replicar Admisión conserva origen y crea actividades independientes en bo
  const f=await fixture(),before=structuredClone(f.get()),source=before.calendars.find(c=>c.id===sourceId),data=replicationDefaults(source),preview=replicationPreview(before,sourceId,data);
  const next=await f.service.replicateCalendar(sourceId,{...data,copyCategories:true,copyPeople:false,copyDependencies:true});
  const calendar=next.calendars.at(-1),copied=next.activities.filter(a=>a.calendarIds?.includes(calendar.id));
- assert.equal(calendar.name,'Admisión 2027');assert.equal(calendar.status,'borrador');assert.equal(calendar.end,preview.end);assert.equal(preview.dates[0].start,data.start);assert.equal(copied.length,preview.dates.length);assert.ok(copied.length>0);
+ assert.equal(calendar.name,'Admisión 2027');assert.equal(calendar.status,'borrador');assert.equal(calendar.end,preview.end);assert.equal(preview.offset,Math.round((Date.parse(data.start)-Date.parse(source.start))/86400000));assert.equal(copied.length,preview.dates.length);assert.ok(copied.length>0);
  assert.deepEqual(next.activities.slice(0,before.activities.length),before.activities);
  assert.deepEqual(next.calendars.slice(0,-1),before.calendars);
  for(let i=0;i<copied.length;i++){const a=copied[i],p=preview.dates[i];assert.notEqual(a.id,p.activity.id);assert.deepEqual(a.calendarIds,[calendar.id]);assert.equal(a.start,p.start);assert.equal(a.end,p.end);assert.equal(a.responsibleAreaId,p.activity.responsibleAreaId);assert.deepEqual(a.collaboratorAreaIds,p.activity.collaboratorAreaIds);assert.equal(a.responsiblePersonId,null);assert.ok(a.predecessorIds.every(id=>copied.some(c=>c.id===id)));assert.equal(canViewActivity(a,next,'alumno'),false);}
@@ -33,7 +33,7 @@ test('Replicar Admisión conserva origen y crea actividades independientes en bo
 });
 test('La réplica valida intervalo, coincidencias, permisos y persistencia sin cambios parciales',async()=>{
  const f=await fixture(),before=f.get(),c=before.calendars.find(c=>c.id===sourceId),data=replicationDefaults(c);
- await assert.rejects(f.service.replicateCalendar(sourceId,{...data,start:replicationPreview(before,sourceId,data).dates[0].activity.start}),/mismo nombre y fechas/);assert.equal(f.get(),before);
+ await assert.rejects(f.service.replicateCalendar(sourceId,{...data,start:c.start}),/mismo nombre y fechas/);assert.equal(f.get(),before);
  await assert.rejects(f.service.replicateCalendar(sourceId,{...data,start:'2027-02-30'}),/Fecha inválida/);assert.equal(f.get(),before);
  f.store.dispatch(planningActions.ui({role:'alumno'}));await assert.rejects(f.service.replicateCalendar(sourceId,data),/consulta/);assert.throws(()=>f.service.getHistory(null,{calendarId:sourceId}),/consulta/);
  f.store.dispatch(planningActions.ui({role:'administrativo'}));f.fail();await assert.rejects(f.service.replicateCalendar(sourceId,data),/Cuota llena/);assert.equal(f.get(),before);
@@ -64,7 +64,7 @@ test('El intervalo se calcula con las actividades vinculadas, incluso fuera del 
  await s.saveActivity({...base,title:'Ajena en las mismas fechas',start:'2032-03-01',end:'2032-03-02',calendarIds:[]});
  const preview=replicationPreview(f.get(),source.id,{start:'2033-01-01'});
  assert.deepEqual(preview.dates.map(d=>d.activity.title),['Antes del intervalo','Después del intervalo']);
- assert.equal(preview.dates[0].start,'2033-01-01');assert.equal(preview.end,'2033-02-07');
+ assert.equal(preview.dates[0].start,'2032-12-30');assert.equal(preview.end,'2033-02-05');
  const next=await s.replicateCalendar(source.id,{name:'Origen 2033',start:'2033-01-01',end:'1900-01-01'});assert.equal(next.calendars.at(-1).end,preview.end);
  await assert.rejects(s.replicateCalendar(source.id,{name:'  ORÍGEN   2033 ',start:'2034-01-01'}),/Ya existe un calendario/);
 });
@@ -83,9 +83,9 @@ test('Descartar actividades recalcula el intervalo, copia solo seleccionadas y e
  await s.saveActivity({...base,title:'Tercera selección',start:'2030-02-12',end:'2030-02-14'});const c=f.get().activities.at(-1);
  const data={name:'Selección 2031',start:'2031-03-01',excludedActivityIds:[a.id,c.id],copyDependencies:true};
  const preview=replicationPreview(f.get(),source.id,data);
- assert.equal(preview.candidatesDates.length,3);assert.equal(preview.dates.length,1);assert.equal(preview.dates[0].activity.id,b.id);assert.equal(preview.end,'2031-03-03');assert.equal(preview.external,1);
+ assert.equal(preview.candidatesDates.length,3);assert.equal(preview.dates.length,1);assert.equal(preview.dates[0].activity.id,b.id);assert.equal(preview.end,'2031-04-07');assert.equal(preview.external,1);
  const next=await s.replicateCalendar(source.id,data),copy=next.activities.at(-1),calendar=next.calendars.at(-1);
- assert.equal(copy.title,b.title);assert.equal(copy.start,data.start);assert.equal(copy.end,preview.end);assert.deepEqual(copy.predecessorIds,[]);assert.deepEqual(calendar.activityIds,[copy.id]);
+ assert.equal(copy.title,b.title);assert.equal(copy.start,'2031-04-05');assert.equal(copy.end,preview.end);assert.deepEqual(copy.predecessorIds,[]);assert.deepEqual(calendar.activityIds,[copy.id]);
  assert.deepEqual(next.activities.find(x=>x.id===b.id).predecessorIds,[a.id]);
 });
 test('Las actividades excluidas no bloquean la réplica por duplicidad y se puede replicar sin actividades',async()=>{

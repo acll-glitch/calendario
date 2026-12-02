@@ -11,6 +11,7 @@ function safeUI(planning,ui){
  ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[]),...(ui.organizationInstitutional&&institutionalArea(planning)?[institutionalArea(planning).id]:[])])].filter(id=>planning.areas.some(area=>area.id===id)):[],listTab:ui.listTab==='favorites'?'all':ui.listTab};
  delete ui.organizationInstitutional;
  delete ui.organizationScope;
+ delete ui.yearOverCalendars; // Ronda 21: descarta la preferencia retirada de R20 al hidratar datos anteriores.
  delete ui.calendarId;
  delete ui.importantOnly;
  const next={...ui,...ownOrganization(planning,ui),directionId:'all',areaId:'all',audienceFilter:'both',timeScope:timeQuery(ui).scope,onlyFavorites:ui.role==='alumno'&&(ui.onlyFavorites===true||ui.timeScope==='favorites'),periodId:safePeriodId(planning,ui),calendarIds:ui.calendarIds.filter(id=>visibleCalendars(planning,ui.role).some(c=>c.id===id)),viewScope:ui.role!=='administrativo'?'all':ui.viewScope,view:ui.role!=='administrativo'&&ui.view==='gantt'?'year':ui.view};
@@ -21,7 +22,7 @@ function safeUI(planning,ui){
 const highlightContextKeys=['timeScope','onlyFavorites','periodId','calendarIds','dateFrom','dateTo','year','view','viewScope'];
 export const planningInitialState={
  planning:null,
- ui:{page:'admin',role:'publico',timeScope:'year',year:2026,periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',yearOverCalendars:false,onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
+ ui:{page:'admin',role:'publico',timeScope:'year',year:2026,periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
 };
 export const planningActions={
  hydrate:planning=>({type:'planning/hydrate',payload:planning}),
@@ -39,8 +40,6 @@ export function planningReducer(state,action){
   case 'planning/dockViewport': return {...state,ui:enforceGanttAvailability({...state.ui,compactPanels:action.payload.compact,dock:action.payload.compact?mobileDockPreferences(action.payload.dock):safeDockPreferences(action.payload.dock)})};
   case 'planning/ui': {
    const patch={...action.payload};if(Object.hasOwn(patch,'calendarId')){patch.calendarIds=patch.calendarId?[patch.calendarId]:[];delete patch.calendarId;}
-   // Ronda 20: cambiar los calendarios elegidos los vuelve el último filtro aplicado (el tiempo pasa a sus fechas).
-   if(Object.hasOwn(patch,'calendarIds')&&!Object.hasOwn(patch,'yearOverCalendars')&&JSON.stringify(selectedCalendarIds({calendarIds:patch.calendarIds}))!==JSON.stringify(selectedCalendarIds(state.ui)))patch.yearOverCalendars=false;
    if(patch.timeScope==='period'){const period=state.planning?.periods.find(p=>p.id===(patch.periodId||state.ui.periodId));if(period){patch.dateFrom=period.start;patch.dateTo=period.end;}}
    const requested={...state.ui,...patch},ui=state.planning?safeUI(state.planning,requested):enforceGanttAvailability(requested);
    return {...state,ui:highlightContextKeys.some(key=>key==='calendarIds'?JSON.stringify(selectedCalendarIds(state.ui))!==JSON.stringify(ui.calendarIds):!Object.is(state.ui[key],ui[key]))?{...ui,highlightedActivityIds:[]}:ui};

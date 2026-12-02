@@ -16,6 +16,8 @@ export function readYear(text){
 /** Texto del botón: lo que está aplicado, el rango o el año (ronda 11, institucional 7). */
 export const timeRangeLabel=(from,to,year=new Date().getFullYear())=>from&&to?`${displayFromIso(from)} al ${displayFromIso(to)}`:String(year);
 
+/** Decide si Aceptar cambia la consulta respecto a lo mostrado al abrir, incluido el calendario. */
+export function changedTimeSelection(opened,next){return opened.tab!==next.tab||(next.tab==='year'?opened.year!==next.year:opened.from!==next.from||opened.to!==next.to);}
 /** Filtrar por tiempo: desplegable con pestañas Año | Rango (ronda 11, institucional 6).
  * - Los calendarios se abren SOLO con el ícono de cada campo; en el campo se escribe con "/" automáticas.
  * - Año usa la vista de años de vanillajs-datepicker.
@@ -25,7 +27,7 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
  const from=menu.querySelector('[data-range-from]'),to=menu.querySelector('[data-range-to]'),yearField=menu.querySelector('[data-year-field]'),warning=menu.querySelector('[data-range-invalid]');
  const tabs=[...menu.querySelectorAll('[data-time-tab]')],panes=[...menu.querySelectorAll('[data-time-pane]')];
  const controller=new AbortController(),signal=controller.signal;
- let confirmed={from:'',to:'',year:initialYear},span=null,draft={...confirmed},tab='year',painting=false;
+ let confirmed={from:'',to:'',year:initialYear},span=null,draft={...confirmed},tab='year',painting=false,opened=null;
  const dropdown=Dropdown.getOrCreateInstance(toggle,{autoClose:'outside',popperConfig:{strategy:'fixed',modifiers:[{name:'preventOverflow',options:{padding:8}}]}});
  // Los selectores viven dentro del menú: así un clic en ellos no cuenta como "afuera" y no cierra el desplegable.
  const common={...baseOptions(isHoliday),container:menu,showOnClick:false,showOnFocus:false,autohide:true,todayButton:false,clearButton:false};
@@ -55,14 +57,14 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
   toggle.setAttribute('aria-label',`Filtrar por tiempo: ${text}`);toggle.title='Filtrar por tiempo';
   toggle.classList.toggle('active',!!confirmed.from);
  }
- function restore(){draft=confirmed.from||!span?{...confirmed}:{...confirmed,from:span.from,to:span.to};paint();setTab(draft.from?'range':'year');}
+ function restore(){draft=confirmed.from||!span?{...confirmed}:{...confirmed,from:span.from,to:span.to};paint();setTab(draft.from?'range':'year');opened={...draft,tab};}
  function accept(){
   try{
-   if(tab==='year'){const year=readYear(yearField.value);confirmed={from:'',to:'',year};label();onApplyYear(year);}
-   else{
-    const [a,b]=readTimeRange(from.value,to.value);
-    if(!a){confirmed={...confirmed,from:'',to:''};label();onApply('','');} // rango vacío: quita el recorte y vuelve a lo anterior (calendario o año)
-    else{confirmed={...confirmed,from:a,to:b};label();onApply(a,b);}
+   const next=tab==='year'?{tab,year:readYear(yearField.value)}:{tab,...Object.fromEntries(readTimeRange(from.value,to.value).map((value,i)=>[i?'to':'from',value]))};
+   // Ronda 21: aceptar sin cambios solo cierra; reemplaza aplicar siempre al calendario precargado.
+   if(changedTimeSelection(opened,next)){
+    if(tab==='year'){confirmed={from:'',to:'',year:next.year};span=null;label();onApplyYear(next.year);}
+    else{confirmed={...confirmed,from:next.from,to:next.to};span=null;label();onApply(next.from,next.to);}
    }
    dropdown.hide();
   }catch(error){showWarning(error.message,tab==='year'?yearField:(!parseDisplayDate(from.value)?from:to));}

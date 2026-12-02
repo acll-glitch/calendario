@@ -6,23 +6,17 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 
 const read=path=>readFile(new URL('../../'+path,import.meta.url),'utf8');
 
-test('Ronda 20: entre calendario y año manda el último aplicado; las fechas recortan',()=>{
+test('Ronda 21 reemplaza R20: prioridad fechas > calendario > año sin excepción de año',()=>{
  assert.equal(timeQuery({calendarIds:['c1']}).scope,'calendar');
- assert.equal(timeQuery({calendarIds:['c1'],yearOverCalendars:true}).scope,'year');
- assert.equal(timeQuery({calendarIds:['c1'],yearOverCalendars:true,dateFrom:'2026-05-01',dateTo:'2026-05-31'}).scope,'dates');
  assert.equal(timeQuery({calendarIds:['c1'],dateFrom:'2026-05-01',dateTo:'2026-05-31'}).scope,'dates');
- assert.equal(timeQuery({calendarIds:[]}).scope,'year');
+ assert.equal(timeQuery({calendarIds:[],year:2026}).scope,'year');
 });
 
-test('Ronda 20: cambiar los calendarios vuelve a sus fechas; repetir la misma selección conserva el año',()=>{
+test('Ronda 21: la selección del calendario se mantiene al repetirla, sin bandera de prioridad',()=>{
  let state={...planningInitialState,ui:{...planningInitialState.ui,calendarIds:['c1']}};
- assert.equal(state.ui.yearOverCalendars,false);
- state=planningReducer(state,planningActions.ui({year:2026,yearOverCalendars:true}));
- assert.equal(state.ui.yearOverCalendars,true);
  state=planningReducer(state,planningActions.ui({calendarIds:['c1'],visibleMonth:'all'}));
- assert.equal(state.ui.yearOverCalendars,true,'misma selección');
- state=planningReducer(state,planningActions.ui({calendarIds:['c1','c2']}));
- assert.equal(state.ui.yearOverCalendars,false,'otra selección');
+ assert.deepEqual(state.ui.calendarIds,['c1']);assert.equal(timeQuery(state.ui).scope,'calendar');
+ assert.equal(Object.hasOwn(state.ui,'yearOverCalendars'),false);
 });
 
 test('Ronda 20: el panel Calendario solo tiene "⋯" con todas las acciones y ya no filtra por año',async()=>{

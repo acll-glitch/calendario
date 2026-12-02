@@ -1,3 +1,4 @@
+// OBSOLETO desde R20: usa botones de calendario retirados. Sustituido para revisión puntual por verificar-ronda21.mjs; no ejecutar como verificación vigente.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';

@@ -1,3 +1,4 @@
+import {prepareDemoAssignments} from './demoAssignments.js';
 import {validateActivityTemplates} from './activityCatalog.js';
 import {involvedAreaIds} from '../domain/involvedAreas.js';
 import {removeOctober} from './removeOctober.js';
@@ -109,7 +110,7 @@ export function createReferencePlanning(sourceCalendars=createExcelCalendars()){
  const teachingBlocks=mergeTeachingBlocks(extracted.activities);
  const cleaned=consolidateReferences(teachingBlocks);
  const planning=prepareDemoPlanning(prepareQueryModel({schemaVersion:1,periods,activities:cleaned,almanaque:extracted.almanaque,directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],meta:{origin:'7 hojas Excel',referenceCount:sourceCalendars.length,initialActivityCount:activities.length,referenceCleanupVersion:3,almanacOrigins:extracted.almanacOrigins}},sourceCalendars));
- const prepared=preparePeopleCatalog(prepareInstitutionalArea(prepareNonWorkingPlanning(planning)));validatePlanning(prepared);
+ const prepared=preparePeopleCatalog(prepareDemoAssignments(prepareInstitutionalArea(prepareNonWorkingPlanning(planning))));validatePlanning(prepared);
  return prepareCalendarPublication(removeOctober(prepared));
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */
