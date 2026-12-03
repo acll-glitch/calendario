@@ -5,10 +5,9 @@ import {selectedCalendarIds} from './calendarSelection.js';
 import {activityNameKeys} from './domain.js';
 import {timeQuery} from './timeQuery.js';
 import {enforceGanttAvailability} from './ganttAvailability.js';
-import {institutionalArea} from './institutionalArea.js';
 const safePeriodId=(planning,ui)=>canViewPeriod(planning?.periods.find(period=>period.id===ui.periodId),ui.role)?ui.periodId:visiblePeriods(planning,ui.role)[0]?.id??null;
 function safeUI(planning,ui){
- ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[]),...(ui.organizationInstitutional&&institutionalArea(planning)?[institutionalArea(planning).id]:[])])].filter(id=>planning.areas.some(area=>area.id===id)):[],listTab:ui.listTab==='favorites'?'all':ui.listTab};
+ ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[])])].filter(id=>planning.areas.some(area=>area.id===id)):[],listTab:ui.listTab==='favorites'?'all':ui.listTab};
  delete ui.organizationInstitutional;
  delete ui.organizationScope;
  delete ui.yearOverCalendars; // Ronda 21: descarta la preferencia retirada de R20 al hidratar datos anteriores.

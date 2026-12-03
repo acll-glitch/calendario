@@ -10,7 +10,7 @@ function fixture(role='administrativo',patch={}){
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role}});
  store.dispatch(planningActions.hydrate(planning));
  store.dispatch(planningActions.ui(patch));
- store.dispatch(planningActions.ui({highlightedActivityIds:planning.activities.slice(0,2).map(a=>a.id)}));
+ store.dispatch(planningActions.ui({highlightedActivityIds:[planning.activities.find(a=>a.audience==='internal'&&a.start.startsWith('2026')),planning.activities.find(a=>a.audience==='public'&&a.start.startsWith('2026'))].map(a=>a.id)}));
  return store;
 }
 const highlighted=store=>store.getState().ui.highlightedActivityIds;
@@ -26,8 +26,8 @@ for(const [description,initial,patch] of [
  ['Vista General',{viewScope:'academic'},{viewScope:'all'}]
 ])test(`Elegir otro ${description} borra los resaltados para los tres roles`,()=>{
  for(const role of ['administrativo','alumno','publico']){
-  const store=fixture(role,initial);store.dispatch(planningActions.ui(patch));
-  assert.deepEqual(highlighted(store),description.startsWith('Vista')&&role!=='administrativo'?planning.activities.slice(0,2).map(a=>a.id):[]);
+  const store=fixture(role,initial),previous=highlighted(store);store.dispatch(planningActions.ui(patch));
+  assert.deepEqual(highlighted(store),description.startsWith('Vista')&&role!=='administrativo'?previous:[]);
  }
 });
 test('Cambiar Clásico/Gantt o Vista Administrativa borra también la proyección de resaltados',()=>{

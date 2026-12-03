@@ -27,7 +27,7 @@ test('Migración única: calendarios anteriores publicados, sin tocar ediciones,
  const before=structuredClone(legacy),f=await fixture(legacy),migrated=f.get();assert.ok(migrated.calendars.every(calendar=>calendar.status==='publicado'));assert.equal(f.writes(),1);
  assert.deepEqual(migrated.activities,before.activities);assert.deepEqual(migrated.history,before.history);assert.deepEqual(migrated.almanaque,before.almanaque);assert.deepEqual(migrated.calendars.map(({status,...calendar})=>calendar),before.calendars);
  assert.strictEqual(prepareCalendarPublication(migrated),migrated);await f.repository.load();assert.equal(f.writes(),1);assert.deepEqual(legacy,before);
- await f.service.undoChange('historia-anterior');assert.equal(f.get().calendars.find(calendar=>calendar.id===legacy.calendars[0].id).status,'publicado');assert.deepEqual(f.get().history[0],before.history[0]);
+ assert.equal(f.service.undoChange,undefined);assert.deepEqual(f.get().history[0],before.history[0]);
 });
 test('Crear siempre deja borrador, editar conserva el estado y recargar no lo publica',async()=>{
  const f=await fixture();await f.service.saveCalendar({...calendar,status:'publicado'});let created=f.get().calendars.at(-1);assert.equal(created.status,'borrador');
@@ -44,12 +44,12 @@ test('Público y alumno excluyen actividades solo en borradores; admiten compart
  assert.deepEqual(favoriteActivities(planning,['solo','compartida','sin']).map(a=>a.id).sort(),['compartida','sin']);
  const ics=buildStudentCalendar(planning,{role:'alumno',importantActivityIds:['solo','compartida','sin']},{favorites:true});assert.doesNotMatch(ics,/UID:solo@/);assert.match(ics,/UID:compartida@/);
 });
-test('Publicar es un único cambio deshacible y no cambia la visibilidad administrativa',async()=>{
+test('Publicar es un único cambio auditado y no cambia la visibilidad administrativa',async()=>{
  const f=await fixture();for(const type of ['academic','administrative']){
   await f.service.createCalendar({...calendar,name:type,type});const before=structuredClone(f.get().calendars.at(-1)),count=f.get().history.length;
   await f.service.publishCalendar(before.id);const published=f.get().calendars.find(c=>c.id===before.id),entry=f.get().history.at(-1);assert.equal(published.status,'publicado');assert.equal(published.type,type);assert.equal(f.get().history.length,count+1);assert.equal(entry.operation,'publicación');assert.deepEqual(entry.before,before);
   for(const role of ['alumno','publico'])assert.equal(canViewCalendar(published,role),type==='academic');
-  await f.service.undoChange(entry.id);assert.deepEqual(f.get().calendars.find(c=>c.id===before.id),before);assert.equal((await f.repository.load()).calendars.find(c=>c.id===before.id).status,'borrador');
+  assert.deepEqual(f.get().history.at(-1).before,before);assert.equal((await f.repository.load()).calendars.find(c=>c.id===before.id).status,'publicado');
  }
  const id=f.get().calendars.at(-1).id;for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.publishCalendar(id),/consulta/);}
 });

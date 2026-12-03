@@ -26,9 +26,7 @@ export function prepareDemoPlanning(planning){
   const activity={...original,title:original.title==='Consolidado del tramo académico'?'Consolidado del periodo académico':original.title};
   if(activity.responsibleAreaId||activity.responsibilityType)return {...activity};
   if(activity.areaIds?.length)return {...activity,responsibilityType:'area'};
-  const imported=['excel-reference','provisional'].includes(activity.source?.kind);
-  if(!imported)return {...activity,responsibilityType:'unassigned'};
-  return {...activity,responsibilityType:'area',responsibleAreaId:'area-institucional',collaboratorAreaIds:[],classification:{status:'provisional',basis:'regla de demostración; requiere validación institucional'}};
+  return {...activity};
  });
  return {...planning,periods:planning.periods.map(period=>({...period,type:period.type||'academic'})),areas,activities,meta:{...planning.meta,demoOrganizationVersion:1,organizationWarning:'Áreas y asociaciones ficticias; NO son organigrama ni responsabilidades oficiales'}};
 }

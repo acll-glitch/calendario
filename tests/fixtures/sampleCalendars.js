@@ -1,4 +1,4 @@
-import { generateCalendar } from '../domain/calendarGenerator.js';
+import { generateCalendar } from '../../src/domain/calendarGenerator.js';
 /** Illustrative local data. Not an import or an approved institutional calendar. */
 export function createSampleCalendars() {
   let counter = 0;

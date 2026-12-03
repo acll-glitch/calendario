@@ -2,8 +2,7 @@ import {expandHolidays} from '../../src/planning/nonWorkingDays.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReferencePlanning,visibleActivities,validatePlanning} from '../../src/planning/domain.js';
-import {normalizedReferenceName} from '../../src/planning/referenceCleanup.js';
-import {createExcelCalendars} from '../../src/data/excelCalendars.js';
+import {createSourceCalendars} from '../../src/data/calendarData.js';
 import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 import {activityProvenance} from '../../src/planning/presentation.js';
 
@@ -12,73 +11,45 @@ const calendar=(id,activities)=>({id,title:id,start:'2026-01-01',weeks:52,activi
 const anchors=calendar('anchors',['I','II','III'].map((code,index)=>activity(`anchor-${code}`,`Ancla ${code}`,`2026-0${index+1}-01`,undefined,`2026-${code}`,'cierre')));
 const build=(...sources)=>createReferencePlanning([anchors,...sources]);
 
-test('La construcción consolida nombre normalizado y fechas, también dentro de una misma hoja',()=>{
+test('R26 conserva registros de distinto calendario, nombre exacto o fechas',()=>{
  const first={...activity('one','Matrícula','2026-03-10'),source:{sheet:'Hoja A',cells:['A1']}};
- const second={...activity('two','  MATRÍCULAS  ','2026-03-10'),category:'matricula',audience:'internal',source:{sheet:'Hoja B',cells:['B2']}};
- const third={...activity('three','matricula','2026-03-10'),source:{sheet:'Hoja A',cells:['C3']}};
- const differentDate=activity('other','Matrículas','2026-03-10','2026-03-11');
- const model=build(calendar('a',[first,third,differentDate]),calendar('b',[second]));
- const matches=model.activities.filter(a=>normalizedReferenceName(a.title)==='matricula');
- assert.equal(matches.length,2);
- const merged=matches.find(a=>a.end==='2026-03-10');
- assert.equal(merged.source.origins.length,3);
- assert.equal(merged.audience,'public');
- assert.deepEqual(new Set(merged.source.origins.flatMap(o=>o.cells)),new Set(['A1','B2','C3']));
- assert.match(activityProvenance(merged),/Hoja A · A1, C3/);
- assert.match(activityProvenance(merged),/Hoja B · B2/);
+ const second={...first,id:'two',title:'MATRÍCULAS',source:{sheet:'Hoja B',cells:['B2']}};
+ const model=build(calendar('a',[first,{...first,id:'range',end:'2026-03-11'}]),calendar('b',[second]));
+ assert.equal(model.activities.length,3);assert.equal(new Set(model.activities.map(a=>a.id)).size,3);
+ assert.equal(model.activities.find(a=>a.end==='2026-03-11').source.origins[0].end,'2026-03-11');
 });
 
-test('Por clasificar se renombra en los datos y conserva la etiqueta original en la procedencia',()=>{
+test('R26 Sin clasificar permanece en la fuente y no recibe un área inventada',()=>{
  const source=calendar('unknown',[activity('one','Actividad sin etiqueta en la leyenda','2026-03-10',undefined,'2026-I','sin_clasificar')]);
- const model=build(source),found=model.activities.find(a=>a.title==='Por clasificar (consultar)');
- assert.ok(found);
- assert.equal(found.source.origins[0].originalTitle,'Actividad sin etiqueta en la leyenda');
- assert.equal(source.activities[0].title,'Actividad sin etiqueta en la leyenda');
+ assert.equal(build(source).activities.length,0);assert.equal(source.activities[0].title,'Actividad sin etiqueta en la leyenda');
 });
 
-test('Clases: un hueco de seis días se une y uno de ocho días queda como corte',()=>{
- const source=calendar('teaching',[
-  activity('c','Dictado de clases','2026-01-18','2026-01-19'),
-  activity('a','Dictado de clases','2026-01-01','2026-01-02'),
-  activity('b','Dictado de clases','2026-01-09','2026-01-09')
- ]);
- const model=build(source),blocks=model.activities.filter(a=>a.source.teachingBlock);
- assert.deepEqual(blocks.map(a=>[a.start,a.end]),[['2026-01-01','2026-01-09'],['2026-01-18','2026-01-19']]);
- assert.deepEqual(blocks[0].source.origins.map(o=>o.originalActivityId),['a','b']);
+test('R26 conserva los extremos de cada registro de clases sin rellenar huecos',()=>{
+ const source=calendar('teaching',[activity('c','Dictado de clases','2026-01-18','2026-01-19'),activity('a','Dictado de clases','2026-01-01','2026-01-02'),activity('b','Dictado de clases','2026-01-09')]);
+ assert.deepEqual(build(source).activities.map(a=>[a.start,a.end]),source.activities.map(a=>[a.start,a.end]));
 });
 
-test('Bloques idénticos entre grupos se consolidan después de unir cada grupo por separado',()=>{
- const first=calendar('group-a',[activity('a','Dictado de clases','2026-01-01','2026-01-02'),activity('b','Dictado de clases','2026-01-06','2026-01-07')]);
- const second=calendar('group-b',[activity('a','Dictado de clases','2026-01-01','2026-01-02'),activity('b','Dictado de clases','2026-01-06','2026-01-07')]);
- const blocks=build(first,second).activities.filter(a=>a.source.teachingBlock);
- assert.equal(blocks.length,1);
- assert.deepEqual([...new Set(blocks[0].source.origins.map(o=>o.calendarTitle))],['group-a','group-b']);
- assert.equal(blocks[0].source.origins.length,4);
+test('R26 fechas iguales en calendarios diferentes mantienen registros separados',()=>{
+ const items=[activity('a','Dictado de clases','2026-01-01','2026-01-02'),activity('b','Dictado de clases','2026-01-06','2026-01-07')];
+ const result=build(calendar('group-a',items),calendar('group-b',items)).activities;
+ assert.equal(result.length,4);assert.ok(result.every(a=>a.source.origins.length===1));
 });
 
-test('Los 419 orígenes y sus celdas se conservan sin modificar el Excel cargado',()=>{
- const source=createExcelCalendars(),before=structuredClone(source),model=createReferencePlanning(source);
+test('R26 conserva celdas de los registros admitidos y del almanaque sin mutar el JSON',()=>{
+ const source=createSourceCalendars(),before=structuredClone(source),model=createReferencePlanning(source);
  assert.deepEqual(source,before);
  const origins=[...model.activities.flatMap(a=>a.source.origins),...Object.values(model.meta.almanacOrigins).flat()];
- const byId=new Map(origins.map(o=>[`${o.calendarId}::${o.originalActivityId}`,o]));
- assert.equal(byId.size,413);
- for(const c of source.filter(c=>!c.id.startsWith('provisional-')))for(const a of c.activities){
-  const origin=byId.get(`${c.id}::${a.id}`);
-  assert.ok(origin);
-  assert.equal(origin.originalTitle,a.title);
-  assert.equal(origin.start,a.start);assert.equal(origin.end,a.end);
-  assert.equal(origin.sheet,a.source?.sheet);
-  assert.deepEqual(origin.cells,a.source?.cells);
+ for(const c of source)for(const a of c.activities){
+  const expected=a.source.origins,actual=origins.filter(o=>o.calendarId===c.id&&o.originalActivityId===a.id);
+  if(['inicio','cierre','sin_clasificar'].includes(a.category)){assert.equal(actual.length,0);continue;}
+  for(const o of expected)assert.ok(actual.some(x=>x.file===o.file&&x.sheet===o.sheet&&JSON.stringify(x.cells)===JSON.stringify(o.cells)));
  }
- const identities=model.activities.map(a=>JSON.stringify([normalizedReferenceName(a.title),a.start,a.end]));
- assert.equal(new Set(identities).size,model.activities.length);
- assert.equal(model.activities.length,128);
+ assert.equal(model.activities.length,390);
 });
 
-test('Los bloques reales conservan los cortes propios de cada grupo',()=>{
+test('R26 conserva todos los registros de clases por calendario',()=>{
  const model=createReferencePlanning();
- const counts=createExcelCalendars().map(calendar=>model.activities.filter(a=>a.source.teachingBlock&&a.source.origins.some(o=>o.calendarId===calendar.id)).length);
- assert.deepEqual(counts,[6,0,4,4,3,2,2]);
+ assert.deepEqual(model.calendars.map(c=>model.activities.filter(a=>a.category==='clases'&&a.calendarIds.includes(c.id)).length),[52,24,20,18,31,30,16,0]);
 });
 
 test('Almanaque: un registro por día, nombres solicitados y siete días pendientes de confirmar',()=>{

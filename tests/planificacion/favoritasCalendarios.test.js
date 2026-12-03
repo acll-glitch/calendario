@@ -28,7 +28,7 @@ test('ICS de favoritas ignora la consulta actual y mantiene exclusiones de visib
  assert.equal((buildStudentCalendar(p,ui).match(/BEGIN:VEVENT/g)||[]).length,0);
  assert.equal((buildStudentCalendar(p,ui,{favorites:true}).match(/BEGIN:VEVENT/g)||[]).length,3);
 });
-test('Editar, retirar y deshacer calendario conservan asignaciones y sobreviven a la preparación del modelo',async()=>{
+test('Editar y retirar calendario conservan asignaciones y sobreviven a la preparación del modelo',async()=>{
  const store=createStore(planningReducer,{...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}});
  let saved,id=0;const service=createPlanningService({store,repository:{load:async()=>null,save:async p=>{saved=structuredClone(p);}},idFactory:()=>`cal-${++id}`});
  await service.initialize();
@@ -43,9 +43,9 @@ test('Editar, retirar y deshacer calendario conservan asignaciones y sobreviven 
  assert.equal(queryRange(saved,{scope:'calendar',calendarId:c.id}),null);
  await service.deleteCalendar(c.id);const retirement=service.getPlanning().history.at(-1).id;
  assert.equal(queryRange(service.getPlanning(),{scope:'calendar',calendarId:c.id,role:'administrativo'}),null);
- await assert.rejects(service.undoChange(editId),/posteriores/);
- await service.undoChange(retirement);await service.undoChange(editId);
- assert.deepEqual(service.getPlanning().calendars.find(x=>x.id===c.id),c);
+
+
+ assert.ok(service.getPlanning().calendars.find(x=>x.id===c.id).deletedAt);
  assert.deepEqual(service.getPlanning().activities.find(x=>x.id===a.id).calendarIds,[c.id]);
  store.dispatch(planningActions.ui({role:'alumno'}));
  await assert.rejects(service.saveCalendar({...c,name:'Prohibido'}),/consulta/);

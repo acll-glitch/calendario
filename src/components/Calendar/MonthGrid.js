@@ -4,13 +4,14 @@ import { escapeHtml as html } from '../../utils/dom.js';
 import { eventAppearance, appearanceStyle } from '../../domain/eventAppearance.js';
 import { renderMonthBands } from './renderMonthBands.js';
 import {expandHolidays} from '../../planning/nonWorkingDays.js';
+import {periodStartFlags} from '../../planning/periodStart.js';
 
 export function createMonthGrid({ element, eventBus }) {
   let controller, contextCalendarId=null;
-  function render({ year, month, calendar, activities, selectedDay, inspectedEvent,selectedActivityKey=null,mode='excel',maxVisibleLanes=null,almanaque=[] }) {
+  function render({ year, month, calendar, activities, selectedDay, inspectedEvent,selectedActivityKey=null,mode='excel',maxVisibleLanes=null,almanaque=[],periodStarts=[] }) {
     contextCalendarId=mode==='excel'?calendar?.id:null;
     const combined=mode==='combined';
-    if(combined){element.innerHTML=renderMonthBands({year,month,activities,selectedDay,inspectedEvent,selectedActivityKey,maxVisibleLanes,almanaque});return;}
+    if(combined){element.innerHTML=renderMonthBands({year,month,activities,selectedDay,inspectedEvent,selectedActivityKey,maxVisibleLanes,almanaque,periodStarts});return;}
     const rows = monthRows(year, month);
     const days=rows.flat().filter(Boolean),holidays=new Set(expandHolidays(almanaque,days[0],days.at(-1)).map(day=>day.fecha));
     element.innerHTML = `<section class="month-card ${combined?'combined-month':''}" aria-label="${monthNames[month]} ${year}">
@@ -21,11 +22,11 @@ export function createMonthGrid({ element, eventBus }) {
         return `<tr><th scope="row" class="week-number">${week ?? ''}</th>${row.map((day, weekday) => {
           if (!day) return '<td class="empty-day"></td>';
           const matches = activities.filter(a => a.start <= day && a.end >= day);
-          const top = [...matches].sort((a, b) => activityCategories[b.category].priority - activityCategories[a.category].priority)[0];
+          const top = [...matches].sort((a, b) => (activityCategories[b.category]?.priority??2) - (activityCategories[a.category]?.priority??2))[0];
           const category = top ? eventAppearance(top,mode) : null;
           const holiday=holidays.has(day)||matches.some(a=>a.category==='feriado');
           const label = `${Number(day.slice(-2))} de ${monthNames[month]} de ${year}${matches.length ? ': ' + matches.map(a => `${a.calendarTag?`[${a.calendarTag}] `:''}${a.title}`).join(', ') : ', sin actividades'}`;
-          return `<td><button type="button" data-day="${day}" class="calendar-day ${weekday === 6 ? 'sunday' : ''} ${selectedDay === day ? 'selected' : ''}${holiday?' almanac-day':''}" ${category ? `style="${appearanceStyle(category)}"` : ''} aria-pressed="${selectedDay === day}" aria-label="${html(label)}" title="${html(label)}"><span class="calendar-day-number">${Number(day.slice(-2))}</span>${matches.length > 1 ? '<span class="overlap-dot" aria-hidden="true"></span>' : ''}</button></td>`;
+          return `<td><button type="button" data-day="${day}" class="calendar-day position-relative ${periodStarts.some(mark=>mark.day===day)?'bg-primary-subtle ':''}${weekday === 6 ? 'sunday' : ''} ${selectedDay === day ? 'selected' : ''}${holiday?' almanac-day':''}" ${category ? `style="${appearanceStyle(category)}"` : ''} aria-pressed="${selectedDay === day}" aria-label="${html(label+(periodStarts.filter(mark=>mark.day===day).map(mark=>' · '+mark.label).join('')))}" title="${html(label)}"><span class="calendar-day-number">${Number(day.slice(-2))}</span>${periodStartFlags(day,periodStarts,{large:maxVisibleLanes===null})}${matches.length > 1 ? '<span class="overlap-dot" aria-hidden="true"></span>' : ''}</button></td>`;
         }).join('')}</tr>`;
       }).join('')}</tbody></table></section>`;
   }

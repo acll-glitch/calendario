@@ -7,7 +7,7 @@ import {resolve,relative,extname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createReferencePlanning} from '../src/planning/domain.js';
 const require=createRequire(import.meta.url),playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
-const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v6',importantKey='isur:planificacion:alumno-importantes-v1';
+const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v7',importantKey='isur:planificacion:alumno-importantes-v1';
 const widths=process.env.CHECK_WIDTHS?process.env.CHECK_WIDTHS.split(',').map(Number):[1366,1920,375];
 for(const engine of process.env.BROWSER_ENGINE?[process.env.BROWSER_ENGINE]:['chromium','webkit']){
  const browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{channel:'chrome'}:{})});

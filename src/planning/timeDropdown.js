@@ -120,7 +120,7 @@ export function createTimeDropdown({element,Datepicker,Dropdown,onApply,onApplyY
  },{capture:true,signal});
  restore();label();
  return {
-  /** Lo aplicado viene del Store (deshacer, cambiar de consulta, recargar). */
+  /** Lo aplicado viene del Store (cambiar de consulta, recargar). */
   sync(a='',b='',year=confirmed.year,calendarSpan=null){
    const same=a===confirmed.from&&b===confirmed.to&&year===confirmed.year&&calendarSpan?.from===span?.from&&calendarSpan?.to===span?.to;if(same)return;
    confirmed={from:a,to:b,year};span=calendarSpan;label();if(!menu.classList.contains('show'))restore();

@@ -15,13 +15,13 @@ const fixture=async()=>{const {db,storage}=memory(),store=createStore(planningRe
 
 test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de referencia',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,128);
- assert.equal(model.areas.length,demoAreas.length+1);
- assert.ok(model.areas.filter(a=>a.id!=='area-institucional').every(a=>a.provisional&&!a.name.includes('(simulación)')));
+ assert.equal(model.activities.length,390);
+ assert.equal(model.areas.length,demoAreas.length);
+ assert.ok(model.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional&&!a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
  assert.ok(model.activities.filter(a=>a.responsibilityType==='area').every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>involvedAreaIds(a).length>0));
- assert.ok(model.activities.every(a=>a.classification?.status==='provisional'));
+ assert.ok(model.activities.every(a=>!a.classification?.requiresInstitutionalValidation));
  assert.ok(model.activities.every(a=>a.source?.calendarId&&a.source?.originalActivityId));
  assert.equal(model.periods.length,4);
  validatePlanning(model);
@@ -32,10 +32,10 @@ test('Las vistas filtran la visibilidad y el área Institucional aparece en amba
  const academic=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'academic'});
  const admin=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'administrative'});
  const all=visibleActivities(model,{role:'administrativo',year:2026});
- assert.equal(all.length,123);
+ assert.equal(all.length,372);
  assert.ok(academic.length>0&&admin.length>0&&academic.length<all.length&&admin.length<all.length);
- assert.ok(academic.some(a=>involvedAreaIds(a).includes('area-institucional')));
- assert.ok(admin.some(a=>involvedAreaIds(a).includes('area-institucional')));
+ assert.ok(academic.some(a=>involvedAreaIds(a).includes('demo-docencia')));
+ assert.ok(admin.some(a=>involvedAreaIds(a).includes('demo-registro-academico')));
  assert.deepEqual(new Set([...academic,...admin].map(a=>a.id)),new Set(all.map(a=>a.id)));
  assert.ok(model.periods.every(p=>p.start&&p.end));
 });
@@ -60,7 +60,7 @@ test('La versión depurada inicia con una clave nueva y conserva intactas las ve
  await repo.save(original);
  assert.equal(db.get('isur:planificacion:base-funcional-v1'),oldRaw);
  assert.ok(db.has(PLANNING_STORAGE_KEY));
- assert.equal((await repo.load()).activities.length,128);
+ assert.equal((await repo.load()).activities.length,390);
  assert.equal(expandHolidays((await repo.load()).almanaque,'2026-01-01','2027-01-01').length,25);
 });
 
@@ -70,9 +70,9 @@ test('Nuevas actividades exigen un área real, incluida Institucional',async()=>
  await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
  await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
  await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',responsiblePersonId:'persona-'+'demo-registro-academico'+'-A',collaboratorAreaIds:[]});
- await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]});
+ await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]});
  assert.ok(store.getState().planning.activities.some(a=>a.title==='Actividad de prueba'&&involvedAreaIds(a)[0]==='demo-registro-academico'));
- assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&involvedAreaIds(a).includes('area-institucional')));
+ assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&involvedAreaIds(a).includes('demo-docencia')));
 });
 
 test('Dock V9: desanclar, ocultar y reanclar una ventana sin afectar el otro panel',()=>{

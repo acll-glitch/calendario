@@ -8,7 +8,7 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 import {createPlanningService} from '../../src/planning/service.js';
 import {projectGanttState} from '../../src/planning/ganttAdapter.js';
 
-const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]};
+const payload={title:'Reunión académica',category:'clases',start:'2027-03-01',end:'2027-03-03',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]};
 async function fixture(){
  const store=createStore(planningReducer,{...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}});
  let count=0,saved=null;
@@ -98,22 +98,20 @@ test('Las referencias consolidadas se pueden editar, pero no se puede registrar 
  const {id,...copy}=activity;
  await assert.rejects(service.saveActivity(copy),/mismo nombre y las mismas fechas/);
  await service.saveActivity({...activity,audience:'internal'});
- assert.equal(store.getState().planning.activities.length,128);
+ assert.equal(store.getState().planning.activities.length,390);
 });
 
-test('Cada escritura exige una categoría y fechas válidas sin hora',async()=>{
+test('Cada escritura admite categoría opcional y exige fechas válidas sin hora',async()=>{
  const {service}=await fixture();
- for(const category of ['',null,[],['clases','pago'],'inexistente'])await assert.rejects(service.saveActivity({...payload,category}),/categoría/);
+ for(const category of ['',[],['clases','pago'],'inexistente'])await assert.rejects(service.saveActivity({...payload,category}),/categoría/);
  for(const dates of [{start:'2027-02-30'},{start:'2027-03-01T08:00:00'},{end:'2027-02-28'}])await assert.rejects(service.saveActivity({...payload,...dates}),/Fecha inválida|fecha final/);
- await assert.doesNotReject(service.saveActivity({...payload,category:'sin_clasificar'})); // ronda 18: categoría provisional
+ await assert.doesNotReject(service.saveActivity({...payload,category:null})); // R27: la categoria es opcional.
 });
 
 test('La presentación dice tramo sin alterar los títulos de origen ni colores de categorías',()=>{
  const model=createReferencePlanning();
- const activity=model.activities.find(a=>a.title==='Inicio del periodo');
- assert.ok(activity);
- assert.equal(visibleVocabulary(activity.title),'Inicio del periodo');
- assert.equal(activity.source.origins[0].originalTitle,'Inicio del periodo');
+ assert.ok(!model.activities.some(a=>a.title==='Inicio del periodo'));
+ assert.equal(visibleVocabulary('Inicio del periodo'),'Inicio del periodo');
  assert.equal(periodOptionLabel({code:'2026-I',name:'Tramo 2026-I'}),'2026-I');
 });
 

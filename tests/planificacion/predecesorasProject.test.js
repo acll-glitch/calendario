@@ -17,10 +17,10 @@ async function fixture(){
  const service=createPlanningService({store,repository});await service.initialize();
  return {store,service,repository,model:()=>service.getPlanning(),fail:()=>{fail=true;}};
 }
-const payload=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],responsibilityType:'area',...patch});
+const payload=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',...patch});
 async function add(f,title,patch){await f.service.saveActivity(payload(title,patch));return f.model().activities.at(-1);}
 
-test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al retirar o deshacer',async()=>{
+test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al retirar',async()=>{
  const f=await fixture(),ordered=[...f.model().activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id));
  assert.deepEqual(ordered.map(a=>a.activityNumber),Array.from({length:ordered.length},(_,i)=>i+1));
  const a=await add(f,'Id nuevo');
@@ -28,8 +28,8 @@ test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al reti
  assert.equal(f.model().activities.find(x=>x.id===a.id).activityNumber,a.activityNumber);
  await f.service.deleteActivity(a.id);
  const b=await add(f,'Después de retirar');assert.equal(b.activityNumber,a.activityNumber+1);
- await f.service.undoChange(f.model().history.at(-1).id);
- const c=await add(f,'Después de deshacer');assert.equal(c.activityNumber,b.activityNumber+1);
+ await f.service.deleteActivity(b.id);
+ const c=await add(f,'Después del segundo retiro');assert.equal(c.activityNumber,b.activityNumber+1);
  assert.deepEqual(await f.repository.load(),f.model());
  const corrupt=structuredClone(f.model());corrupt.activities[1].activityNumber=corrupt.activities[0].activityNumber;
  assert.throws(()=>validatePlanning(corrupt),/Id numérico/);
@@ -42,9 +42,9 @@ test('Migra Depende de e instantáneas sin imponer de nuevo elecciones; añade e
  legacy.meta.dependencyDemoVersion=1;delete legacy.meta.nextActivityNumber;
  legacy.history=[{id:'old',entityType:'activity',entityId:welcome.id,before:{...welcome,predecessorId:null},after:{...welcome}}];
  const migrated=prepareDependencyDemo(legacy),updated=migrated.activities.find(a=>a.id===welcome.id);
- assert.equal(updated.predecessorIds.length,2);assert.equal(updated.activityNumber,17);
+ assert.equal(updated.predecessorIds.length,2);assert.equal(updated.activityNumber,22);
  assert.equal(Object.hasOwn(updated,'predecessorId'),false);
- assert.equal(migrated.history[0].before.activityNumber,17);assert.deepEqual(migrated.history[0].before.predecessorIds,[]);
+ assert.equal(migrated.history[0].before.activityNumber,22);assert.deepEqual(migrated.history[0].before.predecessorIds,[]);
  assert.equal(migrated.history[0].after.predecessorIds.length,1);
  updated.predecessorIds=[];assert.strictEqual(prepareDependencyDemo(migrated),migrated);
  validatePlanning(migrated);
@@ -57,10 +57,10 @@ test('La primera carga de datos anteriores guarda los Id y vínculos migrados si
  const repository=createLocalPlanningRepository({storage:{getItem:()=>raw,setItem:(_key,value)=>{raw=value;writes++;}}});
  const loaded=await repository.load();assert.equal(writes,1);assert.deepEqual(JSON.parse(raw),loaded);
  await repository.load();assert.equal(writes,1);
- assert.equal(loaded.activities.find(a=>a.activityNumber===17).predecessorIds.length,2);
+ assert.equal(loaded.activities.find(a=>a.activityNumber===22).predecessorIds.length,2);
 });
 
-test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y quitar se deshace',async()=>{
+test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y quitar se audita',async()=>{
  const f=await fixture(),a=await add(f,'Primera',{category:'admision'}),b=await add(f,'Segunda',{category:'admision'}),c=await add(f,'Con dos');
  await f.service.saveActivity({...c,predecessorIds:[a.id,b.id]});const linked=f.model().activities.find(x=>x.id===c.id),addition=f.model().history.at(-1);
  assert.deepEqual(addition.changes.predecessorIds,{from:[],to:[a.id,b.id]});
@@ -68,8 +68,8 @@ test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y
  assert.equal(row.predecessorNumbers,`${a.activityNumber};${b.activityNumber}`);assert.match(row.predecessorNames,/Primera/);assert.match(row.predecessorNames,/Segunda/);
  await f.service.saveActivity({...linked,predecessorIds:[b.id]});const removal=f.model().history.at(-1);
  assert.deepEqual(removal.changes.predecessorIds,{from:[a.id,b.id],to:[b.id]});
- await f.service.undoChange(removal.id);assert.deepEqual(f.model().activities.find(x=>x.id===c.id),linked);
- await f.service.undoChange(addition.id);assert.deepEqual(f.model().activities.find(x=>x.id===c.id),c);
+ assert.deepEqual(removal.before,linked);
+ assert.deepEqual(addition.before,c);
 });
 
 test('Rechaza ciclos en cualquier rama, autorreferencias y repetidas de forma atómica',async()=>{
@@ -93,7 +93,7 @@ async function chainFixture(){
  return {...f,a,b,c,d,e};
 }
 
-test('Previsualiza sin mover; propaga usando la predecesora más tardía y deshace las tres juntas',async()=>{
+test('Previsualiza sin mover; propaga usando la predecesora más tardía y audita las tres juntas',async()=>{
  const f=await chainFixture(),before=structuredClone(f.model()),moves=f.service.getSuccessorMoves(f.a.id);
  assert.deepEqual(moves.map(m=>[m.after.title,m.after.start,m.after.end]),[
   ['Sucesora','2026-06-21','2026-06-23'],['Hito sucesor','2026-06-24','2026-06-24'],['Final','2026-06-25','2026-06-28']
@@ -104,18 +104,17 @@ test('Previsualiza sin mover; propaga usando la predecesora más tardía y desha
  assert.equal(f.service.getHistory(f.e.id)[0].id,change.id);
  for(const {after} of moves)assert.deepEqual(f.model().activities.find(a=>a.id===after.id),after);
  assert.equal(f.service.getSuccessorMoves(f.a.id).length,0);
- await f.service.undoChange(change.id);
- assert.deepEqual(f.model().activities,before.activities);assert.equal(f.model().history.at(-1).undoOf,change.id);
+ assert.equal(f.service.undoChange,undefined);assert.deepEqual(change.batch.map(m=>m.before),moves.map(m=>m.before));
  assert.deepEqual(await f.repository.load(),f.model());
 });
 
-test('Mover sucesoras exige permiso, falla sin mutaciones si no persiste y respeta cambios posteriores al deshacer',async()=>{
+test('Mover sucesoras exige permiso, falla sin mutaciones si no persiste y respeta cambios posteriores en el historial',async()=>{
  const f=await chainFixture();await f.service.moveSuccessors(f.a.id);const change=f.model().history.at(-1),moved=f.model().activities.find(a=>a.id===f.e.id);
  await f.service.saveActivity({...moved,title:'Final editado'});const edit=f.model().history.at(-1);
- await assert.rejects(f.service.undoChange(change.id),/cambios posteriores/);
- await f.service.undoChange(edit.id);await f.service.undoChange(change.id);
+ assert.equal(f.service.undoChange,undefined);
+ assert.ok(f.model().history.some(e=>e.id===edit.id));
  f.store.dispatch(planningActions.ui({role:'publico'}));await assert.rejects(f.service.moveSuccessors(f.a.id),/consulta/);
- f.store.dispatch(planningActions.ui({role:'administrativo'}));const before=f.model();f.fail();
+ f.store.dispatch(planningActions.ui({role:'administrativo'}));await f.service.saveActivity({...f.a,end:'2026-08-01'});const before=f.model();f.fail();
  await assert.rejects(f.service.moveSuccessors(f.a.id),/Cuota/);assert.strictEqual(f.model(),before);
 });
 

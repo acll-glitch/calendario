@@ -15,8 +15,8 @@ function makeFixture(){
  return {store,service,repo,db};
 }
 test('Ocho fuentes producen 134 actividades depuradas y conservan la trazabilidad original',()=>{
- const p=createReferencePlanning();assert.equal(p.meta.referenceCount,7);assert.equal(p.meta.initialActivityCount,413);assert.equal(p.activities.length,128);assert.equal(p.directions.length,5);assert.equal(p.areas.length,7);
- assert.ok(p.areas.filter(a=>a.id!=='area-institucional').every(a=>a.provisional));
+ const p=createReferencePlanning();assert.equal(p.meta.referenceCount,8);assert.equal(p.meta.initialActivityCount,526);assert.equal(p.activities.length,390);assert.equal(p.directions.length,5);assert.equal(p.areas.length,6);
+ assert.ok(p.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional));
  assert.ok(p.activities.every(a=>a.source.origins.length));
  assert.ok(p.activities.every(a=>a.source.periodAssociation));
  assert.equal(p.periods.length,4);assert.equal(p.periods.filter(x=>x.type==='academic').length,4);
@@ -44,7 +44,7 @@ test('Los solapamientos no impiden crear periodos y tampoco recodifican activida
 test('Registrar, mover, modificar y retirar una actividad independiente conserva historial',async()=>{
  const {store,service,repo}=makeFixture();await service.initialize();
  const period=store.getState().planning.periods.find(p=>p.code==='2026-III');
- await service.saveActivity({title:'Prueba ficticia',category:'matricula',periodId:period.id,start:'2027-02-01',end:'2027-02-03',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]});
+ await service.saveActivity({title:'Prueba ficticia',category:'matricula',periodId:period.id,start:'2027-02-01',end:'2027-02-03',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]});
  let p=store.getState().planning;const a=p.activities.find(x=>x.title==='Prueba ficticia');assert.ok(a?.id);
  await service.moveActivity(a.id,'2027-03-01');
  p=store.getState().planning;const moved=p.activities.find(x=>x.id===a.id);assert.equal(moved.periodId,undefined);assert.equal(moved.end,'2027-03-03');
@@ -100,7 +100,7 @@ test('Las fechas propias se guardan fuera de los tramos y aparecen en un tramo n
  const {store,service}=makeFixture();await service.initialize();
  const period=store.getState().planning.periods.find(p=>p.code==='2026-III');
  const count=store.getState().planning.activities.length;
- await service.saveActivity({title:'Caso fuera del intervalo',category:'matricula',start:'2027-03-02',end:'2027-03-02',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]});
+ await service.saveActivity({title:'Caso fuera del intervalo',category:'matricula',start:'2027-03-02',end:'2027-03-02',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]});
  let planning=store.getState().planning;
  assert.equal(planning.activities.length,count+1);
  assert.equal(planning.activities.at(-1).periodId,undefined);
@@ -112,5 +112,5 @@ test('Las fechas propias se guardan fuera de los tramos y aparecen en un tramo n
 
 test('Los datos sin visibilidad en el Excel están identificados como demostración, no como permisos oficiales',()=>{
  const p=createReferencePlanning();
- assert.equal(p.activities.filter(a=>a.source.visibilityBasis.includes('pendiente de validar')).length,128);
+ assert.equal(p.activities.filter(a=>a.source.visibilityBasis.includes('pendiente de validar')).length,390);
 });

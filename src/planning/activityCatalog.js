@@ -15,7 +15,7 @@ export function validateActivityTemplates(planning){
  if(!Array.isArray(templates)||templates.length>15000)throw Error('Catálogo de actividades inválido.');
  const ids=new Set();
  for(const t of templates){
-  if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||typeof t.title!=='string'||!t.title.trim()||t.title.length>120||typeof t.category!=='string'||!Number.isSafeInteger(t.duration)||t.duration<1||t.duration>36600||!Array.isArray(t.collaboratorAreaIds)||!Array.isArray(t.collaboratorPersonIds)||[...t.collaboratorAreaIds,...t.collaboratorPersonIds].some(id=>typeof id!=='string')||[t.responsibleAreaId,t.responsiblePersonId].some(id=>id!==null&&typeof id!=='string'))throw Error('Plantilla de actividad inválida.');
+  if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||typeof t.title!=='string'||!t.title.trim()||t.title.length>120||(t.category!==null&&typeof t.category!=='string')||!Number.isSafeInteger(t.duration)||t.duration<1||t.duration>36600||!Array.isArray(t.collaboratorAreaIds)||!Array.isArray(t.collaboratorPersonIds)||[...t.collaboratorAreaIds,...t.collaboratorPersonIds].some(id=>typeof id!=='string')||[t.responsibleAreaId,t.responsiblePersonId].some(id=>id!==null&&typeof id!=='string'))throw Error('Plantilla de actividad inválida.');
   ids.add(t.id);
  }
  return true;

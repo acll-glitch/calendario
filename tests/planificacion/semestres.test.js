@@ -29,39 +29,20 @@ test('Los calendarios abarcan las dos etapas sin dividirse en nuevos tramos',()=
  assert.equal(model.periods.length,4);
 });
 
-test('Los sábados PES se unen en intervalos y conservan la separación entre semestres',()=>{
- const blocks=createReferencePlanning().activities.filter(a=>a.source.teachingBlock&&a.title.startsWith('Clases de los sábados'));
- assert.deepEqual(blocks.map(a=>[a.title,a.start,a.end]),[
-  ['Clases de los sábados · PES 2025 (todos sin GOT)','2026-04-25','2026-08-01'],
-  ['Clases de los sábados · PES 2025 (todos sin GOT)','2026-09-05','2026-12-19'],
-  ['Clases de los sábados · PES 2025 GOT','2026-04-25','2026-06-27'],
-  ['Clases de los sábados · PES 2025 GOT','2026-09-05','2026-11-07']
- ]);
+test('R26 PES conserva sesiones semanales individuales y las versiones de ambos archivos',()=>{
+ const p=createReferencePlanning(),classes=p.activities.filter(a=>a.category==='clases'&&a.source.calendarId==='excel-2026-v1-5');
+ assert.equal(classes.length,31);assert.ok(classes.some(a=>a.start===a.end));assert.ok(classes.some(a=>a.source.origins.some(o=>o.section==='Todos menos GOT')));
 });
 
-test('El nombre semanal usa el día real, y los días mezclados o intervalos usan Dictado de clases',()=>{
- const model=createReferencePlanning([
-  group('Lunes',[piece('a','2026-01-05'),piece('b','2026-01-12'),piece('c','2026-01-26')]),
-  group('Mezcla',[piece('a','2026-01-05'),piece('b','2026-01-11')]),
-  group('Intervalo',[piece('a','2026-02-02','2026-02-03'),piece('b','2026-02-09')])
- ]);
- const lunes=model.activities.filter(a=>activityGroups(a).includes('Lunes'));
- assert.deepEqual(lunes.map(a=>[a.title,a.start,a.end]),[
-  ['Clases de los lunes · Lunes','2026-01-05','2026-01-12'],
-  ['Clases de los lunes · Lunes','2026-01-26','2026-01-26']
- ]);
- assert.equal(model.activities.find(a=>activityGroups(a).includes('Mezcla')).title,'Dictado de clases · Mezcla');
- assert.equal(model.activities.find(a=>activityGroups(a).includes('Intervalo')).title,'Dictado de clases · Intervalo');
+test('R26 los nombres y extremos de clase permanecen como en la fuente',()=>{
+ const items=[piece('a','2026-01-05'),piece('b','2026-01-12'),piece('c','2026-01-26')];
+ const model=createReferencePlanning([group('Lunes',items)]);
+ assert.deepEqual(model.activities.map(a=>[a.title,a.start,a.end]),items.map(a=>[a.title,a.start,a.end]));
 });
 
-test('Los bloques compartidos tienen nombre genérico y todos sus grupos incluso si son semanales',()=>{
- const activities=[piece('a','2026-01-03'),piece('b','2026-01-10')];
- const model=createReferencePlanning([group('Uno',activities),group('Dos',activities)]);
- assert.equal(model.activities.length,1);
- assert.equal(model.activities[0].title,'Dictado de clases');
- assert.deepEqual(activityGroups(model.activities[0]),['Uno','Dos']);
- const actual=createReferencePlanning();
- assert.ok(actual.activities.filter(a=>a.source.teachingBlock&&activityGroups(a).length>1).every(a=>a.title==='Dictado de clases'));
+test('R26 compartir fechas no fusiona calendarios distintos',()=>{
+ const activities=[piece('a','2026-01-03'),piece('b','2026-01-10')],model=createReferencePlanning([group('Uno',activities),group('Dos',activities)]);
+ assert.equal(model.activities.length,4);assert.deepEqual(model.activities.map(a=>activityGroups(a)),[['Uno'],['Uno'],['Dos'],['Dos']]);
 });
 
 test('Alumno y público excluyen tramos administrativos, también al intentar seleccionarlos',()=>{
@@ -98,12 +79,9 @@ test('R22: grupos y procedencias incluyen Admisión 2026 para consulta',()=>{
  assert.equal(projection.calendars.flatMap(c=>c.activities).length,visibleActivities(model,{role:'alumno'}).length);
 });
 
-test('Los conteos de bloques por calendario conservan sus grupos de origen',()=>{
- const model=createReferencePlanning();
- assert.equal(model.activities.length,128);
- assert.equal(model.activities.filter(a=>a.source.teachingBlock).length,18);
- const counts=model.calendars.map(period=>model.activities.filter(a=>a.source.teachingBlock&&a.source.origins.some(o=>o.calendarId===period.sourceCalendarId)&&overlaps(a.start,a.end,period.start,period.end)).length);
- assert.deepEqual(counts,[6,4,4,3,2,2,0]);
- assert.equal(model.activities.filter(a=>a.audience==='internal').length,22);
- assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
+test('R26 conteos de clases, visibilidad y almanaque',()=>{
+ const model=createReferencePlanning();assert.equal(model.activities.length,390);
+ assert.equal(model.activities.filter(a=>a.category==='clases').length,191);
+ assert.deepEqual(model.calendars.map(c=>model.activities.filter(a=>a.category==='clases'&&a.calendarIds.includes(c.id)).length),[52,24,20,18,31,30,16,0]);
+ assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
 });

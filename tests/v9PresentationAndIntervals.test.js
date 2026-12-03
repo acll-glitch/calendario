@@ -8,7 +8,7 @@ import {initialState} from '../src/state/initialState.js';
 import {actions} from '../src/state/actions.js';
 import {createCalendarService} from '../src/services/calendarService.js';
 import {createLocalCalendarRepository} from '../src/repositories/localCalendarRepository.js';
-import {createSampleCalendars} from '../src/data/sampleCalendars.js';
+import {createSampleCalendars} from './fixtures/sampleCalendars.js';
 
 const get = file => readFileSync(new URL(file, import.meta.url),'utf8');
 const opts={title:'Calendario de prueba',group:'Institucional',studyLevel:'pregrado',startMonth:'2026-10'};

@@ -9,27 +9,18 @@ import {categoryList,showControls} from '../../src/planning/queryControls.js';
 import {planningInitialState} from '../../src/planning/state.js';
 import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 
-test('Inicio del periodo conserva sus tres orígenes y se asigna a Admisión e ingresantes',()=>{
- const p=createReferencePlanning(),starts=p.activities.filter(a=>a.category==='inicio');
- assert.deepEqual(starts.map(a=>a.start).sort(),['2026-03-24','2026-04-20','2026-08-31']);
- const expected={'2026-03-24':'excel-2026-v1-2','2026-04-20':'excel-2026-v1-3','2026-08-31':'excel-2026-v1-4'};
- for(const a of starts){
-  assert.equal(a.title,'Inicio del periodo');assert.equal(visibleVocabulary(a.title),a.title);
-  assert.ok(a.calendarIds.includes('excel-2026-v1-0'));assert.ok(a.calendarIds.includes(expected[a.start]));
-  assert.ok(a.source.origins.some(o=>o.calendarId==='excel-2026-v1-0'&&o.originalTitle==='Inicio del periodo'));
-  for(const role of ['publico','alumno','administrativo'])assert.ok(visibleActivities(p,{scope:'calendar',calendarId:expected[a.start],role}).some(x=>x.id===a.id));
- }
- assert.equal(activityCategories.inicio.label,'Inicio del periodo');
- assert.equal(visibleVocabulary('Consolidado del periodo académico'),'Consolidado del periodo académico');
- assert.equal(p.activities.length,128);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
+test('R26 Inicio del periodo permanece en el Excel pero no entra sin área natural',()=>{
+ const p=createReferencePlanning();assert.equal(p.activities.filter(a=>a.category==='inicio').length,0);
+ assert.equal(activityCategories.inicio.label,'Inicio del periodo');assert.equal(visibleVocabulary('Inicio del periodo'),'Inicio del periodo');
+ assert.equal(p.activities.length,390);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 test('La carga migra datos previos una sola vez, conservando ediciones, retiros e historial',()=>{
  const p=createReferencePlanning();delete p.meta.periodStartVersion;
  p.calendars=p.calendars.filter(c=>c.id!=='excel-2026-v1-0');
  for(const a of p.activities){a.calendarIds=a.calendarIds.filter(id=>id!=='excel-2026-v1-0');if(a.category==='inicio'){a.title='Inicio del tramo';a.calendarIds=[];}}
- const first=p.activities.find(a=>a.category==='inicio');first.deletedAt='2026-11-24';p.history=[{id:'conservar'}];
+ const first=p.activities.find(a=>a.category==='admision');first.deletedAt='2026-11-24';p.history=[{id:'conservar'}];
  const migrated=prepareQueryModel(p);
- assert.equal(migrated.activities.find(a=>a.id===first.id).title,'Inicio del periodo');assert.equal(migrated.activities.find(a=>a.id===first.id).deletedAt,first.deletedAt);
+ assert.equal(migrated.activities.find(a=>a.id===first.id).title,first.title);assert.equal(migrated.activities.find(a=>a.id===first.id).deletedAt,first.deletedAt);
  assert.deepEqual(migrated.history,p.history);
  const next=migrated.activities.find(a=>a.id===first.id);next.calendarIds=[];next.title='Nombre editado';
  assert.deepEqual(prepareQueryModel(migrated),migrated);

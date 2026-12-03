@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReferencePlanning} from '../../src/planning/domain.js';
-import {institutionalArea} from '../../src/planning/institutionalArea.js';
 import {areaOptionMarkup,occurrenceCopyMarkup} from '../../src/planning/activityPresentation.js';
 import {almanacContent,almanacFormContent,almanacListMarkup,nonWorkingTiles} from '../../src/planning/almanacViews.js';
 import {filterHomeMarkup,filterSheetContent} from '../../src/planning/filterLayersMarkup.js';
 
-test('Institucional se presenta sin dirección y las demás áreas conservan su referencia',()=>{
- const planning=createReferencePlanning(),before=structuredClone(planning),institutional=institutionalArea(planning),markup=areaOptionMarkup(institutional,planning,[institutional.id]);
- assert.match(markup,/value="area-institucional" checked> Institucional<\/label>/);assert.doesNotMatch(markup,/small|Dirección|Formación/);
+test('R26: opciones muestran ?reas registradas sin crear Institucional',()=>{
+ const planning=createReferencePlanning(),before=structuredClone(planning);
+ assert.ok(planning.areas.every(area=>area.name!=='Institucional'));
  assert.match(areaOptionMarkup(planning.areas.find(area=>area.id==='demo-docencia'),planning),/<small>\(Dirección Académica\)<\/small>/);assert.deepEqual(planning,before);
 });
 test('Consulta pública y alumno tienen solo calendario; creación principal a todo el ancho en administración',()=>{

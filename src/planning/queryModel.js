@@ -1,4 +1,4 @@
-import {createExcelCalendars} from '../data/excelCalendars.js';
+import {createSourceCalendars} from '../data/calendarData.js';
 import {addDays} from '../utils/dates.js';
 import {calendarCatalog} from './calendarCatalog.js';
 import {prepareDependencyDemo} from './dependencies.js';
@@ -18,7 +18,7 @@ function preparePeriodStarts(planning,sources){
 }
 function prepareCalendars(planning){
  if(planning.meta?.calendarModelVersion===2)return planning;
- const sources=createExcelCalendars();
+ const sources=createSourceCalendars();
  const calendars=(planning.calendars||[]).map(c=>({...c,name:calendarCatalog[c.sourceCalendarId||c.id]?.name||c.name,type:c.type||'academic',group:c.group||calendarCatalog[c.sourceCalendarId||c.id]?.group||'Creados',start:sources.find(s=>s.id===(c.sourceCalendarId||c.id))?.start||c.start}));
  const activities=planning.activities.map(a=>({...a,calendarIds:a.calendarIds||calendars.filter(c=>c.activityIds?c.activityIds.includes(a.id):(a.source?.origins||[]).some(o=>o.calendarId===c.id)||a.source?.calendarId===c.id).map(c=>c.id)}));
  return {...planning,calendars,activities,meta:{...planning.meta,calendarModelVersion:2}};
@@ -32,7 +32,7 @@ export const defaultPeriods=()=>[
 ];
 
 /** Cambia solo el modelo de consulta; conserva actividades, historial y categorías. */
-export function prepareQueryModel(planning,sources=createExcelCalendars()){
+export function prepareQueryModel(planning,sources=createSourceCalendars()){
  if(planning.meta?.queryModelVersion===1)return prepareDependencyDemo(preparePeriodStarts(prepareCalendars(planning),sources));
  const periods=defaultPeriods();
  for(const period of planning.periods||[])if(!period.sourceCalendarId&&!period.id.startsWith('ref-period-')&&!periods.some(p=>p.id===period.id||p.code===period.code))periods.push(period);

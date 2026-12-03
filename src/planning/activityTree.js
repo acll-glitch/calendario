@@ -18,9 +18,9 @@ const expander=(key,id,open,label)=>`<button type="button" class="planning-tree-
 export function activityTreeGroups(activities,categories,search=''){
  const query=activityNameKey(search),byCategory=new Map();
  for(const activity of groupDisplayActivities(activities)){
-  const category=categories[activity.category]||{label:'Categoría',color:'#607080'};
-  if(!byCategory.has(activity.category))byCategory.set(activity.category,{id:activity.category,...category,names:new Map()});
-  const group=byCategory.get(activity.category),key=activityNameKey(activity.title);
+  const categoryId=activity.category??'sin_clasificar',category=categories[categoryId]||{label:activity.category===null?'Sin clasificar':'Categoría',color:'#607080'};
+  if(!byCategory.has(categoryId))byCategory.set(categoryId,{id:categoryId,...category,names:new Map()});
+  const group=byCategory.get(categoryId),key=activityNameKey(activity.title);
   if(!group.names.has(key))group.names.set(key,{key,title:activity.title,activities:[]});
   group.names.get(key).activities.push(activity);
  }

@@ -18,14 +18,14 @@ async function fixture(){
 }
 const draft={name:'R4',group:'Especiales',type:'academic',start:'2026-01-01',end:'2026-12-31'};
 
-test('Borrador → "¿Para quién es?" → Publicado: la elección es la visibilidad, en un solo cambio deshacible',async()=>{
+test('Borrador → "¿Para quién es?" → Publicado: la elección es la visibilidad, en un solo cambio auditado',async()=>{
  for(const [type,others] of [['administrative',false],['academic',true]]){
   const f=await fixture();await f.service.saveCalendar({...draft,name:'R4 '+type});const before=structuredClone(f.get().calendars.at(-1));
   assert.equal(before.status,'borrador');for(const role of ['alumno','publico'])assert.equal(canViewCalendar(before,role),false);
   await f.service.publishCalendar(before.id,type);const after=f.get().calendars.find(c=>c.id===before.id),entry=f.get().history.at(-1);
   assert.deepEqual([after.status,after.type],['publicado',type]);assert.equal(entry.operation,'publicación');assert.deepEqual(entry.before,before);
   for(const role of ['alumno','publico'])assert.equal(canViewCalendar(after,role),others);
-  await f.service.undoChange(entry.id);assert.deepEqual(f.get().calendars.find(c=>c.id===before.id),before);
+  assert.deepEqual(entry.after,after);assert.equal(f.service.undoChange,undefined);
  }
 });
 test('Publicar sin elegir conserva la visibilidad y una elección inválida se rechaza sin cambios',async()=>{
@@ -33,13 +33,13 @@ test('Publicar sin elegir conserva la visibilidad y una elección inválida se r
  await assert.rejects(f.service.publishCalendar(id,'todos'),/para quién/);assert.equal(f.get().history.length,count);assert.equal(f.get().calendars.at(-1).status,'borrador');
  await f.service.publishCalendar(id);assert.equal(f.get().calendars.at(-1).type,'administrative');
 });
-test('Volver a Borrador oculta el calendario a alumnos y público, queda en Historial y se puede deshacer',async()=>{
+test('Volver a Borrador oculta el calendario a alumnos y público, queda en Historial sin acciones de recuperacion',async()=>{
  const f=await fixture();const published=f.get().calendars.find(c=>c.type==='academic');assert.equal(canViewCalendar(published,'alumno'),true);
  await f.service.unpublishCalendar(published.id);const after=f.get().calendars.find(c=>c.id===published.id),entry=f.get().history.at(-1);
  assert.deepEqual([after.status,after.type],['borrador','academic']);for(const role of ['alumno','publico'])assert.equal(canViewCalendar(after,role),false);
- assert.equal(entry.operation,'vuelta a borrador');assert.equal(historyAction(entry),'pasó a borrador');
+ assert.equal(entry.operation,'vuelta a borrador');assert.equal(historyAction(entry),'Paso a borrador');
  await assert.rejects(f.service.unpublishCalendar(published.id),/ya está en borrador/);
- await f.service.undoChange(entry.id);assert.equal(f.get().calendars.find(c=>c.id===published.id).status,'publicado');
+ assert.deepEqual(entry.before,published);assert.equal((await f.repository.load()).calendars.find(c=>c.id===published.id).status,'borrador');
  for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.unpublishCalendar(published.id),/consulta/);}
 });
 test('Los calendarios existentes conservan su visibilidad (Admisión 2026 queda para todos desde R22)',()=>{

@@ -1,9 +1,8 @@
 import {escapeHtml as esc} from '../utils/dom.js';
 import {visibleVocabulary,directionOptionLabel} from './presentation.js';
-import {institutionalArea} from './institutionalArea.js';
 
 export function areaOptionMarkup(area,planning,assigned=[]){
- const institutional=area.id===institutionalArea(planning)?.id,name=institutional?'Institucional':visibleVocabulary(area.name),direction=institutional?'':visibleVocabulary(directionOptionLabel(planning.directions.find(d=>d.id===area.directionId)));
+ const name=visibleVocabulary(area.name),direction=visibleVocabulary(directionOptionLabel(planning.directions.find(d=>d.id===area.directionId)));
  return `<label class="planning-area-option" data-area-name="${esc(name)}"><input type="radio" name="responsibleAreaId" value="${esc(area.id)}" ${assigned.includes(area.id)?'checked':''}> ${esc(name)}${direction?` <small>(${esc(direction)})</small>`:''}</label>`;
 }
 export function occurrenceCopyMarkup({title,dates,status,administrative=false,collaborates=false}){

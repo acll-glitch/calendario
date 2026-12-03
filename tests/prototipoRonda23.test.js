@@ -30,15 +30,15 @@ test('Categorías tiene panel propio, solo para administración; Actividades ya 
  assert.equal(studioPanelIcons.categorias,'tags');
 });
 
-test('El panel cuenta las actividades vigentes sin filtros; Sin clasificar va al final y no se desactiva',()=>{
+test('El panel cuenta las actividades vigentes sin filtros; las actividades sin categoria no generan una fila de catalogo',()=>{
  const planning={categories:[{id:'pago',label:'Pagos',color:'#806000',active:false}],activities:[
-  {id:'1',category:'clases'},{id:'2',category:'clases',deletedAt:'2026-01-02'},{id:'3',category:'sin_clasificar'},{id:'4',category:'sin_clasificar'},{id:'5',category:'pago'}]};
+  {id:'1',category:'clases'},{id:'2',category:'clases',deletedAt:'2026-01-02'},{id:'3',category:null},{id:'4',category:null},{id:'5',category:'pago'}]};
  assert.equal(categoryActivityCounts(planning).get('clases'),1);
  const active=categoryManagementMarkup(planning,{filter:'active'});
  assert.match(active,/data-category-record="clases"[\s\S]*?>1 actividad<\/small>/);
- assert.match(active,/data-category-record="sin_clasificar"[\s\S]*?>2 actividades · no se desactiva<\/small>/);
+ assert.doesNotMatch(active,/Sin clasificar|data-category-record="sin_clasificar"/);
  assert.doesNotMatch(active,/data-category-toggle-state="sin_clasificar"|data-category-record="pago"/);
- assert.ok(active.lastIndexOf('data-category-record=')===active.indexOf('data-category-record="sin_clasificar"'));
+ assert.equal(categoryActivityCounts(planning).get(null),2);
  assert.match(categoryManagementMarkup(planning,{filter:'inactive'}),/data-category-record="pago"[\s\S]*?1 actividad · inactiva[\s\S]*?data-category-toggle-state="pago">Activar/);
  assert.match(categoryManagementMarkup(planning,{filter:'inactive',search:'zzz'}),/No hay categorías con esta búsqueda/);
  assert.match(categoryManagementMarkup({categories:[],activities:[]},{filter:'inactive'}),/No hay categorías inactivas/);

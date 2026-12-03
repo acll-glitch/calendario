@@ -6,7 +6,7 @@ import { initialState } from '../src/state/initialState.js';
 import { actions } from '../src/state/actions.js';
 import { createCalendarService } from '../src/services/calendarService.js';
 import { createLocalCalendarRepository } from '../src/repositories/localCalendarRepository.js';
-import { createSampleCalendars } from '../src/data/sampleCalendars.js';
+import { createSampleCalendars } from './fixtures/sampleCalendars.js';
 function memoryStorage() { const data = new Map(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) }; }
 test('local persistence survives reload; UI changes do not write calendar data', () => {
   const storage = memoryStorage(), repository = createLocalCalendarRepository({ storage });

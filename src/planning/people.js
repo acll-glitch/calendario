@@ -38,7 +38,7 @@ export function validatePeopleCatalog(planning){
  if(!Array.isArray(planning.people)||planning.people.length>2000)throw Error('Catálogo de personas inválido');
  const ids=new Set();
  for(const person of planning.people){
-  // Se conservan referencias del catálogo al deshacer un área, igual que el historial.
+  // Se conservan referencias históricas del catálogo.
   if(!person||typeof person.id!=='string'||!person.id||ids.has(person.id)||typeof person.name!=='string'||!person.name.trim()||typeof person.areaId!=='string'||!person.areaId)throw Error('Persona o área inválida');
   ids.add(person.id);
  }

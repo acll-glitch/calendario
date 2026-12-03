@@ -32,6 +32,7 @@ test('Presentación mantiene periodo y limpia tramo sin modificar registros ni s
 
 test('Selecciones guardadas con tramo o mayúsculas se migran y siguen filtrando todas sus fechas',()=>{
  const planning=createReferencePlanning(),saved={...structuredClone(planningInitialState),ui:{...planningInitialState.ui,role:'administrativo',unifiedNameSelection:true,activityNameFilters:['consolidado del tramo academico','Inicio del periodo']}};
+ planning.activities.push(...['Consolidado del periodo académico','Inicio del periodo'].map((title,i)=>({...planning.activities[0],id:'selection-fixture-'+i,title})));
  const state=planningReducer(saved,planningActions.hydrate(planning)),keys=['consolidado del periodo academico','inicio del periodo'];
  assert.deepEqual(state.ui.activityNameFilters,keys);assert.deepEqual(selectedNames(planning.activities,saved.ui),keys);
  const actual=visibleActivities(planning,queryOptions(state.ui)),legacy=visibleActivities(planning,queryOptions(saved.ui));

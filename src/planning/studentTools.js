@@ -15,6 +15,12 @@ export function loadImportantActivities(storage){
 export function saveImportantActivities(storage,ids){
  const next=cleanIds(ids);storage.setItem(IMPORTANT_STORAGE_KEY,JSON.stringify(next));return next;
 }
+export function clearFavoriteActivities({storage,ui,dispatch}){
+ if(ui.role!=='alumno')return false;
+ const ids=saveImportantActivities(storage,[]);
+ dispatch({importantActivityIds:ids});
+ return true;
+}
 
 const escapeText=value=>String(value??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
 function foldLine(line){

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepareBackup} from '../src/domain/backupImport.js';
 import {createExportService} from '../src/services/exportService.js';
-import {createExcelCalendars} from '../src/data/excelCalendars.js';
+import {createSourceCalendars} from '../src/data/calendarData.js';
 import {separateTreasuryCalendars} from '../src/domain/treasuryCalendars.js';
-import {createSampleCalendars} from '../src/data/sampleCalendars.js';
+import {createSampleCalendars} from './fixtures/sampleCalendars.js';
 import {createCalendarService} from '../src/services/calendarService.js';
 import {createLocalCalendarRepository} from '../src/repositories/localCalendarRepository.js';
 import {createStore} from '../src/core/createStore.js';
@@ -12,7 +12,7 @@ import {reducer} from '../src/state/reducer.js';
 import {initialState} from '../src/state/initialState.js';
 const stringify=calendars=>JSON.stringify({version:1,calendars});
 test('exported Excel data round-trips with exact events, colours and Treasury links',()=>{
- const calendars=separateTreasuryCalendars(createExcelCalendars());let text;
+ const calendars=separateTreasuryCalendars(createSourceCalendars());let text;
  createExportService({download:value=>{text=value;}}).backup(calendars);
  const result=prepareBackup(text,separateTreasuryCalendars);
  assert.deepEqual(result.calendars,JSON.parse(JSON.stringify(calendars)));
@@ -32,7 +32,7 @@ test('imports replace atomically and remain exact after reload, including an emp
  let raw=null;const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value;}};
  const create=()=>{
   const store=createStore(reducer,initialState),repository=createLocalCalendarRepository({storage});
-  const service=createCalendarService({store,repository,sampleFactory:createSampleCalendars,referenceFactory:createExcelCalendars,organizeCalendars:separateTreasuryCalendars});service.initialize();return {store,service};
+  const service=createCalendarService({store,repository,sampleFactory:createSampleCalendars,referenceFactory:createSourceCalendars,organizeCalendars:separateTreasuryCalendars});service.initialize();return {store,service};
  };
  const first=create(),subset=separateTreasuryCalendars(createSampleCalendars().slice(0,1));
  const before=first.store.getState();first.service.previewBackup(stringify(subset));assert.equal(first.store.getState(),before);

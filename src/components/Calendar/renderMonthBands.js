@@ -5,8 +5,9 @@ import {activityCodes} from '../../domain/calendarIdentity.js';
 import {escapeHtml as html} from '../../utils/dom.js';
 import {groupHolidays} from '../../planning/holidayRanges.js';
 import {expandHolidays,holidayTypes} from '../../planning/nonWorkingDays.js';
+import {periodStartFlags} from '../../planning/periodStart.js';
 
-export function renderMonthBands({year,month,activities,selectedDay,inspectedEvent,selectedActivityKey=null,maxVisibleLanes=null,almanaque=[]}){
+export function renderMonthBands({year,month,activities,selectedDay,inspectedEvent,selectedActivityKey=null,maxVisibleLanes=null,almanaque=[],periodStarts=[]}){
   const rows=monthRows(year,month),monthDays=rows.flat().filter(Boolean),entries=expandHolidays(almanaque,monthDays[0],monthDays.at(-1));
   const almanacByDate=new Map(entries.map(entry=>[entry.fecha,`${holidayTypes[entry.tipo]} · ${entry.nombre}`]));
   const weeks=layoutEventBands(rows,activities).filter(week=>week.days.some(Boolean));
@@ -21,10 +22,10 @@ export function renderMonthBands({year,month,activities,selectedDay,inspectedEve
       if(!day)return `<span class="range-blank" style="grid-column:${column+2};grid-row:1/-1"></span>`;
       const matches=activities.filter(a=>a.start<=day&&a.end>=day);
       const isSelectedActivity=activities.some(a=>a.calendarId+'::'+a.id===selectedActivityKey&&a.start<=day&&a.end>=day);
-      const holiday=almanacByDate.get(day);
+      const holiday=almanacByDate.get(day),periodMarked=periodStarts.some(mark=>mark.day===day);
       const label=`${formatDate(day)}${holiday?' · '+holiday:''}${matches.length?': '+matches.map(a=>`${a.calendarTag} ${a.title}`.trim()).join(', '):', sin actividades'}`;
       const overflow=hiddenSegments.filter(segment=>segment.start<=day&&segment.end>=day).length;
-      return `<button type="button" class="range-day ${selectedDay===day?'selected':''} ${isSelectedActivity?'selected-event-day':''}${column===6?' sunday':''}${holiday?' almanac-day':''}" style="grid-column:${column+2};grid-row:1/-1" data-day="${day}" aria-pressed="${selectedDay===day}" aria-label="${html(label)}"${holiday?` title="${html(holiday)}"`:''}><span class="range-day-number">${Number(day.slice(-2))}</span>${overflow?`<span class="range-overflow" aria-hidden="true">+${overflow}</span>`:''}</button>`;
+      return `<button type="button" class="range-day position-relative ${periodMarked?'bg-primary-subtle ':''}${selectedDay===day?'selected':''} ${isSelectedActivity?'selected-event-day':''}${column===6?' sunday':''}${holiday?' almanac-day':''}" style="grid-column:${column+2};grid-row:1/-1" data-day="${day}" aria-pressed="${selectedDay===day}" aria-label="${html(label+(periodStarts.filter(mark=>mark.day===day).map(mark=>' · '+mark.label).join('')))}"${holiday?` title="${html(holiday)}"`:''}><span class="range-day-number">${Number(day.slice(-2))}</span>${periodStartFlags(day,periodStarts,{large:maxVisibleLanes===null})}${overflow?`<span class="range-overflow" aria-hidden="true">+${overflow}</span>`:''}</button>`;
     }).join('');
     const bands=visibleSegments.map(segment=>{
       const a=segment.activity,span=segment.endColumn-segment.startColumn+1;

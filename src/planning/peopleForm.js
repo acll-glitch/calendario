@@ -14,7 +14,7 @@ export function createActivityPeople({form,planning,activity={},onChange}){
  });
  function sync(){values.innerHTML=Object.entries(selected).flatMap(([key,value])=>(Array.isArray(value)?value:[value]).map(v=>'<input type="hidden" name="'+key+'" value="'+esc(v)+'">')).join('');onChange();}
  function render(){
-  const p=planning(),areas=p.areas.filter(a=>!a.deletedAt&&a.active!==false).sort((a,b)=>Number(b.name==='Institucional')-Number(a.name==='Institucional'));
+  const p=planning(),areas=p.areas.filter(a=>!a.deletedAt&&a.active!==false);
   for(const [key] of configs){
    const query=form.querySelector('[data-role-search="'+key+'"]').value.toLocaleLowerCase('es');
    const isArea=key==='area'||key==='areas',multiple=key==='areas'||key==='people';

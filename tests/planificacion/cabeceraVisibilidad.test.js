@@ -24,7 +24,7 @@ test('Tu dirección encadena Tu área, restaura ambas y solo propone el área de
  assert.deepEqual(ownOrganization(planning,s.ui),{ownDirectionId:direction.id,ownAreaId:second.id});
  assert.equal(state({ownDirectionId:direction.id,ownAreaId:second.id}).ui.ownAreaId,second.id);
  assert.deepEqual(visibleActivities(planning,queryOptions(s.ui)),before);
- assert.deepEqual(activityDefaults(planning,s.ui).responsibleAreaId,second.id);
+ assert.deepEqual(activityDefaults(planning,{...s.ui,editOwnAreaOnly:true}).responsibleAreaId,second.id);
  const empty={...planning,directions:[...planning.directions,{id:'empty',name:'Vacía'}]};
  assert.deepEqual(ownOrganization(empty,{ownDirectionId:'empty',ownAreaId:second.id}),{ownDirectionId:'empty',ownAreaId:null});
 });

@@ -11,20 +11,20 @@ import {panelVisibilityOnlyChange} from '../../src/planning/layout.js';
 
 test('las coincidencias de ocho fuentes ya están consolidadas antes de mostrarlas',()=>{
  const p=createReferencePlanning(),raw=visibleActivities(p,{role:'administrativo',scope:'year',year:2026}),shown=groupDisplayActivities(raw);
- assert.equal(p.activities.length,128);
- assert.equal(raw.length,123);
- assert.equal(shown.length,123);
- assert.equal(displayRecordCount(shown),123);
- assert.equal(new Set(p.activities.map(a=>a.id)).size,128);
+ assert.equal(p.activities.length,390);
+ assert.equal(raw.length,372);
+ assert.equal(shown.length,372);
+ assert.equal(displayRecordCount(shown),372);
+ assert.equal(new Set(p.activities.map(a=>a.id)).size,390);
 });
 
 test('matrícula del 18 de marzo es un registro con dos procedencias preservadas',()=>{
  const p=createReferencePlanning(),shown=groupDisplayActivities(visibleActivities(p,{role:'administrativo',year:2026}));
  const found=shown.filter(a=>a.title==='Matrículas'&&a.start<='2026-03-18'&&a.end>='2026-03-18');
- assert.equal(found.length,1);
+ assert.equal(found.length,2);
  assert.equal(found[0].displayMembers.length,1);
  assert.equal(found[0].source.origins.length,2);
- assert.equal(new Set(found[0].source.origins.map(origin=>origin.calendarId)).size,2);
+ assert.equal(new Set(found[0].source.origins.map(origin=>origin.calendarId)).size,1);
 });
 
 test('los feriados son 25 días del almanaque y no aparecen como actividades',()=>{

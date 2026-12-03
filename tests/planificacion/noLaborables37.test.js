@@ -34,20 +34,20 @@ test('La migración conserva los demás datos y preserva el Historial al actuali
  const reopened=await repository.load();assert.equal(reopened.history.length,2);assert.strictEqual(prepareNonWorkingPlanning(reopened),reopened);assert.equal(JSON.parse(raw).history.length,2);
 });
 
-test('Un fijo se expande en todos los años, admite 29 de febrero y se quita/deshace completo',async()=>{
+test('Un fijo se expande en todos los años, admite 29 de febrero y se quita completo con constancia',async()=>{
  const f=await fixture();await f.service.addHoliday({tipo:'feriado',recurrencia:'fija',desde:'02-28',hasta:'03-01',nombre:'Descanso bisiesto'});const record=f.model().almanaque.find(h=>h.nombre==='Descanso bisiesto');
  assert.deepEqual(dates([record],2027),['2027-02-28','2027-03-01']);assert.deepEqual(dates([record],2028),['2028-02-28','2028-02-29','2028-03-01']);assert.equal(f.model().history.length,1);
- await f.service.removeHoliday(record.id);assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);const removal=f.model().history.at(-1).id;await f.service.undoChange(removal);assert.deepEqual(f.model().almanaque.find(h=>h.id===record.id),record);
+ await f.service.removeHoliday(record.id);assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);const removal=f.model().history.at(-1).id;assert.deepEqual(f.model().history.at(-1).before,record);
 });
 
-test('Variable: una fecha por año, añadir/quitar un año y quitar todo tienen deshacer atómico',async()=>{
+test('Variable: una fecha por año, añadir/quitar un año y quitar todo tienen historial completo',async()=>{
  const f=await fixture(),payload={tipo:'suspension',recurrencia:'variable',nombre:'Cierre itinerante',desde:'2026-02-10',hasta:'2026-02-11'};
  await f.service.addHoliday(payload);const record=f.model().almanaque.find(h=>h.nombre===payload.nombre),creation=f.model().history.at(-1).id;
  await f.service.addHoliday({...payload,id:record.id,desde:'2027-02-17',hasta:'2027-02-18'});const addedYear=f.model().history.at(-1).id;assert.equal(f.model().almanaque.filter(h=>h.nombre===payload.nombre).length,1);assert.equal(f.model().almanaque.find(h=>h.id===record.id).fechas.length,2);assert.deepEqual(dates([f.model().almanaque.find(h=>h.id===record.id)],2028),[]);
  const before=f.model();await assert.rejects(f.service.addHoliday({...payload,id:record.id,desde:'2027-02-20',hasta:'2027-02-20'}),/Ya hay una fecha cargada para 2027/);assert.strictEqual(f.model(),before);
- await f.service.removeHoliday(record.id,{year:'2026'});const removedYear=f.model().history.at(-1).id;assert.equal(f.model().almanaque.find(h=>h.id===record.id).fechas.length,1);await f.service.undoChange(removedYear);assert.equal(f.model().almanaque.find(h=>h.id===record.id).fechas.length,2);
- await f.service.removeHoliday(record.id);const removedAll=f.model().history.at(-1).id;assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);await f.service.undoChange(removedAll);assert.equal(f.model().almanaque.find(h=>h.id===record.id).fechas.length,2);
- await f.service.undoChange(addedYear);assert.deepEqual(f.model().almanaque.find(h=>h.id===record.id),record);await f.service.undoChange(creation);assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);
+ await f.service.removeHoliday(record.id,{year:'2026'});const removedYear=f.model().history.at(-1).id;assert.equal(f.model().almanaque.find(h=>h.id===record.id).fechas.length,1);assert.equal(f.model().history.at(-1).before.fechas.length,2);
+ await f.service.removeHoliday(record.id);const removedAll=f.model().history.at(-1).id;assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);assert.equal(f.model().history.at(-1).before.fechas.length,1);
+ assert.ok(f.model().history.some(e=>e.id===addedYear));assert.ok(f.model().history.some(e=>e.id===creation));assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);
 });
 
 test('No pisar fechas se comprueba entre tipos, fijos y años variables; un fallo no guarda parcialmente',async()=>{
@@ -79,9 +79,7 @@ test('Las barras, los días y el Gantt usan el tipo y la recurrencia sin convert
  const timeline={from:'2027-05-01',to:'2027-05-31',px:20,days:31,allDays:true};assert.match(headerLabels(timeline,31,records).lower,/Suspensión · Mantenimiento/);assert.match(ganttAlmanacMarkup(timeline,records),/data-gantt-holiday="2027-05-20"/);
 });
 
-test('Una restauración de rango se rechaza si otra entidad ocupa uno de sus años',async()=>{
- const f=await fixture(),fixed=f.model().almanaque.find(h=>h.nombre==='Navidad');await f.service.removeHoliday(fixed.id);const removal=f.model().history.at(-1).id;
- await f.service.addHoliday({tipo:'receso',desde:'2030-12-25',nombre:'Descanso diferente'});const creation=f.model().history.at(-1).id;
- await assert.rejects(f.service.undoChange(removal),/ya está en el almanaque/);await f.service.undoChange(creation);await f.service.undoChange(removal);assert.deepEqual(f.model().almanaque.find(h=>h.id===fixed.id),fixed);
- assert.throws(()=>validateAlmanac([fixed,fixed]),/duplicada/);assert.deepEqual(migrateAlmanac([]),[]);
+test('Quitar un rango deja constancia y permite otra entidad en esas fechas',async()=>{
+ const f=await fixture(),fixed=f.model().almanaque.find(h=>h.nombre==='Navidad');await f.service.removeHoliday(fixed.id);const removal=structuredClone(f.model().history.at(-1));await f.service.addHoliday({tipo:'receso',desde:'2030-12-25',nombre:'Descanso diferente'});
+ assert.ok(!f.model().almanaque.some(h=>h.id===fixed.id));assert.deepEqual(f.model().history.find(e=>e.id===removal.id),removal);assert.equal(f.service.undoChange,undefined);assert.throws(()=>validateAlmanac([fixed,fixed]),/duplicada/);assert.deepEqual(migrateAlmanac([]),[]);
 });

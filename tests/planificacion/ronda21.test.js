@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createReferencePlanning,visibleActivities,queryOptions} from '../../src/planning/domain.js';
@@ -39,12 +39,12 @@ test('R21 mosaicos: concordancia, partes ausentes y responsable incompleto',()=>
  for(const [areas,people,text] of [[1,2,'1 área · 2 personas'],[2,1,'2 áreas · 1 persona'],[1,0,'1 área'],[0,1,'1 persona'],[0,0,'Ninguno']])assert.equal(activityTileSummaries({...base,collaboratorAreaIds:Array(areas).fill('a'),collaboratorPersonIds:Array(people).fill('p')},p).collaborators.summary,text);
  assert.equal(activityTileSummaries(base,p).areas.summary,'Elige área y persona');assert.equal(activityTileSummaries({...base,responsibleAreaId:'a'},p).areas.summary,'Matrícula · falta persona');assert.equal(activityTileSummaries({...base,responsibleAreaId:'a',responsiblePersonId:'p'},p).areas.summary,'Matrícula · Persona A');
 });
-function legacy(){const p=createReferencePlanning();delete p.meta.demoCategoryAssignmentsVersion;p.activities=p.activities.map(a=>({...a,responsibleAreaId:'area-institucional',responsiblePersonId:null,collaboratorPersonIds:[],collaboratorAreaIds:[]}));return p;}
+function legacy(){const p=createReferencePlanning();delete p.meta.demoCategoryAssignmentsVersion;delete p.meta.demoPeopleVersion;p.activities=p.activities.map(a=>({...a,responsibleAreaId:null,responsiblePersonId:null,collaboratorPersonIds:[],collaboratorAreaIds:[]}));return p;}
 test('R21 reparto: categorías, palabras de pago y colaboración en matrícula/bienvenida',()=>{
- const p=legacy(),base=p.activities[0],mapping={clases:'demo-docencia',evaluacion:'demo-evaluaciones',matricula:'demo-registro-academico',modificatoria:'demo-registro-academico',registro:'demo-registro-academico',pago:'demo-tesoreria',admision:'demo-admision',bienvenida:'demo-vida-estudiantil',feriado:'area-institucional',cierre:'area-institucional',inicio:'area-institucional',sin_clasificar:'area-institucional'};
+ const p=legacy(),base=p.activities[0],mapping={clases:'demo-docencia',evaluacion:'demo-evaluaciones',matricula:'demo-registro-academico',modificatoria:'demo-registro-academico',registro:'demo-registro-academico',pago:'demo-tesoreria',admision:'demo-admision',bienvenida:'demo-vida-estudiantil',feriado:null,cierre:null,inicio:null,sin_clasificar:null};
  p.activities=Object.keys(mapping).map(category=>({...base,id:category,title:'Ejemplo',category}));
  const result=prepareDemoAssignments(p);for(const a of result.activities)assert.equal(a.responsibleAreaId,mapping[a.category]);assert.deepEqual(result.activities.find(a=>a.category==='matricula').collaboratorAreaIds,['demo-tesoreria']);assert.deepEqual(result.activities.find(a=>a.category==='bienvenida').collaboratorAreaIds,['demo-admision']);
- for(const title of ['Pago de inscripción','CUOTA escolar','Tesorería','Pensión anual'])assert.equal(prepareDemoAssignments({...p,activities:[{...base,title,category:'inicio'}]}).activities[0].responsibleAreaId,'demo-tesoreria');
+ for(const title of ['Pago de inscripción','CUOTA escolar','Pensión anual'])assert.equal(prepareDemoAssignments({...p,activities:[{...base,title,category:'inicio'}]}).activities[0].responsibleAreaId,'demo-tesoreria');
  assert.ok(new Set(createReferencePlanning().activities.map(a=>a.responsibleAreaId)).size>1);
 });
 test('R21 reparto: protege historial individual/lote, manuales, áreas elegidas y no repite',()=>{
@@ -55,11 +55,11 @@ test('R21 reparto: protege historial individual/lote, manuales, áreas elegidas 
 });
 test('R21 reparto: comprueba ids existentes antes de asignar',()=>{
  const p=legacy();p.areas=p.areas.filter(a=>a.id!=='demo-tesoreria');p.activities=[{...p.activities[0],category:'matricula',title:'Matrícula'},{...p.activities[0],id:'pago',category:'pago',title:'Pago'}];
- const next=prepareDemoAssignments(p);assert.deepEqual(next.activities[0].collaboratorAreaIds,[]);assert.equal(next.activities[1].responsibleAreaId,'area-institucional');
+ const next=prepareDemoAssignments(p);assert.deepEqual(next.activities[0].collaboratorAreaIds,[]);assert.equal(next.activities[1].responsibleAreaId,null);
 });
 test('R21 reparto: datos locales migran y se guardan una sola vez',async()=>{
  let raw=JSON.stringify(legacy()),writes=0;const repository=createLocalPlanningRepository({key:'r21-test',storage:{getItem:()=>raw,setItem:(key,value)=>{raw=value;writes++;}}});
- const migrated=await repository.load();assert.equal(migrated.meta.demoCategoryAssignmentsVersion,1);assert.equal(writes,1);assert.deepEqual(await repository.load(),migrated);assert.equal(writes,1);
+ const migrated=await repository.load();assert.equal(migrated.meta.demoCategoryAssignmentsVersion,2);assert.equal(writes,1);assert.deepEqual(await repository.load(),migrated);assert.equal(writes,1);
 });
 test('R21 réplica: inicio del calendario + año, desplazamientos estables y aviso fuera de rango',()=>{
  const p=createReferencePlanning(),c={id:'origen',name:'Ingresantes marzo 2026',start:'2026-03-23',end:'2026-07-31'};p.calendars=[c];p.activities=[{id:'enero',title:'Antes',start:'2026-01-02',end:'2026-01-03',calendarIds:[c.id]},{id:'dentro',title:'Dentro',start:'2026-04-01',end:'2026-04-02',calendarIds:[c.id]},{id:'despues',title:'Después',start:'2026-08-01',end:'2026-08-02',calendarIds:[c.id]}];

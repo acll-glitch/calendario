@@ -1,4 +1,4 @@
-﻿// Revisión puntual R21 mediante Chrome/CDP, sin dependencias ni flujos de creación/guardado.
+// Revisión puntual R21 mediante Chrome/CDP, sin dependencias ni flujos de creación/guardado.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';

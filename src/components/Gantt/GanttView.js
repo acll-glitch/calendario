@@ -23,7 +23,7 @@ const monthAbbr=monthNames.map(name=>name.slice(0,3));
 const firstMonthByPeriod={'I':2,'II':7,'III':9};
 const selectedPeriodStartMonth=period=>firstMonthByPeriod[period?.split('-').pop()]??2;
 
-function colorFor(a){return activityCategories[a.category]?.color||'#597c9e';}
+function colorFor(a){return activityCategories[a.category??'sin_clasificar']?.color||'#597c9e';}
 function formatDay(d){return `${d.slice(8,10)} ${monthAbbr[Number(d.slice(5,7))-1].toLowerCase()}`;}
 export function headerLabels(t,days,almanaque=[]){
  const holidays=new Map(expandHolidays(almanaque,t.from,t.to).map(h=>[h.fecha,`${holidayTypes[h.tipo]} · ${h.nombre}`]));

@@ -80,7 +80,7 @@ try{
  }
  async function panel(id){await evaluate(`window.AppStudio.instancia(document.querySelector('[data-as="app-studio"]')).comandos.ejecutar('panel.abrir',${JSON.stringify(id)})`);await delay(50);}
  async function screenshot(name){const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(artifacts,name+'.png'),Buffer.from(shot.data,'base64'));}
- const planningKey='isur:planificacion:prueba-v1_3-consultas-v6';
+ const planningKey='isur:planificacion:prueba-v1_3-consultas-v7';
  const model=`JSON.parse(localStorage.getItem('${planningKey}'))`;
  async function outside(side='right'){
   const x=side==='right'?4:await evaluate('innerWidth-4');

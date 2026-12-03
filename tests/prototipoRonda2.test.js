@@ -17,8 +17,8 @@ test('Fechas: se lee dd/mm/aa y dd/mm/aaaa; una fecha imposible no vale',()=>{
 test('＋ Nuevo solo crea y solo para administración',()=>{
  assert.deepEqual(newMenuModel('alumno'),[]);assert.deepEqual(newMenuModel('publico'),[]);
  const [group]=newMenuModel('administrativo');
- assert.equal(group.title,'Crear');assert.deepEqual(group.items.map(item=>item.label),['Actividad','Calendario','Día no laborable']);
- assert.deepEqual(group.items.map(item=>item.attrs['data-create-panel']),['actividades','calendario','almanaque']);
+ assert.equal(group.title,'Crear');assert.deepEqual(group.items.map(item=>item.label),['Actividad','Calendario','Inicio de periodo','Día no laborable']);
+ assert.deepEqual(group.items.map(item=>item.attrs['data-create-panel']),['actividades','calendario',undefined,'almanaque']);
 });
 const panel=(id,titulo,extra={})=>({id,titulo,icono:'',abierto:true,zona:'left',autoOcultar:false,activo:true,...extra});
 const all=[panel('tiempo','Tiempo'),panel('calendario','Calendario'),panel('organizacion','Organización'),panel('colisiones','Colisiones · 4',{zona:'bottom',autoOcultar:true}),panel('actividades','Actividades',{zona:'right'}),panel('historial','Historial',{zona:'right',abierto:false}),panel('almanaque','Almanaque',{zona:'floating'}),panel('mi-calendario','Mi calendario',{zona:'right'})];

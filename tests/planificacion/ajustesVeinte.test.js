@@ -34,22 +34,8 @@ test('Público y alumno siempre consultan General; ICS usa el nombre institucion
  }
  assert.match(buildStudentCalendar(planning,{...planningInitialState.ui,role:'alumno'}),/PRODID:-\/\/ISUR\/\/Calendario institucional\/\/ES/);
 });
-test('Carga retira octubre de datos guardados conservando manuales, compartidas, Id, feriados e historial',async()=>{
- const planning=createReferencePlanning(),before=structuredClone(planning),calendar={id:octoberCalendarId,name:'Ingresantes octubre 2026 (provisional)',type:'academic',group:'Ingresantes',start:'2026-10-24',end:'2027-02-12'};
- planning.calendars.push(calendar);delete planning.meta.octoberRemovedVersion;
- const source={kind:'provisional',calendarId:octoberCalendarId,origins:[{calendarId:octoberCalendarId}]};
- const original={...structuredClone(planning.activities[0]),id:'october-only',activityNumber:planning.meta.nextActivityNumber++,calendarIds:[octoberCalendarId],source};
- const manual={...original,id:'manual-user',activityNumber:planning.meta.nextActivityNumber++,title:'Creada por usuario',source:{kind:'manual'}};
- const shared={...original,id:'shared-user',activityNumber:planning.meta.nextActivityNumber++,title:'Compartida',calendarIds:[octoberCalendarId,before.calendars[0].id]};
- planning.activities.push(original,manual,shared);planning.almanaque.push({fecha:'2026-06-02',nombre:'Feriado del usuario'});
- planning.history.push({id:'user-change',operation:'actualización',entityType:'activity',entityId:manual.id,before:null,after:structuredClone(manual)});
- validatePlanning(planning);
- let raw=JSON.stringify(planning);const repo=createLocalPlanningRepository({key:'twenty',storage:{getItem:()=>raw,setItem:(_,value)=>raw=value}});
- const loaded=await repo.load();validatePlanning(loaded);
- assert.ok(!loaded.calendars.some(c=>c.id===octoberCalendarId));assert.ok(!loaded.activities.some(a=>a.id===original.id));
- assert.deepEqual(loaded.activities.filter(a=>before.activities.some(b=>b.id===a.id)),before.activities);
- assert.equal(loaded.activities.find(a=>a.id===manual.id).activityNumber,manual.activityNumber);
- assert.deepEqual(loaded.activities.find(a=>a.id===shared.id).calendarIds,[before.calendars[0].id]);
- assert.deepEqual(loaded.almanaque,planning.almanaque);assert.deepEqual(loaded.history,planning.history);assert.equal(loaded.meta.nextActivityNumber,planning.meta.nextActivityNumber);
- assert.deepEqual(JSON.parse(raw),loaded);assert.deepEqual(await repo.load(),loaded);assert.deepEqual(removeOctober(loaded),loaded);
+test('R26 la carga conserva octubre real y las ediciones de v7',async()=>{
+ const planning=createReferencePlanning(),october=planning.calendars.find(c=>c.id==='excel-2026-v11-octubre');assert.ok(october);
+ planning.activities[0].title='Edición de v7';let raw=JSON.stringify(planning);const repo=createLocalPlanningRepository({key:'twenty',storage:{getItem:()=>raw,setItem:(_,value)=>raw=value}});
+ assert.deepEqual(await repo.load(),planning);assert.deepEqual(JSON.parse(raw),planning);
 });

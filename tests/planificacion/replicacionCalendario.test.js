@@ -48,17 +48,17 @@ test('El historial por calendario incluye relaciones anteriores y posteriores',a
 test('Las dependencias internas de una réplica apuntan a las nuevas actividades, nunca al origen',async()=>{
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Ensayo 2030',group:'Regulares',type:'academic',start:'2030-01-01',end:'2030-12-31'});
- const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
+ const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
  await s.saveActivity({...base,title:'Ensayo origen A',start:'2030-02-01',end:'2030-02-02'});const a=f.get().activities.at(-1);
  await s.saveActivity({...base,title:'Ensayo origen B',start:'2030-02-03',end:'2030-02-04',predecessorIds:[a.id]});
  const next=await s.replicateCalendar(source.id,{...replicationDefaults(source),copyCategories:false,copyDependencies:true});const c=next.calendars.at(-1),copies=next.activities.filter(a=>a.calendarIds?.includes(c.id));
- assert.equal(copies.length,2);assert.ok(copies.every(a=>a.category==='sin_clasificar'));assert.deepEqual(copies[1].predecessorIds,[copies[0].id]);assert.notEqual(copies[0].id,a.id);
+ assert.equal(copies.length,2);assert.ok(copies.every(a=>a.category===null));assert.deepEqual(copies[1].predecessorIds,[copies[0].id]);assert.notEqual(copies[0].id,a.id);
 });
 
 test('El intervalo se calcula con las actividades vinculadas, incluso fuera del rango original, sin arrastrar las ajenas',async()=>{
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Origen 2032',group:'Regulares',type:'academic',start:'2032-03-01',end:'2032-03-31'});
- const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[]};
+ const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]};
  await s.saveActivity({...base,title:'Antes del intervalo',start:'2032-02-28',end:'2032-03-02',calendarIds:[source.id]});
  await s.saveActivity({...base,title:'Después del intervalo',start:'2032-04-02',end:'2032-04-05',calendarIds:[source.id]});
  await s.saveActivity({...base,title:'Ajena en las mismas fechas',start:'2032-03-01',end:'2032-03-02',calendarIds:[]});
@@ -77,7 +77,7 @@ test('Replicar un calendario vacío produce un calendario de un día',async()=>{
 test('Descartar actividades recalcula el intervalo, copia solo seleccionadas y elimina dependencias a descartadas',async()=>{
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Selección 2030',group:'Regulares',type:'academic',start:'2030-01-01',end:'2030-12-31'});
- const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
+ const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
  await s.saveActivity({...base,title:'Primera selección',start:'2030-02-01',end:'2030-02-02'});const a=f.get().activities.at(-1);
  await s.saveActivity({...base,title:'Segunda selección',start:'2030-02-05',end:'2030-02-07',predecessorIds:[a.id]});const b=f.get().activities.at(-1);
  await s.saveActivity({...base,title:'Tercera selección',start:'2030-02-12',end:'2030-02-14'});const c=f.get().activities.at(-1);

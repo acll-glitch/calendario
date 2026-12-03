@@ -7,11 +7,12 @@ const zoneLabels={left:'Izquierda',right:'Derecha',bottom:'Abajo',top:'Arriba',f
 export const THEME_KEY='isur:calendario:tema',MENU_KEY='isur:calendario:menu-lateral';
 
 /** ＋ Nuevo = solo crear, y solo para administración. */
-export function newMenuModel(role){
+export function newMenuModel(role,{page='admin'}={}){
  if(role!=='administrativo')return [];
  return [{title:'Crear',items:[
   {label:'Actividad',icon:'plus-lg',attrs:{'data-planning-command':'activity','data-create-panel':'actividades'}},
   {label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}},
+  ...(page==='public'?[]:[{label:'Inicio de periodo',icon:'flag',attrs:{'data-planning-command':'period-start'}}]),
   {label:'Día no laborable',icon:'calendar-x',attrs:{'data-planning-command':'almanac-tiles','data-create-panel':'almanaque'}}
  ]}];
 }
@@ -60,7 +61,7 @@ export function createStudioBar({root,studio,role}){
  const save=(key,value)=>{try{view.localStorage.setItem(key,value);}catch{/* sin almacenamiento: dura hasta recargar */}};
  function renderNew(){
   if(!newMenu)return;
-  newMenu.innerHTML=newMenuModel(role).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" ${attrs(item.attrs)}>${icon(item.icon)} ${item.label}</button></li>`).join('')).join('');
+  newMenu.innerHTML=newMenuModel(role,{page:doc.body?.dataset?.studioPage==='publico'?'public':'admin'}).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" ${attrs(item.attrs)}>${icon(item.icon)} ${item.label}</button></li>`).join('')).join('');
  }
  function renderPanels(){
   panelsMenu.innerHTML=panelsMenuModel(studio.paneles(),role).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-toggle="${esc(item.id)}" data-abierto="${item.open}" aria-pressed="${item.open}"><i class="bi bi-check2 text-primary ${item.open?'':'invisible'}" aria-hidden="true"></i>${icon(item.icon)}<span class="flex-grow-1">${esc(item.label)}</span><small class="text-body-secondary ps-3">${item.zone}</small></button></li>`).join('')).join('')

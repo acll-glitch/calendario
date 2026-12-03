@@ -34,7 +34,7 @@ test('Búsquedas de calendarios y organización despliegan coincidencias y manti
  const planning=createReferencePlanning(),ui={role:'administrativo',calendarIds:[],organizationAreaIds:['demo-docencia']};
  const calendars=calendarControls(planning,ui,new Set(),'regulares');assert.match(calendars,/data-calendar-toggle="Regulares"[^>]+aria-expanded="true"/);assert.doesNotMatch(calendars,/data-calendar-toggle="Ingresantes"/);
  const organization=organizationTree(planning,ui,new Set(),'academica');assert.match(organization,/aria-expanded="true"/);assert.match(organization,/aria-checked="mixed"/);assert.doesNotMatch(organization,/value="demo-tesoreria"/);
- assert.match(organizationTree(planning,ui,new Set(),'institucional'),/value="area-institucional"/);
+ assert.match(organizationTree(planning,ui,new Set(),'docencia'),/value="demo-docencia"/);
 });
 test('La guía vacía diferencia administración y consulta; el buscador no propone crear',()=>{
  const planning={calendars:[]};assert.match(calendarControls(planning,{role:'administrativo',calendarIds:[]}),/No hay calendarios\. Crea uno con ＋ Calendario/);assert.match(calendarControls(planning,{role:'alumno',calendarIds:[]}),/No hay calendarios para mostrar/);assert.match(calendarControls(planning,{role:'administrativo',calendarIds:[]},new Set(),'ausente'),/No hay calendarios con esta búsqueda/);

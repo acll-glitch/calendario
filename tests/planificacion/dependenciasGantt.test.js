@@ -15,7 +15,7 @@ async function fixture(){
  let saved;const service=createPlanningService({store,repository:{load:async()=>null,save:async p=>{saved=structuredClone(p);}}});
  await service.initialize();return {store,service,saved:()=>saved,model:()=>service.getPlanning()};
 }
-const activity=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],...patch});
+const activity=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],...patch});
 test('La depuración carga la cadena exacta y no vuelve a imponerla tras editar',()=>{
  const p=createReferencePlanning(),linked=p.activities.filter(a=>a.predecessorIds.length);
  assert.equal(linked.length,3);
@@ -25,7 +25,7 @@ test('La depuración carga la cadena exacta y no vuelve a imponerla tras editar'
  const payment=p.activities.find(a=>a.id===welcome.predecessorIds[1]);assert.equal(payment.title,'Pago de matrícula · 2026-I');assert.equal(payment.start,'2026-03-21');
  const exam=p.activities.find(a=>a.id===registration.predecessorIds[0]);assert.equal(exam.title,'Examen de Admisión');assert.equal(exam.start,'2026-02-07');
  last.predecessorIds=[];assert.strictEqual(prepareDependencyDemo(p),p);
- assert.equal(p.activities.length,128);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
+ assert.equal(p.activities.length,390);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 test('Cargar datos anteriores agrega solo las dependencias del ejemplo y conserva elecciones explícitas',()=>{
  const p=createReferencePlanning();delete p.meta.dependencyDemoVersion;
@@ -45,7 +45,7 @@ test('Dependencias rechazan auto referencia, destinos desconocidos y ciclos sin 
  const corrupt=structuredClone(before);corrupt.activities.find(x=>x.id===a.id).predecessorIds=[c.id];
  assert.throws(()=>validatePlanning(corrupt),/ciclo/);
 });
-test('Cambiar dependencia conserva fechas, audita y permite deshacer; no se reprograma por conflicto',async()=>{
+test('Cambiar dependencia conserva fechas, audita sin alterar otras actividades; no se reprograma por conflicto',async()=>{
  const f=await fixture();await f.service.saveActivity(activity('Primera',{start:'2026-08-01',end:'2026-08-20'}));const a=f.model().activities.at(-1);
  await f.service.saveActivity(activity('Segunda'));const b=f.model().activities.at(-1);
  await f.service.saveActivity({...b,predecessorIds:[a.id]});const change=f.model().history.at(-1);
@@ -53,14 +53,14 @@ test('Cambiar dependencia conserva fechas, audita y permite deshacer; no se repr
  assert.equal(f.model().activities.find(x=>x.id===b.id).start,b.start);
  assert.equal(dependencyWarning(f.model().activities.find(x=>x.id===b.id),a),'Empieza antes de que termine Primera');
  assert.deepEqual(f.saved(),f.model());
- await f.service.undoChange(change.id);assert.deepEqual(f.model().activities.find(x=>x.id===b.id),b);
- assert.equal(f.model().history.at(-1).operation,'deshacer');
+ assert.deepEqual(change.before,b);assert.deepEqual(change.after,f.model().activities.find(x=>x.id===b.id));
+ assert.equal(f.model().history.at(-1).operation,'actualización');
  for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.saveActivity({...b,predecessorIds:[a.id]}),/consulta/);}
 });
-test('Retirar predecesora no rompe los datos y deshacer su creación exige quitar dependientes',async()=>{
+test('Retirar predecesora no rompe los datos y su constancia conserva las dependencias',async()=>{
  const f=await fixture();await f.service.saveActivity(activity('Primera'));const a=f.model().activities.at(-1),creation=f.model().history.at(-1).id;
  await f.service.saveActivity(activity('Segunda',{predecessorIds:[a.id]}));const b=f.model().activities.at(-1);
- await assert.rejects(f.service.undoChange(creation),/dependen/);
+ assert.equal(f.service.undoChange,undefined);assert.ok(f.model().activities.some(x=>x.id===b.id));
  await f.service.deleteActivity(a.id);validatePlanning(f.model());
  await f.service.saveActivity({...b,title:'Segunda editada'});validatePlanning(f.model());
  await assert.rejects(f.service.saveActivity(activity('Tercera',{predecessorIds:[a.id]})),/retirada/);

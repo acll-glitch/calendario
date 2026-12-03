@@ -12,7 +12,7 @@ async function fixture(){
  let saved,fail=false;
  const service=createPlanningService({store,repository:{load:async()=>null,save:async value=>{if(fail)throw Error('Sin espacio');saved=structuredClone(value);}}});
  await service.initialize();
- const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',responsibleAreaId:'area-institucional',responsiblePersonId:'persona-'+'area-institucional'+'-A',collaboratorAreaIds:[],responsibilityType:'area',calendarIds:[]});return service.getPlanning().activities.at(-1);};
+ const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',calendarIds:[]});return service.getPlanning().activities.at(-1);};
  return {store,service,add,persisted:()=>saved,fail:()=>{fail=true;}};
 }
 
@@ -23,7 +23,7 @@ test('Agregar fecha propone los mismos datos sin fechas, calendarios, Id ni depe
  involvedAreaIds(draft).push('otra');assert.deepEqual(involvedAreaIds(activity),['area']);
 });
 
-test('Renombrar todas las fechas de una categoría es persistente y se deshace como un solo cambio',async()=>{
+test('Renombrar todas las fechas de una categoría es persistente y se audita como un solo cambio',async()=>{
  const f=await fixture(),a=await f.add('Nombre compartido','2026-05-02'),b=await f.add('NÓMBRE compartido','2027-07-03'),other=await f.add('Nombre compartido','2026-08-03','matricula');
  const retired=await f.add('Nombre compartido','2026-09-01');await f.service.deleteActivity(retired.id);
  const before=structuredClone(f.service.getPlanning()),historySize=before.history.length;
@@ -33,8 +33,7 @@ test('Renombrar todas las fechas de una categoría es persistente y se deshace c
  for(const id of [a.id,b.id])assert.deepEqual(after.activities.find(x=>x.id===id),{...before.activities.find(x=>x.id===id),title:'Nombre nuevo'});
  for(const id of [other.id,retired.id])assert.deepEqual(after.activities.find(x=>x.id===id),before.activities.find(x=>x.id===id));
  assert.deepEqual(f.persisted(),after);
- await f.service.undoChange(entry.id);
- assert.deepEqual(f.service.getPlanning().activities,before.activities);assert.deepEqual(f.persisted(),f.service.getPlanning());
+ assert.deepEqual(entry.batch.map(m=>m.before),[a,b]);assert.equal(f.service.undoChange,undefined);
 });
 
 test('Renombrar valida nombre, duplicados de categoría, permisos y escritura sin cambios parciales',async()=>{

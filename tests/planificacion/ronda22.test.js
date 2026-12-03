@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {attachFormDatePickers,reconcileDatePair,parseDisplayDate,displayFromIso,isoFromDate,dateFromIso} from '../../src/planning/datePickers.js';
@@ -66,8 +66,8 @@ test('R22 fechas: desde/hasta ajusta ambos sentidos, ISO/texto coinciden al noti
 test('R22 fechas: actividad mantiene su DateRangePicker y no modifica el filtro Tiempo',async()=>{
  const pair=pairForm(['2026-01-01','2026-01-02'],['start','end'],true);assert.equal(pair.rangeCount,1);pair.adapter.destroy();const source=await readFile(new URL('../../src/planning/timeDropdown.js',import.meta.url),'utf8');assert.doesNotMatch(source,/reconcileDatePair/);
 });
-test('R22 nombres: semilla con 3 personas normales distintas por área, incluida Institucional',()=>{
- const p=createReferencePlanning();assert.equal(p.people.length,21);assert.equal(new Set(p.people.map(person=>person.name)).size,21);
+test('R22 nombres: semilla con 3 personas normales distintas por área, sin Institucional',()=>{
+ const p=createReferencePlanning();assert.equal(p.people.length,18);assert.equal(new Set(p.people.map(person=>person.name)).size,18);
  for(const area of p.areas){assert.doesNotMatch(area.name,/simulación|ficticio|ejemplo/iu);const people=p.people.filter(person=>person.areaId===area.id);assert.equal(people.length,3);for(const person of people){assert.match(person.name,/^\p{L}+ \p{L}+$/u);assert.doesNotMatch(person.name,/Persona [ABC]|·/);assert.match(person.id,new RegExp('^persona-'+area.id+'-[ABC]$'));}}
 });
 test('R22 nombres: migración única limpia solo nombres generados e históricos y protege los personales',()=>{
@@ -78,8 +78,8 @@ test('R22 nombres: migración única limpia solo nombres generados e históricos
  assert.deepEqual(p,before);assert.equal(next.people[0].name,'Elvira Guerrero');assert.equal(next.areas.find(area=>area.id==='demo-docencia').name,'Docencia personalizada');assert.equal(next.history[0].entityName,'Tesorería');assert.equal(next.history[0].after.name,'Tesorería');assert.strictEqual(preparePeopleCatalog(next),next);
  assert.deepEqual(next.activities,p.activities);assert.deepEqual(next.people.map(person=>person.id),p.people.map(person=>person.id));
 });
-test('R22 personas: reparto determinista por área entre tres, responsable y colaboradoras válidos en las 128',()=>{
- const p=createReferencePlanning(),second=createReferencePlanning();assert.equal(p.activities.length,128);assert.deepEqual(p.activities,second.activities);
+test('R22 personas: reparto determinista por área entre tres, responsable y colaboradoras válidos en las 390',()=>{
+ const p=createReferencePlanning(),second=createReferencePlanning();assert.equal(p.activities.length,390);assert.deepEqual(p.activities,second.activities);
  for(const a of p.activities){validatePeopleSelection(a,p,{required:true});assert.ok(a.collaboratorPersonIds.length);for(const id of a.collaboratorPersonIds){const person=p.people.find(person=>person.id===id);assert.ok((a.collaboratorAreaIds.length?a.collaboratorAreaIds:[a.responsibleAreaId]).includes(person.areaId));}}
  for(const area of p.areas){const activities=p.activities.filter(a=>a.responsibleAreaId===area.id);assert.equal(new Set(activities.map(a=>a.responsiblePersonId)).size,Math.min(3,activities.length));}
 });
@@ -97,9 +97,9 @@ test('R22 guardar siempre exige persona, incluso con la antigua opción false; e
  const {service,saved}=await serviceFixture();const activity=service.getPlanning().activities.find(a=>a.title==='Matrícula de recuperación');assert.ok(activity);const before=service.getPlanning();await assert.rejects(service.saveActivity({...activity,responsiblePersonId:null},{requireResponsible:false}),/^Error: Elige un responsable$/);assert.strictEqual(service.getPlanning(),before);
  await service.saveActivity({...activity,start:'2027-06-20',end:'2027-06-20'});const current=saved().activities.find(a=>a.id===activity.id);assert.equal(current.start,'2027-06-20');assert.equal(current.responsiblePersonId,activity.responsiblePersonId);assert.deepEqual(current.collaboratorPersonIds,activity.collaboratorPersonIds);
 });
-test('R22 Admisión: visible para público y alumno con sus 11 actividades',()=>{
+test('R22 Admisión: visible para público y alumno con sus 8 actividades',()=>{
  const p=createReferencePlanning(),c=p.calendars.find(c=>c.id==='excel-2026-v1-0');assert.equal(c.type,'academic');
- for(const role of ['administrativo','publico','alumno']){assert.equal(canViewCalendar(c,role),true);assert.equal(visibleActivities(p,{role,scope:'calendar',calendarId:c.id}).length,11);}
+ for(const role of ['administrativo','publico','alumno']){assert.equal(canViewCalendar(c,role),true);assert.equal(visibleActivities(p,{role,scope:'calendar',calendarId:c.id}).length,8);}
 });
 test('R22 Admisión: protege historia, incluidos lotes, y respeta nueva visibilidad tras recargar',async()=>{
  const p=createReferencePlanning();delete p.meta.admissionAudienceVersion;const c=p.calendars.find(c=>c.id==='excel-2026-v1-0');c.type='administrative';

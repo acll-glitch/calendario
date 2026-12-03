@@ -9,19 +9,27 @@ const rules=[
  ['[data-filter-layer-back]','arrow-left','Volver'],
  ['[data-perspective-toggle]','eye','Mostrar perspectiva'],
  ['[data-tree-add-date]','calendar-plus','Agregar fecha'],['[data-tree-rename]','pencil-square','Renombrar'],['[data-tree-add-category]','plus-lg','Agregar actividad'],
- ['[data-undo-change]','arrow-counterclockwise','Deshacer'],['[data-delete-current]','trash','Retirar actividad'],['[data-retire-calendar]','trash','Retirar calendario'],
+ ['[data-delete-current]','trash','Retirar actividad'],['[data-retire-calendar]','trash','Retirar calendario'],
  ['[data-planning-command="area"]','plus-lg','Agregar área'],['[data-download-calendar]','download','Descargar .ics'],
  ['[data-nav-year="-1"]','chevron-left','Año anterior'],['[data-nav-year="1"]','chevron-right','Año siguiente'],
  ['[data-gantt-month="-1"]','chevron-left','Mes anterior'],['[data-gantt-month="1"]','chevron-right','Mes siguiente'],
  ['[data-remove-holiday]','trash','Quitar del almanaque'],['[data-remove-predecessor],[data-modal-remove]','x-lg','Quitar predecesora'],
 ];
+/** Evita la caja y la letra forzadas de los accesos grandes en lápices y tachos. */
+export function syncCompactAction(button,icon){
+ if(!['pencil','pencil-square','trash'].includes(icon))return false;
+ button.classList.remove?.('planning-icon-button','p-0');
+ for(const name of ['btn','btn-sm','px-1','py-1','lh-1'])if(!button.classList.contains(name))button.classList.add(name);
+ if(!button.hasAttribute('data-compact-icon'))button.setAttribute('data-compact-icon','');
+ return true;
+}
 export function iconDescriptor(button){
  if(button.matches('[data-filter-layer-close],[data-row-menu-action]'))return null;
  if(button.matches('[data-area-create]'))return null;
  if(button.matches('[type="submit"],[data-accept-confirmation],[data-cancel-confirmation]'))return null;
  const active=button.getAttribute('aria-pressed')==='true';
  // Ronda 6 sustituye el resaltador con ✕ de la parte 36 por un botón con texto.
- if(button.matches('[data-clear-selection]'))return null;
+ if(button.matches('[data-clear-selection]')||button.matches('[data-clear-favorites]'))return null;
  if(button.matches('[data-perspective-toggle]'))return {icon:active?'eye-slash':'eye',label:active?'Ocultar perspectiva':'Mostrar perspectiva'};
  if(button.matches('[data-panel-pin]'))return {icon:active?'pin-angle-fill':'pin-angle',label:active?'Soltar panel':'Fijar panel'};
  if(button.matches('[data-important]'))return {icon:active?'star-fill':'star',label:active?'Quitar de favoritas':'Marcar como favorita'};
@@ -61,7 +69,7 @@ export function createIconControls({root,Tooltip,Observer=root.ownerDocument.def
     const {icon,badge}=descriptor,markup=`<i class="bi bi-${icon}" aria-hidden="true"></i>${badge?`<i class="bi bi-${badge} planning-clear-badge position-absolute" aria-hidden="true"></i>`:''}`;
     changed=button.innerHTML!==markup;
     if(changed)button.innerHTML=markup;
-    if(!button.classList.contains('planning-icon-button'))button.classList.add('planning-icon-button');
+    if(!syncCompactAction(button,icon)&&!button.classList.contains('planning-icon-button'))button.classList.add('planning-icon-button');
     if(badge&&!button.classList.contains('position-relative'))button.classList.add('position-relative');
     if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
    }

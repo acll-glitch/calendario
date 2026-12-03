@@ -99,6 +99,6 @@ export function readXlsx(bytes){
    if(!style||style.pattern<0)throw Error(`Estilo no compatible en ${sheet.name}!${address}.`);
    cells.set(address,{value,style,type,formula:formula?text(formula):null});
   }
-  return {name:sheet.name,rowCount,cells,cell(row,column){return cells.get(cellAddress(row,column))||{value:'',style:formatsByCell[0]};}};
+  return {name:sheet.name,rowCount,cells,merges:children(child(xml,'mergeCells'),'mergeCell').map(node=>node.attrs.ref),cell(row,column){return cells.get(cellAddress(row,column))||{value:'',style:formatsByCell[0]};}};
  }};
 }

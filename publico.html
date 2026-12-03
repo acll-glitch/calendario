@@ -172,7 +172,10 @@
                 </div>
                 <div class="planning-tree-search"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="Buscar categorías, actividades o fechas…" aria-label="Buscar actividades"></label></div>
                 <!-- Ronda 6: reemplaza al resaltador con ✕ de la parte 36. -->
+                <div class="d-flex flex-wrap align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-primary align-self-start" data-clear-selection data-planning-host="clear-selection" hidden><i class="bi bi-x-circle" aria-hidden="true"></i> <span data-clear-label>Quitar resaltados (0)</span></button>
+                <button type="button" class="btn btn-sm btn-outline-primary align-self-start" data-clear-favorites data-planning-host="clear-favorites" data-roles="alumno" hidden><i class="bi bi-x-circle" aria-hidden="true"></i> <span data-clear-favorites-label>Quitar favoritas (0)</span></button>
+                </div>
                 <div class="planning-list-scroll" data-planning-host="activity-list"></div>
               </div>
             </div>

@@ -5,7 +5,7 @@ import {createStore} from '../src/core/createStore.js';
 import {reducer} from '../src/state/reducer.js';
 import {initialState} from '../src/state/initialState.js';
 import {actions} from '../src/state/actions.js';
-import {createExcelCalendars} from '../src/data/excelCalendars.js';
+import {createSourceCalendars} from '../src/data/calendarData.js';
 import {separateTreasuryCalendars} from '../src/domain/treasuryCalendars.js';
 import {calendarStudyLevel} from '../src/domain/calendarScope.js';
 
@@ -29,7 +29,7 @@ test('Mes y semanas llenan el ancho disponible sin alterar los límites de fecha
  }
 });
 test('Posgrado agrupa PES y conserva Admisión fuera de este nivel',()=>{
- const calendars=separateTreasuryCalendars(createExcelCalendars());
+ const calendars=separateTreasuryCalendars(createSourceCalendars());
  const pes=calendars.find(c=>c.source?.sheet==='PES 2025 GOT');
  const adm=calendars.find(c=>c.source?.sheet==='Admisión 2026');
  assert.equal(calendarStudyLevel(pes,calendars),'posgrado');

@@ -266,7 +266,6 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 
 #app .planning-root.planning-studio .planning-history-entry { padding: 6px 8px; margin: 0 0 6px; border-radius: 6px; }
 #app .planning-root.planning-studio .planning-history-entry p { margin: 0; font-weight: 400; }
-#app .planning-root.planning-studio .planning-history-entry .planning-history-undo { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; min-height: 26px; max-width: 26px; max-height: 26px; margin-top: 0; }
 #app .planning-root.planning-studio [data-person-options] label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 #app .planning-root.planning-studio [data-person-options] input { flex: none; }
 

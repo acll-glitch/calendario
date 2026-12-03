@@ -10,7 +10,8 @@
 const cohortBySourceId=Object.freeze({
  'excel-2026-v1-2':'2026-I',   // Ingresantes marzo
  'excel-2026-v1-3':'2026-I',   // Ingresantes abril
- 'excel-2026-v1-4':'2026-II'   // Ingresantes agosto
+ 'excel-2026-v1-4':'2026-II',   // Ingresantes agosto
+ 'excel-2026-v11-octubre':'2026-III' // Encabezado y tabla reales de v1.1 (la pestaña dice II).
 });
 function normalizePeriod(period, baseYear=null){
   if(!period)return null;

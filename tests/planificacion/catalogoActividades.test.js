@@ -25,7 +25,7 @@ test('La plantilla conserva duración inclusiva y asignaciones, no fechas, calen
 test('Reutilizar plantilla de un día y limpiar referencias retiradas o inexistentes',()=>{
  const t=makeActivityTemplate({title:'Acta',category:'custom-retirada',start:'2026-01-01',end:'2026-01-01',responsibleAreaId:'area-x',responsiblePersonId:'person-x',collaboratorAreaIds:['area-y'],collaboratorPersonIds:['person-y']},'t');
  const d=templateDraft(t,{areas:[{id:'area-x',deletedAt:'2026-01-01'}],people:[{id:'person-x',areaId:'area-x'}],categories:[]},'2027-06-01');
- assert.equal(d.start,d.end);assert.equal(d.responsibleAreaId,null);assert.equal(d.responsiblePersonId,null);assert.deepEqual(d.collaboratorAreaIds,[]);assert.deepEqual(d.collaboratorPersonIds,[]);assert.equal(d.category,'sin_clasificar');
+ assert.equal(d.start,d.end);assert.equal(d.responsibleAreaId,null);assert.equal(d.responsiblePersonId,null);assert.deepEqual(d.collaboratorAreaIds,[]);assert.deepEqual(d.collaboratorPersonIds,[]);assert.equal(d.category,null);
 });
 test('Guardar y retirar plantillas persiste sin alterar actividades; duplicados y permisos validados',async()=>{
  const f=await fixture(),original=structuredClone(f.get().activities),a=original.find(a=>!a.deletedAt),next=await f.service.saveActivityTemplate(a.id),t=next.activityTemplates[0];

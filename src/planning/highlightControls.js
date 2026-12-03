@@ -5,3 +5,9 @@ export function syncClearHighlights(button,ids=[]){
  const label=button.querySelector('[data-clear-label]');
  label.textContent=`Quitar resaltados (${count})`;
 }
+export function syncClearFavorites(button,ids=[]){
+ if(!button)return;
+ const count=new Set(ids).size;
+ button.hidden=count===0;
+ button.querySelector('[data-clear-favorites-label]').textContent=`Quitar favoritas (${count})`;
+}

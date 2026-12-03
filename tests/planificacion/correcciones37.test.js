@@ -31,7 +31,7 @@ test('El semáforo incluye ambos extremos y usa el día de Lima en el cambio de 
 });
 
 test('Institucional encabeza el árbol alineado y Mi calendario es una sección exclusiva del alumno',()=>{
- const tree=organizationTree(base,ui());assert.ok(tree.indexOf('data-organization-area')<tree.indexOf('data-organization-toggle'));assert.match(tree,/planning-tree-spacer/);
+ const tree=organizationTree(base,ui());assert.ok(tree.includes('data-organization-area'));assert.doesNotMatch(tree,/Institucional/);
  const student=studentCalendarControl(ui({role:'alumno',onlyFavorites:true}),1);assert.match(student,/bi-star-fill[\s\S]*Mi calendario/);assert.match(student,/role="switch"[\s\S]*checked/);
  assert.equal(studentCalendarControl(ui()),'');
 });

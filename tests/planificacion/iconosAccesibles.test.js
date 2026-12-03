@@ -59,9 +59,9 @@ test('Tooltips se crean solo al usar el botón y se eliminan al salir o repintar
  event('mouseover',first);assert.equal(instances[2].config.title,'Quitar de favoritas');
  listeners.get('click')();assert.equal(instances[2].disposed,true);
  event('mouseover',first);const active=instances.at(-1);
- first.connected=false;const next=button({'data-undo-change':'b'});buttons=[next];callback([{type:'childList',target:root,addedNodes:[next],removedNodes:[first]}]);
+ first.connected=false;const next=button({'data-edit-current':'b'});buttons=[next];callback([{type:'childList',target:root,addedNodes:[next],removedNodes:[first]}]);
  assert.equal(active.disposed,true);assert.equal(instances.length,4,'Agregar botones no crea avisos');
- event('focusin',next);assert.equal(instances.at(-1).config.title,'Deshacer');
+ event('focusin',next);assert.equal(instances.at(-1).config.title,'Editar actividad');
  next.visible=false;attribute(next,'hidden');assert.equal(instances.at(-1).disposed,true);
  next.visible=true;attribute(next,'hidden');assert.equal(instances.length,5);
  const scansBefore=scans;attribute(root,'hidden');assert.equal(scans,scansBefore,'Abrir un panel no recorre cientos de iconos ya pintados');

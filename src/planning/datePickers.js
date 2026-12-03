@@ -90,7 +90,7 @@ export function createDateRangeControl({element,DateRangePicker,onApply,isHolida
  });
  box.querySelector('[data-range-clear]').addEventListener('click',()=>{range.setDates({clear:true},{clear:true});apply(['','']);},{signal});
  return {
-  /** Lo confirmado viene del Store (por ejemplo, al deshacer o al cambiar de consulta). */
+  /** Lo confirmado viene del Store al cambiar de consulta o recargar. */
   sync(from='',to=''){if(from===confirmed[0]&&to===confirmed[1])return;confirmed=[from,to];if(!range.datepickers.some(x=>x.active))restore();},
   destroy(){controller.abort();range.destroy();}
  };

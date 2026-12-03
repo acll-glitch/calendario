@@ -17,9 +17,9 @@ test('Tramos temporales, siete calendarios académicos y Admisión son coleccion
   ['2026-I','academic','2026-03-23','2026-08-09'],['2026-II','academic','2026-08-24','2026-12-20'],
   ['2026-III','academic','2026-10-24','2027-02-12'],['Admisión 2026','academic','2026-01-01','2026-12-30']
  ]);
- assert.deepEqual(model.calendars.map(c=>c.name),['Regulares 2026','Ingresantes marzo 2026','Ingresantes abril 2026','Ingresantes agosto 2026','Titulación 2025 · Demás carreras','Titulación 2025 · Turismo','Admisión 2026']);
- assert.equal(model.calendars.filter(c=>c.type==='academic').length,7);assert.equal(model.calendars.at(-1).type,'academic');
- assert.equal(model.activities.length,128);assert.equal(model.activities.filter(a=>a.audience==='internal').length,22);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
+ assert.deepEqual(model.calendars.map(c=>c.name),['Regulares 2026','Ingresantes marzo 2026','Ingresantes abril 2026','Ingresantes agosto 2026','Titulación 2025 · Demás carreras','Titulación 2025 · Turismo','Ingresantes octubre 2026','Admisión 2026']);
+ assert.equal(model.calendars.filter(c=>c.type==='academic').length,8);assert.equal(model.calendars.at(-1).type,'academic');
+ assert.equal(model.activities.length,390);assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 
 test('Por calendario selecciona por origen, incluye coincidencias compartidas y excluye otros grupos',()=>{
@@ -29,8 +29,9 @@ test('Por calendario selecciona por origen, incluye coincidencias compartidas y 
   const expected=calendar.type==='administrative'&&role!=='administrativo'?[]:model.activities.filter(a=>!a.deletedAt&&a.calendarIds.includes(calendar.id)&&(role==='administrativo'||a.audience==='public')&&a.end>=calendar.start&&a.start<=calendar.end);
   assert.deepEqual(new Set(result.map(a=>a.id)),new Set(expected.map(a=>a.id)));
  }
- const shared=model.activities.find(a=>a.source.teachingBlock&&a.source.origins.some(o=>o.calendarId==='excel-2026-v1-2')&&a.start==='2026-03-24');
- for(const calendarId of ['excel-2026-v1-1','excel-2026-v1-2'])assert.ok(visibleActivities(model,{scope:'calendar',calendarId}).some(a=>a.id===shared.id));
+ const shared=model.activities.find(a=>a.category==='clases'&&a.source.origins.some(o=>o.calendarId==='excel-2026-v1-2')&&a.start==='2026-03-24');
+ assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'excel-2026-v1-2'}).some(a=>a.id===shared.id));
+ assert.ok(!visibleActivities(model,{scope:'calendar',calendarId:'excel-2026-v1-1'}).some(a=>a.id===shared.id));
  assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'excel-2026-v1-0',role:'administrativo'}).length>0);
  const fixedEnd=model.calendars.find(c=>c.id==='excel-2026-v1-1').end;
  const moved=model.activities.find(a=>a.audience==='public'&&a.source.origins.some(o=>o.calendarId==='excel-2026-v1-1'));
@@ -41,7 +42,7 @@ test('Por calendario selecciona por origen, incluye coincidencias compartidas y 
 
 test('Por calendario conserva el bloque aislado de agosto aunque quede fuera de 2026-I',()=>{
  const model=createReferencePlanning();
- const isolated=model.activities.find(a=>a.source.teachingBlock&&a.start==='2026-08-24'&&a.end==='2026-08-29');
+ const isolated=model.activities.find(a=>a.category==='clases'&&a.source.calendarId==='excel-2026-v1-2'&&a.start==='2026-08-24'&&a.end==='2026-08-29');
  assert.ok(isolated);
  assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'excel-2026-v1-2'}).some(a=>a.id===isolated.id));
  assert.ok(!visibleActivities(model,{scope:'period',periodId:'ref-period-2026-I'}).some(a=>a.id===isolated.id));
@@ -140,7 +141,7 @@ test('La migración conserva actividades editadas, retiros, historial, categorí
  const raw=JSON.stringify(previous);db.set(PLANNING_STORAGE_KEY,raw);
  const repo=createLocalPlanningRepository({storage}),loaded=await repo.load();
  assert.deepEqual(loaded.activities.map(({calendarIds,...a})=>a),previous.activities);assert.ok(loaded.activities.every(a=>Array.isArray(a.calendarIds)));assert.deepEqual(loaded.history,previous.history);assert.deepEqual(loaded.categories,previous.categories);assert.deepEqual(loaded.almanaque,previous.almanaque);
- assert.equal(loaded.periods.length,5);assert.equal(loaded.calendars.length,7);
+ assert.equal(loaded.periods.length,5);assert.equal(loaded.calendars.length,8);
  await repo.save(loaded);assert.deepEqual(JSON.parse(db.get(PLANNING_STORAGE_KEY)),loaded);assert.ok(db.has(PLANNING_STORAGE_KEY));
 });
 

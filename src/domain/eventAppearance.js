@@ -22,7 +22,7 @@ export function appearanceFrom(source, fallback) {
   return {background,color,pattern:source?.pattern==='diagonal'?'repeating-linear-gradient(135deg, transparent 0 4px, #ffffff45 4px 7px)':'none'};
 }
 export function eventAppearance(activity, mode='excel') {
-  return appearanceFrom(mode==='combined'?null:activity.source?.appearance,activityCategories[activity.category]?.color);
+  return appearanceFrom(mode==='combined'?null:activity.source?.appearance,activityCategories[activity.category??'sin_clasificar']?.color);
 }
 export function appearanceStyle(appearance) {
   return `--day-bg:${appearance.background};--day-color:${appearance.color};--day-pattern:${appearance.pattern}`;
@@ -35,7 +35,7 @@ export function calendarLegend(calendar) {
   const entries=calendar.source.legend.map(item=>({key:`legend:${item.id}`,label:item.label,section:item.section,appearance:appearanceFrom(item.appearance)}));
   for (const activity of calendar.activities) {
     const key=activityLegendKey(activity);
-    if (!entries.some(entry=>entry.key===key)) entries.push({key,label:activity.category==='sin_clasificar'?`Color sin etiqueta ${entries.filter(e=>e.key.startsWith('color:')).length+1}`:activityCategories[activity.category].label,section:'Actividades adicionales',appearance:eventAppearance(activity)});
+    if (!entries.some(entry=>entry.key===key)) entries.push({key,label:activity.category===null?'Sin clasificar':activity.category==='sin_clasificar'?`Color sin etiqueta ${entries.filter(e=>e.key.startsWith('color:')).length+1}`:activityCategories[activity.category].label,section:'Actividades adicionales',appearance:eventAppearance(activity)});
   }
   return entries;
 }

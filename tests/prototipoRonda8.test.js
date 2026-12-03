@@ -52,9 +52,9 @@ test('Restablecer explica solo la distribución original y permite desistir con 
  assert.equal(RESET_MESSAGE,'Se restablecerá la vista original de los paneles.');const html=resetConfirmationMarkup();assert.match(html,/>Restablecer<\/button>/);assert.doesNotMatch(html,/>Cancelar<\/button>/);assert.doesNotMatch(html,/modal|btn-close/);assert.match(html,/data-studio-reset-accept/); // ronda 12: confirmación en línea en el menú Panelesassert.doesNotMatch(html,/plantillas|cerrará/);
 });
 
-test('El historial muestra autor y calendario, y deja el botón de deshacer a la derecha',()=>{
+test('El historial muestra autor y calendario, y no ofrece acciones de recuperacion',()=>{
  const entry={id:'old',entityType:'activity',entityName:'Actividad',operation:'creación',at:'2026-12-01',undo:{allowed:true}};
- const old=historyContent([entry]);assert.match(old,/Autor: —/);assert.match(old,/Calendarios: —/);assert.ok(old.indexOf('data-history-author')<old.indexOf('data-undo-change'));assert.match(old,/ms-auto/);
+ const old=historyContent([entry]);assert.match(old,/Autor: —/);assert.match(old,/Calendarios: —/);assert.doesNotMatch(old,/data-undo-change|Deshacer/);
  const current=historyContent([{...entry,actorLabel:'Usuario actual',calendarNames:['Prueba <ISUR>']}]);assert.match(current,/Autor: Usuario actual/);assert.match(current,/Prueba &lt;ISUR&gt;/);
  assert.equal(entry.actorLabel,undefined);
 });
@@ -78,7 +78,7 @@ async function fixture(){
  return {service,db,store,planning:()=>store.getState().planning};
 }
 
-test('Guardar desde el formulario exige responsable, persiste personas y autor y permite deshacer sin cambiar las demás actividades',async()=>{
+test('Guardar desde el formulario exige responsable, persiste personas y autor sin cambiar las demas actividades',async()=>{
  const f=await fixture(),p=f.planning(),area=p.areas[0],responsible=p.people.find(person=>person.areaId===area.id),collaborator=p.people.find(person=>person.areaId!==area.id),calendar=p.calendars[0];
  const draft={title:'Actividad con personas R8',category:'clases',start:'2026-06-15',end:'2026-06-15',audience:'public',responsibilityType:'area',responsibleAreaId:area.id,collaboratorAreaIds:[],calendarIds:[calendar.id]};
  const before=f.db.get('r8-test');await assert.rejects(f.service.saveActivity(draft,{requireResponsible:true}),/Elige un responsable/);assert.equal(f.db.get('r8-test'),before);assert.equal(f.planning(),p);
@@ -86,7 +86,7 @@ test('Guardar desde el formulario exige responsable, persiste personas y autor y
  const saved=f.planning().activities.at(-1),entry=f.service.getHistory()[0];assert.equal(saved.responsiblePersonId,responsible.id);assert.deepEqual(saved.collaboratorPersonIds,[collaborator.id]);assert.equal(entry.actorLabel,'Usuario actual');assert.deepEqual(entry.calendarNames,[calendar.name]);assert.ok(entry.changes.responsiblePersonId);
  assert.deepEqual(f.planning().activities.slice(0,-1),p.activities);assert.equal(JSON.parse(f.db.get('r8-test')).activities.at(-1).responsiblePersonId,responsible.id);
  await f.service.refresh();assert.equal(f.planning().activities.at(-1).responsiblePersonId,responsible.id);
- await f.service.undoChange(entry.id);assert.deepEqual(f.planning().activities,p.activities);assert.equal(f.service.getHistory()[0].actorLabel,'Usuario actual');
+ assert.equal(f.service.undoChange,undefined);assert.deepEqual(f.planning().activities.slice(0,-1),p.activities);assert.equal(f.service.getHistory()[0].actorLabel,'Usuario actual');
 });
 
 test('R22: editar/reprogramar una actividad importada conserva su responsable asignado',async()=>{

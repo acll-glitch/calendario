@@ -42,7 +42,7 @@ async function serviceFixture(){
  return {service,model:()=>store.getState().planning,saved:()=>saved};
 }
 
-test('Agregar y quitar rango guarda un registro y un cambio con deshacer completo y persistencia',async()=>{
+test('Agregar y quitar rango guarda un registro y un cambio con constancias completas y persistencia',async()=>{
  const {service,model,saved}=await serviceFixture(),before=structuredClone(model()),nombre='Semana institucional';
  await service.addHoliday({desde:'2026-06-08',hasta:'2026-06-10',nombre});
  const entry=model().history.at(-1),record=model().almanaque.find(h=>h.nombre===nombre);assert.equal(model().history.length,before.history.length+1);assert.equal(entry.entityId,record.id);assert.equal(entry.batch,undefined);
@@ -50,8 +50,8 @@ test('Agregar y quitar rango guarda un registro y un cambio con deshacer complet
  assert.deepEqual(model().almanaque.filter(h=>h.nombre===nombre),[{id:record.id,nombre,tipo:'feriado',recurrencia:'ninguna',desde:'2026-06-08',hasta:'2026-06-10'}]);assert.equal(expandHolidays([record],'2026-01-01','2026-12-31').length,3);
  assert.deepEqual(saved(),model());assert.deepEqual(model().activities,before.activities);
  await service.removeHoliday(record.id);const removal=model().history.at(-1);assert.equal(removal.batch,undefined);assert.deepEqual(model().almanaque,before.almanaque);
- await service.undoChange(removal.id);assert.equal(model().almanaque.filter(h=>h.nombre===nombre).length,1);
- await service.undoChange(entry.id);assert.deepEqual(model().almanaque,before.almanaque);assert.deepEqual(saved().almanaque,before.almanaque);
+ assert.equal(service.undoChange,undefined);assert.ok(model().history.some(e=>e.id===removal.id));
+ assert.ok(model().history.some(e=>e.id===entry.id));assert.deepEqual(saved().almanaque,model().almanaque);
 });
 
 test('Rango inválido, más de 31 días o cualquier fecha ocupada rechazan todo sin historial parcial',async()=>{
