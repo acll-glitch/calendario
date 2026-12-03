@@ -13,11 +13,11 @@ test('worksheet legends retain original labels and source palette',()=>{
  const calendars=createExcelCalendars(),regular=calendars[0],pes=calendars.find(c=>c.title==='PES 2025 GOT');
  const regularClass=regular.source.legend.find(l=>l.label==='Dictado de clases');
  const pesClass=pes.source.legend.find(l=>l.label==='Dictado de clases');
- assert.equal(regularClass.appearance.color,'#ccffff'); assert.equal(pesClass.appearance.color,'#99ccff');
+ assert.equal(regularClass.appearance.color,'#daeef3'); assert.equal(pesClass.appearance.color,'#b8cce4');
  assert.notEqual(appearanceFrom(regularClass.appearance).background,appearanceFrom(pesClass.appearance).background);
  assert.ok(calendarLegend(regular).some(l=>l.label==='Registro de permanentes'));
  assert.ok(!calendarLegend(regular).some(l=>l.label==='Charla Informativa'));
- assert.ok(calendarLegend(regular).some(l=>l.key==='color:#339966'));
+ assert.ok(calendarLegend(regular).some(l=>l.key==='color:#33cc33'));
  assert.ok(regular.activities.filter(a=>a.title==='Exámenes de recuperación').every(a=>a.category==='evaluacion'));
  const activity=regular.activities.find(a=>a.title==='Dictado de clases');
  assert.equal(eventAppearance(activity).background,calendarLegend(regular).find(l=>l.label==='Dictado de clases').appearance.background);

@@ -6,7 +6,7 @@ import {resolve,relative,extname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createReferencePlanning} from '../src/planning/domain.js';
 const require=createRequire(import.meta.url),playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
-const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v5';
+const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v6';
 const seed=createReferencePlanning();seed.activities[0].title='Edición conservada 41';seed.activities[1].deletedAt='2026-11-30T12:00:00Z';seed.history=[{id:'previo41',entityType:'activity',operation:'retiro',entityId:seed.activities[1].id,before:{...seed.activities[1],deletedAt:null},after:seed.activities[1]}];
 for(const [id,title,audience] of [['short41','Diseño 41 breve','public'],['long41','Diseño 41 de una actividad con nombre extenso para comprobar el espacio disponible','public'],['admin41','Diseño 41 administrativa','internal']])seed.activities.push({id,title,activityNumber:seed.meta.nextActivityNumber++,start:'2026-01-08',end:id==='long41'?'2026-02-09':'2026-01-08',audience,category:'clases',responsibilityType:'area',areaIds:['area-institucional'],calendarIds:[],predecessorIds:[],deletedAt:null});
 const widths=process.env.CHECK_WIDTHS?process.env.CHECK_WIDTHS.split(',').map(Number):[1366,1920,375];

@@ -5,7 +5,7 @@ import {formatDate} from '../src/utils/dates.js';
 const require=createRequire(import.meta.url);
 const playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
 const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:5183';
-const storageKey='isur:planificacion:prueba-v1_3-consultas-v5';
+const storageKey='isur:planificacion:prueba-v1_3-consultas-v6';
 for(const engine of process.env.BROWSER_ENGINE?[process.env.BROWSER_ENGINE]:['firefox','webkit','chromium']){
  const browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{channel:'chrome'}:{})});
  try{for(const mobile of [false,true]){

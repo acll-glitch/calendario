@@ -14,26 +14,25 @@ import {activityPeriodKeys} from '../src/domain/periodGrouping.js';
 const originals=createExcelCalendars();
 const title=(id)=>originals.find(c=>c.id===id)?.title;
 const expected={
-  reg:'excel-2026-v1-1',mar:'excel-2026-v1-2',abr:'excel-2026-v1-3',ago:'excel-2026-v1-4',oct:'provisional-2026-ing-octubre',
+  reg:'excel-2026-v1-1',mar:'excel-2026-v1-2',abr:'excel-2026-v1-3',ago:'excel-2026-v1-4',
 };
 
-test('V6 comienza con exactamente siete hojas del Excel y la cohorte provisional de octubre',()=>{
- assert.equal(originals.length,8);
- assert.equal(new Set(originals.map(c=>c.id)).size,8);
+test('La carga comienza con exactamente siete hojas del Excel, sin añadidos provisionales',()=>{
+ assert.equal(originals.length,7);
+ assert.equal(new Set(originals.map(c=>c.id)).size,7);
  assert.equal(originals.filter(c=>c.kind==='treasury').length,0);
- assert.equal(originals.filter(c=>c.source?.sheet==='PROPUESTA ING OCTUBRE (NO EXCEL)').length,1);
+ assert.equal(originals.filter(c=>c.source?.sheet==='PROPUESTA ING OCTUBRE (NO EXCEL)').length,0);
  assert.ok(originals.filter(c=>c.source?.sheet!=='PROPUESTA ING OCTUBRE (NO EXCEL)').length===7);
  assert.ok(originals.some(c=>c.id===expected.reg));
 });
 
-test('Las cuotas permanecen en su calendario original, también las de enero y febrero de 2027',()=>{
+test('Las cuotas permanecen en su calendario original, incluida la fecha ESP de enero de 2027',()=>{
  const original=originals.find(c=>c.id===expected.reg);
  assert.ok(original.activities.some(a=>a.category==='pago'));
- const october=originals.find(c=>c.id===expected.oct);
- assert.deepEqual(october.activities.filter(a=>a.category==='pago').map(a=>a.start),[
-  '2026-10-24','2026-11-11','2026-12-10','2027-01-13','2027-02-03'
- ]);
- assert.equal(activityPeriodKeys(october,october.activities.find(a=>a.start==='2027-02-03'))[0],'2026-III');
+ const pes=originals.find(c=>c.id==='excel-2026-v1-5'),payment=pes.activities.find(a=>a.title==='Pago ESP · 2026-II');
+ assert.equal(payment.start,'2027-01-05');assert.equal(payment.end,'2027-01-06');
+ assert.equal(activityPeriodKeys(pes,payment)[0],'2026-II');
+ assert.ok(!originals.flatMap(c=>c.activities).some(a=>a.category==='pago'&&a.start.startsWith('2027-02')));
 });
 
 test('Las cohortes de ingresantes se vinculan por su periodo y no por fechas aisladas del Excel',()=>{
@@ -48,22 +47,22 @@ test('Selección por Pregrado y periodo activa calendario base una sola vez',()=
  const chosen=(periods)=>calendarIdsForScope(originals,{level:'pregrado',area:'todos',periods});
  assert.deepEqual(new Set(chosen(['2026-I'])),new Set([expected.reg,expected.mar,expected.abr]));
  assert.deepEqual(new Set(chosen(['2026-II'])),new Set([expected.reg,expected.ago]));
- assert.deepEqual(new Set(chosen(['2026-III'])),new Set([expected.oct]));
- assert.equal(chosen(['2026-I','2026-II','2026-III']).length,5);
+ assert.deepEqual(chosen(['2026-III']),[]);
+ assert.equal(chosen(['2026-I','2026-II','2026-III']).length,4);
 });
 
-test('El servicio inicializa 8 fuentes y permite guardar pagos en el calendario original',()=>{
+test('El servicio inicializa 7 fuentes y permite guardar pagos en el calendario original',()=>{
  let disk=null;
  const store=createStore(reducer,initialState);
  const repository={load:()=>disk,save:c=>{disk=structuredClone(c)}};
  const service=createCalendarService({store,repository,sampleFactory:createSampleCalendars,referenceFactory:createExcelCalendars});
  service.initialize();
- assert.equal(store.getState().calendars.length,8);
- const october=store.getState().calendars.find(c=>c.id===expected.oct);
+ assert.equal(store.getState().calendars.length,7);
+ const regular=store.getState().calendars.find(c=>c.id===expected.reg);
  store.dispatch(actions.setArea('administracion'));
- service.saveActivity(october.id,{id:'v6-cuota-extra-demo',title:'Cuota extra de prueba',category:'pago',start:'2027-02-05',end:'2027-02-05'});
- assert.equal(disk.find(c=>c.id===october.id).activities.filter(a=>a.category==='pago').length,6);
- assert.equal(disk.length,8);
+ service.saveActivity(regular.id,{id:'v6-cuota-extra-demo',title:'Cuota adicional',category:'pago',start:'2026-05-20',end:'2026-05-20'});
+ assert.equal(disk.find(c=>c.id===regular.id).activities.filter(a=>a.category==='pago').length,19);
+ assert.equal(disk.length,7);
  service.destroy();
 });
 
@@ -71,9 +70,9 @@ test('Respaldos de V5 con pagos separados se convierten en fuentes originales si
  const {separateTreasuryCalendars}=await import('../src/domain/treasuryCalendars.js');
  const {mergeLegacyTreasuryCalendars}=await import('../src/domain/mergeTreasuryCalendars.js');
  const separated=separateTreasuryCalendars(originals);
- assert.ok(separated.length>8);
+ assert.ok(separated.length>7);
  const combined=mergeLegacyTreasuryCalendars(separated);
- assert.equal(combined.length,8);
+ assert.equal(combined.length,7);
  for(const c of originals){
   const restored=combined.find(x=>x.id===c.id);
   assert.ok(restored);

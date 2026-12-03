@@ -60,13 +60,14 @@ test('Chincheta conserva abierto el panel flotante; cerrar no deja estado latera
 function storageFixture(){
  const db=new Map();return {db,storage:{get length(){return db.size;},key:index=>[...db.keys()][index]??null,getItem:key=>db.get(key)??null,setItem:(key,value)=>db.set(key,value),removeItem:key=>db.delete(key)}};
 }
-test('v5 comienza limpio y elimina v4 y versiones previas; los nuevos cambios v5 sobreviven a recarga',async()=>{
+test('v6 comienza limpio y elimina v5 y versiones previas; los nuevos cambios v6 sobreviven a recarga',async()=>{
  const {db,storage}=storageFixture();
- for(const key of ['isur:planificacion:prueba-v1_3-consultas-v4','isur:planificacion:prueba-v1_3-grupos-v3','isur:planificacion:prueba-v1_1','calendario-academico:v1','isur-v2:categorias','isur-periodos-v8'])db.set(key,'datos viejos inválidos');
+ for(const key of ['isur:planificacion:prueba-v1_3-consultas-v5','isur:planificacion:prueba-v1_3-consultas-v4','isur:planificacion:prueba-v1_3-grupos-v3','isur:planificacion:prueba-v1_1','calendario-academico:v1','isur-v2:categorias','isur-periodos-v8'])db.set(key,'datos viejos inválidos');
  db.set('otro-sistema','conservar');db.set('isur:planificacion:paneles-prueba-v1_3',JSON.stringify({panels:{activities:{open:false,pinned:false,autoHide:true}}}));
+ const preferences=['appstudio.v4.panels','appstudio.v4.theme','appstudio.v4.sidebar'];for(const key of preferences)db.set(key,'conservar');
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),repository=createLocalPlanningRepository({storage}),service=createPlanningService({store,repository});
- await service.initialize();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v5');assert.deepEqual(service.getPlanning().history,[]);assert.deepEqual(service.getPlanning(),planning);
- assert.deepEqual([...db.keys()].sort(),['otro-sistema','isur:planificacion:paneles-prueba-v1_3',PLANNING_STORAGE_KEY].sort());
+ await service.initialize();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v6');assert.deepEqual(service.getPlanning().history,[]);assert.deepEqual(service.getPlanning(),planning);
+ assert.deepEqual([...db.keys()].sort(),['otro-sistema','isur:planificacion:paneles-prueba-v1_3',PLANNING_STORAGE_KEY,...preferences].sort());for(const key of preferences)assert.equal(db.get(key),'conservar');
  await service.addHoliday({fecha:'2026-06-08',nombre:'Feriado nuevo'});const saved=structuredClone(service.getPlanning());assert.deepEqual(await repository.load(),saved);assert.equal(saved.history.length,1);
 });
 

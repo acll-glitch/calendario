@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {createReferencePlanning} from '../src/planning/domain.js';
 import {institutionalArea} from '../src/planning/institutionalArea.js';
 const require=createRequire(import.meta.url),playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
-const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:5183',key='isur:planificacion:prueba-v1_3-consultas-v5';
+const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:5183',key='isur:planificacion:prueba-v1_3-consultas-v6';
 const old=createReferencePlanning(),areaId=institutionalArea(old).id;delete old.meta.institutionalAreaVersion;delete old.meta.historyResetVersion;old.areas=old.areas.filter(area=>area.id!==areaId);old.activities=old.activities.map(a=>a.areaIds.includes(areaId)?{...a,responsibilityType:'institutional',areaIds:[]}:a);
 old.activities[0].title='Edición conservada';old.activities[1].deletedAt='2026-11-30T12:00:00Z';old.history=[{id:'historial-conservado',operation:'retiro',entityType:'activity',entityId:old.activities[1].id,before:{...old.activities[1],deletedAt:null},after:old.activities[1]}];
 old.calendars.push({id:'propio-regular',name:'Regular creado antes',created:true,group:'Regulares',start:'2026-01-01',end:'2026-12-31',type:'academic'},{id:'propio-grupo',name:'Grupo propio creado antes',created:true,group:'Cursos propios',start:'2026-01-01',end:'2026-12-31',type:'academic'});

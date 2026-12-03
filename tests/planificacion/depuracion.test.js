@@ -78,7 +78,7 @@ test('Los 419 orígenes y sus celdas se conservan sin modificar el Excel cargado
 test('Los bloques reales conservan los cortes propios de cada grupo',()=>{
  const model=createReferencePlanning();
  const counts=createExcelCalendars().map(calendar=>model.activities.filter(a=>a.source.teachingBlock&&a.source.origins.some(o=>o.calendarId===calendar.id)).length);
- assert.deepEqual(counts,[6,0,4,4,3,2,2,0]);
+ assert.deepEqual(counts,[6,0,4,4,3,2,2]);
 });
 
 test('Almanaque: un registro por día, nombres solicitados y siete días pendientes de confirmar',()=>{

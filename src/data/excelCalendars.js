@@ -1,7 +1,7 @@
-// Generated from the source workbook by scripts/import-excel.py.
+// Generated from the source workbook by scripts/import-excel.mjs.
 const dataset = {
-  "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
-  "sha256": "e202c21155bf9d45f7293760581604f0cec560d8cfad2e04b486d6b3c770ffb1",
+  "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
+  "sha256": "98db579d5dc552821d0ae43a2fb87d078b97735cf38a805e0b73a994f250faca",
   "calendars": [
     {
       "id": "excel-2026-v1-1",
@@ -357,7 +357,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#339966",
+              "color": "#33cc33",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -402,7 +402,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -427,7 +427,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -452,7 +452,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -474,7 +474,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK7",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -496,7 +496,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -517,7 +517,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -539,7 +539,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -584,7 +584,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -606,7 +606,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -647,7 +647,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -672,7 +672,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -693,7 +693,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -714,11 +714,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46127.0"
+            "originalText": "46127"
           }
         },
         {
@@ -737,7 +737,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -762,7 +762,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -785,7 +785,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -825,7 +825,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -850,7 +850,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -871,7 +871,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -892,11 +892,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46155.0"
+            "originalText": "46155"
           }
         },
         {
@@ -915,7 +915,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -940,7 +940,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -965,7 +965,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -990,7 +990,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1031,7 +1031,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1052,11 +1052,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46183.0"
+            "originalText": "46183"
           }
         },
         {
@@ -1075,7 +1075,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1100,7 +1100,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1125,7 +1125,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1165,7 +1165,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1186,11 +1186,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46204.0"
+            "originalText": "46204"
           }
         },
         {
@@ -1209,7 +1209,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1234,7 +1234,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1317,7 +1317,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK18",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1337,7 +1337,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK18",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1357,7 +1357,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1418,7 +1418,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1442,7 +1442,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1484,7 +1484,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK7",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1506,7 +1506,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1527,7 +1527,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -1549,7 +1549,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -1575,7 +1575,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1620,7 +1620,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1645,7 +1645,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1666,7 +1666,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1687,11 +1687,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46281.0"
+            "originalText": "46281"
           }
         },
         {
@@ -1710,7 +1710,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1731,7 +1731,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1773,7 +1773,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1798,7 +1798,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1820,7 +1820,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1861,7 +1861,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1882,7 +1882,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1903,11 +1903,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46309.0"
+            "originalText": "46309"
           }
         },
         {
@@ -1926,7 +1926,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1951,7 +1951,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -1976,7 +1976,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2021,7 +2021,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2042,7 +2042,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2063,11 +2063,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46337.0"
+            "originalText": "46337"
           }
         },
         {
@@ -2086,7 +2086,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2111,7 +2111,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2136,7 +2136,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2156,7 +2156,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2177,11 +2177,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46357.0"
+            "originalText": "46357"
           }
         },
         {
@@ -2201,7 +2201,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2221,7 +2221,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2264,7 +2264,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2305,7 +2305,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK18",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2347,7 +2347,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK18",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2397,7 +2397,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "2026 REG MARZO Y REG AGOSTO",
         "notes": [
           "3 celdas tienen un color sin correspondencia en la leyenda; se muestran como actividades sin clasificar."
@@ -2406,7 +2406,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2027-04-30"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -2414,7 +2414,7 @@ const dataset = {
             "category": "pago",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2425,7 +2425,7 @@ const dataset = {
             "category": "matricula",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2436,7 +2436,7 @@ const dataset = {
             "category": "modificatoria",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2458,7 +2458,7 @@ const dataset = {
             "category": "clases",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2469,7 +2469,7 @@ const dataset = {
             "category": "pago",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2491,7 +2491,7 @@ const dataset = {
             "category": "registro",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2524,7 +2524,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Periodos Recuperación",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2637,7 +2637,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ccccff",
+              "color": "#dbe5f1",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2718,7 +2718,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ccccff",
+              "color": "#dbe5f1",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -2959,7 +2959,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#ccccff",
+              "color": "#dbe5f1",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3069,14 +3069,14 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "Admisión 2026",
         "notes": [],
         "coverage": {
           "start": "2026-01-01",
           "end": "2026-12-31"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -3084,7 +3084,7 @@ const dataset = {
             "category": "inicio",
             "section": "Admisión",
             "appearance": {
-              "color": "#ccccff",
+              "color": "#dbe5f1",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3117,7 +3117,7 @@ const dataset = {
             "category": "informativa",
             "section": "Admisión",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3386,7 +3386,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#339966",
+              "color": "#33cc33",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3431,7 +3431,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3456,7 +3456,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3480,7 +3480,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3522,7 +3522,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK7",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3544,7 +3544,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3565,7 +3565,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -3587,7 +3587,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -3632,7 +3632,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3654,7 +3654,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3695,7 +3695,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3720,7 +3720,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3741,7 +3741,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3762,11 +3762,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46127.0"
+            "originalText": "46127"
           }
         },
         {
@@ -3785,7 +3785,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3810,7 +3810,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3833,7 +3833,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3873,7 +3873,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3898,7 +3898,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3919,7 +3919,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3940,11 +3940,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46155.0"
+            "originalText": "46155"
           }
         },
         {
@@ -3963,7 +3963,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -3988,7 +3988,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4013,7 +4013,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4038,7 +4038,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4079,7 +4079,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4100,11 +4100,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46183.0"
+            "originalText": "46183"
           }
         },
         {
@@ -4123,7 +4123,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4148,7 +4148,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4173,7 +4173,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4213,7 +4213,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4234,11 +4234,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46204.0"
+            "originalText": "46204"
           }
         },
         {
@@ -4257,7 +4257,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4282,7 +4282,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK13",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4365,7 +4365,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK19",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4385,7 +4385,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK19",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4449,7 +4449,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#ffcc00",
+              "color": "#ffc000",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4491,7 +4491,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK7",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4513,7 +4513,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4534,7 +4534,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -4556,7 +4556,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK8",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -4582,7 +4582,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK10",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4623,11 +4623,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46281.0"
+            "originalText": "46281"
           }
         },
         {
@@ -4685,11 +4685,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46309.0"
+            "originalText": "46309"
           }
         },
         {
@@ -4711,7 +4711,7 @@ const dataset = {
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46337.0"
+            "originalText": "46337"
           }
         },
         {
@@ -4749,11 +4749,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46357.0"
+            "originalText": "46357"
           }
         },
         {
@@ -4841,7 +4841,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "2026-I ING MARZO",
         "notes": [
           "25 celdas tienen un color sin correspondencia en la leyenda; se muestran como actividades sin clasificar.",
@@ -4851,7 +4851,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2027-04-30"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -4859,7 +4859,7 @@ const dataset = {
             "category": "pago",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#ff8080",
+              "color": "#d99594",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4870,7 +4870,7 @@ const dataset = {
             "category": "matricula",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4881,7 +4881,7 @@ const dataset = {
             "category": "modificatoria",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4903,7 +4903,7 @@ const dataset = {
             "category": "clases",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4914,7 +4914,7 @@ const dataset = {
             "category": "pago",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4936,7 +4936,7 @@ const dataset = {
             "category": "registro",
             "section": "Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -4980,7 +4980,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Periodos Recuperación",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5238,7 +5238,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": null,
             "appearance": {
-              "color": "#339966",
+              "color": "#33cc33",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5323,7 +5323,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5407,7 +5407,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5432,7 +5432,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5455,7 +5455,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5495,7 +5495,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5516,7 +5516,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5537,11 +5537,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46148.0"
+            "originalText": "46148"
           }
         },
         {
@@ -5560,7 +5560,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5585,7 +5585,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5610,7 +5610,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5635,7 +5635,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5656,7 +5656,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5677,11 +5677,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46176.0"
+            "originalText": "46176"
           }
         },
         {
@@ -5700,7 +5700,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5745,7 +5745,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5770,7 +5770,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5795,7 +5795,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5836,11 +5836,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46203.0"
+            "originalText": "46203"
           }
         },
         {
@@ -5860,7 +5860,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5885,7 +5885,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5910,7 +5910,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5931,11 +5931,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46223.0"
+            "originalText": "46223"
           }
         },
         {
@@ -5953,7 +5953,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -5994,7 +5994,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6014,7 +6014,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6057,7 +6057,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6079,7 +6079,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6120,7 +6120,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6161,7 +6161,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK18",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6223,7 +6223,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6245,7 +6245,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK7",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6266,7 +6266,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK7",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -6288,7 +6288,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK7",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -6333,7 +6333,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6374,11 +6374,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46281.0"
+            "originalText": "46281"
           }
         },
         {
@@ -6436,11 +6436,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46309.0"
+            "originalText": "46309"
           }
         },
         {
@@ -6478,11 +6478,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46337.0"
+            "originalText": "46337"
           }
         },
         {
@@ -6500,11 +6500,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46357.0"
+            "originalText": "46357"
           }
         },
         {
@@ -6573,7 +6573,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "2026-I ING ABRIL",
         "notes": [
           "3 celdas tienen un color sin correspondencia en la leyenda; se muestran como actividades sin clasificar."
@@ -6582,7 +6582,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2027-04-30"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -6590,7 +6590,7 @@ const dataset = {
             "category": "pago",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6601,7 +6601,7 @@ const dataset = {
             "category": "modificatoria",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6623,7 +6623,7 @@ const dataset = {
             "category": "clases",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6634,7 +6634,7 @@ const dataset = {
             "category": "pago",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6656,7 +6656,7 @@ const dataset = {
             "category": "registro",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -6700,7 +6700,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Leyenda Periodos Recuperación",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7050,7 +7050,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7091,7 +7091,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -7113,7 +7113,7 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK6",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             },
@@ -7159,7 +7159,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7184,7 +7184,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7205,7 +7205,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7226,11 +7226,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46281.0"
+            "originalText": "46281"
           }
         },
         {
@@ -7249,7 +7249,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7270,7 +7270,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7312,7 +7312,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7337,7 +7337,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7359,7 +7359,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7400,7 +7400,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7421,7 +7421,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7442,11 +7442,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46309.0"
+            "originalText": "46309"
           }
         },
         {
@@ -7465,7 +7465,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7490,7 +7490,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7515,7 +7515,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7560,7 +7560,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7581,7 +7581,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7602,11 +7602,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46337.0"
+            "originalText": "46337"
           }
         },
         {
@@ -7625,7 +7625,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7650,7 +7650,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7675,7 +7675,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7695,7 +7695,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7716,11 +7716,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK10",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46357.0"
+            "originalText": "46357"
           }
         },
         {
@@ -7740,7 +7740,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7760,7 +7760,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7803,7 +7803,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7828,7 +7828,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK12",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7912,7 +7912,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK20",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7940,7 +7940,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "2026-II ING AGOSTO",
         "notes": [
           "La hoja conserva números de semanas de marzo a julio, incluida una semana 17. Se muestran tal como están en el origen."
@@ -7949,7 +7949,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2027-04-30"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -7957,7 +7957,7 @@ const dataset = {
             "category": "pago",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#333399",
+              "color": "#366092",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7968,7 +7968,7 @@ const dataset = {
             "category": "modificatoria",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#00ff00",
+              "color": "#09e519",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -7990,7 +7990,7 @@ const dataset = {
             "category": "clases",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#ccffff",
+              "color": "#daeef3",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8001,7 +8001,7 @@ const dataset = {
             "category": "pago",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8023,7 +8023,7 @@ const dataset = {
             "category": "registro",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#800080",
+              "color": "#b2a1c7",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8034,7 +8034,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#000080",
+              "color": "#244061",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8045,7 +8045,7 @@ const dataset = {
             "category": "cierre",
             "section": "Leyenda Periodos Regulares",
             "appearance": {
-              "color": "#00ccff",
+              "color": "#00b0f0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8089,7 +8089,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Periodos Recuperación",
             "appearance": {
-              "color": "#008000",
+              "color": "#007e39",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8383,11 +8383,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46135.0"
+            "originalText": "46135"
           }
         },
         {
@@ -8405,11 +8405,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46135.0"
+            "originalText": "46135"
           }
         },
         {
@@ -8426,7 +8426,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8466,7 +8466,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8486,7 +8486,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8507,11 +8507,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46154.0"
+            "originalText": "46154"
           }
         },
         {
@@ -8528,7 +8528,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8548,7 +8548,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8568,7 +8568,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8589,11 +8589,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46175.0"
+            "originalText": "46175"
           }
         },
         {
@@ -8610,7 +8610,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8650,7 +8650,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8670,7 +8670,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8691,11 +8691,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46196.0"
+            "originalText": "46196"
           }
         },
         {
@@ -8712,7 +8712,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8752,7 +8752,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8772,7 +8772,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8793,11 +8793,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46217.0"
+            "originalText": "46217"
           }
         },
         {
@@ -8814,7 +8814,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8854,7 +8854,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8895,7 +8895,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8959,7 +8959,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -8981,7 +8981,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9042,11 +9042,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46268.0"
+            "originalText": "46268"
           }
         },
         {
@@ -9064,11 +9064,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46268.0"
+            "originalText": "46268"
           }
         },
         {
@@ -9085,7 +9085,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9105,7 +9105,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9125,7 +9125,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9145,7 +9145,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9166,11 +9166,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46296.0"
+            "originalText": "46296"
           }
         },
         {
@@ -9187,7 +9187,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9227,7 +9227,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9247,7 +9247,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9268,11 +9268,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46315.0"
+            "originalText": "46315"
           }
         },
         {
@@ -9289,7 +9289,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9309,7 +9309,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9349,7 +9349,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9369,7 +9369,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9390,11 +9390,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46344.0"
+            "originalText": "46344"
           }
         },
         {
@@ -9411,7 +9411,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9431,7 +9431,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9451,7 +9451,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9493,11 +9493,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46366.0"
+            "originalText": "46366"
           }
         },
         {
@@ -9514,7 +9514,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9534,7 +9534,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9621,7 +9621,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9643,7 +9643,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9651,7 +9651,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "PES 2025 (todos sin GOT)",
         "notes": [
           "La pestaña dice 2025, pero su encabezado y sus fechas corresponden a 2026. Se conserva el nombre de origen."
@@ -9660,7 +9660,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2027-04-30"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -9668,7 +9668,7 @@ const dataset = {
             "category": "clases",
             "section": "Leyenda PES",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9690,7 +9690,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Leyenda PES",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9701,7 +9701,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "Leyenda PES",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9723,7 +9723,7 @@ const dataset = {
             "category": "pago",
             "section": "Leyenda PES",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -9939,11 +9939,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46135.0"
+            "originalText": "46135"
           }
         },
         {
@@ -9961,11 +9961,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46135.0"
+            "originalText": "46135"
           }
         },
         {
@@ -9982,7 +9982,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10022,7 +10022,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10042,7 +10042,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10062,7 +10062,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10083,11 +10083,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46161.0"
+            "originalText": "46161"
           }
         },
         {
@@ -10104,7 +10104,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10124,7 +10124,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10144,7 +10144,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10184,7 +10184,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10205,11 +10205,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46189.0"
+            "originalText": "46189"
           }
         },
         {
@@ -10226,7 +10226,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10246,7 +10246,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10310,7 +10310,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10331,7 +10331,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10453,11 +10453,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46268.0"
+            "originalText": "46268"
           }
         },
         {
@@ -10475,11 +10475,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46268.0"
+            "originalText": "46268"
           }
         },
         {
@@ -10496,7 +10496,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10516,7 +10516,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10536,7 +10536,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10556,7 +10556,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10577,11 +10577,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46296.0"
+            "originalText": "46296"
           }
         },
         {
@@ -10598,7 +10598,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10638,7 +10638,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10658,7 +10658,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10679,11 +10679,11 @@ const dataset = {
             "method": "payment-table",
             "legendId": "AK11",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             },
-            "originalText": "46315.0"
+            "originalText": "46315"
           }
         },
         {
@@ -10700,7 +10700,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10720,7 +10720,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10760,7 +10760,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK6",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10804,7 +10804,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK8",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10825,7 +10825,7 @@ const dataset = {
             "method": "calendar-style",
             "legendId": "AK9",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10896,7 +10896,7 @@ const dataset = {
         }
       ],
       "source": {
-        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xls",
+        "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
         "sheet": "PES 2025 GOT",
         "notes": [
           "La pestaña dice 2025, pero su encabezado y sus fechas corresponden a 2026. Se conserva el nombre de origen.",
@@ -10906,7 +10906,7 @@ const dataset = {
           "start": "2026-01-01",
           "end": "2026-12-31"
         },
-        "importVersion": 1,
+        "importVersion": 2,
         "legend": [
           {
             "id": "AK6",
@@ -10914,7 +10914,7 @@ const dataset = {
             "category": "clases",
             "section": "LEYENDA",
             "appearance": {
-              "color": "#99ccff",
+              "color": "#b8cce4",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10936,7 +10936,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "LEYENDA",
             "appearance": {
-              "color": "#99cc00",
+              "color": "#92d050",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10947,7 +10947,7 @@ const dataset = {
             "category": "evaluacion",
             "section": "LEYENDA",
             "appearance": {
-              "color": "#0066cc",
+              "color": "#0070c0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10969,7 +10969,7 @@ const dataset = {
             "category": "pago",
             "section": "LEYENDA",
             "appearance": {
-              "color": "#800080",
+              "color": "#7030a0",
               "pattern": "solid",
               "fillPattern": 1
             }
@@ -10982,22 +10982,4 @@ const dataset = {
 };
 
 export const excelSource = Object.freeze({ file: dataset.file, sha256: dataset.sha256 });
-/** Datos recibidos del usuario, NO extraídos del Excel; solo fechas conocidas. */
-function createIngresantesOctubreProvisional(){
- return {
-  id:'provisional-2026-ing-octubre',
-  title:'2026-III · Ingresantes de octubre (provisional)',
-  group:'Pregrado · Ingresantes octubre',studyLevel:'pregrado',
-  year:2026,start:'2026-10-24',weeks:16,calendarType:'academic',periodGroup:'2026-III',
-  activities:[
-   {id:'oct-matricula',title:'Último día: matrícula ingresantes de octubre',category:'matricula',start:'2026-10-24',end:'2026-10-24',audience:'public',source:{method:'informacion-recibida'}},
-   {id:'oct-pay-1',title:'Matrícula y Cuota 1',category:'pago',start:'2026-10-24',end:'2026-10-24',audience:'public',source:{method:'informacion-recibida'}},
-   {id:'oct-pay-2',title:'Cuota 2',category:'pago',start:'2026-11-11',end:'2026-11-11',audience:'public',source:{method:'informacion-recibida'}},
-   {id:'oct-pay-3',title:'Cuota 3',category:'pago',start:'2026-12-10',end:'2026-12-10',audience:'public',source:{method:'informacion-recibida'}},
-   {id:'oct-pay-4',title:'Cuota 4',category:'pago',start:'2027-01-13',end:'2027-01-13',audience:'public',source:{method:'informacion-recibida'}},
-   {id:'oct-pay-5',title:'Cuota 5',category:'pago',start:'2027-02-03',end:'2027-02-03',audience:'public',source:{method:'informacion-recibida'}}
-  ],
-  source:{sheet:'PROPUESTA ING OCTUBRE (NO EXCEL)',notes:['Fechas comunicadas para ingresantes de octubre: 24/10/2026, 11/11/2026, 10/12/2026, 13/01/2027 y 03/02/2027.','No se conocen las fechas de inicio o fin de clases. El campo start permite asociar el periodo, pero NO confirma inicio académico.','Clasificación 2026-III pendiente de validación institucional.'],legend:[],visualVersion:2}
- };
-}
-export function createExcelCalendars() { return [...structuredClone(dataset.calendars), createIngresantesOctubreProvisional()]; }
+export function createExcelCalendars() { return structuredClone(dataset.calendars); }

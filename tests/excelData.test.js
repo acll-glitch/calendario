@@ -8,11 +8,11 @@ import { reducer } from '../src/state/reducer.js';
 import { createCalendarService } from '../src/services/calendarService.js';
 import { createSampleCalendars } from '../src/data/sampleCalendars.js';
 
-test('all worksheets import with provenance and valid dates, including octubre provisional', () => {
+test('only seven visible Excel worksheets import with provenance and valid dates', () => {
   const calendars = createExcelCalendars(); validateCalendars(calendars);
-  assert.equal(calendars.length, 8);
+  assert.equal(calendars.length, 7);
   assert.equal(calendars[0].source.sheet, '2026 REG MARZO Y REG AGOSTO');
-  assert.equal(calendars.flatMap(c => c.activities).length, 419);
+  assert.equal(calendars.flatMap(c => c.activities).length, 413);
   for (const calendar of calendars.filter(c=>c.id.startsWith('excel-'))) for (const activity of calendar.activities) {
     assert.equal(activity.source.sheet, calendar.source.sheet);
     assert.ok(activity.source.cells.length);
@@ -55,9 +55,9 @@ test('initial migration replaces untouched samples, preserves edits, and never d
   const options = { repository, sampleFactory: createSampleCalendars, referenceFactory: createExcelCalendars };
   const store = createStore(reducer, initialState);
   const service = createCalendarService({ ...options, store }); service.initialize();
-  assert.equal(saved.length, 9); assert.equal(writes, 1);
+  assert.equal(saved.length, 8); assert.equal(writes, 1);
   assert.ok(saved.some(c => c.activities.some(a => a.title === 'Mi modificación')));
   assert.equal(store.getState().ui.selectedCalendarId, 'excel-2026-v1-1'); service.destroy();
   const next = createCalendarService({ ...options, store: createStore(reducer, initialState) }); next.initialize();
-  assert.equal(saved.length, 9); assert.equal(writes, 1); next.destroy();
+  assert.equal(saved.length, 8); assert.equal(writes, 1); next.destroy();
 });

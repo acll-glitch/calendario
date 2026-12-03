@@ -1,4 +1,4 @@
-﻿// R22: comprueba los dos casos de fechas solicitados en un perfil aislado; no usa los datos del usuario.
+// R22: comprueba los dos casos de fechas solicitados en un perfil aislado; no usa los datos del usuario.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -42,7 +42,7 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await send('Page.navigate',{url:'http://isur.test/administracion.html?rol=administrativo'});
  await until(`document.readyState==='complete'&&!!document.querySelector('[data-calendar-choice]')&&!!document.querySelector('[data-planning-host="view-count"]')?.textContent`);
- const key='isur:planificacion:prueba-v1_3-consultas-v5';
+ const key='isur:planificacion:prueba-v1_3-consultas-v6';
  const saved=()=>evaluate(`JSON.parse(localStorage.getItem('${key}'))`);
  const form='[data-planning-form]';
  async function type(selector,value,key='Tab'){

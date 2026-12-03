@@ -14,43 +14,41 @@ const calendars=separateTreasuryCalendars(createExcelCalendars());
 const makeStore=()=>{const store=createStore(reducer,initialState);store.dispatch(actions.hydrate(calendars));return store};
 
 test('niveles: PES se consulta en Posgrado por la indicación del usuario',()=>{
-  assert.deepEqual(periodsForLevel(calendars,'pregrado'),['2026-I','2026-II','2026-III']);
+  assert.deepEqual(periodsForLevel(calendars,'pregrado'),['2026-I','2026-II']);
   assert.deepEqual(periodsForLevel(calendars,'posgrado'),['2026-I','2026-II']);
   assert.ok(periodsForLevel(calendars,'otros').includes('2026-I'));
   assert.equal(calendarStudyLevel(calendars.find(c=>c.id==='excel-2026-v1-5'),calendars),'posgrado');
-  assert.ok(calendarIdsForScope(calendars,{level:'pregrado',periods:['2026-III']}).every(id=>id.includes('octubre')));
+  assert.deepEqual(calendarIdsForScope(calendars,{level:'pregrado',periods:['2026-III']}),[]);
 });
 
-test('seleccionar el tercer periodo autoselecciona solo sus calendarios vinculados',()=>{
+test('seleccionar el tercer periodo no incorpora calendarios ajenos al Excel',()=>{
  const store=makeStore();store.dispatch(actions.selectPeriods(['2026-III']));
  const selected=store.getState().ui.selectedCalendarIds;
- assert.equal(selected.length,2);
- assert.ok(selected.includes('provisional-2026-ing-octubre'));
- assert.ok(selected.includes('provisional-2026-ing-octubre:tesoreria:2026-III'));
+ assert.equal(selected.length,0);
  assert.ok(!selected.some(id=>id.includes('excel-2026-v1-5')));
  const events=selectVisibleActivities(store.getState());
- assert.equal(events.length,6);
- assert.deepEqual(events.filter(a=>a.category==='pago').map(a=>a.start).sort(),['2026-10-24','2026-11-11','2026-12-10','2027-01-13','2027-02-03']);
+ assert.equal(events.length,0);
+ assert.deepEqual(events.filter(a=>a.category==='pago'),[]);
 });
 
 test('el Gantt mantiene las fechas de 2026 a 2027 sin inventar inicio de clases',()=>{
- const store=makeStore();store.dispatch(actions.selectPeriods(['2026-III']));
+ const store=makeStore();store.dispatch(actions.selectPeriods(['2026-II']));
  const visible=selectVisibleActivities(store.getState());
- assert.ok(!visible.some(a=>a.category==='clases'||a.title.includes('Bienvenida')));
+ assert.ok(visible.some(a=>a.title==='Exámenes de recuperación'&&a.start==='2027-01-05'&&a.end==='2027-01-06'));
  const years=yearsWithData(calendars);assert.deepEqual(years,[2026,2027]);
  const timeline=getGanttTimeline({...store.getState().ui,ganttScale:'months'},visible);
- assert.equal(timeline.from,'2026-10-01');assert.equal(timeline.to,'2027-02-28');
+ assert.equal(timeline.from,'2026-08-01');assert.equal(timeline.to,'2027-01-31');
 });
 
 test('la leyenda suma categorías en vez de reemplazarlas',()=>{
- const store=makeStore();store.dispatch(actions.selectPeriods(['2026-III']));
+ const store=makeStore();store.dispatch(actions.selectPeriods(['2026-I']));
  store.dispatch(actions.setCategory('pago'));
  store.dispatch(actions.setCategory('matricula'));
  assert.deepEqual(store.getState().ui.categoryFilters,['pago','matricula']);
- assert.equal(selectVisibleActivities(store.getState()).length,6);
+ assert.equal(selectVisibleActivities(store.getState()).length,32);
  store.dispatch(actions.setCategory('pago'));
  assert.deepEqual(store.getState().ui.categoryFilters,['matricula']);
- assert.equal(selectVisibleActivities(store.getState()).length,1);
+ assert.equal(selectVisibleActivities(store.getState()).length,9);
  store.dispatch(actions.setCategory('all'));
  assert.deepEqual(store.getState().ui.categoryFilters,[]);
 });
