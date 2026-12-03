@@ -4696,8 +4696,8 @@
           }
         },
         {
-          "id": "xls-b89df6c024210d80",
-          "title": "Cuota 1 · 2026-I",
+          "id": "xls-12425d7bb49a0d0f",
+          "title": "Cuota 1 · 2026-II",
           "category": "pago",
           "start": "2026-08-29",
           "end": "2026-08-29",
@@ -4741,8 +4741,8 @@
           }
         },
         {
-          "id": "xls-134f49993d7f77e9",
-          "title": "Pago de matrícula · 2026-I",
+          "id": "xls-42d002da12246c9f",
+          "title": "Pago de matrícula · 2026-II",
           "category": "pago",
           "start": "2026-08-29",
           "end": "2026-08-29",
@@ -5116,51 +5116,6 @@
           }
         },
         {
-          "id": "xls-07396018f41622f7",
-          "title": "Cuota 2 · 2026-I",
-          "category": "pago",
-          "start": "2026-09-16",
-          "end": "2026-09-16",
-          "source": {
-            "sheet": "2026 REG MARZO Y REG AGOSTO",
-            "cells": [
-              "AN10",
-              "AO10"
-            ],
-            "method": "payment-table",
-            "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-            "appearance": {
-              "color": "#7030a0",
-              "pattern": "solid",
-              "fillPattern": 1
-            },
-            "originalText": "46281",
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-            "section": null,
-            "origins": [
-              {
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "cells": [
-                  "AN10",
-                  "AO10"
-                ],
-                "method": "payment-table",
-                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-                "appearance": {
-                  "color": "#7030a0",
-                  "pattern": "solid",
-                  "fillPattern": 1
-                },
-                "originalText": "46281",
-                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-                "section": null
-              }
-            ]
-          }
-        },
-        {
           "id": "xls-9814b2b7434d839f",
           "title": "Cuota 2 · 2026-II",
           "category": "pago",
@@ -5200,6 +5155,24 @@
                 "originalText": "46281",
                 "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
                 "sha256": "98db579d5dc552821d0ae43a2fb87d078b97735cf38a805e0b73a994f250faca",
+                "section": null
+              },
+              {
+                "sheet": "2026 REG MARZO Y REG AGOSTO",
+                "cells": [
+                  "AN10",
+                  "AO10"
+                ],
+                "method": "payment-table",
+                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
+                "appearance": {
+                  "color": "#7030a0",
+                  "pattern": "solid",
+                  "fillPattern": 1
+                },
+                "originalText": "46281",
+                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
+                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
                 "section": null
               }
             ]
@@ -5948,51 +5921,6 @@
           }
         },
         {
-          "id": "xls-c40231caf3b0f67a",
-          "title": "Cuota 3 · 2026-I",
-          "category": "pago",
-          "start": "2026-10-14",
-          "end": "2026-10-14",
-          "source": {
-            "sheet": "2026 REG MARZO Y REG AGOSTO",
-            "cells": [
-              "AN11",
-              "AO11"
-            ],
-            "method": "payment-table",
-            "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-            "appearance": {
-              "color": "#7030a0",
-              "pattern": "solid",
-              "fillPattern": 1
-            },
-            "originalText": "46309",
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-            "section": null,
-            "origins": [
-              {
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "cells": [
-                  "AN11",
-                  "AO11"
-                ],
-                "method": "payment-table",
-                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-                "appearance": {
-                  "color": "#7030a0",
-                  "pattern": "solid",
-                  "fillPattern": 1
-                },
-                "originalText": "46309",
-                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-                "section": null
-              }
-            ]
-          }
-        },
-        {
           "id": "xls-b1bb64c09249529c",
           "title": "Cuota 3 · 2026-II",
           "category": "pago",
@@ -6032,6 +5960,24 @@
                 "originalText": "46309",
                 "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
                 "sha256": "98db579d5dc552821d0ae43a2fb87d078b97735cf38a805e0b73a994f250faca",
+                "section": null
+              },
+              {
+                "sheet": "2026 REG MARZO Y REG AGOSTO",
+                "cells": [
+                  "AN11",
+                  "AO11"
+                ],
+                "method": "payment-table",
+                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
+                "appearance": {
+                  "color": "#7030a0",
+                  "pattern": "solid",
+                  "fillPattern": 1
+                },
+                "originalText": "46309",
+                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
+                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
                 "section": null
               }
             ]
@@ -6529,51 +6475,6 @@
           }
         },
         {
-          "id": "xls-85adf42243705ff5",
-          "title": "Cuota 4 · 2026-I",
-          "category": "pago",
-          "start": "2026-11-11",
-          "end": "2026-11-11",
-          "source": {
-            "sheet": "2026 REG MARZO Y REG AGOSTO",
-            "cells": [
-              "AN12",
-              "AO12"
-            ],
-            "method": "payment-table",
-            "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-            "appearance": {
-              "color": "#7030a0",
-              "pattern": "solid",
-              "fillPattern": 1
-            },
-            "originalText": "46337",
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-            "section": null,
-            "origins": [
-              {
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "cells": [
-                  "AN12",
-                  "AO12"
-                ],
-                "method": "payment-table",
-                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-                "appearance": {
-                  "color": "#7030a0",
-                  "pattern": "solid",
-                  "fillPattern": 1
-                },
-                "originalText": "46337",
-                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-                "section": null
-              }
-            ]
-          }
-        },
-        {
           "id": "xls-34449b6928fcb6f2",
           "title": "Cuota 4 · 2026-II",
           "category": "pago",
@@ -6613,6 +6514,24 @@
                 "originalText": "46337",
                 "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
                 "sha256": "98db579d5dc552821d0ae43a2fb87d078b97735cf38a805e0b73a994f250faca",
+                "section": null
+              },
+              {
+                "sheet": "2026 REG MARZO Y REG AGOSTO",
+                "cells": [
+                  "AN12",
+                  "AO12"
+                ],
+                "method": "payment-table",
+                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
+                "appearance": {
+                  "color": "#7030a0",
+                  "pattern": "solid",
+                  "fillPattern": 1
+                },
+                "originalText": "46337",
+                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
+                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
                 "section": null
               }
             ]
@@ -6979,51 +6898,6 @@
           }
         },
         {
-          "id": "xls-78691b3dc6c2a9d9",
-          "title": "Cuota 5 · 2026-I",
-          "category": "pago",
-          "start": "2026-12-01",
-          "end": "2026-12-01",
-          "source": {
-            "sheet": "2026 REG MARZO Y REG AGOSTO",
-            "cells": [
-              "AN13",
-              "AO13"
-            ],
-            "method": "payment-table",
-            "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-            "appearance": {
-              "color": "#7030a0",
-              "pattern": "solid",
-              "fillPattern": 1
-            },
-            "originalText": "46357",
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-            "section": null,
-            "origins": [
-              {
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "cells": [
-                  "AN13",
-                  "AO13"
-                ],
-                "method": "payment-table",
-                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
-                "appearance": {
-                  "color": "#7030a0",
-                  "pattern": "solid",
-                  "fillPattern": 1
-                },
-                "originalText": "46357",
-                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
-                "section": null
-              }
-            ]
-          }
-        },
-        {
           "id": "xls-c6bd42e1c8bfc56e",
           "title": "Cuota 5 · 2026-II",
           "category": "pago",
@@ -7063,6 +6937,24 @@
                 "originalText": "46357",
                 "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
                 "sha256": "98db579d5dc552821d0ae43a2fb87d078b97735cf38a805e0b73a994f250faca",
+                "section": null
+              },
+              {
+                "sheet": "2026 REG MARZO Y REG AGOSTO",
+                "cells": [
+                  "AN13",
+                  "AO13"
+                ],
+                "method": "payment-table",
+                "legendId": "f2-2026 REG MARZO Y REG AGOSTO:AK11",
+                "appearance": {
+                  "color": "#7030a0",
+                  "pattern": "solid",
+                  "fillPattern": 1
+                },
+                "originalText": "46357",
+                "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
+                "sha256": "dfe94dadccfb5463a99bdb1209deb2e249d22d8994e89aa00a7254e104cba901",
                 "section": null
               }
             ]
@@ -7950,6 +7842,7 @@
         "header": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026   ",
         "notes": [
           "3 celdas tienen un color sin correspondencia en la leyenda; se conservan como registros de fuente sin clasificar y no se asigna un área por inferencia.",
+          "La tabla de pagos dice «2026-I», pero todas sus fechas son de agosto a diciembre de 2026: se importa como 2026-II.",
           "4 celdas tienen un color sin correspondencia en la leyenda; se conservan como registros de fuente sin clasificar y no se asigna un área por inferencia."
         ],
         "coverage": {
@@ -8464,7 +8357,7 @@
           },
           {
             "concept": "Matrícula",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": "Hasta 29-Ago",
             "dates": [
               "2026-08-29"
@@ -8479,7 +8372,7 @@
           },
           {
             "concept": "Cuota 1",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": "Hasta 29-Ago",
             "dates": [
               "2026-08-29"
@@ -8494,7 +8387,7 @@
           },
           {
             "concept": "Cuota 2",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": 46281,
             "dates": [
               "2026-09-16"
@@ -8509,7 +8402,7 @@
           },
           {
             "concept": "Cuota 3",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": 46309,
             "dates": [
               "2026-10-14"
@@ -8524,7 +8417,7 @@
           },
           {
             "concept": "Cuota 4",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": 46337,
             "dates": [
               "2026-11-11"
@@ -8539,7 +8432,7 @@
           },
           {
             "concept": "Cuota 5",
-            "period": "2026-I",
+            "period": "2026-II",
             "value": 46357,
             "dates": [
               "2026-12-01"
@@ -9385,6 +9278,7 @@
               "2027-05-02": 7
             },
             "notes": [
+              "La tabla de pagos dice «2026-I», pero todas sus fechas son de agosto a diciembre de 2026: se importa como 2026-II.",
               "4 celdas tienen un color sin correspondencia en la leyenda; se conservan como registros de fuente sin clasificar y no se asigna un área por inferencia."
             ],
             "legend": [
@@ -9524,7 +9418,7 @@
             "paymentTables": [
               {
                 "concept": "Matrícula",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": "Hasta 29-Ago",
                 "dates": [
                   "2026-08-29"
@@ -9536,7 +9430,7 @@
               },
               {
                 "concept": "Cuota 1",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": "Hasta 29-Ago",
                 "dates": [
                   "2026-08-29"
@@ -9548,7 +9442,7 @@
               },
               {
                 "concept": "Cuota 2",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": 46281,
                 "dates": [
                   "2026-09-16"
@@ -9560,7 +9454,7 @@
               },
               {
                 "concept": "Cuota 3",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": 46309,
                 "dates": [
                   "2026-10-14"
@@ -9572,7 +9466,7 @@
               },
               {
                 "concept": "Cuota 4",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": 46337,
                 "dates": [
                   "2026-11-11"
@@ -9584,7 +9478,7 @@
               },
               {
                 "concept": "Cuota 5",
-                "period": "2026-I",
+                "period": "2026-II",
                 "value": 46357,
                 "dates": [
                   "2026-12-01"
@@ -37410,8 +37304,8 @@
         "sheet": "2026 REG MARZO Y REG AGOSTO",
         "section": null,
         "read": 109,
-        "repeated": 59,
-        "unique": 50
+        "repeated": 63,
+        "unique": 46
       },
       {
         "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
@@ -37650,18 +37544,18 @@
       {
         "calendarId": "excel-2026-v1-1",
         "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Cuota 1 · 2026-I",
+        "title": "Cuota 1 · 2026-II",
         "category": "pago",
         "versions": [
           {
             "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
             "dates": [
               {
-                "start": "2026-03-21",
-                "end": "2026-03-21",
+                "start": "2026-08-22",
+                "end": "2026-08-22",
                 "cells": [
-                  "AN9",
-                  "AO9"
+                  "AN18",
+                  "AO18"
                 ],
                 "sheet": "2026 REG MARZO Y REG AGOSTO",
                 "section": null
@@ -37677,158 +37571,6 @@
                 "cells": [
                   "AN9",
                   "AO9"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "calendarId": "excel-2026-v1-1",
-        "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Cuota 2 · 2026-I",
-        "category": "pago",
-        "versions": [
-          {
-            "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
-            "dates": [
-              {
-                "start": "2026-04-15",
-                "end": "2026-04-15",
-                "cells": [
-                  "AN10",
-                  "AO10"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          },
-          {
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "dates": [
-              {
-                "start": "2026-09-16",
-                "end": "2026-09-16",
-                "cells": [
-                  "AN10",
-                  "AO10"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "calendarId": "excel-2026-v1-1",
-        "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Cuota 3 · 2026-I",
-        "category": "pago",
-        "versions": [
-          {
-            "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
-            "dates": [
-              {
-                "start": "2026-05-13",
-                "end": "2026-05-13",
-                "cells": [
-                  "AN11",
-                  "AO11"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          },
-          {
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "dates": [
-              {
-                "start": "2026-10-14",
-                "end": "2026-10-14",
-                "cells": [
-                  "AN11",
-                  "AO11"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "calendarId": "excel-2026-v1-1",
-        "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Cuota 4 · 2026-I",
-        "category": "pago",
-        "versions": [
-          {
-            "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
-            "dates": [
-              {
-                "start": "2026-06-10",
-                "end": "2026-06-10",
-                "cells": [
-                  "AN12",
-                  "AO12"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          },
-          {
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "dates": [
-              {
-                "start": "2026-11-11",
-                "end": "2026-11-11",
-                "cells": [
-                  "AN12",
-                  "AO12"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "calendarId": "excel-2026-v1-1",
-        "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Cuota 5 · 2026-I",
-        "category": "pago",
-        "versions": [
-          {
-            "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
-            "dates": [
-              {
-                "start": "2026-07-01",
-                "end": "2026-07-01",
-                "cells": [
-                  "AN13",
-                  "AO13"
-                ],
-                "sheet": "2026 REG MARZO Y REG AGOSTO",
-                "section": null
-              }
-            ]
-          },
-          {
-            "file": "Calendario Academico 2026 con Octubre v1.1.xlsx",
-            "dates": [
-              {
-                "start": "2026-12-01",
-                "end": "2026-12-01",
-                "cells": [
-                  "AN13",
-                  "AO13"
                 ],
                 "sheet": "2026 REG MARZO Y REG AGOSTO",
                 "section": null
@@ -39379,18 +39121,18 @@
       {
         "calendarId": "excel-2026-v1-1",
         "calendar": "2026 REG MARZO Y REG AGOSTO",
-        "title": "Pago de matrícula · 2026-I",
+        "title": "Pago de matrícula · 2026-II",
         "category": "pago",
         "versions": [
           {
             "file": "Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx",
             "dates": [
               {
-                "start": "2026-03-21",
-                "end": "2026-03-21",
+                "start": "2026-08-22",
+                "end": "2026-08-22",
                 "cells": [
-                  "AN8",
-                  "AO8"
+                  "AN17",
+                  "AO17"
                 ],
                 "sheet": "2026 REG MARZO Y REG AGOSTO",
                 "section": null
@@ -43490,6 +43232,7 @@
         "ambiguousStyles": [],
         "payments": 6,
         "notes": [
+          "La tabla de pagos dice «2026-I», pero todas sus fechas son de agosto a diciembre de 2026: se importa como 2026-II.",
           "4 celdas tienen un color sin correspondencia en la leyenda; se conservan como registros de fuente sin clasificar y no se asigna un área por inferencia."
         ]
       },

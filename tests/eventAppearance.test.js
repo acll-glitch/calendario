@@ -42,5 +42,5 @@ test('visual metadata upgrades preserve existing local edits and deletions',()=>
  let saved;
  const store=createStore(reducer,initialState);
  const service=createCalendarService({store,repository:{load:()=>calendars,save:value=>{saved=value}},referenceFactory:createSourceCalendars,sampleFactory:()=>[]});
- service.initialize();assert.equal(saved[0].activities.length,145);assert.equal(saved[0].activities[0].title,'Mi edición');assert.ok(saved[0].source.legend);assert.ok(saved[0].activities[0].source.appearance);service.destroy();
+ service.initialize();assert.equal(saved[0].activities.length,141);assert.equal(saved[0].activities[0].title,'Mi edición');assert.ok(saved[0].source.legend);assert.ok(saved[0].activities[0].source.appearance);service.destroy();
 });

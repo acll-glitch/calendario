@@ -98,7 +98,7 @@ test('Las referencias consolidadas se pueden editar, pero no se puede registrar 
  const {id,...copy}=activity;
  await assert.rejects(service.saveActivity(copy),/mismo nombre y las mismas fechas/);
  await service.saveActivity({...activity,audience:'internal'});
- assert.equal(store.getState().planning.activities.length,390);
+ assert.equal(store.getState().planning.activities.length,386);
 });
 
 test('Cada escritura admite categoría opcional y exige fechas válidas sin hora',async()=>{

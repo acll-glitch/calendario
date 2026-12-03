@@ -61,7 +61,7 @@ test('El servicio inicializa 8 fuentes y permite guardar pagos en el calendario 
  const regular=store.getState().calendars.find(c=>c.id===expected.reg);
  store.dispatch(actions.setArea('administracion'));
  service.saveActivity(regular.id,{id:'v6-cuota-extra-demo',title:'Cuota adicional',category:'pago',start:'2026-05-20',end:'2026-05-20'});
- assert.equal(disk.find(c=>c.id===regular.id).activities.filter(a=>a.category==='pago').length,30);
+ assert.equal(disk.find(c=>c.id===regular.id).activities.filter(a=>a.category==='pago').length,26); // R29: sin 4 cuotas duplicadas
  assert.equal(disk.length,8);
  service.destroy();
 });

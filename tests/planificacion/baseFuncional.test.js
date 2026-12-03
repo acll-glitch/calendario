@@ -15,7 +15,7 @@ function makeFixture(){
  return {store,service,repo,db};
 }
 test('Ocho fuentes producen 134 actividades depuradas y conservan la trazabilidad original',()=>{
- const p=createReferencePlanning();assert.equal(p.meta.referenceCount,8);assert.equal(p.meta.initialActivityCount,526);assert.equal(p.activities.length,390);assert.equal(p.directions.length,5);assert.equal(p.areas.length,6);
+ const p=createReferencePlanning();assert.equal(p.meta.referenceCount,8);assert.equal(p.meta.initialActivityCount,522);assert.equal(p.activities.length,386);assert.equal(p.directions.length,5);assert.equal(p.areas.length,6);
  assert.ok(p.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional));
  assert.ok(p.activities.every(a=>a.source.origins.length));
  assert.ok(p.activities.every(a=>a.source.periodAssociation));
@@ -112,5 +112,5 @@ test('Las fechas propias se guardan fuera de los tramos y aparecen en un tramo n
 
 test('Los datos sin visibilidad en el Excel están identificados como demostración, no como permisos oficiales',()=>{
  const p=createReferencePlanning();
- assert.equal(p.activities.filter(a=>a.source.visibilityBasis.includes('pendiente de validar')).length,390);
+ assert.equal(p.activities.filter(a=>a.source.visibilityBasis.includes('pendiente de validar')).length,386);
 });

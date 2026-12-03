@@ -44,7 +44,7 @@ test('R26 conserva celdas de los registros admitidos y del almanaque sin mutar e
   if(['inicio','cierre','sin_clasificar'].includes(a.category)){assert.equal(actual.length,0);continue;}
   for(const o of expected)assert.ok(actual.some(x=>x.file===o.file&&x.sheet===o.sheet&&JSON.stringify(x.cells)===JSON.stringify(o.cells)));
  }
- assert.equal(model.activities.length,390);
+ assert.equal(model.activities.length,386);
 });
 
 test('R26 conserva todos los registros de clases por calendario',()=>{

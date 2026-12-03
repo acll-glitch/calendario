@@ -6,7 +6,7 @@ import {resolve,relative,extname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createReferencePlanning} from '../src/planning/domain.js';
 const require=createRequire(import.meta.url),playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
-const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v7';
+const root=fileURLToPath(new URL('../',import.meta.url)),origin='http://isur.test',key='isur:planificacion:prueba-v1_3-consultas-v8';
 const seed=createReferencePlanning();seed.activities[0].title='Edición conservada 40';seed.activities[1].deletedAt='2026-11-30T12:00:00Z';seed.history=[{id:'previo40',entityType:'activity',operation:'retiro',entityId:seed.activities[1].id,before:{...seed.activities[1],deletedAt:null},after:seed.activities[1]}];
 for(const [id,name] of [['visible40','Calendario visible40'],['oculto40','Calendario oculto40']])seed.calendars.push({id,name,created:true,group:'Cursos 40',type:'academic',start:'2026-01-01',end:'2026-12-31'});
 const widths=process.env.CHECK_WIDTHS?process.env.CHECK_WIDTHS.split(',').map(Number):[1366,1920,375];

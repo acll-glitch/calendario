@@ -66,13 +66,13 @@ test('v6 comienza limpio y elimina v5 y versiones previas; los nuevos cambios v6
  db.set('otro-sistema','conservar');db.set('isur:planificacion:paneles-prueba-v1_3',JSON.stringify({panels:{activities:{open:false,pinned:false,autoHide:true}}}));
  const preferences=['appstudio.v4.panels','appstudio.v4.theme','appstudio.v4.sidebar'];for(const key of preferences)db.set(key,'conservar');
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),repository=createLocalPlanningRepository({storage}),service=createPlanningService({store,repository});
- await service.initialize();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v7');assert.deepEqual(service.getPlanning().history,[]);assert.deepEqual(service.getPlanning(),planning);
+ await service.initialize();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v8');assert.deepEqual(service.getPlanning().history,[]);assert.deepEqual(service.getPlanning(),planning);
  assert.deepEqual([...db.keys()].sort(),['otro-sistema','isur:planificacion:paneles-prueba-v1_3',PLANNING_STORAGE_KEY,...preferences].sort());for(const key of preferences)assert.equal(db.get(key),'conservar');
  await service.addHoliday({fecha:'2026-06-08',nombre:'Feriado nuevo'});const saved=structuredClone(service.getPlanning());assert.deepEqual(await repository.load(),saved);assert.equal(saved.history.length,1);
 });
 
 test('La base conserva solo fuentes Excel y el almanaque extraído, sin registros manuales ni historial de ejemplo',()=>{
- assert.equal(planning.meta.referenceCount,8);assert.equal(planning.activities.length,390);assert.equal(planning.calendars.length,8);assert.equal(planning.areas.length,6);assert.equal(planning.directions.length,5);
+ assert.equal(planning.meta.referenceCount,8);assert.equal(planning.activities.length,386);assert.equal(planning.calendars.length,8);assert.equal(planning.areas.length,6);assert.equal(planning.directions.length,5);
  assert.deepEqual(planning.history,[]);assert.deepEqual(planning.categories,[]);
  assert.ok(planning.activities.every(activity=>!activity.deletedAt&&activity.source?.origins?.length));
  assert.ok(planning.calendars.every(calendar=>!calendar.created&&calendar.sourceCalendarId?.startsWith('excel-')));

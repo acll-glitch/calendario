@@ -12,7 +12,7 @@ import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.j
 test('R26 Inicio del periodo permanece en el Excel pero no entra sin área natural',()=>{
  const p=createReferencePlanning();assert.equal(p.activities.filter(a=>a.category==='inicio').length,0);
  assert.equal(activityCategories.inicio.label,'Inicio del periodo');assert.equal(visibleVocabulary('Inicio del periodo'),'Inicio del periodo');
- assert.equal(p.activities.length,390);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
+ assert.equal(p.activities.length,386);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 test('La carga migra datos previos una sola vez, conservando ediciones, retiros e historial',()=>{
  const p=createReferencePlanning();delete p.meta.periodStartVersion;

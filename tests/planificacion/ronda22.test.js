@@ -78,8 +78,8 @@ test('R22 nombres: migración única limpia solo nombres generados e históricos
  assert.deepEqual(p,before);assert.equal(next.people[0].name,'Elvira Guerrero');assert.equal(next.areas.find(area=>area.id==='demo-docencia').name,'Docencia personalizada');assert.equal(next.history[0].entityName,'Tesorería');assert.equal(next.history[0].after.name,'Tesorería');assert.strictEqual(preparePeopleCatalog(next),next);
  assert.deepEqual(next.activities,p.activities);assert.deepEqual(next.people.map(person=>person.id),p.people.map(person=>person.id));
 });
-test('R22 personas: reparto determinista por área entre tres, responsable y colaboradoras válidos en las 390',()=>{
- const p=createReferencePlanning(),second=createReferencePlanning();assert.equal(p.activities.length,390);assert.deepEqual(p.activities,second.activities);
+test('R22 personas: reparto determinista por área entre tres, responsable y colaboradoras válidos en las 386',()=>{
+ const p=createReferencePlanning(),second=createReferencePlanning();assert.equal(p.activities.length,386);assert.deepEqual(p.activities,second.activities);
  for(const a of p.activities){validatePeopleSelection(a,p,{required:true});assert.ok(a.collaboratorPersonIds.length);for(const id of a.collaboratorPersonIds){const person=p.people.find(person=>person.id===id);assert.ok((a.collaboratorAreaIds.length?a.collaboratorAreaIds:[a.responsibleAreaId]).includes(person.areaId));}}
  for(const area of p.areas){const activities=p.activities.filter(a=>a.responsibleAreaId===area.id);assert.equal(new Set(activities.map(a=>a.responsiblePersonId)).size,Math.min(3,activities.length));}
 });

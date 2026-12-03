@@ -45,7 +45,7 @@ test('la leyenda suma categorías en vez de reemplazarlas',()=>{
  store.dispatch(actions.setCategory('pago'));
  store.dispatch(actions.setCategory('matricula'));
  assert.deepEqual(store.getState().ui.categoryFilters,['pago','matricula']);
- assert.equal(selectVisibleActivities(store.getState()).length,45);
+ assert.equal(selectVisibleActivities(store.getState()).length,39); // R29: sin los 6 pagos de 2026-II mal rotulados como 2026-I
  store.dispatch(actions.setCategory('pago'));
  assert.deepEqual(store.getState().ui.categoryFilters,['matricula']);
  assert.equal(selectVisibleActivities(store.getState()).length,12);

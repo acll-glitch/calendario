@@ -25,7 +25,7 @@ test('La depuración carga la cadena exacta y no vuelve a imponerla tras editar'
  const payment=p.activities.find(a=>a.id===welcome.predecessorIds[1]);assert.equal(payment.title,'Pago de matrícula · 2026-I');assert.equal(payment.start,'2026-03-21');
  const exam=p.activities.find(a=>a.id===registration.predecessorIds[0]);assert.equal(exam.title,'Examen de Admisión');assert.equal(exam.start,'2026-02-07');
  last.predecessorIds=[];assert.strictEqual(prepareDependencyDemo(p),p);
- assert.equal(p.activities.length,390);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
+ assert.equal(p.activities.length,386);assert.equal(expandHolidays(p.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 test('Cargar datos anteriores agrega solo las dependencias del ejemplo y conserva elecciones explícitas',()=>{
  const p=createReferencePlanning();delete p.meta.dependencyDemoVersion;

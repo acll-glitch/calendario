@@ -37,7 +37,7 @@ export function importExcel(bytes,file){
    if(!legends.has(key))legends.set(key,[]);legends.get(key).push({label,category:category(label)});
   }
   const legendFor=(label,kind)=>kind==='sin_clasificar'?null:legendRows.find(item=>item.label===label)||legendRows.find(item=>item.category===kind&&(!label.includes('recuperación')||item.section.toLowerCase().includes('recuperaci')));
-  const payments=new Map();let period='2026';
+  const payments=new Map(),pending=[];let period='2026';
   for(let r=block.first;r<Math.min(sheet.rowCount,block.last+1);r++){
    const concept=value(r,block.conceptColumn);if(typeof concept==='string'&&/^20\d{2}-[IV]+/.test(concept))period=/^20\d{2}-[IV]+/.exec(concept)[0];
    if(r<block.paymentFirst||r>block.paymentLast||['Fecha','Concepto',''].includes(concept)||typeof concept!=='string'||/^20\d{2}|Calendario|CRONOGRAMA/i.test(concept))continue;
@@ -60,9 +60,22 @@ export function importExcel(bytes,file){
    }
    paymentRows.push({concept,period,value:date.value,dates,cells:[cellAddress(r,block.conceptColumn),address]});
    if(!dates.length){unparsedPayments.push({cells:[cellAddress(r,block.conceptColumn),address],concept,value:date.value});continue;}
-   const title=(concept==='ESP'?'Pago ESP':concept==='Matrícula'?'Pago de matrícula':concept)+' · '+period;
-   for(const day of dates){if(!payments.has(day))payments.set(day,[]);payments.get(day).push({title,category:'pago',cells:[cellAddress(r,block.conceptColumn),address],label:String(date.value),method:'payment-table'});}
+   pending.push({concept,period,dates,cells:[cellAddress(r,block.conceptColumn),address],label:String(date.value)});
    }
+  }
+  // Ronda 29: el título de cada tabla de pagos manda, salvo que todas sus fechas caigan de agosto a diciembre
+  // de ese año. La v1.1 rotula «2026-I» la tabla de Regulares con fechas de 2026-II; sin esto se duplicaban los pagos.
+  for(const label of new Set(pending.map(item=>item.period))){
+   const year=/^(20\d{2})-I$/.exec(label)?.[1];if(!year)continue;
+   const days=pending.filter(item=>item.period===label).flatMap(item=>item.dates);
+   if(!days.length||!days.every(day=>day.startsWith(year)&&Number(day.slice(5,7))>=8))continue;
+   const fixed=`${year}-II`;
+   for(const item of [...pending,...paymentRows])if(item.period===label)item.period=fixed;
+   notes.push(`La tabla de pagos dice «${label}», pero todas sus fechas son de agosto a diciembre de ${year}: se importa como ${fixed}.`);
+  }
+  for(const item of pending){
+   const title=(item.concept==='ESP'?'Pago ESP':item.concept==='Matrícula'?'Pago de matrícula':item.concept)+' · '+item.period;
+   for(const day of item.dates){if(!payments.has(day))payments.set(day,[]);payments.get(day).push({title,category:'pago',cells:item.cells,label:item.label,method:'payment-table'});}
   }
   const cellsByDate=new Map(),weekLabels={};
   for(const headerRow of block.headers)for(const startColumn of block.columns){

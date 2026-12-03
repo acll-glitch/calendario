@@ -12,7 +12,7 @@ test('only visible worksheets of both Excel workbooks import with provenance and
   const calendars = createSourceCalendars(); validateCalendars(calendars);
   assert.equal(calendars.length, 8);
   assert.equal(calendars[0].source.sheet, '2026 REG MARZO Y REG AGOSTO');
-  assert.equal(calendars.flatMap(c => c.activities).length, 526);
+  assert.equal(calendars.flatMap(c => c.activities).length, 522);
   for (const calendar of calendars.filter(c=>c.id.startsWith('excel-'))) for (const activity of calendar.activities) {
     assert.ok(calendar.source.sources.some(origin=>origin.sheet===activity.source.sheet));
     assert.ok(activity.source.cells.length);

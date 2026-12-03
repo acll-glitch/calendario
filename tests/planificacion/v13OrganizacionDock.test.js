@@ -15,7 +15,7 @@ const fixture=async()=>{const {db,storage}=memory(),store=createStore(planningRe
 
 test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de referencia',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,390);
+ assert.equal(model.activities.length,386);
  assert.equal(model.areas.length,demoAreas.length);
  assert.ok(model.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional&&!a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
@@ -32,7 +32,7 @@ test('Las vistas filtran la visibilidad y el área Institucional aparece en amba
  const academic=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'academic'});
  const admin=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'administrative'});
  const all=visibleActivities(model,{role:'administrativo',year:2026});
- assert.equal(all.length,372);
+ assert.equal(all.length,368);
  assert.ok(academic.length>0&&admin.length>0&&academic.length<all.length&&admin.length<all.length);
  assert.ok(academic.some(a=>involvedAreaIds(a).includes('demo-docencia')));
  assert.ok(admin.some(a=>involvedAreaIds(a).includes('demo-registro-academico')));
@@ -60,7 +60,7 @@ test('La versión depurada inicia con una clave nueva y conserva intactas las ve
  await repo.save(original);
  assert.equal(db.get('isur:planificacion:base-funcional-v1'),oldRaw);
  assert.ok(db.has(PLANNING_STORAGE_KEY));
- assert.equal((await repo.load()).activities.length,390);
+ assert.equal((await repo.load()).activities.length,386);
  assert.equal(expandHolidays((await repo.load()).almanaque,'2026-01-01','2027-01-01').length,25);
 });
 

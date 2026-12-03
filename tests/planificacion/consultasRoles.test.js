@@ -19,7 +19,7 @@ test('Tramos temporales, siete calendarios académicos y Admisión son coleccion
  ]);
  assert.deepEqual(model.calendars.map(c=>c.name),['Regulares 2026','Ingresantes marzo 2026','Ingresantes abril 2026','Ingresantes agosto 2026','Titulación 2025 · Demás carreras','Titulación 2025 · Turismo','Ingresantes octubre 2026','Admisión 2026']);
  assert.equal(model.calendars.filter(c=>c.type==='academic').length,8);assert.equal(model.calendars.at(-1).type,'academic');
- assert.equal(model.activities.length,390);assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
+ assert.equal(model.activities.length,386);assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
 });
 
 test('Por calendario selecciona por origen, incluye coincidencias compartidas y excluye otros grupos',()=>{

@@ -11,11 +11,11 @@ import {panelVisibilityOnlyChange} from '../../src/planning/layout.js';
 
 test('las coincidencias de ocho fuentes ya están consolidadas antes de mostrarlas',()=>{
  const p=createReferencePlanning(),raw=visibleActivities(p,{role:'administrativo',scope:'year',year:2026}),shown=groupDisplayActivities(raw);
- assert.equal(p.activities.length,390);
- assert.equal(raw.length,372);
- assert.equal(shown.length,372);
- assert.equal(displayRecordCount(shown),372);
- assert.equal(new Set(p.activities.map(a=>a.id)).size,390);
+ assert.equal(p.activities.length,386);
+ assert.equal(raw.length,368);
+ assert.equal(shown.length,368);
+ assert.equal(displayRecordCount(shown),368);
+ assert.equal(new Set(p.activities.map(a=>a.id)).size,386);
 });
 
 test('matrícula del 18 de marzo es un registro con dos procedencias preservadas',()=>{

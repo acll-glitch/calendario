@@ -9,9 +9,9 @@ import {prepareDemoPlanning} from './organization.js';
 import {prepareQueryModel} from './queryModel.js';
 import {prepareNonWorkingPlanning} from './nonWorkingDays.js';
 import {prepareCalendarPublication} from './calendarPublication.js';
-export const PLANNING_STORAGE_KEY='isur:planificacion:prueba-v1_3-consultas-v7';
+export const PLANNING_STORAGE_KEY='isur:planificacion:prueba-v1_3-consultas-v8'; // R29: pagos de 2026-II corregidos
 export function discardLegacyPlanning(storage){
- const keys=new Set(['isur:planificacion:prueba-v1_3-consultas-v6','isur:planificacion:prueba-v1_3-consultas-v5','isur:planificacion:prueba-v1_3-consultas-v4','isur:planificacion:prueba-v1_3-grupos-v3','calendario-academico:v1','isur-v2:categorias','isur-periodos-v8','isur:own-direction','isur:own-area']);
+ const keys=new Set(['isur:planificacion:prueba-v1_3-consultas-v7','isur:planificacion:prueba-v1_3-consultas-v6','isur:planificacion:prueba-v1_3-consultas-v5','isur:planificacion:prueba-v1_3-consultas-v4','isur:planificacion:prueba-v1_3-grupos-v3','calendario-academico:v1','isur-v2:categorias','isur-periodos-v8','isur:own-direction','isur:own-area']);
  for(let i=0;i<storage.length;i++){const key=storage.key(i);if(key?.startsWith('isur:planificacion:prueba-')&&key!==PLANNING_STORAGE_KEY)keys.add(key);}
  for(const key of keys)storage.removeItem?.(key);
 }

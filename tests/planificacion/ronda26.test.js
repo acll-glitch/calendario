@@ -32,7 +32,7 @@ test('R26 JSON contiene las 13 hojas visibles, octubre real, leyendas, pagos y d
  assert.deepEqual(dataset.sources.map(s=>s.visibleSheets.length),[7,6]);
  for(const source of dataset.sources){assert.match(source.file,/\.xlsx$/);assert.match(source.sha256,/^[a-f0-9]{64}$/);assert.ok(source.hiddenSheets.every(s=>s.state!=='visible'));}
  const calendars=createSourceCalendars(),keys=calendars.flatMap(c=>c.activities.map(a=>recordKey(c,a)));
- assert.equal(calendars.length,8);assert.equal(keys.length,526);assert.equal(new Set(keys).size,526);
+ assert.equal(calendars.length,8);assert.equal(keys.length,522);assert.equal(new Set(keys).size,522);
  assert.ok(calendars.find(c=>c.id==='excel-2026-v11-octubre').activities.every(a=>a.source.origins.every(o=>o.file===dataset.sources[1].file)));
  const admission=calendars.find(c=>c.id==='excel-2026-v1-0');assert.equal(admission.activities.length,26);assert.ok(admission.activities.every(a=>a.source.origins.length===2));
  const pes=calendars.find(c=>c.id==='excel-2026-v1-5'),got=calendars.find(c=>c.id==='excel-2026-v1-6');
@@ -44,14 +44,16 @@ test('R26 JSON contiene las 13 hojas visibles, octubre real, leyendas, pagos y d
  const october=calendars.find(c=>c.id==='excel-2026-v11-octubre');
  assert.equal(october.source.paymentTables.length,6);assert.ok(october.source.paymentTables.every(row=>row.value===''&&row.dates.length===0));
  for(const calendar of calendars){assert.ok(calendar.source.legend.length);assert.ok(Array.isArray(calendar.source.paymentTables));for(const a of calendar.activities)for(const origin of a.source.origins){assert.ok(origin.file&&origin.sheet&&origin.cells.length);assert.ok(origin.cells.every(c=>/^[A-Z]+\d+$/.test(c)));}}
- assert.ok(dataset.audit.conflicts.some(c=>c.calendarId==='excel-2026-v1-1'&&c.title==='Cuota 1 · 2026-I'));
+ assert.ok(dataset.audit.conflicts.some(c=>c.calendarId==='excel-2026-v1-1'&&c.title==='Cuota 1 · 2026-II'));
+ // R29: la tabla de v1.1 rotulada «2026-I» trae fechas de 2026-II; se importa como 2026-II y queda solo el choque real 22/08 vs 29/08.
+ assert.ok(dataset.calendars.flatMap(c=>c.notes||c.source?.notes||[]).concat(JSON.stringify(dataset)).some(n=>String(n).includes('se importa como 2026-II')));
 });
 
 test('R26 no se pierde ningún registro al excluir únicamente los que carecen de área y separar feriados',()=>{
  const sources=createSourceCalendars(),before=structuredClone(sources),p=createReferencePlanning(sources);
  const raw=sources.flatMap(c=>c.activities),excluded=raw.filter(a=>a.category!=='feriado'&&!referenceArea(a)),holidays=raw.filter(a=>a.category==='feriado');
- assert.equal(excluded.length,28);assert.equal(holidays.length,108);assert.equal(p.activities.length,390);
- assert.equal(excluded.length+holidays.length+p.activities.length,526);
+ assert.equal(excluded.length,28);assert.equal(holidays.length,108);assert.equal(p.activities.length,386);
+ assert.equal(excluded.length+holidays.length+p.activities.length,522);
  for(const c of sources)for(const a of c.activities){const found=p.activities.filter(x=>x.source.calendarId===c.id&&x.source.originalActivityId===a.id);assert.equal(found.length,a.category!=='feriado'&&referenceArea(a)?1:0);if(found.length){assert.equal(found[0].start,a.start);assert.equal(found[0].end,a.end);}}
  assert.ok(p.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));assert.deepEqual(sources,before);assert.deepEqual(p.history,[]);
  assert.ok(!p.activities.some(a=>a.category==='sin_clasificar'));validatePlanning(p);
@@ -90,9 +92,9 @@ test('R26 desactivar una categoría conserva área y responsable; reactivar no r
 });
 
 test('R26 v7 descarta v6 y respeta diseño, tema, menú y los cambios nuevos de v7',async()=>{
- const keys=['appstudio.v4.panels','appstudio.v4.theme','appstudio.v4.sidebar'],db=new Map(keys.map(k=>[k,'conservar']));db.set(PLANNING_STORAGE_KEY.replace('-v7','-v6'),'antiguo');
+ const keys=['appstudio.v4.panels','appstudio.v4.theme','appstudio.v4.sidebar'],db=new Map(keys.map(k=>[k,'conservar']));db.set(PLANNING_STORAGE_KEY.replace('-v8','-v7'),'antiguo');
  const storage={get length(){return db.size;},key:i=>[...db.keys()][i],removeItem:k=>db.delete(k),getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
- const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);assert.equal(db.size,3);assert.match(PLANNING_STORAGE_KEY,/-consultas-v7$/);
+ const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);assert.equal(db.size,3);assert.match(PLANNING_STORAGE_KEY,/-consultas-v8$/);
  const p=createReferencePlanning();await repository.save(p);assert.deepEqual(await repository.load(),p);for(const key of keys)assert.equal(db.get(key),'conservar');
  const admission=p.calendars.find(c=>c.id==='excel-2026-v1-0');assert.equal(admission.status,'publicado');assert.equal(admission.type,'academic');
  for(const role of ['publico','alumno'])assert.equal(visibleActivities(p,{scope:'calendar',calendarId:admission.id,role}).length,8);

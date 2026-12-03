@@ -80,7 +80,7 @@ test('R22: grupos y procedencias incluyen Admisión 2026 para consulta',()=>{
 });
 
 test('R26 conteos de clases, visibilidad y almanaque',()=>{
- const model=createReferencePlanning();assert.equal(model.activities.length,390);
+ const model=createReferencePlanning();assert.equal(model.activities.length,386);
  assert.equal(model.activities.filter(a=>a.category==='clases').length,191);
  assert.deepEqual(model.calendars.map(c=>model.activities.filter(a=>a.category==='clases'&&a.calendarIds.includes(c.id)).length),[52,24,20,18,31,30,16,0]);
  assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);

@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {createReferencePlanning} from '../src/planning/domain.js';
 import {expandHolidays} from '../src/planning/nonWorkingDays.js';
 const require=createRequire(import.meta.url),playwright=require(process.env.PLAYWRIGHT_MODULE||'C:/Users/acardenas/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright');
-const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:5183',key='isur:planificacion:prueba-v1_3-consultas-v7';
+const origin=process.env.DEMO_ORIGIN||'http://127.0.0.1:5183',key='isur:planificacion:prueba-v1_3-consultas-v8';
 const legacy=createReferencePlanning();legacy.almanaque=Object.keys(legacy.meta.almanacOrigins).sort().map(fecha=>({fecha,nombre:fecha==='2026-04-02'?'Jueves Santo':fecha==='2026-04-03'?'Viernes Santo':expandHolidays(legacy.almanaque,fecha,fecha)[0].nombre}));
 legacy.almanaque.push({fecha:'2028-09-15',nombre:'Descanso del usuario'});legacy.activities[0].title='Actividad editada que se conserva';legacy.calendars[0].name='Calendario editado que se conserva';legacy.history=[{id:'cambio-antiguo',entityType:'activity',entityId:legacy.activities[0].id,operation:'creación'}];delete legacy.meta.almanacRecurrenceVersion;delete legacy.meta.historyResetVersion;
 for(const engine of process.env.BROWSER_ENGINE?[process.env.BROWSER_ENGINE]:['firefox','webkit','chromium']){

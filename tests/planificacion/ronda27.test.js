@@ -75,7 +75,7 @@ test('R27: migración v7 conserva ediciones, retiros e Historial; adapta nulos s
  p.categories.push({id:'sin_clasificar',label:'Sin clasificar'});p.history=[{id:'old',entityType:'activity',operation:'deshacer',entityId:p.activities[0].id,before:{...p.activities[0]},after:null}];
  const before=structuredClone(p);let raw=JSON.stringify(p),writes=0;
  const repo=createLocalPlanningRepository({storage:{getItem:()=>raw,setItem:(_,value)=>{raw=value;writes++;}}});
- const next=await repo.load();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v7');assert.equal(next.activities[0].category,null);assert.equal(next.activities[0].title,before.activities[0].title);assert.equal(next.activities[0].deletedAt,before.activities[0].deletedAt);
+ const next=await repo.load();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v8');assert.equal(next.activities[0].category,null);assert.equal(next.activities[0].title,before.activities[0].title);assert.equal(next.activities[0].deletedAt,before.activities[0].deletedAt);
  assert.deepEqual(next.history,before.history);assert.ok(next.calendars.every(c=>c.periodStart===null));assert.ok(!next.categories.some(c=>c.id==='sin_clasificar'));assert.ok(!next.activities.some(a=>a.category==='inicio'));
  assert.equal(writes,1);assert.deepEqual(await repo.load(),next);assert.equal(writes,1);assert.strictEqual(prepareModelAlignment(next),next);
 });

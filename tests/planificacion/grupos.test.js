@@ -60,7 +60,7 @@ test('R26 sesiones con fechas iguales conservan su calendario de origen',()=>{
 
 test('Solo Cierre y Registro de notas son internas; alumno y público no las consultan',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,390);
+ assert.equal(model.activities.length,386);
  assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);
  for(const a of model.activities)assert.equal(a.audience,['cierre','registro'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico'])assert.ok(visibleActivities(model,{role}).every(a=>!['cierre','registro'].includes(a.category)));
