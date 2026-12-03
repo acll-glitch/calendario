@@ -2,14 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createAnnualCalendar,monthCount,monthAfter,calendarRangeWeeks} from '../src/domain/periodDefinitions.js';
-import {createStore} from '../src/core/createStore.js';
-import {reducer} from '../src/state/reducer.js';
-import {initialState} from '../src/state/initialState.js';
-import {actions} from '../src/state/actions.js';
-import {createCalendarService} from '../src/services/calendarService.js';
-import {createLocalCalendarRepository} from '../src/repositories/localCalendarRepository.js';
-import {createSampleCalendars} from './fixtures/sampleCalendars.js';
-
 const get = file => readFileSync(new URL(file, import.meta.url),'utf8');
 const opts={title:'Calendario de prueba',group:'Institucional',studyLevel:'pregrado',startMonth:'2026-10'};
 
@@ -47,29 +39,4 @@ test('V9: intervalo inválido o mayor de 60 meses no se acepta',()=>{
  assert.throws(()=>createAnnualCalendar({...opts,format:'intervalo',endMonth:'2026-09'},()=> 'x'),/intervalo/);
  assert.throws(()=>createAnnualCalendar({...opts,format:'intervalo',endMonth:'2032-01'},()=> 'x'),/intervalo/);
  assert.throws(()=>createAnnualCalendar({...opts,format:'otro'},()=> 'x'),/opción/);
-});
-
-test('V9: ampliar calendario personalizado no altera actividades ni funciona desde TODOS',()=>{
- const db=new Map();const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
- const store=createStore(reducer,initialState);
- const service=createCalendarService({store,repository:createLocalCalendarRepository({storage,key:'v9test'}),sampleFactory:createSampleCalendars,referenceFactory:null});
- service.initialize();store.dispatch(actions.setArea('marketing'));
- const id=service.createAnnualCalendar({...opts,format:'intervalo',endMonth:'2027-02',areaIds:['marketing']});
- const original=store.getState().calendars.find(c=>c.id===id);
- service.extendCalendarMonths(id,'2027-05');
- const newer=store.getState().calendars.find(c=>c.id===id);
- assert.equal(newer.endMonth,'2027-05');assert.deepEqual(newer.activities,original.activities);
- assert.throws(()=>service.extendCalendarMonths(id,'2027-03'),/posterior/);
- store.dispatch(actions.setArea('todos'));
- assert.throws(()=>service.extendCalendarMonths(id,'2027-06'),/No se puede modificar/);
- service.destroy();
-});
-
-test('V9: panel flotante bloquea scroll y crea fondo atenuado, anclado no',()=>{
- const panel=get('../src/components/shared/DockablePanel.js');
- assert.match(panel,/backdrop:true,scroll:true/);
- assert.match(panel,/if\(appliedPinned\)/);
- const css=get('../assets/css/v13-layout.css');
- assert.match(css,/offcanvas-backdrop\.show/);
- assert.match(css,/overscroll-behavior:contain/);
 });

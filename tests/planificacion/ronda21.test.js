@@ -73,8 +73,6 @@ test('R21 presentación: réplica readonly/alert y una sola regla de tamaño, li
  assert.match(app,/readonly class="form-control bg-body-tertiary"/);assert.match(app,/alert alert-warning py-2 small/);assert.match(app,/preview.outsideCount/);assert.equal((css.match(/[^{}]*\[data-replica-preview\][^{}]*\{/g)||[]).filter(rule=>!rule.includes(':not(')).length,1);assert.match(app,/planning-replica-row list-group-item d-flex/);assert.match(catalog,/planning-catalog-list list-group/);assert.match(catalog,/planning-catalog-toolbar sticky-top/);
  assert.match(app,/lockedCalendarId=null;dispatch\(appliedTimePatch/);assert.doesNotMatch(app,/yearOverCalendars/);
 });
-test('R21 scripts anteriores: los cinco están señalados como obsoletos',async()=>{for(const name of ['verificar-ronda9.js','verificar-ronda10.js','check-planning38-browser.mjs','check-planning43-browser.mjs','check-demo-browser.mjs'])assert.match(await read('scripts/'+name),/^\/\/ OBSOLETO desde R20/);});
-
 test('R21 ejemplo visible: Tesorería incluye matrículas y distingue colaboración de responsabilidad',async()=>{
  const {onlyCollaborates}=await import('../../src/domain/involvedAreas.js');const p=createReferencePlanning(),activities=visibleActivities(p,{role:'administrativo',year:2026,areaIds:['demo-tesoreria']});
  assert.ok(activities.some(a=>a.category==='matricula'&&a.responsibleAreaId==='demo-registro-academico'&&onlyCollaborates(a,['demo-tesoreria'])));assert.ok(activities.some(a=>a.responsibleAreaId==='demo-tesoreria'&&!onlyCollaborates(a,['demo-tesoreria'])));

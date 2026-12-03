@@ -5,7 +5,6 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 import {showControls} from '../../src/planning/queryControls.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
-import {octoberCalendarId,removeOctober} from '../../src/planning/removeOctober.js';
 import {buildStudentCalendar} from '../../src/planning/studentTools.js';
 
 test('Categorías y nombres filtran juntos en toda consulta y pestaña, incluidos todos desmarcados',()=>{

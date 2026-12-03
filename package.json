@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test",
-    "test:browser": "node scripts/verificar-ronda21.mjs"
+    "import-excel": "node scripts/import-excel.mjs"
   }
 }

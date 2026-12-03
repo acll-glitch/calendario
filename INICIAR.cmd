@@ -7,7 +7,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Calendario institucional ISUR - aplicacion local Prueba funcional v1.3
+echo Calendario institucional ISUR - Prototipo AppStudio
 echo Administracion: http://127.0.0.1:5173/administracion.html
 echo Vista publica: http://127.0.0.1:5173/publico.html
 echo Manten esta ventana abierta mientras uses la aplicacion.

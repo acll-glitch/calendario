@@ -1,0 +1,20 @@
+ISUR - Calendario institucional - Prototipo AppStudio
+
+COMO ABRIRLO
+1. Extraer el ZIP completo en una carpeta (no abrirlo desde dentro del ZIP).
+2. Tener instalado Node.js 20 o posterior (https://nodejs.org/).
+3. Doble clic en INICIAR.cmd y dejar esa ventana abierta.
+4. Abrir en el navegador:
+   Administracion: http://127.0.0.1:5173/administracion.html?rol=administrativo
+   Alumno:         http://127.0.0.1:5173/publico.html?rol=alumno
+   Vista publica:  http://127.0.0.1:5173/publico.html
+5. Para cerrarlo, pulsar Ctrl+C en la ventana de INICIAR.cmd.
+   Si el puerto 5173 esta ocupado, cerrar primero el servidor anterior.
+
+QUE ES
+Prototipo para revisar el funcionamiento del calendario institucional.
+Los datos salen de los dos Excel del calendario academico 2026 (V1 y v1.1).
+Las areas, personas y roles son de DEMOSTRACION: no hay inicio de sesion,
+base de datos ni permisos reales. Todo se guarda en el navegador de cada equipo.
+
+Detalle de los datos, las reglas y la organizacion del codigo: README.md
