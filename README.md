@@ -16,27 +16,31 @@ El rol se elige en la cabecera o con `?rol=`. Solo sirve para probar: no hay ini
 
 ## De dónde salen los datos
 
-Los datos se generan a partir de dos Excel del calendario académico 2026:
+La única fuente es `Calendario Academico 2027 v2.xlsx`. El importador lee sus **5 hojas visibles** y genera `src/data/calendario-2027.json`; `revision-2027.md`, fuera de `src`, permite comparar los datos y consultar lo omitido.
 
-- `Calendario Academico 2026 V1 16 semanas - 15ene2026.xlsx` (7 hojas visibles)
-- `Calendario Academico 2026 con Octubre v1.1.xlsx` (6 hojas visibles, incluida Ingresantes octubre)
+| Calendario publicado | Actividades |
+|---|---:|
+| Regulares 2027 | 32 |
+| Ingresantes marzo 2027 | 31 |
+| Ingresantes abril 2027 | 15 |
+| Ingresantes agosto 2027 | 12 |
+| Ingresantes octubre 2027 (2027-III) | 13 |
+| **Total** | **103** |
 
-Así se obtienen:
+El almanaque contiene **25 feriados distintos**, con las fechas y el título del JSON. No se añaden recurrencias ni fechas futuras. Las categorías son clases, matrícula, modificatoria, pago, registro, evaluación, bienvenida, admisión y cierre. Todas las actividades tienen área y conservan su calendario, fechas, hoja y celdas; el JSON identifica el Excel por nombre y SHA-256.
 
-- Se leen **752 registros** y se unen los repetidos (mismo calendario, título, categoría y fechas). Quedan **522 únicos**:
-  - **386 actividades** en 8 calendarios: Regulares 117, Ingresantes marzo 57, abril 49, agosto 34 y octubre 27, Titulación demás carreras 49, Titulación Turismo 45 y Admisión 8.
-  - **108 feriados**, que pasan al **almanaque** (22 entradas), no a actividades.
-  - **28 registros sin área responsable posible**. Se quedan en el Excel y no se importan: Consolidado del periodo académico (15), celdas pintadas sin etiqueta en la leyenda (9), Inicio del periodo (3; ahora se registra con la marca de inicio) y Listas de espera (1). Hay que asignarles un área antes de cargarlos.
-- Cuando las dos versiones del Excel dan fechas distintas para lo mismo, **entran ambas**. El informe de la importación las lista. Un caso visible es la matrícula y la cuota 1 de 2026-II: el 22/08 según V1 y el 29/08 según v1.1.
-- La tabla de pagos de Regulares de la v1.1 dice «2026-I», pero sus fechas son de 2026-II. Se importa como 2026-II.
-- Cada actividad conserva el archivo, la hoja y las celdas de donde salió (`source.origins`).
+Solo se importa lo que tiene fecha o rango. Se ignoran los días blancos, las letras de los márgenes, los colores fuera de la leyenda y las tablas de pagos sin fecha. Los cuatro días morados de notas de Regulares quedan fuera. No se completan bienvenidas, pagos de abril ni cuotas. El pago fechado del 17 al 20 de agosto en la hoja de Ingresantes abril se conserva tal como está en la fuente.
+
+La base empieza con el historial vacío, sin favoritas, resaltados, marcas de inicio ni dependencias. La cobertura de los calendarios va de enero de 2027 a abril de 2028. Al abrir, se usa el año actual si tiene actividades; si no, se usa el primer año con datos: **2027 cuando hoy es 2026**.
 
 Para regenerar los datos:
 
 ```
-node scripts/import-excel.mjs "V1.xlsx" "v1.1.xlsx"            # escribe src/data/calendarios-2026.json
-node scripts/import-excel.mjs "V1.xlsx" "v1.1.xlsx" --check    # solo revisa, no escribe
+node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx"
+node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx" --check
 ```
+
+El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; el segundo solo muestra el resumen. También se puede usar `npm run importar-2027 -- "ruta al Excel" [--check]`. El importador usa `scripts/read-xlsx.mjs` y mantiene las reglas de limpieza de la fuente original en `Institucional_Isur/importador/scripts/importar-2027.mjs`.
 
 ## Reglas que ya están alineadas con el modelo consolidado (Oracle)
 
@@ -44,14 +48,14 @@ node scripts/import-excel.mjs "V1.xlsx" "v1.1.xlsx" --check    # solo revisa, no
 - **Categoría opcional.** «Sin clasificar» equivale a no tener categoría. Al desactivar una categoría, sus actividades quedan sin categoría; reactivarla no las devuelve.
 - **El historial es solo de consulta.** Registra Creación, Actualización, Retiro, Desactivación y demás acciones del modelo, y tiene un buscador. No permite deshacer ni restaurar.
 - **Marca de inicio de periodo.** Cada calendario admite **una** marca, que corresponde a `TRAMOS.FECHA_INICIO_PERIODO`. Se crea desde **＋ Nuevo → Inicio de periodo**: el cursor cambia a una banderita y se hace clic en un día del calendario elegido. Un clic fuera del calendario cancela. Se mueve o se quita desde el panel Calendarios. La ven solo los administrativos y queda en el historial.
-- **Tramos** (cuándo) y **calendarios** (para quién) son cosas distintas. Los tramos son 2026-I (23/03 al 09/08), 2026-II (24/08 al 20/12), 2026-III (24/10/2026 al 12/02/2027) y Admisión 2026.
-- **Dependencias.** Una actividad puede tener una predecesora simple, y el Gantt avisa cuando una actividad empieza antes de que termine su predecesora. El modelo Oracle también admite los tipos FI, II, FF e IF con desfase, pero aquí no están implementados.
+- **Tramos** (cuándo) y **calendarios** (para quién) son cosas distintas. Hay tres tramos: 2027-I (23/03/2027–05/08/2027), 2027-II (01/09/2027–14/01/2028) y 2027-III (26/10/2027–03/03/2028). No hay tramo de Admisión.
+- **Dependencias.** Se pueden crear predecesoras desde la interfaz; el Gantt avisa sobre conflictos y permite mover sucesoras. La base comienza sin vínculos de ejemplo. Los tipos FI, II, FF e IF con desfase del modelo Oracle no están implementados.
 
 ## Qué puede hacer cada rol
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas las actividades internas (47: cierre y registro de notas). Crear y editar actividades, calendarios, categorías, áreas, personas y el almanaque. Usar el Gantt y el historial, y poner la marca de inicio. |
+| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Crear y editar actividades, calendarios, categorías, áreas, personas y el almanaque. Usar el Gantt y el historial, y poner la marca de inicio. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
@@ -59,12 +63,12 @@ Consultas disponibles: año completo, por tramo, por calendario y por fechas. Ha
 
 ## Áreas y personas de demostración
 
-Hay 6 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coordinación de Evaluaciones, Registro Académico, Tesorería y Admisión. Las 18 personas son ficticias, 3 por área. El área de cada actividad importada se asignó según su categoría, solo para la prueba: **no representa el organigrama oficial**.
+Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coordinación de Evaluaciones, Registro Académico, Tesorería, Admisión y Unidad Académica. Las 21 personas son ficticias, 3 por área; se conservan las 18 anteriores. Unidad Académica pertenece a Dirección Académica (`direccion-2`) y es responsable del Consolidado del periodo académico, sin áreas colaboradoras. El cierre del proceso de admisión corresponde a Admisión y la Revisión de grupos a cerrar, de categoría matrícula, a Registro Académico. Se mantienen las demás reglas de `demoAssignments.js`: **no representan el organigrama oficial**.
 
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v8`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir esta versión se descartan las claves anteriores de datos. La disposición de paneles, el tema y el menú se conservan.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v9`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v9:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v9 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código
@@ -75,9 +79,9 @@ Hay 6 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coor
 | `src/planning/` | La aplicación: estado (`state.js`), reglas (`domain.js`), operaciones e historial (`service.js`), guardado (`repository.js`), interfaz (`app.js` y módulos por panel) |
 | `src/components/` | Vista de meses y Gantt |
 | `src/domain/`, `src/core/`, `src/state/`, `src/utils/` | Utilidades compartidas: almacén de estado, categorías, periodos, fechas |
-| `src/data/` | `calendarios-2026.json`, generado desde los Excel, y su cargador |
+| `src/data/` | `calendario-2027.json`, generado desde el Excel 2027 v2, y su cargador |
 | `assets/` | Estilos, logos y librerías locales: Bootstrap 5.3, Bootstrap Icons, AppStudio y el selector de fechas |
-| `scripts/` | `serve.js` (servidor local) e importador de Excel (`import-excel.mjs`, `read-xlsx.mjs`, `union-calendars.mjs`) |
+| `scripts/` | `serve.js` (servidor local), `importar-2027.mjs` y `read-xlsx.mjs` |
 | `tests/` | Pruebas de Node (`npm test`) |
 
 ## Fuera de alcance

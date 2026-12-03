@@ -1,7 +1,5 @@
-import {preparePeopleCatalog} from './people.js';
-/** R22 reemplaza la semilla sin personas: asignación estable por fecha y rotación por área. */
+/** Asignación de demostración estable por fecha y rotación por área. */
 export function prepareDemoPeople(planning){
- if(planning.meta?.demoPeopleVersion===1)return planning;
  const touched=new Set();
  for(const entry of planning.history||[]){
   if((entry.entityType||'activity')!=='activity')continue;
@@ -18,14 +16,6 @@ export function prepareDemoPeople(planning){
   if(!collaborators.length&&people.length>1)collaborators.push(people[(index+1)%people.length].id);
   assigned.set(activity.id,{...activity,responsiblePersonId:responsible.id,collaboratorPersonIds:[...new Set(collaborators)].filter(id=>id!==responsible.id)});
  }
- return {...planning,activities:planning.activities.map(activity=>assigned.get(activity.id)||activity),meta:{...planning.meta,demoPeopleVersion:1}};
+ if(!assigned.size)return planning;
+ return {...planning,activities:planning.activities.map(activity=>assigned.get(activity.id)||activity)};
 }
-/** R22 reemplaza Solo administración para el origen Admisión intacto; no revierte ediciones posteriores. */
-export function prepareAdmissionAudience(planning){
- if(planning.meta?.admissionAudienceVersion===1)return planning;
- const id='excel-2026-v1-0';
- const touched=(planning.history||[]).some(entry=>entry.entityType==='calendar'&&[entry.entityId,entry.before?.id,entry.after?.id,...([...(entry.batch||[]),...(entry.activityChanges||[])]).flatMap(change=>[change.entityId,change.before?.id,change.after?.id])].includes(id));
- return {...planning,calendars:(planning.calendars||[]).map(calendar=>calendar.id===id&&!touched?{...calendar,type:'academic'}:calendar),meta:{...planning.meta,admissionAudienceVersion:1}};
-}
-/** Orden único compartido por semilla, repositorio y recarga desde otra pestaña. */
-export const prepareRonda22=planning=>prepareAdmissionAudience(prepareDemoPeople(preparePeopleCatalog(planning)));

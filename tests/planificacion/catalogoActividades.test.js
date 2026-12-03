@@ -5,6 +5,7 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 import {createPlanningService} from '../../src/planning/service.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {makeActivityTemplate,templateDraft,activityDuration,validateActivityTemplates,catalogMarkup,catalogActivityDraft} from '../../src/planning/activityCatalog.js';
+import {activityNameKey} from '../../src/planning/domain.js';
 async function fixture(){
  const db=new Map();let count=0,fail=false;
  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('Cuota llena');db.set(k,v);}};
@@ -40,9 +41,9 @@ test('Validación de catálogo impide identificadores duplicados y duraciones in
  assert.equal(validateActivityTemplates({}),true);assert.throws(()=>validateActivityTemplates({activityTemplates:[t,t]}),/inválida/);assert.throws(()=>validateActivityTemplates({activityTemplates:[{...t,duration:0}]}),/inválida/);
 });
 
-test('El catálogo muestra las actividades existentes; "Usar actividad" va en la barra de acciones (ronda 20)',async()=>{
+test('El catálogo muestra nombres únicos existentes; "Usar actividad" va en la barra de acciones (ronda 20)',async()=>{
  const f=await fixture(),p=f.get(),activities=p.activities.filter(a=>!a.deletedAt).slice(0,2),markup=catalogMarkup({...p,activities});
- assert.equal((markup.match(/type="radio"[^>]*name="catalogSourceActivity"/g)||[]).length,2);
+ assert.equal((markup.match(/type="radio"[^>]*name="catalogSourceActivity"/g)||[]).length,new Set(activities.map(a=>activityNameKey(a.title))).size);
  assert.doesNotMatch(markup,/data-catalog-use/);assert.match(markup,/planning-catalog-toolbar sticky-top/); // ronda 20: "Usar actividad" va en la barra
  assert.doesNotMatch(markup,/data-catalog-save|data-catalog-remove|Añadir desde|<details/);
  const a=activities[0],before=structuredClone(f.get()),draft=catalogActivityDraft(p,a.id,'2029-06-01',['destino']);

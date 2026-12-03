@@ -1,5 +1,6 @@
-import dataset from './calendarios-2026.json' with {type:'json'};
+import dataset from './calendario-2027.json' with {type:'json'};
 
-export const excelSources=Object.freeze(dataset.sources.map(source=>Object.freeze({...source})));
+export const excelSources=Object.freeze([Object.freeze({...dataset.source})]);
 export function createSourceCalendars(){return structuredClone(dataset.calendars);}
-export function sourceAudit(){return structuredClone(dataset.audit);}
+export function createSourceAlmanac(){return structuredClone(dataset.almanac);}
+export function sourceAudit(){return structuredClone(dataset.report);}

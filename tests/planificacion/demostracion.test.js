@@ -51,7 +51,7 @@ test('Los tramos académicos y administrativos consultan cruces inclusivos sin v
  await service.saveActivity({...payload,start:'2027-04-30',end:'2027-05-02',periodId:'no-existe'});
  const model=store.getState().planning,activity=model.activities.at(-1);
  assert.equal(activity.periodId,undefined);
- const selected=model.periods.filter(p=>p.code.startsWith('2027-'));
+ const selected=model.periods.filter(p=>['2027-ACA','2027-ADM'].includes(p.code));
  assert.deepEqual(selected.map(p=>p.type),['academic','administrative']);
  for(const period of selected)assert.ok(visibleActivities(model,{scope:'period',periodId:period.id,year:2040,role:'administrativo'}).some(a=>a.id===activity.id));
  assert.deepEqual(visibleActivities(model,{scope:'period',periodId:'inexistente',role:'administrativo'}),[]);
@@ -94,11 +94,11 @@ test('Se puede guardar la propia actividad y volver a registrar una retirada',as
 
 test('Las referencias consolidadas se pueden editar, pero no se puede registrar una copia nueva',async()=>{
  const {store,service}=await fixture();
- const activity=store.getState().planning.activities.find(a=>a.title==='Matrículas'&&a.source.origins.length>1);
+ const activity=store.getState().planning.activities.find(a=>a.title==='Matrículas');
  const {id,...copy}=activity;
  await assert.rejects(service.saveActivity(copy),/mismo nombre y las mismas fechas/);
  await service.saveActivity({...activity,audience:'internal'});
- assert.equal(store.getState().planning.activities.length,386);
+ assert.equal(store.getState().planning.activities.length,103);
 });
 
 test('Cada escritura admite categoría opcional y exige fechas válidas sin hora',async()=>{
@@ -112,7 +112,7 @@ test('La presentación dice tramo sin alterar los títulos de origen ni colores 
  const model=createReferencePlanning();
  assert.ok(!model.activities.some(a=>a.title==='Inicio del periodo'));
  assert.equal(visibleVocabulary('Inicio del periodo'),'Inicio del periodo');
- assert.equal(periodOptionLabel({code:'2026-I',name:'Tramo 2026-I'}),'2026-I');
+ assert.equal(periodOptionLabel({code:'2027-I',name:'Tramo 2027-I'}),'2027-I');
 });
 
 test('El adaptador del Gantt sigue mostrando actividades nuevas una vez y respeta los roles',async()=>{

@@ -1,15 +1,16 @@
 import test from 'node:test';
+import {discardLegacyPlanning} from '../../src/planning/repository.js';
 import assert from 'node:assert/strict';
 import {createReferencePlanning,queryOptions,queryRange,visibleActivities} from '../../src/planning/domain.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
 import {timeControls,studentCalendarControl} from '../../src/planning/queryControls.js';
-import {buildStudentCalendar,discardLegacyCalendarPreference,IMPORTANT_STORAGE_KEY} from '../../src/planning/studentTools.js';
+import {buildStudentCalendar,IMPORTANT_STORAGE_KEY} from '../../src/planning/studentTools.js';
 const planning=createReferencePlanning();
 const ui=patch=>({...structuredClone(planningInitialState.ui),role:'alumno',...patch});
 
 test('Solo Mi calendario conserva el año o las fechas y limita los resultados a favoritas públicas',()=>{
- const id=planning.activities.find(a=>a.audience==='public'&&a.start.startsWith('2026')).id,s=ui({onlyFavorites:true,importantActivityIds:[id]});
- assert.deepEqual(queryRange(planning,queryOptions(s)),{start:'2026-01-01',end:'2026-12-31'});
+ const id=planning.activities.find(a=>a.audience==='public'&&a.start.startsWith('2027')).id,s=ui({onlyFavorites:true,importantActivityIds:[id]});
+ assert.deepEqual(queryRange(planning,queryOptions(s)),{start:'2027-01-01',end:'2027-12-31'});
  assert.deepEqual(visibleActivities(planning,queryOptions(s)).map(a=>a.id),[id]);
  assert.deepEqual(visibleActivities(planning,queryOptions({...s,year:2030})),[]);
  assert.deepEqual(visibleActivities(planning,queryOptions({...s,dateFrom:'2030-01-01',dateTo:'2030-12-31'})),[]);
@@ -30,5 +31,5 @@ test('Desactivar el interruptor conserva las estrellas y borra los resaltados de
  assert.deepEqual(s.ui.importantActivityIds,[id]);assert.deepEqual(s.ui.highlightedActivityIds,[]);assert.equal(s.ui.timeScope,'year');
 });
 test('La preferencia anterior de grupo se retira y las favoritas se conservan',()=>{
- const old='isur:planificacion:alumno-mi-calendario-v1',db=new Map([[old,'grupo'],[IMPORTANT_STORAGE_KEY,'["first"]']]);discardLegacyCalendarPreference({removeItem:key=>db.delete(key)});assert.equal(db.has(old),false);assert.equal(db.get(IMPORTANT_STORAGE_KEY),'["first"]');
+ const old='isur:planificacion:alumno-mi-calendario-v1',db=new Map([[old,'grupo'],[IMPORTANT_STORAGE_KEY,'["first"]']]);discardLegacyPlanning({removeItem:key=>db.delete(key)});assert.equal(db.has(old),false);assert.equal(db.get(IMPORTANT_STORAGE_KEY),'["first"]');
 });

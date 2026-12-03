@@ -11,7 +11,7 @@ import {iconDescriptor} from '../../src/planning/iconControls.js';
 test('Claves de periodo, mayúsculas y caracteres HTML se conservan al desplegar y seleccionar',()=>{
  const category='periodos & "cierre"',categories={[category]:{label:'Periodos',color:'#003060'}};
  const titles=['Consolidado del periodo académico','Inicio del periodo','Nombre & "uno"'];
- const activities=titles.map((title,i)=>({id:String(i),title,category,start:'2026-06-01',end:'2026-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
+ const activities=titles.map((title,i)=>({id:String(i),title,category,start:'2027-06-01',end:'2027-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
  const expanded=new Set([`category:${category}`,...titles.map(title=>`name:${category}:${activityNameKey(title)}`)]);
  const html=activityTreeMarkup({activities,categories,ui:nameSelectionPatch(activities,titles.map(activityNameKey)),expanded,renderOccurrence:a=>`<button data-date="${a.id}">Fecha</button>`});
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
@@ -26,7 +26,7 @@ test('Claves de periodo, mayúsculas y caracteres HTML se conservan al desplegar
 });
 
 test('Presentación mantiene periodo y limpia tramo sin modificar registros ni separar sus nombres',()=>{
- for(const [source,expected] of [['Periodos académicos','Periodos académicos'],['Inicio del tramo','Inicio del periodo'],['inicio del periodo','Inicio del periodo'],['Cierre del tramo académico','Cierre del periodo académico'],['Tramos académicos','Periodos académicos'],['Consolidado del periodo académico','Consolidado del periodo académico']])assert.equal(visibleVocabulary(source),expected);
+ for(const [source,expected] of [['Periodos académicos','Periodos académicos'],['Inicio del tramo','Inicio del periodo'],['inicio del periodo','inicio del periodo'],['Cierre del tramo académico','Cierre del periodo académico'],['Tramos académicos','Periodos académicos'],['Consolidado del periodo académico','Consolidado del periodo académico']])assert.equal(visibleVocabulary(source),expected);
  for(const title of ['Inicio del periodo','Consolidado del periodo académico','Cierre del periodo académico'])assert.equal(activityNameKey(title),activityNameKey(title.replace('periodo','tramo')));
 });
 

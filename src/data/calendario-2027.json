@@ -1,0 +1,2565 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "file": "Calendario Academico 2027 v2.xlsx",
+    "sha256": "343d49950dce270bb20740050243f7babac5dc0ba18aa0da74c495c7bc70e4dd",
+    "visibleSheets": [
+      "2027 REG Marzo y Agosto",
+      "ING MARZO",
+      "27-I ABRIL",
+      "2027-II ING AGOSTO",
+      "27-3 OCTUBRE"
+    ],
+    "hiddenSheets": [
+      "2024 REG 18 semanas",
+      "PRE 21 semanas abr 2020 ING",
+      "SP 21 semanas abr 2020 ING",
+      "Abril 2019 (17 semanas)",
+      "Modular Abril 2019 (17 semanas)",
+      "Presencial MyT 2020",
+      "abril 2018 (2)",
+      "Marzo 2017",
+      "Abril 2017"
+    ]
+  },
+  "calendars": [
+    {
+      "id": "reg-2027",
+      "name": "Regulares 2027",
+      "group": "Regulares",
+      "sheet": "2027 REG Marzo y Agosto",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "start": "2027-01-01",
+      "end": "2028-04-30",
+      "activities": [
+        {
+          "calendarId": "reg-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D7",
+            "E7",
+            "F7"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-9c98ad8350be"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F8"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-27cfa390c9ff"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-02-22",
+          "end": "2027-02-28",
+          "cells": [
+            "K10",
+            "L10",
+            "M10",
+            "N10",
+            "O10",
+            "P10",
+            "Q10"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-df5b3701b23a"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-03-02",
+          "end": "2027-03-12",
+          "cells": [
+            "U7",
+            "V7",
+            "W7",
+            "X7",
+            "Y7",
+            "T8",
+            "U8",
+            "V8",
+            "W8",
+            "X8"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-a3ed5a3a392e"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-03-13",
+          "end": "2027-03-13",
+          "cells": [
+            "Y8"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-fae89fcc0e29"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-03-15",
+          "end": "2027-03-17",
+          "cells": [
+            "T9",
+            "U9",
+            "V9"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-b7cf38fd155b"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Revisión de grupos a cerrar",
+          "category": "matricula",
+          "start": "2027-03-18",
+          "end": "2027-03-18",
+          "cells": [
+            "W9"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-b17d63589f6f"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Modificatoria de matrícula",
+          "category": "modificatoria",
+          "start": "2027-03-19",
+          "end": "2027-03-20",
+          "cells": [
+            "X9",
+            "Y9"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-fd78ee281fcc"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-03-23",
+          "end": "2027-04-26",
+          "cells": [
+            "U10",
+            "V10",
+            "T6",
+            "U6",
+            "V6",
+            "AF6",
+            "AG6",
+            "AH6",
+            "AC7",
+            "AD7",
+            "AE7",
+            "AF7",
+            "AG7",
+            "AH7",
+            "AC8",
+            "AD8",
+            "AE8",
+            "AF8",
+            "AG8",
+            "AH8",
+            "AC9",
+            "AD9",
+            "AE9",
+            "AF9",
+            "AG9",
+            "AH9",
+            "AC10"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-0746e8ab82f6"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-04-27",
+          "end": "2027-05-03",
+          "cells": [
+            "AD10",
+            "AE10",
+            "AF10",
+            "AG10",
+            "B15"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-f5c77855379c"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-04",
+          "end": "2027-05-31",
+          "cells": [
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "B16",
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "B14"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-d59ab20d241f"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-06-01",
+          "end": "2027-06-05",
+          "cells": [
+            "L14",
+            "M14",
+            "N14",
+            "O14",
+            "P14"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-ee4dfe925798"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-08",
+          "end": "2027-07-05",
+          "cells": [
+            "L15",
+            "M15",
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "K18",
+            "M18",
+            "W14",
+            "X14",
+            "Y14",
+            "T15"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-2bc011b90d65"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-07-06",
+          "end": "2027-07-12",
+          "cells": [
+            "U15",
+            "V15",
+            "W15",
+            "X15",
+            "Y15",
+            "T16"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-949ff54d517e"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-07-20",
+          "end": "2027-07-21",
+          "cells": [
+            "U17",
+            "V17"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-9c10e546fd78"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-07-30",
+          "end": "2027-08-02",
+          "cells": [
+            "X18",
+            "Y18",
+            "AC15"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-0d5df104acde"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-03",
+          "end": "2027-08-04",
+          "cells": [
+            "AD15",
+            "AE15"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-86a1a3020a50"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-08-05",
+          "end": "2027-08-05",
+          "cells": [
+            "AF15"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-a76bc5e6dbb0"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-07",
+          "end": "2027-08-20",
+          "cells": [
+            "AH15",
+            "AC16",
+            "AD16",
+            "AE16",
+            "AF16",
+            "AG16",
+            "AH16",
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-40e00bd87fa1"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-08-21",
+          "end": "2027-08-21",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-22a539434040"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-08-23",
+          "end": "2027-08-25",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-30a6d26e735e"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Revisión de grupos a cerrar",
+          "category": "matricula",
+          "start": "2027-08-26",
+          "end": "2027-08-26",
+          "cells": [
+            "AF18"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-f84983df5bb8"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Modificatoria de matrícula",
+          "category": "modificatoria",
+          "start": "2027-08-27",
+          "end": "2027-08-28",
+          "cells": [
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-b25979777df9"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-01",
+          "end": "2027-10-05",
+          "cells": [
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "B23",
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25",
+            "D25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "D26",
+            "E26",
+            "O22",
+            "P22",
+            "K23",
+            "L23"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-069a3d6105fd"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-10-06",
+          "end": "2027-10-12",
+          "cells": [
+            "M23",
+            "N23",
+            "P23",
+            "K24",
+            "L24"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-68516ecf0f2d"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-13",
+          "end": "2027-11-09",
+          "cells": [
+            "M24",
+            "N24",
+            "O24",
+            "P24",
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "U22",
+            "V22",
+            "W22",
+            "X22",
+            "Y22",
+            "T23",
+            "U23"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-edfa8ca7cee5"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-11-10",
+          "end": "2027-11-16",
+          "cells": [
+            "V23",
+            "W23",
+            "X23",
+            "Y23",
+            "T24",
+            "U24"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-4321d8b41045"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-17",
+          "end": "2027-12-14",
+          "cells": [
+            "V24",
+            "W24",
+            "X24",
+            "Y24",
+            "T25",
+            "U25",
+            "V25",
+            "W25",
+            "X25",
+            "Y25",
+            "T26",
+            "U26",
+            "AE22",
+            "AF22",
+            "AG22",
+            "AH22",
+            "AC23",
+            "AD23",
+            "AG23",
+            "AH23",
+            "AC24",
+            "AD24"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-86a2320b068c"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-12-15",
+          "end": "2027-12-21",
+          "cells": [
+            "AE24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25",
+            "AD25"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-818ccb9ddde3"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-12-29",
+          "end": "2027-12-30",
+          "cells": [
+            "AE26",
+            "AF26"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-d8216ca34145"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2028-01-07",
+          "end": "2028-01-11",
+          "cells": [
+            "F31",
+            "B32",
+            "C32"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-f1b900b6a656"
+        },
+        {
+          "calendarId": "reg-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2028-01-14",
+          "end": "2028-01-14",
+          "cells": [
+            "F32"
+          ],
+          "sheet": "2027 REG Marzo y Agosto",
+          "id": "act-f1936fb69383"
+        }
+      ]
+    },
+    {
+      "id": "ing-marzo-2027",
+      "name": "Ingresantes marzo 2027",
+      "group": "Ingresantes",
+      "sheet": "ING MARZO",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "start": "2027-01-01",
+      "end": "2028-04-30",
+      "activities": [
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D7",
+            "E7",
+            "F7"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-60930f6fe24b"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F8"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-3beeb427a108"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-02-22",
+          "end": "2027-03-12",
+          "cells": [
+            "K10",
+            "L10",
+            "M10",
+            "N10",
+            "O10",
+            "P10",
+            "Q10",
+            "T7",
+            "U7",
+            "V7",
+            "W7",
+            "X7",
+            "Y7",
+            "T8",
+            "U8",
+            "V8",
+            "W8",
+            "X8"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-2407f7bf2db7"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-03-13",
+          "end": "2027-03-13",
+          "cells": [
+            "Y8"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-6a2ee6c2ac54"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-03-15",
+          "end": "2027-03-20",
+          "cells": [
+            "T9",
+            "U9",
+            "V9",
+            "W9",
+            "X9",
+            "Y9"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-d32ec4d368a8"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2027-03-22",
+          "end": "2027-03-22",
+          "cells": [
+            "T10"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-cc34112e1faa"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-03-23",
+          "end": "2027-04-26",
+          "cells": [
+            "U10",
+            "V10",
+            "T6",
+            "U6",
+            "V6",
+            "AF6",
+            "AG6",
+            "AH6",
+            "AC7",
+            "AD7",
+            "AE7",
+            "AF7",
+            "AG7",
+            "AH7",
+            "AC8",
+            "AD8",
+            "AE8",
+            "AF8",
+            "AG8",
+            "AH8",
+            "AC9",
+            "AD9",
+            "AE9",
+            "AF9",
+            "AG9",
+            "AH9",
+            "AC10"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-632c2d6ac147"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-04-27",
+          "end": "2027-05-03",
+          "cells": [
+            "AD10",
+            "AE10",
+            "AF10",
+            "AG10",
+            "B15"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-3626d79322e3"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-04",
+          "end": "2027-05-31",
+          "cells": [
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "B16",
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "B14"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-df25006a69e2"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-06-01",
+          "end": "2027-06-05",
+          "cells": [
+            "L14",
+            "M14",
+            "N14",
+            "O14",
+            "P14"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-49156c7a1499"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-08",
+          "end": "2027-07-05",
+          "cells": [
+            "L15",
+            "M15",
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "K18",
+            "M18",
+            "W14",
+            "X14",
+            "Y14",
+            "T15"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-4540b7a7f45d"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-07-06",
+          "end": "2027-07-12",
+          "cells": [
+            "U15",
+            "V15",
+            "W15",
+            "X15",
+            "Y15",
+            "T16"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-73b2b863000a"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-07-20",
+          "end": "2027-07-21",
+          "cells": [
+            "U17",
+            "V17"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-72003570589d"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-07-30",
+          "end": "2027-08-02",
+          "cells": [
+            "X18",
+            "Y18",
+            "AC15"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-8ccd8f3b8938"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-03",
+          "end": "2027-08-04",
+          "cells": [
+            "AD15",
+            "AE15"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-a56b77e4c34e"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-08-05",
+          "end": "2027-08-05",
+          "cells": [
+            "AF15"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-aef125afb4f8"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-07",
+          "end": "2027-08-20",
+          "cells": [
+            "AH15",
+            "AC16",
+            "AD16",
+            "AE16",
+            "AF16",
+            "AG16",
+            "AH16",
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-01f201698be5"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-08-21",
+          "end": "2027-08-21",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-4563e20206c0"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-08-23",
+          "end": "2027-08-25",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-469a62e17ff2"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Revisión de grupos a cerrar",
+          "category": "matricula",
+          "start": "2027-08-26",
+          "end": "2027-08-26",
+          "cells": [
+            "AF18"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-8750c9ae16ab"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Modificatoria de matrícula",
+          "category": "modificatoria",
+          "start": "2027-08-27",
+          "end": "2027-08-28",
+          "cells": [
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-b9c7d81c4aae"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2027-08-31",
+          "end": "2027-08-31",
+          "cells": [
+            "AD14"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-a8088d1cf61f"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-01",
+          "end": "2027-10-05",
+          "cells": [
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "B23",
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25",
+            "D25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "D26",
+            "E26",
+            "O22",
+            "P22",
+            "K23",
+            "L23"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-af0e95fa0530"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-10-06",
+          "end": "2027-10-12",
+          "cells": [
+            "M23",
+            "N23",
+            "P23",
+            "K24",
+            "L24"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-b90354d8bcf1"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-13",
+          "end": "2027-11-09",
+          "cells": [
+            "M24",
+            "N24",
+            "O24",
+            "P24",
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "U22",
+            "V22",
+            "W22",
+            "X22",
+            "Y22",
+            "T23",
+            "U23"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-dc4c3d40aa99"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-11-10",
+          "end": "2027-11-16",
+          "cells": [
+            "V23",
+            "W23",
+            "X23",
+            "Y23",
+            "T24",
+            "U24"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-7c8f0b277afa"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-17",
+          "end": "2027-12-14",
+          "cells": [
+            "V24",
+            "W24",
+            "X24",
+            "Y24",
+            "T25",
+            "U25",
+            "V25",
+            "W25",
+            "X25",
+            "Y25",
+            "T26",
+            "U26",
+            "AE22",
+            "AF22",
+            "AG22",
+            "AH22",
+            "AC23",
+            "AD23",
+            "AG23",
+            "AH23",
+            "AC24",
+            "AD24"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-da5500855762"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-12-15",
+          "end": "2027-12-21",
+          "cells": [
+            "AE24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25",
+            "AD25"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-9f2db8904722"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-12-29",
+          "end": "2027-12-30",
+          "cells": [
+            "AE26",
+            "AF26"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-3644f095e492"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2028-01-07",
+          "end": "2028-01-11",
+          "cells": [
+            "F31",
+            "B32",
+            "C32"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-6149b7bfb2cd"
+        },
+        {
+          "calendarId": "ing-marzo-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2028-01-14",
+          "end": "2028-01-14",
+          "cells": [
+            "F32"
+          ],
+          "sheet": "ING MARZO",
+          "id": "act-b8b413033859"
+        }
+      ]
+    },
+    {
+      "id": "ing-abril-2027",
+      "name": "Ingresantes abril 2027",
+      "group": "Ingresantes",
+      "sheet": "27-I ABRIL",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "start": "2027-01-01",
+      "end": "2027-08-31",
+      "activities": [
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-04-10",
+          "end": "2027-04-10",
+          "cells": [
+            "AH7"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-853358e8c810"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-04-12",
+          "end": "2027-04-17",
+          "cells": [
+            "AC8",
+            "AD8",
+            "AE8",
+            "AF8",
+            "AG8",
+            "AH8"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-3a1d9d76245e"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2027-04-19",
+          "end": "2027-04-19",
+          "cells": [
+            "AC9"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-d94e884dfa9e"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-04-20",
+          "end": "2027-05-22",
+          "cells": [
+            "AD9",
+            "AE9",
+            "AF9",
+            "AG9",
+            "AH9",
+            "AC10",
+            "AD10",
+            "AE10",
+            "AF10",
+            "AG10",
+            "B15",
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "B16",
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-ced8d1a89d66"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-05-24",
+          "end": "2027-05-29",
+          "cells": [
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-3c8930c7bea8"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-31",
+          "end": "2027-06-26",
+          "cells": [
+            "B14",
+            "L14",
+            "M14",
+            "N14",
+            "O14",
+            "P14",
+            "L15",
+            "M15",
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-539dee923e70"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-06-28",
+          "end": "2027-07-03",
+          "cells": [
+            "K18",
+            "M18",
+            "W14",
+            "X14",
+            "Y14"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-4d032f4cf51e"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-05",
+          "end": "2027-08-02",
+          "cells": [
+            "T15",
+            "U15",
+            "V15",
+            "W15",
+            "X15",
+            "Y15",
+            "T16",
+            "U16",
+            "V16",
+            "W16",
+            "X16",
+            "Y16",
+            "T17",
+            "U17",
+            "V17",
+            "W17",
+            "Y17",
+            "T18",
+            "U18",
+            "X18",
+            "Y18",
+            "AC15"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-f19f1709519e"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-08-03",
+          "end": "2027-08-09",
+          "cells": [
+            "AD15",
+            "AE15",
+            "AF15",
+            "AH15",
+            "AC16"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-192af0f9adc5"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-08-12",
+          "end": "2027-08-12",
+          "cells": [
+            "AF16"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-82ebf3794092"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-08-13",
+          "end": "2027-08-14",
+          "cells": [
+            "AG16",
+            "AH16"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-b663e3407d66"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-08-16",
+          "end": "2027-08-16",
+          "cells": [
+            "AC17"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-dc5e2d4f2d6d"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-17",
+          "end": "2027-08-20",
+          "cells": [
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-df50f651be4c"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2027-08-21",
+          "end": "2027-08-21",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-0a5c4d7ebe35"
+        },
+        {
+          "calendarId": "ing-abril-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-08-23",
+          "end": "2027-08-28",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "27-I ABRIL",
+          "id": "act-1bf977a43b99"
+        }
+      ]
+    },
+    {
+      "id": "ing-agosto-2027",
+      "name": "Ingresantes agosto 2027",
+      "group": "Ingresantes",
+      "sheet": "2027-II ING AGOSTO",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "start": "2027-01-01",
+      "end": "2028-04-30",
+      "activities": [
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-08-09",
+          "end": "2027-08-21",
+          "cells": [
+            "AC16",
+            "AD16",
+            "AE16",
+            "AF16",
+            "AG16",
+            "AH16",
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17",
+            "AH17"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-f0698da2982b"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-08-23",
+          "end": "2027-08-28",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-83fa746f0d75"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2027-08-31",
+          "end": "2027-08-31",
+          "cells": [
+            "AD14"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-ec254be94899"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-01",
+          "end": "2027-10-05",
+          "cells": [
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "B23",
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25",
+            "D25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "D26",
+            "E26",
+            "O22",
+            "P22",
+            "K23",
+            "L23"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-b433c8a02374"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-10-06",
+          "end": "2027-10-12",
+          "cells": [
+            "M23",
+            "N23",
+            "P23",
+            "K24",
+            "L24"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-e21217c65357"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-13",
+          "end": "2027-11-09",
+          "cells": [
+            "M24",
+            "N24",
+            "O24",
+            "P24",
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "U22",
+            "V22",
+            "W22",
+            "X22",
+            "Y22",
+            "T23",
+            "U23"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-2a679c025371"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-11-10",
+          "end": "2027-11-16",
+          "cells": [
+            "V23",
+            "W23",
+            "X23",
+            "Y23",
+            "T24",
+            "U24"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-ad85ef0b9abf"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-17",
+          "end": "2027-12-14",
+          "cells": [
+            "V24",
+            "W24",
+            "X24",
+            "Y24",
+            "T25",
+            "U25",
+            "V25",
+            "W25",
+            "X25",
+            "Y25",
+            "T26",
+            "U26",
+            "AE22",
+            "AF22",
+            "AG22",
+            "AH22",
+            "AC23",
+            "AD23",
+            "AG23",
+            "AH23",
+            "AC24",
+            "AD24"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-2577a413a9c8"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-12-15",
+          "end": "2027-12-21",
+          "cells": [
+            "AE24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25",
+            "AD25"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-017831325b79"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-12-29",
+          "end": "2027-12-30",
+          "cells": [
+            "AE26",
+            "AF26"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-2fe3b7eaa521"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2028-01-07",
+          "end": "2028-01-11",
+          "cells": [
+            "F31",
+            "B32",
+            "C32"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-d6c4fb976374"
+        },
+        {
+          "calendarId": "ing-agosto-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2028-01-14",
+          "end": "2028-01-14",
+          "cells": [
+            "F32"
+          ],
+          "sheet": "2027-II ING AGOSTO",
+          "id": "act-4e75ba0e84ab"
+        }
+      ]
+    },
+    {
+      "id": "ing-octubre-2027",
+      "name": "Ingresantes octubre 2027 (2027-III)",
+      "group": "Ingresantes",
+      "sheet": "27-3 OCTUBRE",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-III",
+      "start": "2027-10-01",
+      "end": "2028-03-31",
+      "activities": [
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2027-10-11",
+          "end": "2027-10-16",
+          "cells": [
+            "B8",
+            "C8",
+            "D8",
+            "E8",
+            "F8",
+            "G8"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-38eea842ed76"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2027-10-18",
+          "end": "2027-10-23",
+          "cells": [
+            "B9",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "G9"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-b73792316eb9"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2027-10-25",
+          "end": "2027-10-25",
+          "cells": [
+            "B10"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-79f54a284857"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-26",
+          "end": "2027-11-29",
+          "cells": [
+            "C10",
+            "D10",
+            "E10",
+            "F10",
+            "G10",
+            "L7",
+            "M7",
+            "N7",
+            "O7",
+            "P7",
+            "K8",
+            "L8",
+            "M8",
+            "N8",
+            "O8",
+            "P8",
+            "K9",
+            "L9",
+            "M9",
+            "N9",
+            "O9",
+            "P9",
+            "K10",
+            "L10",
+            "M10",
+            "N10",
+            "O10",
+            "P10",
+            "K6"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-ef089b89b1a0"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-11-30",
+          "end": "2027-12-06",
+          "cells": [
+            "L6",
+            "V6",
+            "W6",
+            "X6",
+            "Y6",
+            "T7"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-80c07457e8df"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-12-07",
+          "end": "2028-01-03",
+          "cells": [
+            "U7",
+            "X7",
+            "Y7",
+            "T8",
+            "U8",
+            "V8",
+            "W8",
+            "X8",
+            "Y8",
+            "T9",
+            "U9",
+            "V9",
+            "W9",
+            "T10",
+            "U10",
+            "V10",
+            "W10",
+            "B15"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-0305c278574c"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2028-01-04",
+          "end": "2028-01-10",
+          "cells": [
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "B16"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-52e581939289"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2028-01-11",
+          "end": "2028-01-31",
+          "cells": [
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "B14"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-24d3fd008126"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2028-02-07",
+          "end": "2028-02-14",
+          "cells": [
+            "K15",
+            "L15",
+            "M15",
+            "N15",
+            "O15",
+            "P15",
+            "K16"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-0c0f3bc73790"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2028-02-15",
+          "end": "2028-02-21",
+          "cells": [
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-2b3cb70ff90a"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2028-02-24",
+          "end": "2028-02-24",
+          "cells": [
+            "N17"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-3f6e598124ad"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2028-02-28",
+          "end": "2028-02-29",
+          "cells": [
+            "K18",
+            "L18"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-6220f814243b"
+        },
+        {
+          "calendarId": "ing-octubre-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2028-03-03",
+          "end": "2028-03-03",
+          "cells": [
+            "X14"
+          ],
+          "sheet": "27-3 OCTUBRE",
+          "id": "act-2ef1d07feb03"
+        }
+      ]
+    }
+  ],
+  "almanac": [
+    {
+      "date": "2027-01-01",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-03-25",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-03-26",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-03-27",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-03-28",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-05-01",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-06-07",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-06-29",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-07-23",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-07-28",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-07-29",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-08-06",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-08-15",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-08-30",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-abril-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-09-23",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2027-10-08",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-11-01",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-12-08",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-12-09",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-12-24",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-12-25",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2027-12-31",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2028-01-01",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027",
+        "ing-octubre-2027"
+      ]
+    },
+    {
+      "date": "2028-04-13",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    },
+    {
+      "date": "2028-04-14",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2027",
+        "ing-marzo-2027",
+        "ing-agosto-2027"
+      ]
+    }
+  ],
+  "report": [
+    {
+      "sheet": "2027 REG Marzo y Agosto",
+      "calendar": "Regulares 2027",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "months": [
+        "2027-01",
+        "2028-04"
+      ],
+      "inferredMonths": [],
+      "activities": 32,
+      "holidays": 25,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Bienvenida a alumnos",
+        "Vencimiento de cuotas"
+      ],
+      "white": 29,
+      "unknown": {
+        "#5f497a": [
+          "2027-01-18 (B9)",
+          "2027-02-01 (K7)",
+          "2027-02-15 (K9)",
+          "2027-03-01 (T7)"
+        ]
+      },
+      "letters": [
+        "S7=P",
+        "S8=P",
+        "S9=M",
+        "AB15=P",
+        "AB16=P",
+        "AB17=P",
+        "AB18=M",
+        "S30=P",
+        "S31=P",
+        "S32=M"
+      ],
+      "emptyPayments": [
+        "2027-I Matrícula",
+        "2027-I Cuota 1",
+        "2027-I Cuota 2",
+        "2027-I Cuota 3",
+        "2027-I Cuota 4",
+        "2027-I Cuota 5",
+        "2027-II Matrícula",
+        "2027-II Cuota 1",
+        "2027-II Cuota 2",
+        "2027-II Cuota 3",
+        "2027-II Cuota 4",
+        "2027-II Cuota 5"
+      ]
+    },
+    {
+      "sheet": "ING MARZO",
+      "calendar": "Ingresantes marzo 2027",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "months": [
+        "2027-01",
+        "2028-04"
+      ],
+      "inferredMonths": [],
+      "activities": 31,
+      "holidays": 25,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Vencimiento de cuotas"
+      ],
+      "white": 28,
+      "unknown": {},
+      "letters": [
+        "S7=P",
+        "S8=P",
+        "S9=M",
+        "AB15=P",
+        "AB16=P",
+        "AB17=P",
+        "AB18=M",
+        "S30=P",
+        "S31=P",
+        "S32=M"
+      ],
+      "emptyPayments": [
+        "2027-I Matrícula",
+        "2027-I Cuota 1",
+        "2027-I Cuota 2",
+        "2027-I Cuota 3",
+        "2027-I Cuota 4",
+        "2027-I Cuota 5",
+        "2027-II Matrícula",
+        "2027-II Cuota 1",
+        "2027-II Cuota 2",
+        "2027-II Cuota 3",
+        "2027-II Cuota 4",
+        "2027-II Cuota 5"
+      ]
+    },
+    {
+      "sheet": "27-I ABRIL",
+      "calendar": "Ingresantes abril 2027",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "months": [
+        "2027-01",
+        "2027-08"
+      ],
+      "inferredMonths": [],
+      "activities": 15,
+      "holidays": 9,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Vencimiento de cuotas"
+      ],
+      "white": 3,
+      "unknown": {},
+      "letters": [
+        "AB8=PYM",
+        "AB17=P",
+        "AB18=M"
+      ],
+      "emptyPayments": [
+        "2027-I Matrícula",
+        "2027-I Cuota 1",
+        "2027-I Cuota 2",
+        "2027-I Cuota 3",
+        "2027-I Cuota 4",
+        "2027-I Cuota 5",
+        "2027-II Matrícula",
+        "2027-II Cuota 1",
+        "2027-II Cuota 2"
+      ]
+    },
+    {
+      "sheet": "2027-II ING AGOSTO",
+      "calendar": "Ingresantes agosto 2027",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "months": [
+        "2027-01",
+        "2028-04"
+      ],
+      "inferredMonths": [],
+      "activities": 12,
+      "holidays": 25,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Cierre del proceso de admisión",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Vencimiento de cuotas"
+      ],
+      "white": 118,
+      "unknown": {},
+      "letters": [
+        "S7=P",
+        "S8=P",
+        "S9=M",
+        "AB16=P",
+        "AB17=P",
+        "AB18=M",
+        "S30=P",
+        "S31=P",
+        "S32=M"
+      ],
+      "emptyPayments": [
+        "2027-I Matrícula",
+        "2027-I Cuota 1",
+        "2027-I Cuota 2",
+        "2027-I Cuota 3",
+        "2027-I Cuota 4",
+        "2027-I Cuota 5",
+        "2027-II Matrícula",
+        "2027-II Cuota 1",
+        "2027-II Cuota 2",
+        "2027-II Cuota 3",
+        "2027-II Cuota 4",
+        "2027-II Cuota 5"
+      ]
+    },
+    {
+      "sheet": "27-3 OCTUBRE",
+      "calendar": "Ingresantes octubre 2027 (2027-III)",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-III",
+      "months": [
+        "2027-10",
+        "2028-03"
+      ],
+      "inferredMonths": [
+        "B4=«OCTUBRE» → 2027-10"
+      ],
+      "activities": 13,
+      "holidays": 8,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Cierre del proceso de admisión",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Vencimiento de cuotas"
+      ],
+      "white": 0,
+      "unknown": {},
+      "letters": [
+        "A9=PYM"
+      ],
+      "emptyPayments": [
+        "2027-III Matrícula",
+        "2027-III Cuota 1",
+        "2027-III Cuota 2",
+        "2027-III Cuota 3",
+        "2027-III Cuota 4",
+        "2027-III Cuota 5"
+      ]
+    }
+  ]
+}

@@ -18,8 +18,8 @@ function fixture(){
 }
 
 test('F3 presenta el código sin duplicar el nombre genérico del periodo',()=>{
- assert.equal(periodOptionLabel({code:'2026-I',name:'Periodo 2026-I'}),'2026-I');
- assert.equal(periodOptionLabel({code:'2026-II',name:'  periodo 2026-II  '}),'2026-II');
+ assert.equal(periodOptionLabel({code:'2027-I',name:'Periodo 2027-I'}),'2027-I');
+ assert.equal(periodOptionLabel({code:'2027-II',name:'  periodo 2027-II  '}),'2027-II');
  assert.equal(periodOptionLabel({code:'2027-I',name:'Primer semestre'}),'2027-I · Primer semestre');
  assert.equal(periodOptionLabel({code:'2028-I',name:'2028-I'}),'2028-I');
 });
@@ -28,7 +28,7 @@ test('F6 utiliza las cinco direcciones referenciales sin cambiar sus identificad
  assert.equal(DEMO_DIRECTIONS.length,5);
  assert.deepEqual(DEMO_DIRECTIONS.map(x=>x.id),['direccion-1','direccion-2','direccion-3','direccion-4','direccion-5']);
  assert.deepEqual(DEMO_DIRECTIONS.map(x=>x.name),Object.values(referenceDirectionNames));
- assert.equal(createReferencePlanning().activities.length,386);
+ assert.equal(createReferencePlanning().activities.length,103);
 });
 
 test('F6 presenta nombres nuevos incluso para datos locales V1 con Dirección 1–5',()=>{

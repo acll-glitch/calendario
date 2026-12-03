@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test",
-    "import-excel": "node scripts/import-excel.mjs"
+    "importar-2027": "node scripts/importar-2027.mjs"
   }
 }

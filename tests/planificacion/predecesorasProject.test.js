@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createReferencePlanning,validatePlanning} from '../../src/planning/domain.js';
-import {prepareDependencyDemo,successorMoves} from '../../src/planning/dependencies.js';
+import {successorMoves} from '../../src/planning/dependencies.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {createPlanningService} from '../../src/planning/service.js';
 import {createStore} from '../../src/core/createStore.js';
@@ -17,7 +17,7 @@ async function fixture(){
  const service=createPlanningService({store,repository});await service.initialize();
  return {store,service,repository,model:()=>service.getPlanning(),fail:()=>{fail=true;}};
 }
-const payload=(title,patch={})=>({title,start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',...patch});
+const payload=(title,patch={})=>({title,start:'2027-06-01',end:'2027-06-03',category:'clases',audience:'public',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',...patch});
 async function add(f,title,patch){await f.service.saveActivity(payload(title,patch));return f.model().activities.at(-1);}
 
 test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al retirar',async()=>{
@@ -33,31 +33,6 @@ test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al reti
  assert.deepEqual(await f.repository.load(),f.model());
  const corrupt=structuredClone(f.model());corrupt.activities[1].activityNumber=corrupt.activities[0].activityNumber;
  assert.throws(()=>validatePlanning(corrupt),/Id numérico/);
-});
-
-test('Migra Depende de e instantáneas sin imponer de nuevo elecciones; añade el segundo vínculo del ejemplo anterior',()=>{
- const original=createReferencePlanning(),legacy=structuredClone(original);
- const welcome=legacy.activities.find(a=>a.title==='Bienvenida a alumnos'&&a.start==='2026-03-23');
- for(const a of legacy.activities){a.predecessorId=a.predecessorIds[0]||null;delete a.predecessorIds;delete a.activityNumber;}
- legacy.meta.dependencyDemoVersion=1;delete legacy.meta.nextActivityNumber;
- legacy.history=[{id:'old',entityType:'activity',entityId:welcome.id,before:{...welcome,predecessorId:null},after:{...welcome}}];
- const migrated=prepareDependencyDemo(legacy),updated=migrated.activities.find(a=>a.id===welcome.id);
- assert.equal(updated.predecessorIds.length,2);assert.equal(updated.activityNumber,22);
- assert.equal(Object.hasOwn(updated,'predecessorId'),false);
- assert.equal(migrated.history[0].before.activityNumber,22);assert.deepEqual(migrated.history[0].before.predecessorIds,[]);
- assert.equal(migrated.history[0].after.predecessorIds.length,1);
- updated.predecessorIds=[];assert.strictEqual(prepareDependencyDemo(migrated),migrated);
- validatePlanning(migrated);
-});
-
-test('La primera carga de datos anteriores guarda los Id y vínculos migrados sin esperar una edición',async()=>{
- const legacy=createReferencePlanning();legacy.meta.dependencyDemoVersion=1;delete legacy.meta.nextActivityNumber;
- for(const a of legacy.activities){a.predecessorId=a.predecessorIds[0]||null;delete a.predecessorIds;delete a.activityNumber;}
- let raw=JSON.stringify(legacy),writes=0;
- const repository=createLocalPlanningRepository({storage:{getItem:()=>raw,setItem:(_key,value)=>{raw=value;writes++;}}});
- const loaded=await repository.load();assert.equal(writes,1);assert.deepEqual(JSON.parse(raw),loaded);
- await repository.load();assert.equal(writes,1);
- assert.equal(loaded.activities.find(a=>a.activityNumber===22).predecessorIds.length,2);
 });
 
 test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y quitar se audita',async()=>{
@@ -84,19 +59,19 @@ test('Rechaza ciclos en cualquier rama, autorreferencias y repetidas de forma at
 
 async function chainFixture(){
  const f=await fixture();
- const a=await add(f,'Raíz',{start:'2026-06-01',end:'2026-06-03'});
- const b=await add(f,'Otra predecesora',{start:'2026-06-01',end:'2026-06-20'});
- const c=await add(f,'Sucesora',{start:'2026-06-05',end:'2026-06-07',predecessorIds:[a.id,b.id]});
- const d=await add(f,'Hito sucesor',{start:'2026-06-09',end:'2026-06-09',predecessorIds:[c.id]});
- const e=await add(f,'Final',{start:'2026-06-10',end:'2026-06-13',predecessorIds:[d.id,a.id]});
- await add(f,'Sin conflicto',{start:'2026-08-01',end:'2026-08-03',predecessorIds:[a.id]});
+ const a=await add(f,'Raíz',{start:'2027-06-01',end:'2027-06-03'});
+ const b=await add(f,'Otra predecesora',{start:'2027-06-01',end:'2027-06-20'});
+ const c=await add(f,'Sucesora',{start:'2027-06-05',end:'2027-06-07',predecessorIds:[a.id,b.id]});
+ const d=await add(f,'Hito sucesor',{start:'2027-06-09',end:'2027-06-09',predecessorIds:[c.id]});
+ const e=await add(f,'Final',{start:'2027-06-10',end:'2027-06-13',predecessorIds:[d.id,a.id]});
+ await add(f,'Sin conflicto',{start:'2027-08-01',end:'2027-08-03',predecessorIds:[a.id]});
  return {...f,a,b,c,d,e};
 }
 
 test('Previsualiza sin mover; propaga usando la predecesora más tardía y audita las tres juntas',async()=>{
  const f=await chainFixture(),before=structuredClone(f.model()),moves=f.service.getSuccessorMoves(f.a.id);
  assert.deepEqual(moves.map(m=>[m.after.title,m.after.start,m.after.end]),[
-  ['Sucesora','2026-06-21','2026-06-23'],['Hito sucesor','2026-06-24','2026-06-24'],['Final','2026-06-25','2026-06-28']
+  ['Sucesora','2027-06-21','2027-06-23'],['Hito sucesor','2027-06-24','2027-06-24'],['Final','2027-06-25','2027-06-28']
  ]);
  assert.deepEqual(f.model(),before); // Dejar como está no escribe ni reprograma.
  await f.service.moveSuccessors(f.a.id);const change=f.model().history.at(-1);
@@ -114,15 +89,15 @@ test('Mover sucesoras exige permiso, falla sin mutaciones si no persiste y respe
  assert.equal(f.service.undoChange,undefined);
  assert.ok(f.model().history.some(e=>e.id===edit.id));
  f.store.dispatch(planningActions.ui({role:'publico'}));await assert.rejects(f.service.moveSuccessors(f.a.id),/consulta/);
- f.store.dispatch(planningActions.ui({role:'administrativo'}));await f.service.saveActivity({...f.a,end:'2026-08-01'});const before=f.model();f.fail();
+ f.store.dispatch(planningActions.ui({role:'administrativo'}));await f.service.saveActivity({...f.a,end:'2027-08-01'});const before=f.model();f.fail();
  await assert.rejects(f.service.moveSuccessors(f.a.id),/Cuota/);assert.strictEqual(f.model(),before);
 });
 
 test('También programa la actividad que acaba de recibir predecesoras y la advertencia del mismo día',()=>{
- const base={id:'a',title:'A',start:'2026-06-01',end:'2026-06-03',predecessorIds:[]};
- const b={id:'b',title:'B',start:'2026-06-01',end:'2026-06-01',predecessorIds:['a']};
- assert.equal(successorMoves({activities:[base,b]},'b')[0].after.start,'2026-06-04');
- assert.equal(successorMoves({activities:[base,{...b,start:base.end,end:base.end}]},'a')[0].after.start,'2026-06-04');
+ const base={id:'a',title:'A',start:'2027-06-01',end:'2027-06-03',predecessorIds:[]};
+ const b={id:'b',title:'B',start:'2027-06-01',end:'2027-06-01',predecessorIds:['a']};
+ assert.equal(successorMoves({activities:[base,b]},'b')[0].after.start,'2027-06-04');
+ assert.equal(successorMoves({activities:[base,{...b,start:base.end,end:base.end}]},'a')[0].after.start,'2027-06-04');
 });
 
 function assertClear(points,rects){
@@ -171,9 +146,9 @@ test('SVG conserva los vínculos y los une antes del hito con una única flecha,
  const rows=[['a',rect(200,19,100,15),rect(0,0,600,53)],['b',rect(80,73,13,13),rect(0,53,600,53)],['c',rect(40,126,13,13),rect(0,106,600,53)]];
  let html='';const canvas={querySelector:()=>null,getBoundingClientRect:()=>rect(0,0,600,159),scrollWidth:600,scrollHeight:159,querySelectorAll:()=>rows.map(([id,bar,row])=>({dataset:{ganttKey:`project::${id}`},getBoundingClientRect:()=>row,querySelector:()=>({getBoundingClientRect:()=>bar})})),insertAdjacentHTML:(_,text)=>{html=text;}};
  drawDependencyArrows({querySelector:()=>canvas},[
-  {id:'a',title:'Tardía',start:'2026-06-01',end:'2026-06-20',predecessorIds:[]},
-  {id:'b',title:'Hito',start:'2026-06-10',end:'2026-06-10',predecessorIds:['a','c']},
-  {id:'c',title:'Temprana',start:'2026-06-01',end:'2026-06-01',predecessorIds:[]}
+  {id:'a',title:'Tardía',start:'2027-06-01',end:'2027-06-20',predecessorIds:[]},
+  {id:'b',title:'Hito',start:'2027-06-10',end:'2027-06-10',predecessorIds:['a','c']},
+  {id:'c',title:'Temprana',start:'2027-06-01',end:'2027-06-01',predecessorIds:[]}
  ]);
  assert.equal((html.match(/data-dependent="b"/g)||[]).length,3);
  assert.equal((html.match(/data-predecessor="/g)||[]).length,2);

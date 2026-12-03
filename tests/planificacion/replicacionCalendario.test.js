@@ -7,7 +7,7 @@ import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {replicationDefaults,replicationPreview,filterReplicaRows} from '../../src/planning/calendarReplication.js';
 import {canViewActivity,canViewCalendar} from '../../src/planning/access.js';
 import {historyFilters,historyContent} from '../../src/planning/historyPanel.js';
-const sourceId='excel-2026-v1-0';
+const sourceId='ing-marzo-2027';
 async function fixture(){
  const db=new Map();let count=0,fail=false;
  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('Cuota llena');db.set(k,v);}};
@@ -20,14 +20,14 @@ test('Replicar Admisión conserva origen y crea actividades independientes en bo
  const f=await fixture(),before=structuredClone(f.get()),source=before.calendars.find(c=>c.id===sourceId),data=replicationDefaults(source),preview=replicationPreview(before,sourceId,data);
  const next=await f.service.replicateCalendar(sourceId,{...data,copyCategories:true,copyPeople:false,copyDependencies:true});
  const calendar=next.calendars.at(-1),copied=next.activities.filter(a=>a.calendarIds?.includes(calendar.id));
- assert.equal(calendar.name,'Admisión 2027');assert.equal(calendar.status,'borrador');assert.equal(calendar.end,preview.end);assert.equal(preview.offset,Math.round((Date.parse(data.start)-Date.parse(source.start))/86400000));assert.equal(copied.length,preview.dates.length);assert.ok(copied.length>0);
+ assert.equal(calendar.name,'Ingresantes marzo 2028');assert.equal(calendar.status,'borrador');assert.equal(calendar.end,preview.end);assert.equal(preview.offset,Math.round((Date.parse(data.start)-Date.parse(source.start))/86400000));assert.equal(copied.length,preview.dates.length);assert.ok(copied.length>0);
  assert.deepEqual(next.activities.slice(0,before.activities.length),before.activities);
  assert.deepEqual(next.calendars.slice(0,-1),before.calendars);
  for(let i=0;i<copied.length;i++){const a=copied[i],p=preview.dates[i];assert.notEqual(a.id,p.activity.id);assert.deepEqual(a.calendarIds,[calendar.id]);assert.equal(a.start,p.start);assert.equal(a.end,p.end);assert.equal(a.responsibleAreaId,p.activity.responsibleAreaId);assert.deepEqual(a.collaboratorAreaIds,p.activity.collaboratorAreaIds);assert.equal(a.responsiblePersonId,p.activity.responsiblePersonId);assert.ok(a.predecessorIds.every(id=>copied.some(c=>c.id===id)));assert.equal(canViewActivity(a,next,'alumno'),false);}
  assert.equal(canViewCalendar(calendar,'alumno'),false);
  assert.deepEqual((await f.repository.load()).activities,next.activities);
  const history=f.service.getHistory(null,{calendarId:calendar.id});assert.equal(history.length,copied.length+1);assert.ok(history.every(e=>e.operationId===history[0].operationId));
- const replica=f.service.getHistory(null,{calendarId:calendar.id,operation:'replicación'});assert.equal(replica.length,1);assert.match(historyContent(replica),/Origen de réplica: Admisión 2026/);assert.match(historyFilters(next,{calendarId:calendar.id}),/Admisión 2027/);
+ const replica=f.service.getHistory(null,{calendarId:calendar.id,operation:'replicación'});assert.equal(replica.length,1);assert.match(historyContent(replica),/Origen de réplica: Ingresantes marzo 2027/);assert.match(historyFilters(next,{calendarId:calendar.id}),/Ingresantes marzo 2028/);
  assert.equal(f.service.getHistory(null,{calendarId:sourceId}).length,0);
  await f.service.publishCalendar(calendar.id,'academic');assert.equal(f.service.getHistory(null,{calendarId:calendar.id,operation:'publicación'}).length,1);
 });

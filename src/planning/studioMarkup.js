@@ -7,6 +7,8 @@
   'use strict';
   const pedido = new URLSearchParams(window.location.search).get('rol');
   const rol = ['administrativo', 'alumno'].includes(pedido) ? pedido : 'publico';
+  // Sin perspectivas ni contador, los roles de consulta no necesitan esta cabecera.
+  document.querySelectorAll('.planning-view-header').forEach((header) => { header.hidden = rol !== 'administrativo'; });
   document.querySelectorAll('[data-roles]').forEach((el) => {
     if (!el.dataset.roles.split(/\s+/).includes(rol)) el.remove();
   });

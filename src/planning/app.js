@@ -31,7 +31,7 @@ import {panelVisibilityOnlyChange} from './layout.js';
 import {areaOptionMarkup,occurrenceCopyMarkup,collaborationBadge} from './activityPresentation.js';
 import {createStudioBar,panelSide,triggerSide} from './studioBar.js';
 import {findCollisions} from '../domain/collisions.js';
-import {groupDisplayActivities,displayRecordCount} from './displayGroups.js';
+import {groupDisplayActivities} from './displayGroups.js';
 import {isAdministrator,visibleCalendars,canViewActivity} from './access.js';
 import {calendarStatus} from './calendarPublication.js';
 import {predecessorIds,validateDependency,successorMoveSummary} from './dependencies.js';
@@ -186,7 +186,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   // Ronda 11: el botón de tiempo ya dice el año o el rango; aquí solo va lo elegido (calendario o Mi calendario).
   host('view-title').textContent=calendars.length?(calendars.length>1?`${calendars.length} calendarios`:calendars[0].name):s.onlyFavorites?'Mi calendario':'';
   host('view-subtitle').textContent='';
-  const list=currentList();host('view-count').textContent=s.timeScope==='favorites'?`${list.length} ${list.length===1?'favorita':'favoritas'}`:`${list.length} ${list.length===1?'actividad':'actividades'}${displayRecordCount(list)!==list.length?` · ${displayRecordCount(list)} ${displayRecordCount(list)===1?'registro':'registros'} de origen`:''}`;
   element.classList.toggle('planning-gantt-mode',s.view==='gantt');
   element.classList.toggle('planning-has-highlights',highlightIds().length>0);
   perspective.render(s.viewScope);

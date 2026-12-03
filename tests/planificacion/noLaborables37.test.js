@@ -5,7 +5,7 @@ import {createReferencePlanning,validatePlanning} from '../../src/planning/domai
 import {planningInitialState,planningReducer} from '../../src/planning/state.js';
 import {createPlanningService} from '../../src/planning/service.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
-import {expandHolidays,migrateAlmanac,prepareNonWorkingPlanning,holidaySummary,validateAlmanac} from '../../src/planning/nonWorkingDays.js';
+import {expandHolidays,holidaySummary,validateAlmanac} from '../../src/planning/nonWorkingDays.js';
 import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 import {ganttAlmanacMarkup} from '../../src/components/Gantt/almanacMarkup.js';
 import {headerLabels} from '../../src/components/Gantt/GanttView.js';
@@ -16,23 +16,6 @@ async function fixture(){
  await service.initialize();return {service,repository,db,model:()=>service.getPlanning()};
 }
 const dates=(records,year)=>expandHolidays(records,`${year}-01-01`,`${year}-12-31`).map(day=>day.fecha);
-
-test('La base reúne los fijos sin año y Semana Santa solo en los años cargados',()=>{
- const model=createReferencePlanning(),newYear=model.almanaque.find(h=>h.nombre==='Año Nuevo'),holy=model.almanaque.find(h=>h.nombre==='Jueves y Viernes Santo');
- assert.equal(newYear.recurrencia,'fija');assert.equal(newYear.desde,'01-01');assert.equal(Object.hasOwn(newYear,'fecha'),false);assert.equal(Object.hasOwn(newYear,'fechas'),false);
- assert.deepEqual(holy.fechas,[{desde:'2026-04-02',hasta:'2026-04-03'},{desde:'2027-03-25',hasta:'2027-03-26'}]);assert.deepEqual(dates([holy],2028),[]);assert.deepEqual(dates([newYear],2032),['2032-01-01']);
- assert.equal(model.almanaque.filter(h=>h.nombre==='Fiestas Patrias').length,1);assert.equal(holidaySummary(model.almanaque.find(h=>h.nombre==='Fiestas Patrias')),'28–29 jul. · Fiestas Patrias · Feriado · cada año');validatePlanning(model);
-});
-
-test('La migración conserva los demás datos y preserva el Historial al actualizar a la parte 38, también al recargar',async()=>{
- const original=createReferencePlanning();original.activities[0].title='Edición que se conserva';original.calendars[0].name='Calendario conservado';original.areas.push({id:'mi-area',name:'Área conservada',directionId:original.directions[0].id});original.categories.push({id:'custom-conservada',label:'Categoría conservada',color:'#003060'});
- original.history=[{id:'historial-viejo',entityType:'activity',entityId:original.activities[0].id}];delete original.meta.almanacRecurrenceVersion;delete original.meta.historyResetVersion;
- original.almanaque=[{fecha:'2026-01-01',nombre:'Año Nuevo'},{fecha:'2027-01-01',nombre:'Año Nuevo'},{fecha:'2026-04-02',nombre:'Jueves Santo'},{fecha:'2026-04-03',nombre:'Viernes Santo'},{fecha:'2027-05-20',nombre:'Descanso conservado'},{fecha:'2026-06-10',nombre:'Encuentro anual'},{fecha:'2027-06-10',nombre:'Encuentro anual'}];
- let raw=JSON.stringify(original),writes=0;const repository=createLocalPlanningRepository({storage:{getItem:()=>raw,setItem:(_,value)=>{raw=value;writes++;}},key:'migracion'});
- const migrated=await repository.load();for(const key of ['activities','calendars','areas','directions','periods','categories'])assert.deepEqual(migrated[key],original[key]);assert.deepEqual(migrated.history,original.history);assert.equal(writes,1);assert.equal(migrated.almanaque.find(h=>h.nombre==='Encuentro anual').recurrencia,'fija');assert.equal(migrated.almanaque.find(h=>h.nombre==='Descanso conservado').recurrencia,'ninguna');
- const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),service=createPlanningService({store,repository});await service.initialize();await service.addHoliday({desde:'2028-05-20',nombre:'Cambio nuevo',tipo:'suspension'});assert.equal(service.getPlanning().history.length,2);
- const reopened=await repository.load();assert.equal(reopened.history.length,2);assert.strictEqual(prepareNonWorkingPlanning(reopened),reopened);assert.equal(JSON.parse(raw).history.length,2);
-});
 
 test('Un fijo se expande en todos los años, admite 29 de febrero y se quita completo con constancia',async()=>{
  const f=await fixture();await f.service.addHoliday({tipo:'feriado',recurrencia:'fija',desde:'02-28',hasta:'03-01',nombre:'Descanso bisiesto'});const record=f.model().almanaque.find(h=>h.nombre==='Descanso bisiesto');
@@ -54,7 +37,7 @@ test('No pisar fechas se comprueba entre tipos, fijos y años variables; un fall
  const f=await fixture(),before=f.model();
  for(const payload of [
   {tipo:'receso',recurrencia:'fija',desde:'07-29',nombre:'Duplicado fijo'},
-  {tipo:'suspension',recurrencia:'ninguna',desde:'2031-07-29',nombre:'Duplicado futuro'},
+  {tipo:'suspension',recurrencia:'ninguna',desde:'2027-07-29',nombre:'Duplicado futuro'},
   {tipo:'receso',recurrencia:'variable',desde:'2027-03-25',nombre:'Duplicado variable'}
  ])await assert.rejects(f.service.addHoliday(payload),/ya está en el almanaque/);
  assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
@@ -80,6 +63,6 @@ test('Las barras, los días y el Gantt usan el tipo y la recurrencia sin convert
 });
 
 test('Quitar un rango deja constancia y permite otra entidad en esas fechas',async()=>{
- const f=await fixture(),fixed=f.model().almanaque.find(h=>h.nombre==='Navidad');await f.service.removeHoliday(fixed.id);const removal=structuredClone(f.model().history.at(-1));await f.service.addHoliday({tipo:'receso',desde:'2030-12-25',nombre:'Descanso diferente'});
- assert.ok(!f.model().almanaque.some(h=>h.id===fixed.id));assert.deepEqual(f.model().history.find(e=>e.id===removal.id),removal);assert.equal(f.service.undoChange,undefined);assert.throws(()=>validateAlmanac([fixed,fixed]),/duplicada/);assert.deepEqual(migrateAlmanac([]),[]);
+ const f=await fixture(),fixed=f.model().almanaque.find(h=>h.desde==='2027-12-25');await f.service.removeHoliday(fixed.id);const removal=structuredClone(f.model().history.at(-1));await f.service.addHoliday({tipo:'receso',desde:'2030-12-25',nombre:'Descanso diferente'});
+ assert.ok(!f.model().almanaque.some(h=>h.id===fixed.id));assert.deepEqual(f.model().history.find(e=>e.id===removal.id),removal);assert.equal(f.service.undoChange,undefined);assert.throws(()=>validateAlmanac([fixed,fixed]),/duplicada/);
 });

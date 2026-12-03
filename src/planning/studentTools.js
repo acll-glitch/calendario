@@ -1,13 +1,13 @@
 import {visibleActivities,queryOptions} from './domain.js';
 import {addDays} from '../utils/dates.js';
 import {canViewActivity} from './access.js';
+import {IMPORTANT_STORAGE_KEY} from './storageKeys.js';
+export {IMPORTANT_STORAGE_KEY} from './storageKeys.js';
 
-export function discardLegacyCalendarPreference(storage){try{storage.removeItem('isur:planificacion:alumno-mi-calendario-v1');}catch{/*la consulta ya no usa esta preferencia*/}}
 export const isPastActivity=(activity,today=new Date().toLocaleDateString('sv-SE'))=>activity.end<today;
 export function favoriteActivities(planning,ids,today=new Date().toLocaleDateString('sv-SE')){
  return planning.activities.filter(a=>canViewActivity(a,planning,'alumno')&&ids.includes(a.id)).sort((a,b)=>isPastActivity(a,today)-isPastActivity(b,today)||a.start.localeCompare(b.start)||a.title.localeCompare(b.title));
 }
-export const IMPORTANT_STORAGE_KEY='isur:planificacion:alumno-importantes-v1';
 const cleanIds=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&id.length<=240))].slice(0,15000):[];
 export function loadImportantActivities(storage){
  try{return cleanIds(JSON.parse(storage.getItem(IMPORTANT_STORAGE_KEY)||'[]'));}catch{return [];}

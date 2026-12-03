@@ -38,7 +38,7 @@ test('Encabezados de Año tienen exactamente el ancho de sus días, sin huecos y
 });
 test('Meses y Semanas mantienen el borde del cambio de mes en el día exacto',()=>{
  for(const scale of ['months','month','weeks']){
-  const t=fitGanttTimeline(getGanttTimeline({planningRange:{from:'2026-02-01',to:'2026-03-31'},visibleMonth:'2026-03',ganttScale:scale},[]),1000,500);
+  const t=fitGanttTimeline(getGanttTimeline({planningRange:{from:'2027-02-01',to:'2027-03-31'},visibleMonth:'2027-03',ganttScale:scale},[]),1000,500);
   const headers=[...headerLabels(t,t.days).months.matchAll(/data-gantt-month-start="([^"]+)"[^>]*left:([\d.]+)px;width:([\d.]+)px/g)];
   let end=0;for(const h of headers){assert.ok(Math.abs(Number(h[2])-end)<1e-8);end+=Number(h[3]);}assert.ok(Math.abs(end-t.days*t.px)<1e-8);
  }
@@ -48,9 +48,9 @@ test('Altura normal aprovecha el borde inferior y conserva un mínimo de 520; pa
 });
 
 test('Entrar desde celular, cambiar de escritorio a celular y reabrir una vista guardada vuelven a Clásico con aviso',()=>{
- const planning=createReferencePlanning(),base={planning,ui:{...structuredClone(planningInitialState.ui),role:'administrativo',view:'gantt',ganttScale:'month',visibleMonth:'2026-03'}};
+ const planning=createReferencePlanning(),base={planning,ui:{...structuredClone(planningInitialState.ui),role:'administrativo',view:'gantt',ganttScale:'month',visibleMonth:'2027-03'}};
  const mobile=planningReducer(base,{type:'planning/dockViewport',payload:{compact:true,dock:base.ui.dock}});
- assert.equal(mobile.ui.view,'year');assert.equal(mobile.ui.ganttMobileNotice,1);assert.equal(mobile.ui.ganttScale,'month');assert.equal(mobile.ui.visibleMonth,'2026-03');
+ assert.equal(mobile.ui.view,'year');assert.equal(mobile.ui.ganttMobileNotice,1);assert.equal(mobile.ui.ganttScale,'month');assert.equal(mobile.ui.visibleMonth,'2027-03');
  const restored=planningReducer({...base,ui:{...base.ui,compactPanels:true}},planningActions.hydrate(planning));assert.equal(restored.ui.view,'year');assert.equal(restored.ui.ganttMobileNotice,1);
  const requested=planningReducer(mobile,planningActions.ui({view:'gantt'}));assert.equal(requested.ui.view,'year');assert.equal(requested.ui.ganttMobileNotice,2);
  const desktop=planningReducer(mobile,{type:'planning/dockViewport',payload:{compact:false,dock:base.ui.dock}});assert.equal(desktop.ui.view,'year');assert.equal(desktop.ui.ganttMobileNotice,1);

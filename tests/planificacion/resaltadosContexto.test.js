@@ -10,17 +10,17 @@ function fixture(role='administrativo',patch={}){
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role}});
  store.dispatch(planningActions.hydrate(planning));
  store.dispatch(planningActions.ui(patch));
- store.dispatch(planningActions.ui({highlightedActivityIds:[planning.activities.find(a=>a.audience==='internal'&&a.start.startsWith('2026')),planning.activities.find(a=>a.audience==='public'&&a.start.startsWith('2026'))].map(a=>a.id)}));
+ store.dispatch(planningActions.ui({highlightedActivityIds:[planning.activities.find(a=>a.audience==='internal'&&a.start.startsWith('2027')),planning.activities.find(a=>a.audience==='public'&&a.start.startsWith('2027'))].map(a=>a.id)}));
  return store;
 }
 const highlighted=store=>store.getState().ui.highlightedActivityIds;
 
 for(const [description,initial,patch] of [
- ['tramo',{timeScope:'period'},{periodId:'ref-period-2026-II'}],
- ['calendario',{timeScope:'calendar'},{calendarId:'excel-2026-v1-3'}],
- ['Desde',{timeScope:'dates'},{dateFrom:'2026-03-01'}],
- ['Hasta',{timeScope:'dates'},{dateTo:'2026-11-30'}],
- ['año siguiente',{timeScope:'year'},{year:2027}],
+ ['tramo',{timeScope:'period'},{periodId:'ref-period-2027-II'}],
+ ['calendario',{timeScope:'calendar'},{calendarId:'ing-abril-2027'}],
+ ['Desde',{timeScope:'dates'},{dateFrom:'2027-03-01'}],
+ ['Hasta',{timeScope:'dates'},{dateTo:'2027-11-30'}],
+ ['año siguiente',{timeScope:'year'},{year:2028}],
  ['año anterior',{timeScope:'year'},{year:2025}],
  ['Vista Académica',{viewScope:'all'},{viewScope:'academic'}],
  ['Vista General',{viewScope:'academic'},{viewScope:'all'}]
@@ -41,11 +41,11 @@ test('Cambiar Clásico/Gantt o Vista Administrativa borra también la proyecció
 test('Cambiar de mes, volver a todos los meses y saltar con el resaltador conserva las selecciones',()=>{
  for(const role of ['administrativo','alumno','publico']){
   const store=fixture(role),before=highlighted(store);
-  for(const month of ['2026-04','2026-01','all']){
+  for(const month of ['2027-04','2027-01','all']){
    store.dispatch(planningActions.ui({visibleMonth:month}));assert.deepEqual(highlighted(store),before);
   }
   const added=planning.activities[2].id;
-  store.dispatch(planningActions.ui({visibleMonth:'2026-03',highlightedActivityIds:[...before,added]}));
+  store.dispatch(planningActions.ui({visibleMonth:'2027-03',highlightedActivityIds:[...before,added]}));
   assert.deepEqual(highlighted(store),[...before,added]);
  }
 });

@@ -31,7 +31,7 @@ test('Varios calendarios forman la unión, sin duplicados y respetando sus propi
   const ranges=ids.map(calendarId=>queryRange(planning,{scope:'calendar',calendarId,role})).filter(Boolean);
   assert.deepEqual(queryRange(planning,query),{start:ranges.map(r=>r.start).sort()[0],end:ranges.map(r=>r.end).sort().at(-1)});
  }
- const p={...planning,calendars:[{id:'a',name:'A',start:'2026-01-01',end:'2026-01-31',type:'academic'},{id:'b',name:'B',start:'2026-03-01',end:'2026-03-31',type:'administrative'}],activities:[{...planning.activities[0],id:'gap',calendarIds:['a'],start:'2026-02-01',end:'2026-02-01'},{...planning.activities[0],id:'secret',audience:'public',calendarIds:['b'],start:'2026-03-01',end:'2026-03-01'}]};
+ const p={...planning,calendars:[{id:'a',name:'A',start:'2027-01-01',end:'2027-01-31',type:'academic'},{id:'b',name:'B',start:'2027-03-01',end:'2027-03-31',type:'administrative'}],activities:[{...planning.activities[0],id:'gap',calendarIds:['a'],start:'2027-02-01',end:'2027-02-01'},{...planning.activities[0],id:'secret',audience:'public',calendarIds:['b'],start:'2027-03-01',end:'2027-03-01'}]};
  assert.deepEqual(visibleActivities(p,{scope:'calendar',calendarIds:['a','b'],role:'alumno'}),[]);
  assert.deepEqual(visibleActivities(p,{scope:'calendar',calendarIds:['a','b'],role:'administrativo'}).map(a=>a.id),['secret']);
 });
@@ -44,10 +44,10 @@ async function serviceFixture(){
 
 test('Agregar y quitar rango guarda un registro y un cambio con constancias completas y persistencia',async()=>{
  const {service,model,saved}=await serviceFixture(),before=structuredClone(model()),nombre='Semana institucional';
- await service.addHoliday({desde:'2026-06-08',hasta:'2026-06-10',nombre});
+ await service.addHoliday({desde:'2027-06-08',hasta:'2027-06-10',nombre});
  const entry=model().history.at(-1),record=model().almanaque.find(h=>h.nombre===nombre);assert.equal(model().history.length,before.history.length+1);assert.equal(entry.entityId,record.id);assert.equal(entry.batch,undefined);
- assert.equal(entry.entityName,`Feriado agregado: ${nombre} · 8–10 jun. 2026`);
- assert.deepEqual(model().almanaque.filter(h=>h.nombre===nombre),[{id:record.id,nombre,tipo:'feriado',recurrencia:'ninguna',desde:'2026-06-08',hasta:'2026-06-10'}]);assert.equal(expandHolidays([record],'2026-01-01','2026-12-31').length,3);
+ assert.equal(entry.entityName,`Feriado agregado: ${nombre} · 8–10 jun. 2027`);
+ assert.deepEqual(model().almanaque.filter(h=>h.nombre===nombre),[{id:record.id,nombre,tipo:'feriado',recurrencia:'ninguna',desde:'2027-06-08',hasta:'2027-06-10'}]);assert.equal(expandHolidays([record],'2027-01-01','2027-12-31').length,3);
  assert.deepEqual(saved(),model());assert.deepEqual(model().activities,before.activities);
  await service.removeHoliday(record.id);const removal=model().history.at(-1);assert.equal(removal.batch,undefined);assert.deepEqual(model().almanaque,before.almanaque);
  assert.equal(service.undoChange,undefined);assert.ok(model().history.some(e=>e.id===removal.id));
@@ -56,13 +56,13 @@ test('Agregar y quitar rango guarda un registro y un cambio con constancias comp
 
 test('Rango inválido, más de 31 días o cualquier fecha ocupada rechazan todo sin historial parcial',async()=>{
  const {service,model}=await serviceFixture(),before=model();
- await assert.rejects(service.addHoliday({desde:'2026-06-08',hasta:'2026-06-07',nombre:'Uno'}),/igual o posterior/);
- await assert.rejects(service.addHoliday({desde:'2026-06-01',hasta:'2026-07-02',nombre:'Uno'}),/31 días/);
- const occupied=expandHolidays(before.almanaque,'2026-07-29','2026-07-29')[0];
- await assert.rejects(service.addHoliday({desde:'2026-07-27',hasta:'2026-07-30',nombre:'Uno'}),error=>error.message.includes('ya está en el almanaque como')&&error.message.includes('jul. 2026'));
+ await assert.rejects(service.addHoliday({desde:'2027-06-08',hasta:'2027-06-07',nombre:'Uno'}),/igual o posterior/);
+ await assert.rejects(service.addHoliday({desde:'2027-06-01',hasta:'2027-07-02',nombre:'Uno'}),/31 días/);
+ const occupied=expandHolidays(before.almanaque,'2027-07-29','2027-07-29')[0];
+ await assert.rejects(service.addHoliday({desde:'2027-07-27',hasta:'2027-07-30',nombre:'Uno'}),error=>error.message.includes('ya está en el almanaque como')&&error.message.includes('jul. 2027'));
  assert.strictEqual(model(),before);assert.ok(occupied);
- assert.equal(holidayDates('2026-06-01','2026-07-01').length,31);
- await service.addHoliday({desde:'2026-06-08',hasta:'',nombre:'Uno'});assert.equal(model().history.at(-1).entityId,model().almanaque.find(h=>h.nombre==='Uno').id);
+ assert.equal(holidayDates('2027-06-01','2027-07-01').length,31);
+ await service.addHoliday({desde:'2027-06-08',hasta:'',nombre:'Uno'});assert.equal(model().history.at(-1).entityId,model().almanaque.find(h=>h.nombre==='Uno').id);
 });
 
 test('Feriados consecutivos se agrupan por nombre, con barras en primera fila, cortes de semana/mes y sin sumar +N',()=>{
@@ -78,9 +78,9 @@ test('Feriados consecutivos se agrupan por nombre, con barras en primera fila, c
 });
 
 test('formatDate conserva exactamente el texto anterior, incluso al consultar la misma fecha muchas veces',()=>{
- for(const iso of ['2024-02-29','2026-01-01','2026-03-21','2026-07-29','2026-12-31','2027-08-03']){
+ for(const iso of ['2024-02-29','2027-01-01','2027-03-21','2027-07-29','2027-12-31','2027-08-03']){
   const previous=parseDate(iso).toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   assert.equal(formatDate(iso),previous);assert.equal(formatDate(iso),previous);
  }
- assert.throws(()=>formatDate('2026-02-30'),/Fecha inválida/);
+ assert.throws(()=>formatDate('2027-02-30'),/Fecha inválida/);
 });

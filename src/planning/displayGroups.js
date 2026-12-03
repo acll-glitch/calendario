@@ -17,4 +17,3 @@ export function groupDisplayActivities(activities){
  }
  return result;
 }
-export const displayRecordCount=groups=>groups.reduce((sum,g)=>sum+g.displayMembers.length,0);

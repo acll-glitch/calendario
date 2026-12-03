@@ -13,8 +13,25 @@ COMO ABRIRLO
 
 QUE ES
 Prototipo para revisar el funcionamiento del calendario institucional.
-Los datos salen de los dos Excel del calendario academico 2026 (V1 y v1.1).
+La unica fuente es Calendario Academico 2027 v2.xlsx: 103 actividades en
+5 calendarios publicados, 25 feriados y 3 tramos. Registro y cierre son
+internos (30 actividades). La vista abre en 2027 si el año actual no tiene datos.
+La base empieza sin historial, favoritas, resaltados, marcas ni dependencias.
 Las areas, personas y roles son de DEMOSTRACION: no hay inicio de sesion,
 base de datos ni permisos reales. Todo se guarda en el navegador de cada equipo.
+
+REGENERAR LOS DATOS (desde la carpeta del prototipo)
+node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx"
+Agregar --check al final para revisar sin escribir.
+Salida: src/data/calendario-2027.json y revision-2027.md (fuera de src).
+Solo se importa lo fechado; no se completan notas, bienvenidas, pagos ni cuotas.
+
+GUARDADO
+Clave de datos: isur:planificacion:prueba-v1_3-consultas-v9
+Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v9:alumno-importantes
+Al abrir se borran las claves anteriores isur:planificacion:*, incluidas
+alumno-importantes-v1 y alumno-mi-calendario-v1, y las antiguas ya descartadas.
+Se conservan los datos nuevos v9 y las preferencias appstudio.v4.*,
+isur:calendario:tema, isur:calendario:menu-lateral y perspectiva-visible.
 
 Detalle de los datos, las reglas y la organizacion del codigo: README.md

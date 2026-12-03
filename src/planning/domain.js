@@ -1,25 +1,21 @@
-import {prepareRonda22} from './demoPeople.js';
-import {prepareDemoAssignments,referenceArea,referenceCollaborators} from './demoAssignments.js';
+import {prepareDemoPeople} from './demoPeople.js';
+import {prepareDemoAssignments} from './demoAssignments.js';
 import {validateActivityTemplates} from './activityCatalog.js';
 import {involvedAreaIds} from '../domain/involvedAreas.js';
 /** Modelo funcional de demostración. Sin dependencias de navegador, Store ni datos institucionales. */
-import {createSourceCalendars} from '../data/calendarData.js';
-import {activityPeriodKeys} from '../domain/periodGrouping.js';
+import {createSourceCalendars,createSourceAlmanac,excelSources} from '../data/calendarData.js';
 import {activityCategories} from '../domain/activityCategories.js';
-import {parseDate,addDays} from '../utils/dates.js';
+import {parseDate} from '../utils/dates.js';
 import {monthAfter,monthCount} from '../domain/periodDefinitions.js';
 import {referenceDirectionNames,visibleVocabulary} from './presentation.js';
 import {prepareDemoPlanning,belongsToView} from './organization.js';
 import {selectedCalendarIds} from './calendarSelection.js';
 import {timeQuery} from './timeQuery.js';
-import {referenceTitle,extractAlmanac} from './referenceCleanup.js';
 import {canViewPeriod,canViewCalendar,canViewActivity} from './access.js';
-import {prepareCalendarPublication} from './calendarPublication.js';
-import {prepareQueryModel} from './queryModel.js';
+import {defaultPeriods} from './queryModel.js';
 import {validateDependency} from './dependencies.js';
-import {validateAlmanac,prepareNonWorkingPlanning} from './nonWorkingDays.js';
-import {validatePeopleSelection,validatePeopleCatalog} from './people.js';
-import {prepareModelAlignment} from './modelAlignment.js';
+import {validateAlmanac,sortHolidays} from './nonWorkingDays.js';
+import {preparePeopleCatalog,validatePeopleSelection,validatePeopleCatalog} from './people.js';
 
 const codePattern=/^20\d{2}-(?:I|II|III|IV|V|[A-Z][A-Z0-9-]{0,19})$/;
 export const DEMO_DIRECTIONS=Object.freeze(Object.entries(referenceDirectionNames).map(([id,name])=>({id,name,provisional:true})));
@@ -75,9 +71,9 @@ export function validatePlanning(planning){
  for(const a of planning.activities){
   validateActivity(a,planning);if(activityIds.has(a.id))throw Error('Actividades duplicadas.');activityIds.add(a.id);
   if(a.activityNumber!==undefined){if(!Number.isSafeInteger(a.activityNumber)||a.activityNumber<1||activityNumbers.has(a.activityNumber))throw Error('Id numérico de actividad inválido o duplicado.');activityNumbers.add(a.activityNumber);}
-  else if(planning.meta?.dependencyDemoVersion===2)throw Error('Falta el Id numérico de actividad.');
+  else throw Error('Falta el Id numérico de actividad.');
  }
- if(planning.meta?.dependencyDemoVersion===2&&(!Number.isSafeInteger(planning.meta.nextActivityNumber)||planning.meta.nextActivityNumber<=Math.max(0,...activityNumbers)))throw Error('El siguiente Id de actividad no es válido.');
+ if(!Number.isSafeInteger(planning.meta?.nextActivityNumber)||planning.meta.nextActivityNumber<=Math.max(0,...activityNumbers))throw Error('El siguiente Id de actividad no es válido.');
  if(planning.categories.some(c=>c.id==='sin_clasificar'))throw Error('Sin clasificar no es una categoría guardada.');
  if(planning.calendars!==undefined){
   if(!Array.isArray(planning.calendars))throw Error('Calendarios de consulta inválidos.');
@@ -89,32 +85,27 @@ export function validatePlanning(planning){
  if(directionIds.size!==planning.directions.length||planning.areas.some(a=>!directionIds.has(a.directionId)))throw Error('Dirección o área inválida.');
  return true;
 }
-/** Conserva la procedencia original y depura una copia al construir la demostración. */
-export function createReferencePlanning(sourceCalendars=createSourceCalendars()){
- sourceCalendars=sourceCalendars.filter(c=>c.id!=='provisional-2026-ing-octubre');
- const activities=[];
- const periods=sourceCalendars.map((calendar,index)=>({id:`ref-period-${calendar.id}`,code:`${calendar.start.slice(0,4)}-G${index+1}`,name:calendar.title,type:'academic' /* R22 reemplaza Admisión solo administrativa por Todos. */,start:calendar.start,end:addDays(calendar.start,calendar.weeks*7-1),sourceCalendarId:calendar.id,provisional:true,rangeBasis:'inicio y semanas del calendario de origen'}));
- const seen=new Set();
- for(const calendar of sourceCalendars)for(const original of calendar.activities){
-  const responsibleAreaId=referenceArea(original);
-  if(!responsibleAreaId&&original.category!=='feriado')continue;
-  const inferred=activityPeriodKeys(calendar,original);
-  const code=inferred[0]||'2026-I';
-  const id=`ref-${calendar.id}-${original.id}`;
-  if(seen.has(id))continue;seen.add(id);
-  activities.push({
-   id,periodId:`ref-period-${calendar.id}`,title:referenceTitle(original.title),category:original.category,
-   start:original.start,end:original.end,audience:['cierre','registro'].includes(original.category)?'internal':'public',
-   responsibilityType:'area',responsibleAreaId,collaboratorAreaIds:referenceCollaborators(original),deletedAt:null,
-   source:{...structuredClone(original.source||{}),kind:calendar.id.startsWith('provisional-')?'provisional':'excel-reference',calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,periodAssociation:original.periodId?'provided':'inferred-for-demo',originalPeriodCandidates:inferred,periodCodes:[code],visibilityBasis:original.audience?'indicada en el proceso provisional':'asumida para demostración; pendiente de validar',appearance:original.source?.appearance||null,origins:(original.source?.origins||[original.source||{}]).map(origin=>({...structuredClone(origin),calendarId:calendar.id,calendarTitle:calendar.title,originalActivityId:original.id,originalTitle:original.title,category:original.category,audience:original.audience==='internal'?'internal':'public',start:original.start,end:original.end,periodCodes:[code]}))}
-  });
- }
- const extracted=extractAlmanac(activities);
- // R26: los extremos de cada registro único se conservan, también cuando se pisan.
- const cleaned=extracted.activities;
- const planning=prepareDemoPlanning(prepareQueryModel({schemaVersion:1,periods,activities:cleaned,almanaque:extracted.almanaque,directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],meta:{origin:'13 hojas visibles de 2 Excel',unionVersion:1,referenceCount:sourceCalendars.length,initialActivityCount:sourceCalendars.reduce((n,c)=>n+c.activities.length,0),referenceCleanupVersion:3,almanacOrigins:extracted.almanacOrigins}},sourceCalendars));
- const prepared=prepareModelAlignment(prepareRonda22(prepareDemoAssignments(prepareNonWorkingPlanning(planning))));validatePlanning(prepared);
- return prepareCalendarPublication(prepared);
+/** Adapta una copia del JSON limpio al modelo editable, sin unir ni excluir registros. */
+export function createReferencePlanning(sourceCalendars=createSourceCalendars(),almanac=createSourceAlmanac()){
+ const periods=defaultPeriods();
+ const activities=sourceCalendars.flatMap(calendar=>calendar.activities.map(original=>{
+  const origin={file:excelSources[0].file,sheet:original.sheet,cells:[...original.cells],calendarId:calendar.id,calendarTitle:calendar.name,originalActivityId:original.id,originalTitle:original.title,category:original.category,start:original.start,end:original.end};
+  return {
+   id:original.id,title:original.title,category:original.category,start:original.start,end:original.end,
+   calendarIds:[calendar.id],audience:['registro','cierre'].includes(original.category)?'internal':'public',
+   responsibilityType:'area',responsibleAreaId:null,collaboratorAreaIds:[],
+   predecessorIds:[],deletedAt:null,source:{...origin,kind:'excel-reference',origins:[origin]}
+  };
+ }));
+ const numbers=new Map([...activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
+ const planning={schemaVersion:1,periods,activities:activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),
+  calendars:sourceCalendars.map(c=>({id:c.id,sourceCalendarId:c.id,name:c.name,group:c.group,type:'academic',start:c.start,end:c.end,status:'publicado',periodStart:null})),
+  almanaque:sortHolidays(almanac.map(h=>({id:'almanaque:'+h.date,nombre:h.title,tipo:'feriado',recurrencia:'ninguna',desde:h.date,hasta:h.date,calendars:[...h.calendars]}))),
+  directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],
+  meta:{origin:excelSources[0].file,source:structuredClone(excelSources[0]),referenceCount:sourceCalendars.length,initialActivityCount:activities.length,nextActivityNumber:activities.length+1}
+ };
+ const prepared=prepareDemoPeople(preparePeopleCatalog(prepareDemoAssignments(prepareDemoPlanning(planning))));
+ validatePlanning(prepared);return prepared;
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */
 export const belongsToCalendar=(activity,id,planning)=>{
@@ -122,7 +113,7 @@ export const belongsToCalendar=(activity,id,planning)=>{
  const c=planning?.calendars?.find(c=>c.id===id);
  return c?.activityIds?c.activityIds.includes(activity.id):(activity.source?.origins||[]).some(origin=>origin.calendarId===id)||activity.source?.calendarId===id;
 };
-export function queryRange(planning,{scope='year',year=2026,periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',role='publico',importantIds=[]}={}){
+export function queryRange(planning,{scope='year',year=initialYear(planning),periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',role='publico',importantIds=[]}={}){
  if(scope==='favorites'){
   if(role!=='alumno')return null;
   const favorites=planning.activities.filter(a=>canViewActivity(a,planning,role)&&importantIds.includes(a.id));
@@ -146,7 +137,7 @@ export function activityNameOptions(activities){
  return [...names.values()].sort((a,b)=>a.title.localeCompare(b.title,'es'));
 }
 export const queryOptions=ui=>({scope:ui.timeScope==='period'?'period':timeQuery(ui).scope,year:ui.year,periodId:ui.periodId,calendarIds:selectedCalendarIds(ui),from:ui.dateFrom,to:ui.dateTo,areaIds:ui.role==='administrativo'?ui.organizationAreaIds||[]:[],viewScope:ui.viewScope,categories:ui.unifiedNameSelection?[]:ui.categoryFilters,activityNames:ui.activityNameFilters,activityNamesRestricted:ui.unifiedNameSelection?false:!!ui.activityNamesRestricted,audience:'both',role:ui.role,importantIds:ui.importantActivityIds,onlyFavorites:ui.role==='alumno'&&(ui.onlyFavorites===true||ui.timeScope==='favorites'),month:ui.view==='gantt'?null:ui.visibleMonth});
-export function visibleActivities(planning,{scope='year',year=2026,periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
+export function visibleActivities(planning,{scope='year',year=initialYear(planning),periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
  const names=new Set(activityNameKeys(activityNames));
  const range=queryRange(planning,{scope,year,periodId,calendarIds,from,to,role,importantIds});
  const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
@@ -168,11 +159,17 @@ export function visibleActivities(planning,{scope='year',year=2026,periodId=null
 }
 export const eventPeriod=(planning,activity)=>planning.periods.find(p=>p.id===activity.periodId)||null;
 export const activeYears=planning=>{
- const years=new Set([2026,2027]);
+ const years=new Set();
  for(const p of planning.periods)for(let y=Number(p.start.slice(0,4));y<=Number(p.end.slice(0,4));y++)years.add(y);
  for(const a of planning.activities)if(!a.deletedAt)for(let y=Number(a.start.slice(0,4));y<=Number(a.end.slice(0,4));y++)years.add(y);
  return [...years].sort((a,b)=>a-b);
 };
+/** Abre el año actual si tiene actividades; en otro caso, el primero con datos. */
+export function initialYear(planning,currentYear=new Date().getFullYear()){
+ const years=new Set();
+ for(const a of planning.activities)if(!a.deletedAt)for(let y=Number(a.start.slice(0,4));y<=Number(a.end.slice(0,4));y++)years.add(y);
+ return years.has(currentYear)?currentYear:years.size?Math.min(...years):currentYear;
+}
 export function changeSet(before,after){
  const keys=['title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
  return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));

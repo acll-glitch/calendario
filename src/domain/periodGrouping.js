@@ -2,17 +2,9 @@
  * Agrupación provisional de consulta. NO constituye una regla académica aprobada.
  * Los calendarios de Tesorería tienen `period` explícito y se respeta siempre.
  * Regla base: enero-julio (I), agosto-diciembre (II).
- * Extensión provisional: un calendario puede declarar `periodGroup`, por ejemplo `2026-III`,
+ * Extensión provisional: un calendario puede declarar `periodGroup`, por ejemplo `2027-III`,
  * para representar cohortes que nacen en un año y se extienden hasta enero/febrero del siguiente.
  */
-// Estas equivalencias solo expresan la cohorte original identificada en el Excel.
-// No son reglas institucionales para generar fechas ni períodos futuros.
-const cohortBySourceId=Object.freeze({
- 'excel-2026-v1-2':'2026-I',   // Ingresantes marzo
- 'excel-2026-v1-3':'2026-I',   // Ingresantes abril
- 'excel-2026-v1-4':'2026-II',   // Ingresantes agosto
- 'excel-2026-v11-octubre':'2026-III' // Encabezado y tabla reales de v1.1 (la pestaña dice II).
-});
 function normalizePeriod(period, baseYear=null){
   if(!period)return null;
   if(/^20\d{2}-(I|II|III)$/.test(period))return period;
@@ -28,7 +20,6 @@ export function activityPeriodKeys(calendar, activity) {
   if(typeof activity.periodId==='string'&&activity.periodId.trim())return [activity.periodId];
   if(Array.isArray(activity.periodIds)&&activity.periodIds.length)return [...new Set(activity.periodIds)];
   if(calendar.kind==='treasury' && calendar.period)return [calendar.period];
-  if(Object.hasOwn(cohortBySourceId,calendar.id))return [cohortBySourceId[calendar.id]];
   const baseYear=Number(calendar.start?.slice(0,4));
   const explicit=normalizePeriod(calendar.periodGroup, baseYear);
   if(explicit)return [explicit];

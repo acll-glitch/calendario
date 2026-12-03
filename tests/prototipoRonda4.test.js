@@ -13,10 +13,10 @@ async function fixture(){
  const db=new Map([[PLANNING_STORAGE_KEY,JSON.stringify(createReferencePlanning())]]);let id=0;
  const repository=createLocalPlanningRepository({storage:{getItem:key=>db.get(key)??null,setItem:(key,value)=>db.set(key,value)}});
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});
- const service=createPlanningService({store,repository,idFactory:()=>`r4-${++id}`,now:()=>'2026-12-01T12:00:00Z'});await service.initialize();
+ const service=createPlanningService({store,repository,idFactory:()=>`r4-${++id}`,now:()=>'2027-12-01T12:00:00Z'});await service.initialize();
  return {store,service,repository,get:()=>service.getPlanning()};
 }
-const draft={name:'R4',group:'Especiales',type:'academic',start:'2026-01-01',end:'2026-12-31'};
+const draft={name:'R4',group:'Especiales',type:'academic',start:'2027-01-01',end:'2027-12-31'};
 
 test('Borrador → "¿Para quién es?" → Publicado: la elección es la visibilidad, en un solo cambio auditado',async()=>{
  for(const [type,others] of [['administrative',false],['academic',true]]){
@@ -42,8 +42,8 @@ test('Volver a Borrador oculta el calendario a alumnos y público, queda en Hist
  assert.deepEqual(entry.before,published);assert.equal((await f.repository.load()).calendars.find(c=>c.id===published.id).status,'borrador');
  for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.unpublishCalendar(published.id),/consulta/);}
 });
-test('Los calendarios existentes conservan su visibilidad (Admisión 2026 queda para todos desde R22)',()=>{
- const admission=createReferencePlanning().calendars.find(c=>/Admisión 2026/.test(c.name));assert.equal(admission.type,'academic');
+test('Los calendarios existentes conservan su visibilidad (Ingresantes marzo 2027 queda para todos desde R22)',()=>{
+ const admission=createReferencePlanning().calendars.find(c=>/Ingresantes marzo 2027/.test(c.name));assert.equal(admission.type,'academic');
 });
 test('Maquetado ronda 4: Tiempo sin título ni Mes; ＋ Nuevo y Paneles antes que los roles',()=>{
  for(const name of ['administracion','publico']){

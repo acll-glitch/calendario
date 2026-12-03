@@ -7,7 +7,7 @@ import {occurrenceCopyMarkup} from '../../src/planning/activityPresentation.js';
 import {createPlanningService} from '../../src/planning/service.js';
 import {createStore} from '../../src/core/createStore.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
-const fixture=()=>{const p=createReferencePlanning();const [a,b,c]=p.areas;const person=p.people.find(x=>x.areaId===a.id);return {p,a,b,c,activity:{id:'r19',title:'Actividad R19',category:'clases',start:'2026-06-10',end:'2026-06-10',audience:'public',responsibleAreaId:a.id,collaboratorAreaIds:[b.id],responsiblePersonId:person.id,collaboratorPersonIds:[],predecessorIds:[]}};};
+const fixture=()=>{const p=createReferencePlanning();const [a,b,c]=p.areas;const person=p.people.find(x=>x.areaId===a.id);return {p,a,b,c,activity:{id:'r19',title:'Actividad R19',category:'clases',start:'2027-06-10',end:'2027-06-10',audience:'public',responsibleAreaId:a.id,collaboratorAreaIds:[b.id],responsiblePersonId:person.id,collaboratorPersonIds:[],predecessorIds:[]}};};
 test('R19: servicio exige una responsable y rechaza duplicados, responsable colaboradora y áreas inactivas',async()=>{
  const {p,a,b,activity}=fixture();const store=createStore(planningReducer,{...structuredClone(planningInitialState),planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});const service=createPlanningService({store,repository:{save:async()=>{}}});
  for(const patch of [{responsibleAreaId:''},{responsibleAreaId:[a.id,b.id]},{collaboratorAreaIds:[a.id]},{collaboratorAreaIds:[b.id,b.id]},{collaboratorAreaIds:['no-registrada']}])await assert.rejects(service.saveActivity({...activity,id:undefined,...patch}));
@@ -22,8 +22,8 @@ test('R19: persona responsable pertenece al área responsable, colaboradoras de 
  assert.equal(validateActivity({...activity,collaboratorPersonIds:[other.id]},p).id,activity.id);
  assert.throws(()=>validateActivity({...activity,responsiblePersonId:other.id},p),/Elige un responsable del área responsable/);
 });
-test('R26 las seis áreas existentes reciben el reparto sin crear Institucional',()=>{
- const {p}=fixture();assert.equal(p.areas.length,6);assert.ok(p.areas.every(a=>a.name!=='Institucional'));assert.ok(p.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));
+test('R26 las siete áreas reciben el reparto sin crear Institucional',()=>{
+ const {p}=fixture();assert.equal(p.areas.length,7);assert.ok(p.areas.every(a=>a.name!=='Institucional'));assert.ok(p.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));
 });
 test('R19: filtro incluye colaboración y marca solo cuando ninguna área filtrada es responsable',()=>{
  const {p,a,b,activity}=fixture();p.activities=[activity];const query={role:'administrativo',areaIds:[b.id]};assert.deepEqual(visibleActivities(p,query),[activity]);assert.equal(onlyCollaborates(activity,[b.id]),true);assert.equal(onlyCollaborates(activity,[a.id,b.id]),false);assert.equal(onlyCollaborates(activity,[]),false);

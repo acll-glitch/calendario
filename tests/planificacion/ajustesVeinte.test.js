@@ -10,7 +10,7 @@ import {buildStudentCalendar} from '../../src/planning/studentTools.js';
 test('Categorías y nombres filtran juntos en toda consulta y pestaña, incluidos todos desmarcados',()=>{
  const planning=createReferencePlanning(),base={...planningInitialState.ui,role:'alumno',categoryFilters:['pago']};
  const calendar=planning.calendars.find(c=>c.type==='academic');
- const target=visibleActivities(planning,{scope:'calendar',calendarId:calendar.id,role:'alumno'}).find(a=>a.category==='pago'&&a.start.startsWith('2026'));
+ const target=visibleActivities(planning,{scope:'calendar',calendarId:calendar.id,role:'alumno'}).find(a=>a.category==='pago'&&a.start.startsWith('2027'));
  for(const scope of ['year','calendar','dates','favorites']){
   const ui={...base,timeScope:scope,calendarId:calendar.id,dateFrom:target.start,dateTo:target.end,importantActivityIds:[target.id]};
   const categories=visibleActivities(planning,queryOptions(ui));assert.ok(categories.length);
@@ -34,7 +34,7 @@ test('Público y alumno siempre consultan General; ICS usa el nombre institucion
  assert.match(buildStudentCalendar(planning,{...planningInitialState.ui,role:'alumno'}),/PRODID:-\/\/ISUR\/\/Calendario institucional\/\/ES/);
 });
 test('R26 la carga conserva octubre real y las ediciones de v7',async()=>{
- const planning=createReferencePlanning(),october=planning.calendars.find(c=>c.id==='excel-2026-v11-octubre');assert.ok(october);
+ const planning=createReferencePlanning(),october=planning.calendars.find(c=>c.id==='ing-octubre-2027');assert.ok(october);
  planning.activities[0].title='Edición de v7';let raw=JSON.stringify(planning);const repo=createLocalPlanningRepository({key:'twenty',storage:{getItem:()=>raw,setItem:(_,value)=>raw=value}});
  assert.deepEqual(await repo.load(),planning);assert.deepEqual(JSON.parse(raw),planning);
 });

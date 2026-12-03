@@ -14,9 +14,9 @@ const model=createReferencePlanning(),ui={...planningInitialState.ui,role:'admin
 test('Propuestas por consulta y día elegido; Tu área no cambia filtros',()=>{
  const c=model.calendars[0];
  assert.deepEqual(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id}),{day:c.start,calendarIds:[c.id],responsibleAreaId:'',collaboratorAreaIds:[],responsiblePersonId:''});
- assert.equal(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id,selectedDay:'2026-05-05'}).day,'2026-05-05');
- assert.equal(activityDefaults(model,{...ui,timeScope:'dates',dateFrom:'2026-08-08'}).day,'2026-08-08');
- assert.equal(activityDefaults(model,ui).day,'2026-01-01');
+ assert.equal(activityDefaults(model,{...ui,timeScope:'calendar',calendarId:c.id,selectedDay:'2027-05-05'}).day,'2027-05-05');
+ assert.equal(activityDefaults(model,{...ui,timeScope:'dates',dateFrom:'2027-08-08'}).day,'2027-08-08');
+ assert.equal(activityDefaults(model,ui).day,'2027-01-01');
  const state=planningReducer({...planningInitialState,ui},planningActions.hydrate(model));
  const changed=planningReducer(state,planningActions.ui({ownAreaId:model.areas[1].id}));
  assert.deepEqual(visibleActivities(model,{role:'administrativo'}),visibleActivities(changed.planning,{role:changed.ui.role}));
@@ -38,7 +38,7 @@ test('Fechas fuera de cada calendario, límites incluidos y motivos para Ver act
 test('Calendario retirado libera nombre y grupo; sin acciones sobre el retirado; el área es obligatoria',async()=>{
  const db=new Map(),repository=createLocalPlanningRepository({storage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)},key:'form-test'});
  const store=createStore(planningReducer,{...planningInitialState,ui}),service=createPlanningService({store,repository});await service.initialize();
- const data={name:'Calendario nuevo',group:'Grupo único',type:'academic',start:'2026-01-01',end:'2026-12-31'};
+ const data={name:'Calendario nuevo',group:'Grupo único',type:'academic',start:'2027-01-01',end:'2027-12-31'};
  await service.saveCalendar(data);const first=service.getPlanning().calendars.at(-1);
  await service.deleteCalendar(first.id);const retirement=service.getPlanning().history.at(-1).id;
  await service.saveCalendar({...data,group:'GRUPO ÚNICO'});const second=service.getPlanning().calendars.at(-1);
@@ -47,8 +47,8 @@ test('Calendario retirado libera nombre y grupo; sin acciones sobre el retirado;
  assert.equal(service.undoChange,undefined);
 
  assert.equal(service.getPlanning().calendars.filter(c=>c.name===data.name&&!c.deletedAt).length,1);
- await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
- await service.saveActivity({title:'Institucional',start:'2026-02-02',end:'2026-02-02',category:'clases',audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'area',predecessorIds:[]});
+ await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
+ await service.saveActivity({title:'Institucional',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'area',predecessorIds:[]});
  const saved=service.getPlanning().activities.at(-1);
  assert.ok(visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:second.id,role:'administrativo'}).some(a=>a.id===saved.id));
  for(const role of ['publico','alumno'])assert.ok(!visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role}).some(a=>a.id===saved.id));
@@ -57,7 +57,7 @@ test('Calendario retirado libera nombre y grupo; sin acciones sobre el retirado;
 test('Nombre del consolidado, áreas sin simulación y domingos con contraste mínimo',async()=>{
  assert.equal(visibleVocabulary('Consolidado del tramo académico'),'Consolidado del periodo académico');
  assert.equal(visibleVocabulary('Tesorería'),'Tesorería');
- assert.ok(!model.activities.some(a=>a.title==='Consolidado del periodo académico'));
+ assert.ok(model.activities.some(a=>a.title==='Consolidado del periodo académico'));
  const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');
  const hex=css.match(/\.range-day\.sunday:not\(\.almanac-day\)\{[^}]*color:#([a-f\d]{6})/i)[1];
  const rgb=hex.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);

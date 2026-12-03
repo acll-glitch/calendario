@@ -8,16 +8,16 @@ import {createReferencePlanning} from '../src/planning/domain.js';
 import {timeQuery} from '../src/planning/timeQuery.js';
 
 test('Fechas: el módulo reutilizable muestra ISO como dd/mm/aaaa y vuelve a leerlo',()=>{
- assert.equal(displayFromIso('2026-03-05'),'05/03/2026');assert.equal(displayFromIso(''),'');assert.equal(displayFromIso('05/03/2026'),'');
- for(const iso of ['2026-01-01','2027-12-31','2028-02-29'])assert.equal(parseDisplayDate(maskDate(displayFromIso(iso).replaceAll('/',''))),iso);
+ assert.equal(displayFromIso('2027-03-05'),'05/03/2027');assert.equal(displayFromIso(''),'');assert.equal(displayFromIso('05/03/2027'),'');
+ for(const iso of ['2027-01-01','2027-12-31','2028-02-29'])assert.equal(parseDisplayDate(maskDate(displayFromIso(iso).replaceAll('/',''))),iso);
 });
 test('Tiempo sin año: sin rango (o con ✕) se consulta el año actual completo',()=>{
  const patch=currentYearPatch(new Date(2027,5,15));
  assert.deepEqual(patch,{dateFrom:'',dateTo:'',year:2027,visibleMonth:'all',selectedDay:null});
  const store=createStore(planningReducer,planningInitialState);store.dispatch(planningActions.hydrate(createReferencePlanning()));
  store.dispatch(planningActions.ui({dateFrom:'2027-01-01',dateTo:'2027-12-31'}));assert.equal(timeQuery(store.getState().ui).scope,'dates');
- store.dispatch(planningActions.ui(currentYearPatch(new Date(2026,11,1))));
- const ui=store.getState().ui;assert.equal(timeQuery(ui).scope,'year');assert.equal(ui.year,2026);assert.equal(ui.dateFrom,'');
+ store.dispatch(planningActions.ui(currentYearPatch(new Date(2027,11,1))));
+ const ui=store.getState().ui;assert.equal(timeQuery(ui).scope,'year');assert.equal(ui.year,2027);assert.equal(ui.dateFrom,'');
 });
 test('Tiempo sin año en el maquetado y barra en el orden pedido',()=>{
  for(const name of ['administracion','publico']){

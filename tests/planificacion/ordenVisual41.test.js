@@ -29,12 +29,12 @@ test('Cada tipo propone su recurrencia y presenta Nombre, Fechas y Recurrencia e
  }
 });
 test('Fecha de otro año conserva identidad, tipo y nombre; la lista sigue agrupando años y permite quitar',()=>{
- const record={id:'variable',tipo:'receso',recurrencia:'variable',nombre:'Pausa <institucional>',fechas:[{desde:'2026-02-10',hasta:'2026-02-11'},{desde:'2027-02-15',hasta:'2027-02-16'}]},before=structuredClone(record);
+ const record={id:'variable',tipo:'receso',recurrencia:'variable',nombre:'Pausa <institucional>',fechas:[{desde:'2027-02-10',hasta:'2027-02-11'},{desde:'2027-02-15',hasta:'2027-02-16'}]},before=structuredClone(record);
  const form=almanacFormContent([record],{editingId:record.id});assert.match(form,/data-almanac-id value="variable"/);assert.match(form,/data-holiday-type value="receso"/);assert.match(form,/value="Pausa &lt;institucional&gt;" readonly/);assert.match(form,/data-holiday-recurrence disabled/);
- const list=almanacListMarkup([record]);assert.match(list,/2026: 10–11 feb\./);assert.match(list,/2027: 15–16 feb\./);assert.match(list,/data-remove-holiday="variable"/);assert.match(list,/data-holiday-add-year="variable"/);assert.deepEqual(record,before);
+ const list=almanacListMarkup([record]);assert.match(list,/2027: 10–11 feb\./);assert.match(list,/2027: 15–16 feb\./);assert.match(list,/data-remove-holiday="variable"/);assert.match(list,/data-holiday-add-year="variable"/);assert.deepEqual(record,before);
 });
 test('El nombre se separa de una única línea flexible de fecha e insignias, escapando los datos',()=>{
- const html=occurrenceCopyMarkup({title:'Charla <BCP>',dates:'8 ene. 2026 – 9 ene. 2026',status:{className:'text-bg-danger',label:'Vencida'},administrative:true});
+ const html=occurrenceCopyMarkup({title:'Charla <BCP>',dates:'8 ene. 2027 – 9 ene. 2027',status:{className:'text-bg-danger',label:'Vencida'},administrative:true});
  assert.match(html,/<strong title="Charla &lt;BCP&gt;">Charla &lt;BCP&gt;<\/strong><span class="planning-occurrence-meta"><small/);assert.match(html,/<\/small><span class="planning-occurrence-badges">/);assert.match(html,/badge text-bg-danger">Vencida/);assert.match(html,/badge text-bg-secondary">Administrativa/);
- assert.doesNotMatch(occurrenceCopyMarkup({title:'Pública',dates:'8 ene. 2026',status:{className:'text-bg-success',label:'Pendiente'}}),/Administrativa/);
+ assert.doesNotMatch(occurrenceCopyMarkup({title:'Pública',dates:'8 ene. 2027',status:{className:'text-bg-success',label:'Pendiente'}}),/Administrativa/);
 });

@@ -1,16 +1,8 @@
 import {parseDate,formatDate} from '../utils/dates.js';
-import {holidayDates,holidayRangeLabel,groupHolidays} from './holidayRanges.js';
+import {holidayDates,holidayRangeLabel} from './holidayRanges.js';
 
 export const holidayTypes=Object.freeze({feriado:'Feriado',suspension:'Suspensión',receso:'Receso'});
 export const holidayRecurrences=Object.freeze({ninguna:'Ninguna',fija:'Anual fija',variable:'Anual variable'});
-const nameKey=value=>value.normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ').toLowerCase();
-const officialFixed=new Map(Object.entries({
- '01-01':'Año Nuevo','05-01':'Día del Trabajo','06-07':'Batalla de Arica y Día de la Bandera',
- '06-29':'San Pedro y San Pablo','07-23':'Día de la Fuerza Aérea del Perú','07-28':'Fiestas Patrias','07-29':'Fiestas Patrias',
- '08-06':'Batalla de Junín','08-15':'Aniversario de Arequipa (feriado local)','08-30':'Santa Rosa de Lima',
- '10-08':'Combate de Angamos','11-01':'Día de Todos los Santos','12-08':'Inmaculada Concepción','12-09':'Batalla de Ayacucho','12-25':'Navidad'
-}).map(([day,name])=>[day,nameKey(name)]));
-const holyNames=new Set(['jueves santo','viernes santo','jueves y viernes santo']);
 export function fixedDates(desde,hasta=desde){
  if(typeof desde!=='string'||!/^\d{2}-\d{2}$/.test(desde)||typeof hasta!=='string'||!/^\d{2}-\d{2}$/.test(hasta))throw Error('Indica un día y un mes válidos.');
  return holidayDates(`2000-${desde}`,`2000-${hasta}`).map(date=>date.slice(5));
@@ -86,35 +78,4 @@ export function holidaySummary(record){
  if(record.recurrencia==='fija')return `${fixedRangeLabel(record.desde,record.hasta)} · ${record.nombre} · ${type} · cada año`;
  if(record.recurrencia==='variable')return `${record.nombre} · ${type} · fecha variable: ${record.fechas.map(range=>`${range.desde.slice(0,4)}: ${variableRangeLabel(range)}`).join(' · ')}`;
  return `${holidayRangeLabel(record.desde||record.fecha,record.hasta||record.fecha)} · ${record.nombre} · ${type}`;
-}
-function chunks(entries){
- return groupHolidays(entries).flatMap(group=>Array.from({length:Math.ceil(group.dates.length/31)},(_,i)=>{const dates=group.dates.slice(i*31,i*31+31);return {desde:dates[0],hasta:dates.at(-1),nombre:group.nombre};}));
-}
-export function migrateAlmanac(entries=[]){
- const canonical=entries.filter(entry=>!entry.fecha),legacy=entries.filter(entry=>entry.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha));
- if(!legacy.length)return sortHolidays(canonical);
- const yearsByDay=new Map();
- for(const entry of legacy){const key=`${nameKey(entry.nombre)}|${entry.fecha.slice(5)}`;if(!yearsByDay.has(key))yearsByDay.set(key,new Set());yearsByDay.get(key).add(entry.fecha.slice(0,4));}
- const fixed=new Map(),dated=[],holy=[];
- for(const entry of legacy){
-  const name=nameKey(entry.nombre),day=entry.fecha.slice(5);
-  if(holyNames.has(name)){holy.push(entry);continue;}
-  if(officialFixed.get(day)===name||yearsByDay.get(`${name}|${day}`).size>1){
-   const key=`${name}|${day}`;if(!fixed.has(key))fixed.set(key,{fecha:`2000-${day}`,nombre:entry.nombre});
-  }else dated.push(entry);
- }
- const results=[...canonical];
- for(const range of chunks([...fixed.values()]))results.push({id:`almanaque:fija:${range.desde.slice(5)}:${encodeURIComponent(range.nombre)}`,nombre:range.nombre,tipo:'feriado',recurrencia:'fija',desde:range.desde.slice(5),hasta:range.hasta.slice(5)});
- for(const range of chunks(dated))results.push({id:`almanaque:fecha:${range.desde}:${encodeURIComponent(range.nombre)}`,nombre:range.nombre,tipo:'feriado',recurrencia:'ninguna',desde:range.desde,hasta:range.hasta});
- if(holy.length){
-  const byYear=new Map();for(const entry of holy){const year=entry.fecha.slice(0,4),range=byYear.get(year);if(!range)byYear.set(year,{desde:entry.fecha,hasta:entry.fecha});else range.hasta=entry.fecha;}
-  // Fechas indicadas para el almanaque institucional, sin calcular años futuros.
-  byYear.set('2026',{desde:'2026-04-02',hasta:'2026-04-03'});byYear.set('2027',{desde:'2027-03-25',hasta:'2027-03-26'});
-  results.push({id:'almanaque:semana-santa',nombre:'Jueves y Viernes Santo',tipo:'feriado',recurrencia:'variable',fechas:[...byYear.values()].sort((a,b)=>a.desde.localeCompare(b.desde))});
- }
- return sortHolidays(results);
-}
-export function prepareNonWorkingPlanning(planning,{preserveHistory=false}={}){
- if(planning.meta?.almanacRecurrenceVersion===1&&planning.meta?.historyResetVersion===1)return planning;
- return {...planning,almanaque:migrateAlmanac(planning.almanaque||[]),history:preserveHistory||planning.meta?.historyResetVersion===1?planning.history:[],meta:{...planning.meta,almanacRecurrenceVersion:1,historyResetVersion:1}};
 }

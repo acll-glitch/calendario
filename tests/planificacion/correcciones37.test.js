@@ -11,13 +11,13 @@ const ui=patch=>({...planningInitialState.ui,role:'administrativo',...patch});
 const model={...base,calendars:[{...base.calendars[0],id:'a',start:'2026-12-01',end:'2027-08-31'},{...base.calendars[0],id:'b',start:'2027-05-01',end:'2028-01-31'}],activities:[['dic','2026-12-15','a'],['ene','2027-01-15','a'],['may','2027-05-15','b'],['siguiente','2028-01-15','b']].map(([id,date,calendar])=>({...base.activities[0],id,start:date,end:date,calendarIds:[calendar]}))};
 
 test('Prioridad: fechas válidas, rango completo de calendarios y finalmente año',()=>{
- const s=ui({year:2026,calendarIds:['a']});
+ const s=ui({year:2027,calendarIds:['a']});
  assert.equal(queryOptions(s).scope,'calendar');assert.deepEqual(queryRange(model,queryOptions(s)),{start:'2026-12-01',end:'2027-08-31'});
  assert.deepEqual(visibleActivities(model,queryOptions(s)).map(a=>a.id),['dic','ene']);
  const dates={...s,dateFrom:'2027-01-01',dateTo:'2027-01-31'};
  assert.equal(queryOptions(dates).scope,'dates');assert.deepEqual(visibleActivities(model,queryOptions(dates)).map(a=>a.id),['ene']);
  const both={...s,calendarIds:['a','b']};assert.deepEqual(queryRange(model,queryOptions(both)),{start:'2026-12-01',end:'2028-01-31'});assert.equal(visibleActivities(model,queryOptions(both)).length,4);
- assert.deepEqual(queryRange(model,queryOptions({...s,calendarIds:[]})),{start:'2026-01-01',end:'2026-12-31'});
+ assert.deepEqual(queryRange(model,queryOptions({...s,calendarIds:[]})),{start:'2027-01-01',end:'2027-12-31'});
  assert.deepEqual(timeQuery({...s,dateFrom:'2027-08-31',dateTo:'2027-01-01'}),{scope:'calendar',valid:false,hasDates:true,error:true});
  assert.match(timeControls(model,s),/Usando calendarios/);assert.match(timeControls(model,dates),/Usando fechas/);
 });

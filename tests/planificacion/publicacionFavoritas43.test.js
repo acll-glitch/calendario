@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReferencePlanning,visibleActivities,validatePlanning} from '../../src/planning/domain.js';
-import {prepareCalendarPublication} from '../../src/planning/calendarPublication.js';
 import {canViewCalendar,visibleCalendars} from '../../src/planning/access.js';
 import {createLocalPlanningRepository,PLANNING_STORAGE_KEY} from '../../src/planning/repository.js';
 import {createPlanningService} from '../../src/planning/service.js';
@@ -15,20 +14,11 @@ async function fixture(seed=createReferencePlanning()){
  const db=new Map([[PLANNING_STORAGE_KEY,JSON.stringify(seed)]]);let writes=0,id=0;
  const storage={getItem:key=>db.get(key)??null,setItem:(key,value)=>{writes++;db.set(key,value);}},repository=createLocalPlanningRepository({storage});
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});
- const service=createPlanningService({store,repository,idFactory:()=>`nuevo43-${++id}`,now:()=> '2026-12-01T12:00:00Z'});await service.initialize();
+ const service=createPlanningService({store,repository,idFactory:()=>`nuevo43-${++id}`,now:()=> '2027-12-01T12:00:00Z'});await service.initialize();
  return {db,repository,storage,store,service,get:model=>service.getPlanning(),writes:()=>writes};
 }
-const calendar={name:'Calendario nuevo',group:'Especiales',type:'academic',start:'2026-01-01',end:'2027-12-31'};
+const calendar={name:'Calendario nuevo',group:'Especiales',type:'academic',start:'2027-01-01',end:'2027-12-31'};
 
-test('Migración única: calendarios anteriores publicados, sin tocar ediciones, retiros, almanaque ni Historial',async()=>{
- const legacy=createReferencePlanning();delete legacy.meta.calendarPublicationVersion;legacy.calendars.forEach(calendar=>delete calendar.status);
- legacy.activities[0].title='Edición anterior';legacy.calendars[0].name='Nombre anterior';legacy.calendars[1].deletedAt='2026-11-30T12:00:00Z';
- legacy.history=[{id:'historia-anterior',entityType:'calendar',entityId:legacy.calendars[0].id,operation:'actualización',before:{...legacy.calendars[0],name:'Antes'},after:structuredClone(legacy.calendars[0])}];
- const before=structuredClone(legacy),f=await fixture(legacy),migrated=f.get();assert.ok(migrated.calendars.every(calendar=>calendar.status==='publicado'));assert.equal(f.writes(),1);
- assert.deepEqual(migrated.activities,before.activities);assert.deepEqual(migrated.history,before.history);assert.deepEqual(migrated.almanaque,before.almanaque);assert.deepEqual(migrated.calendars.map(({status,...calendar})=>calendar),before.calendars);
- assert.strictEqual(prepareCalendarPublication(migrated),migrated);await f.repository.load();assert.equal(f.writes(),1);assert.deepEqual(legacy,before);
- assert.equal(f.service.undoChange,undefined);assert.deepEqual(f.get().history[0],before.history[0]);
-});
 test('Crear siempre deja borrador, editar conserva el estado y recargar no lo publica',async()=>{
  const f=await fixture();await f.service.saveCalendar({...calendar,status:'publicado'});let created=f.get().calendars.at(-1);assert.equal(created.status,'borrador');
  await f.service.saveCalendar({...created,name:'Editado',type:'administrative',status:'publicado'});created=f.get().calendars.find(c=>c.id===created.id);assert.equal(created.status,'borrador');assert.equal(created.type,'administrative');
@@ -38,7 +28,7 @@ test('Crear siempre deja borrador, editar conserva el estado y recargar no lo pu
 test('Público y alumno excluyen actividades solo en borradores; admiten compartidas publicadas y sin calendario',()=>{
  const planning=createReferencePlanning(),template=planning.activities.find(a=>a.audience==='public'),published=planning.calendars.find(c=>c.type==='academic');
  const draft={...published,id:'draft43',name:'Reservado',status:'borrador'};planning.calendars.push(draft);
- planning.activities=[{...template,id:'solo',calendarIds:[draft.id],start:'2026-06-01',end:'2026-06-01'},{...template,id:'compartida',calendarIds:[draft.id,published.id],start:'2026-06-01',end:'2026-06-01'},{...template,id:'sin',calendarIds:[],start:'2026-06-01',end:'2026-06-01'},{...template,id:'interna',calendarIds:[published.id],audience:'internal',start:'2026-06-01',end:'2026-06-01'}];
+ planning.activities=[{...template,id:'solo',calendarIds:[draft.id],start:'2027-06-01',end:'2027-06-01'},{...template,id:'compartida',calendarIds:[draft.id,published.id],start:'2027-06-01',end:'2027-06-01'},{...template,id:'sin',calendarIds:[],start:'2027-06-01',end:'2027-06-01'},{...template,id:'interna',calendarIds:[published.id],audience:'internal',start:'2027-06-01',end:'2027-06-01'}];
  for(const role of ['publico','alumno']){assert.deepEqual(visibleActivities(planning,{role}).map(a=>a.id).sort(),['compartida','sin']);assert.ok(!visibleCalendars(planning,role).some(c=>c.id===draft.id));assert.deepEqual(activityGroups(planning.activities[1],{planning,role}),[published.name]);}
  assert.equal(visibleActivities(planning,{role:'administrativo'}).length,4);
  assert.deepEqual(favoriteActivities(planning,['solo','compartida','sin']).map(a=>a.id).sort(),['compartida','sin']);

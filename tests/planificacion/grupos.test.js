@@ -18,19 +18,6 @@ async function fixture(){
  await service.initialize();return {store,service,saved:()=>saved};
 }
 
-test('Los calendarios de grupo se separan de los cuatro tramos temporales',()=>{
- const sources=createSourceCalendars(),model=createReferencePlanning(sources);
- assert.equal(model.periods.length,4);assert.equal(model.calendars.length,8);
- for(const source of sources.filter(c=>c.title!=='Admisión 2026'&&c.id!=='provisional-2026-ing-octubre')){
-  const calendar=model.calendars.find(c=>c.id===source.id);
-  assert.equal(calendar.name,calendarLabel(source.id,source.title));
-  assert.equal(calendar.type,'academic');
-  const activities=model.activities.filter(a=>a.source.origins.some(o=>o.calendarId===source.id));
-  assert.equal(calendar.start,source.start);assert.equal(calendar.end,activities.map(a=>a.end).sort().at(-1));
- }
- assert.equal(model.periods.find(p=>p.name==='Admisión 2026').end,'2026-12-30');
-});
-
 test('La consulta de un tramo usa sus días inclusivos y no los extremos de sus meses',()=>{
  const model=createReferencePlanning(),period=model.periods[0];
  const base={...model.activities[0],title:'Límite',audience:'public'};
@@ -44,40 +31,20 @@ test('La consulta de un tramo usa sus días inclusivos y no los extremos de sus 
  assert.deepEqual(new Set(visibleActivities(model,{scope:'period',periodId:period.id,role:'administrativo'}).map(a=>a.id)),new Set(['start','end','whole']));
 });
 
-test('Los fragmentos cercanos de grupos distintos nunca se unen entre sí',()=>{
- const make=(id,start,end)=>({id,title:id,start:'2026-01-01',weeks:16,activities:[{id:'piece',title:'Dictado de clases',category:'clases',start,end,periodId:'2026-I'}]});
- const model=createReferencePlanning([make('Grupo A','2026-01-01','2026-01-02'),make('Grupo B','2026-01-05','2026-01-06')]);
- const blocks=model.activities.filter(a=>a.category==='clases');
- assert.equal(blocks.length,2);
- assert.deepEqual(blocks.map(a=>a.title),['Dictado de clases','Dictado de clases']);
- assert.deepEqual(blocks.map(a=>[a.start,a.end]),[['2026-01-01','2026-01-02'],['2026-01-05','2026-01-06']]);
-});
-
 test('R26 sesiones con fechas iguales conservan su calendario de origen',()=>{
- const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,191);
+ const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,22);
  assert.ok(classes.every(a=>activityGroups(a).length===1));assert.ok(classes.some((a,i)=>classes.some((b,j)=>j!==i&&b.start===a.start&&b.end===a.end&&b.source.calendarId!==a.source.calendarId)));
 });
 
-test('Solo Cierre y Registro de notas son internas; alumno y público no las consultan',()=>{
+test('Solo Cierre y Registro de permanentes son internas; alumno y público no las consultan',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,386);
- assert.equal(model.activities.filter(a=>a.audience==='internal').length,47);
+ assert.equal(model.activities.length,103);
+ assert.equal(model.activities.filter(a=>a.audience==='internal').length,30);
  for(const a of model.activities)assert.equal(a.audience,['cierre','registro'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico'])assert.ok(visibleActivities(model,{role}).every(a=>!['cierre','registro'].includes(a.category)));
- assert.ok(!visibleActivities(model,{role:'administrativo'}).some(a=>a.category==='cierre'));
+ assert.ok(visibleActivities(model,{role:'administrativo'}).some(a=>a.category==='cierre'));
  assert.ok(visibleActivities(model,{role:'administrativo'}).some(a=>a.category==='registro'));
- assert.equal(expandHolidays(model.almanaque,'2026-01-01','2027-01-01').length,25);
-});
-
-test('Los nombres se corrigen en los datos y la procedencia conserva los originales',()=>{
- const model=createReferencePlanning();
- assert.ok(model.activities.every(a=>['Inicio del periodo','Consolidado del periodo académico'].includes(a.title)||!/\bper[ií]odos?\b/i.test(a.title)));
- assert.ok(model.activities.filter(a=>a.category==='bienvenida').every(a=>a.title==='Bienvenida a alumnos'));
- assert.ok(!model.activities.some(a=>a.title==='Consolidado del periodo académico'));
- assert.equal(model.activities.filter(a=>a.title==='Inicio del periodo').length,0);
- const origins=model.activities.flatMap(a=>a.source.origins);
- assert.ok(origins.some(o=>o.originalTitle==='Bienvenida de Alumnos'));
- assert.ok(!origins.some(o=>o.originalTitle==='Consolidado periodo académico'));
+ assert.equal(expandHolidays(model.almanaque,'2027-01-01','2028-04-30').length,25);
 });
 
 test('Crear tramo conserva fechas de día y un nombre vacío es el primer error de actividad',async()=>{

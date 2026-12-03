@@ -2,7 +2,8 @@ import {defaultDock,dockReduce,safeDockPreferences,mobileDockPreferences,restore
 import {visiblePeriods,canViewPeriod,visibleCalendars,canViewActivity} from './access.js';
 import {ownOrganization} from './areaSelection.js';
 import {selectedCalendarIds} from './calendarSelection.js';
-import {activityNameKeys} from './domain.js';
+import {activityNameKeys,initialYear} from './domain.js';
+import {createSourceCalendars} from '../data/calendarData.js';
 import {timeQuery} from './timeQuery.js';
 import {enforceGanttAvailability} from './ganttAvailability.js';
 const safePeriodId=(planning,ui)=>canViewPeriod(planning?.periods.find(period=>period.id===ui.periodId),ui.role)?ui.periodId:visiblePeriods(planning,ui.role)[0]?.id??null;
@@ -21,7 +22,7 @@ function safeUI(planning,ui){
 const highlightContextKeys=['timeScope','onlyFavorites','periodId','calendarIds','dateFrom','dateTo','year','view','viewScope'];
 export const planningInitialState={
  planning:null,
- ui:{page:'admin',role:'publico',timeScope:'year',year:2026,periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
+ ui:{page:'admin',role:'publico',timeScope:'year',year:initialYear({activities:createSourceCalendars().flatMap(c=>c.activities)}),periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
 };
 export const planningActions={
  hydrate:planning=>({type:'planning/hydrate',payload:planning}),
@@ -32,7 +33,7 @@ export const planningActions={
 };
 export function planningReducer(state,action){
  switch(action.type){
-  case 'planning/hydrate': return {...state,planning:action.payload,ui:safeUI(action.payload,{...state.ui,...(state.ui.timeScope==='calendar'?{year:new Date().getFullYear()}:{}),...(state.ui.timeScope!=='dates'?{dateFrom:'',dateTo:''}:{}),...(state.ui.timeScope==='period'?{timeScope:'year',visibleMonth:'all',selectedDay:null,ganttActivityKey:null}:{}),loading:false,error:null})};
+  case 'planning/hydrate': return {...state,planning:action.payload,ui:safeUI(action.payload,{...state.ui,year:initialYear(action.payload),...(state.ui.timeScope!=='dates'?{dateFrom:'',dateTo:''}:{}),...(state.ui.timeScope==='period'?{timeScope:'year',visibleMonth:'all',selectedDay:null,ganttActivityKey:null}:{}),loading:false,error:null})};
   case 'planning/replace': return {...state,planning:action.payload,ui:safeUI(action.payload,state.ui)};
   case 'planning/dock': {const next=dockReduce(state.ui.dock,action.payload);if(next===state.ui.dock)return state;const dock=state.ui.compactPanels?mobileDockPreferences(next):next;return {...state,ui:{...state.ui,dock}};}
   case 'planning/dockRestore': return {...state,ui:{...state.ui,dock:restoredDockPreferences(action.payload)}};

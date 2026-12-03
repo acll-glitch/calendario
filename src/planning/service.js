@@ -1,22 +1,19 @@
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
-import {prepareRonda22} from './demoPeople.js';
-import {prepareDemoAssignments} from './demoAssignments.js';
-import {prepareModelAlignment} from './modelAlignment.js';
 import {canEditPeriodStart} from './periodStart.js';
 import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
 import {isAdministrator} from './access.js';
-import {prepareCalendarPublication,calendarStatus} from './calendarPublication.js';
+import {calendarStatus} from './calendarPublication.js';
 import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
 import {buildCalendarReplica} from './calendarReplication.js';
 import {planningActions} from './state.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {entityName,historyEntry,historyOperationKey,historyMatches} from './history.js';
-import {prepareDependencyDemo,predecessorIds,successorMoves,resolvePredecessorNumbers} from './dependencies.js';
+import {predecessorIds,successorMoves,resolvePredecessorNumbers} from './dependencies.js';
 import {renameActivityNameChanges} from './activityNames.js';
 import {holidayDates,holidayRangeLabel} from './holidayRanges.js';
-import {holidayTypes,holidayRecurrences,fixedDates,fixedRangeLabel,assertHolidayAvailable,expandHolidays,sortHolidays,prepareNonWorkingPlanning} from './nonWorkingDays.js';
+import {holidayTypes,holidayRecurrences,fixedDates,fixedRangeLabel,assertHolidayAvailable,expandHolidays,sortHolidays} from './nonWorkingDays.js';
 const snapshot=a=>a?structuredClone(a):null;
 /** Operaciones sin conocimiento del navegador; persistencia confirmada ANTES de actualizar el Store. */
 export function createPlanningService({store,repository,seed=createReferencePlanning,idFactory=defaultId,now=()=>new Date().toISOString()}={}){
@@ -35,13 +32,13 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  }
  return {
   async initialize(){
-   try{const loaded=await repository.load();const model=prepareModelAlignment(prepareRonda22(prepareDemoAssignments(prepareCalendarPublication(prepareDependencyDemo(prepareNonWorkingPlanning(loaded||seed(),{preserveHistory:true}))))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
+   try{const loaded=await repository.load();const model=loaded||seed();validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
    catch(error){store.dispatch(planningActions.ui({loading:false,error:`No se pudo abrir la planificación local: ${error.message}. No se sobrescribieron los datos.`}));throw error;}
   },
   getPlanning:get,
   async refresh(){
    const loaded=await repository.load();if(!loaded)return get();
-   const model=prepareModelAlignment(preparePeopleCatalog(prepareDemoAssignments(prepareCalendarPublication(prepareNonWorkingPlanning(loaded,{preserveHistory:true})))));validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.replace(model));return model;
+   validatePlanning(loaded);store.dispatch(planningActions.replace(loaded));return loaded;
   },
   async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
    return transaction(current=>{

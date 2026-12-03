@@ -2,6 +2,7 @@ import {categoryForNewActivity} from './categoryManagement.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {escapeHtml as esc} from '../utils/dom.js';
+import {activityNameKey} from './domain.js';
 
 export const activityDuration=activity=>Math.round((parseDate(activity.end)-parseDate(activity.start))/86400000)+1;
 export function makeActivityTemplate(activity,id){
@@ -35,6 +36,12 @@ export function catalogActivityDraft(planning,activityId,start,calendarIds=[]){
 }
 export function catalogMarkup(planning){
  const categories={...activityCategories,...Object.fromEntries((planning.categories||[]).map(c=>[c.id,c]))};
- const activities=planning.activities.filter(a=>!a.deletedAt).sort((a,b)=>a.title.localeCompare(b.title,'es')||a.start.localeCompare(b.start));
- return `<div class="planning-catalog-toolbar sticky-top bg-body pb-1"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-catalog-search placeholder="Buscar actividad" aria-label="Buscar en catálogo"></label></div><div class="planning-catalog-list list-group gap-1 mt-2">${activities.map(a=>`<label class="planning-catalog-item list-group-item d-flex align-items-center gap-2 rounded" data-catalog-name="${esc(a.title)}"><input type="radio" class="form-check-input flex-shrink-0" name="catalogSourceActivity" value="${esc(a.id)}" aria-label="Seleccionar ${esc(a.title)}"><span class="planning-catalog-use d-flex flex-column flex-grow-1 text-start p-0"><strong>${esc(a.title)}</strong><small>${activityDuration(a)} ${activityDuration(a)===1?'día':'días'} · ${esc(categories[a.category]?.label||'Sin clasificar')} · ${esc(a.start.split('-').reverse().join('/'))}</small></span></label>`).join('')||'<p class="text-body-secondary small mb-0">Sin actividades.</p>'}</div><p data-catalog-error class="small text-danger" role="alert" hidden></p>`;
+ const byName=new Map();
+ for(const activity of planning.activities){
+  if(activity.deletedAt)continue;
+  const key=activityNameKey(activity.title),latest=byName.get(key);
+  if(!latest||activity.start>latest.start)byName.set(key,activity);
+ }
+ const activities=[...byName.values()].sort((a,b)=>a.title.localeCompare(b.title,'es'));
+ return `<div class="planning-catalog-toolbar sticky-top bg-body pb-1"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-catalog-search placeholder="Buscar actividad" aria-label="Buscar en catálogo"></label></div><div class="planning-catalog-list list-group gap-1 mt-2">${activities.map(a=>`<label class="planning-catalog-item list-group-item d-flex align-items-center gap-2 rounded" data-catalog-name="${esc(a.title)}"><input type="radio" class="form-check-input flex-shrink-0" name="catalogSourceActivity" value="${esc(a.id)}" aria-label="Seleccionar ${esc(a.title)}"><span class="planning-catalog-use d-flex flex-column flex-grow-1 text-start p-0"><strong>${esc(a.title)}</strong><small>${esc(categories[a.category]?.label||'Sin clasificar')}</small></span></label>`).join('')||'<p class="text-body-secondary small mb-0">Sin actividades.</p>'}</div><p data-catalog-error class="small text-danger" role="alert" hidden></p>`;
 }

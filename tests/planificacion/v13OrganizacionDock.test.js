@@ -11,11 +11,11 @@ import {createPlanningService} from '../../src/planning/service.js';
 import {dockReduce,defaultDock,safeDockPreferences,createPlanningDockAdapter} from '../../src/planning/dockAdapter.js';
 
 const memory=()=>{const db=new Map();return {db,storage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}};};
-const fixture=async()=>{const {db,storage}=memory(),store=createStore(planningReducer,structuredClone({...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}}));const repository=createLocalPlanningRepository({storage});let nextId=0;const service=createPlanningService({store,repository,idFactory:()=>`new-${++nextId}`,now:()=>'2026-11-22T00:00:00.000Z'});await service.initialize();return {store,service,repository,db};};
+const fixture=async()=>{const {db,storage}=memory(),store=createStore(planningReducer,structuredClone({...planningInitialState,ui:{...planningInitialState.ui,role:'administrativo'}}));const repository=createLocalPlanningRepository({storage});let nextId=0;const service=createPlanningService({store,repository,idFactory:()=>`new-${++nextId}`,now:()=>'2027-11-22T00:00:00.000Z'});await service.initialize();return {store,service,repository,db};};
 
-test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de referencia',()=>{
+test('V1.3 conserva la procedencia y incluye siete áreas de demostración',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,386);
+ assert.equal(model.activities.length,103);
  assert.equal(model.areas.length,demoAreas.length);
  assert.ok(model.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional&&!a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
@@ -23,16 +23,16 @@ test('V1.3 conserva la procedencia y agrega Institucional a las seis áreas de r
  assert.ok(model.activities.every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>!a.classification?.requiresInstitutionalValidation));
  assert.ok(model.activities.every(a=>a.source?.calendarId&&a.source?.originalActivityId));
- assert.equal(model.periods.length,4);
+ assert.equal(model.periods.length,3);
  validatePlanning(model);
 });
 
-test('Las vistas filtran la visibilidad y el área Institucional aparece en ambas',()=>{
+test('Las vistas filtran la visibilidad entre públicas e internas',()=>{
  const model=createReferencePlanning();
- const academic=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'academic'});
- const admin=visibleActivities(model,{role:'administrativo',year:2026,viewScope:'administrative'});
- const all=visibleActivities(model,{role:'administrativo',year:2026});
- assert.equal(all.length,368);
+ const academic=visibleActivities(model,{role:'administrativo',year:2027,viewScope:'academic'});
+ const admin=visibleActivities(model,{role:'administrativo',year:2027,viewScope:'administrative'});
+ const all=visibleActivities(model,{role:'administrativo',year:2027});
+ assert.equal(all.length,90);
  assert.ok(academic.length>0&&admin.length>0&&academic.length<all.length&&admin.length<all.length);
  assert.ok(academic.some(a=>involvedAreaIds(a).includes('demo-docencia')));
  assert.ok(admin.some(a=>involvedAreaIds(a).includes('demo-registro-academico')));
@@ -49,24 +49,9 @@ test('La clasificación provisional es idempotente y respeta áreas editadas man
  assert.deepEqual(update.activities[0],activity);
 });
 
-test('La versión depurada inicia con una clave nueva y conserva intactas las versiones anteriores',async()=>{
- const {storage,db}=memory();const original=createReferencePlanning();
- const previous={...original,areas:[],activities:original.activities.map(({responsibilityType,classification,...a})=>({...a,responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}))};
- const oldRaw=JSON.stringify(previous);db.set('isur:planificacion:base-funcional-v1',oldRaw);db.set('isur:planificacion:prueba-v1_3',oldRaw);
- const repo=createLocalPlanningRepository({storage});const loaded=await repo.load();
- assert.equal(loaded,null);
- assert.equal(db.get('isur:planificacion:base-funcional-v1'),oldRaw);
- assert.equal(db.get('isur:planificacion:prueba-v1_3'),oldRaw);
- await repo.save(original);
- assert.equal(db.get('isur:planificacion:base-funcional-v1'),oldRaw);
- assert.ok(db.has(PLANNING_STORAGE_KEY));
- assert.equal((await repo.load()).activities.length,386);
- assert.equal(expandHolidays((await repo.load()).almanaque,'2026-01-01','2027-01-01').length,25);
-});
-
-test('Nuevas actividades exigen un área real, incluida Institucional',async()=>{
+test('Nuevas actividades exigen un área registrada',async()=>{
  const {store,service}=await fixture();const p=store.getState().planning,period=p.periods[0];
- const base={title:'Actividad de prueba',category:'matricula',periodId:period.id,start:'2026-03-15',end:'2026-03-15',audience:'internal'};
+ const base={title:'Actividad de prueba',category:'matricula',periodId:period.id,start:'2027-03-15',end:'2027-03-15',audience:'internal'};
  await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
  await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
  await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',responsiblePersonId:'persona-'+'demo-registro-academico'+'-A',collaboratorAreaIds:[]});

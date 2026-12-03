@@ -42,40 +42,6 @@ export function resolvePredecessorNumbers(text,planning,existing=[]){
 }
 export const successorMoveSummary=count=>count===1?'Se moverá 1 actividad':`Se moverán ${count} actividades`;
 
-/** Migración única después de depurar: no vuelve a imponer el ejemplo al editarlo. */
-export function prepareDependencyDemo(planning){
- if(planning.meta?.dependencyDemoVersion===2)return planning;
- const specs=[['admision','2026-02-07','2026-02-07'],['matricula','2026-03-16','2026-03-18'],['bienvenida','2026-03-23','2026-03-23'],['clases','2026-03-24',null]];
- const chain=specs.map(([category,start,end])=>planning.activities.find(a=>a.category===category&&a.start===start&&(!end||a.end===end)&&(category!=='clases'||a.source?.origins?.some(o=>o.calendarId==='excel-2026-v1-2'))));
- const payment=planning.activities.find(a=>a.start==='2026-03-21'&&/^Pago de matrícula/i.test(a.title));
- const assignments=new Map();
- if(chain.every(Boolean))for(let i=1;i<chain.length;i++)assignments.set(chain[i].id,[chain[i-1].id,...(i===2&&payment?[payment.id]:[])]);
- const numbers=new Map();
- let next=Math.max(1,planning.meta?.nextActivityNumber||1);
- // También se reservan los Id de actividades cuya creación ya fue deshecha.
- for(const a of [...planning.activities,...planning.history.flatMap(e=>e.entityType==='activity'||e.activityId?[e.before,e.after].filter(Boolean):[])]){
-  if(Number.isSafeInteger(a.activityNumber)&&a.activityNumber>0){numbers.set(a.id,a.activityNumber);next=Math.max(next,a.activityNumber+1);}
- }
- for(const a of [...planning.activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id))){
-  if(!numbers.has(a.id))numbers.set(a.id,next++);
- }
- function migrate(a,demo=false){
-  if(!a)return a;
-  const {predecessorId,...rest}=a;
-  const explicit=Object.hasOwn(a,'predecessorIds')||Object.hasOwn(a,'predecessorId');
-  let ids=[...predecessorIds(a)];
-  if(demo&&assignments.has(a.id)){
-   if(!explicit)ids=assignments.get(a.id);
-   else if(planning.meta?.dependencyDemoVersion===1&&a.id===chain[2]?.id&&payment&&ids.length===1&&ids[0]===chain[1]?.id)ids=[...ids,payment.id];
-  }
-  if(!numbers.has(a.id))numbers.set(a.id,next++);
-  return {...rest,activityNumber:numbers.get(a.id),predecessorIds:ids};
- }
- const activities=planning.activities.map(a=>migrate(a,true));
- const history=planning.history.map(e=>e.entityType==='activity'||e.activityId?{...e,before:migrate(e.before),after:migrate(e.after)}:e);
- return {...planning,activities,history,meta:{...planning.meta,dependencyDemoVersion:2,nextActivityNumber:next}};
-}
-
 /** Simulación sin mutaciones, en orden topológico y solo en la cadena afectada. */
 export function successorMoves(planning,rootId){
  const active=planning.activities.filter(a=>!a.deletedAt),byId=new Map(active.map(a=>[a.id,a]));

@@ -15,7 +15,7 @@ import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.j
 import {expandHolidays} from '../../src/planning/nonWorkingDays.js';
 import {formatDate} from '../../src/utils/dates.js';
 
-const fecha='2026-06-02',nombre='Día <Sur> & período';
+const fecha='2027-06-02',nombre='Día <Sur> & período';
 async function fixture({role='administrativo',shared,ui={}}={}){
  const db=shared||new Map();let fail=false;
  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('Cuota llena');db.set(k,v);}};
@@ -39,7 +39,7 @@ test('Agregar y quitar fechas no modifica actividades, fuentes ni tramos; histor
 
 test('Fechas y nombres son obligatorios, no se duplican fechas y el nombre admite hasta 120 caracteres',async()=>{
  const f=await fixture(),before=f.model();
- for(const data of [{nombre},{fecha:'2026-02-29',nombre},{fecha:'2026-06-31',nombre},{fecha:'02/06/2026',nombre},{fecha},{fecha,nombre:''},{fecha,nombre:'   '},{fecha,nombre:'a'.repeat(121)},{fecha,nombre:123},{fecha:'2026-01-01',nombre:'Otro nombre'}])await assert.rejects(f.service.addHoliday(data));
+ for(const data of [{nombre},{fecha:'2027-02-29',nombre},{fecha:'2027-06-31',nombre},{fecha:'02/06/2027',nombre},{fecha},{fecha,nombre:''},{fecha,nombre:'   '},{fecha,nombre:'a'.repeat(121)},{fecha,nombre:123},{fecha:'2027-01-01',nombre:'Otro nombre'}])await assert.rejects(f.service.addHoliday(data));
  await assert.rejects(f.service.removeHoliday(fecha),/no encontrada/);assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
  await f.service.addHoliday({fecha,nombre:'á'.repeat(120)});assert.equal(f.model().almanaque.find(h=>h.desde===fecha).nombre.length,120);
  await assert.rejects(f.service.addHoliday({fecha,nombre:'Otra'}),/ya está/);
@@ -66,10 +66,10 @@ test('Público y alumno leen el almanaque actualizado pero no pueden agregar, qu
  await admin.service.addHoliday({fecha,nombre});const id=admin.model().history.at(-1).id;
  for(const reader of readers){
   await reader.service.refresh();assert.deepEqual(reader.model().almanaque,admin.model().almanaque);
-  await assert.rejects(reader.service.addHoliday({fecha:'2026-06-03',nombre}),/consulta/);await assert.rejects(reader.service.removeHoliday(fecha),/consulta/);assert.equal(reader.service.undoChange,undefined);
+  await assert.rejects(reader.service.addHoliday({fecha:'2027-06-03',nombre}),/consulta/);await assert.rejects(reader.service.removeHoliday(fecha),/consulta/);assert.equal(reader.service.undoChange,undefined);
  }
- await admin.service.removeHoliday('2026-01-01');
- const reopened=await fixture({role:'publico',shared:admin.db});assert.equal(expandHolidays(reopened.model().almanaque,'2026-01-01','2026-01-01').length,0);assert.equal(expandHolidays(reopened.model().almanaque,fecha,fecha).length,1);
+ await admin.service.removeHoliday('2027-01-01');
+ const reopened=await fixture({role:'publico',shared:admin.db});assert.equal(expandHolidays(reopened.model().almanaque,'2027-01-01','2027-01-01').length,0);assert.equal(expandHolidays(reopened.model().almanaque,fecha,fecha).length,1);
 });
 
 test('Actualizar desde un almacenamiento inválido conserva la consulta y los datos previos',async()=>{
@@ -80,21 +80,21 @@ test('Actualizar desde un almacenamiento inválido conserva la consulta y los da
 test('Calendario y Gantt muestran y retiran el feriado sin crear barras de actividad',async()=>{
  const f=await fixture(),before=f.model().activities.length;await f.service.addHoliday({fecha,nombre});
  for(const role of ['administrativo','alumno','publico']){
-  const ui={...f.store.getState().ui,role,view:'gantt',ganttScale:'month',visibleMonth:'2026-06'};
+  const ui={...f.store.getState().ui,role,view:'gantt',ganttScale:'month',visibleMonth:'2027-06'};
   const projection=projectGanttState({planning:f.model(),ui}),timeline=fitGanttTimeline(getGanttTimeline(projection.ui,projection.calendars[0].activities),1000,500);
   assert.deepEqual(projection.ui.almanaque,f.model().almanaque);
-  const calendar=renderMonthBands({year:2026,month:5,activities:[],almanaque:f.model().almanaque});assert.match(calendar,/almanac-day[^>]*data-day="2026-06-02"/);assert.ok(calendar.includes('Día &lt;Sur&gt; &amp; período'));
-  const headers=headerLabels(timeline,timeline.days,projection.ui.almanaque);assert.match(headers.lower,/almanac-day" data-gantt-day="2026-06-02"/);assert.ok(headers.lower.includes('Día &lt;Sur&gt; &amp; período'));
-  assert.match(ganttAlmanacMarkup(timeline,projection.ui.almanaque),/data-gantt-holiday="2026-06-02"/);
+  const calendar=renderMonthBands({year:2027,month:5,activities:[],almanaque:f.model().almanaque});assert.match(calendar,/almanac-day[^>]*data-day="2027-06-02"/);assert.ok(calendar.includes('Día &lt;Sur&gt; &amp; período'));
+  const headers=headerLabels(timeline,timeline.days,projection.ui.almanaque);assert.match(headers.lower,/almanac-day" data-gantt-day="2027-06-02"/);assert.ok(headers.lower.includes('Día &lt;Sur&gt; &amp; período'));
+  assert.match(ganttAlmanacMarkup(timeline,projection.ui.almanaque),/data-gantt-holiday="2027-06-02"/);
  }
- await f.service.removeHoliday(fecha);const t={from:'2026-06-01',to:'2026-06-03',px:20};assert.equal(ganttAlmanacMarkup(t,f.model().almanaque),'');assert.equal(f.model().activities.length,before);
+ await f.service.removeHoliday(fecha);const t={from:'2027-06-01',to:'2027-06-03',px:20};assert.equal(ganttAlmanacMarkup(t,f.model().almanaque),'');assert.equal(f.model().activities.length,before);
 });
 
 test('La interfaz elimina Por tramo y restaura estados anteriores a Año completo sin alterar los datos internos',async()=>{
 
  for(const role of ['administrativo','alumno','publico']){
-  const f=await fixture({role,ui:{timeScope:'period',periodId:'ref-period-2026-III',visibleMonth:'2027-02'}}),ui=f.store.getState().ui;
-  assert.equal(ui.timeScope,'year');assert.equal(ui.visibleMonth,'all');assert.equal(f.model().periods.length,4);
+  const f=await fixture({role,ui:{timeScope:'period',periodId:'ref-period-2027-III',visibleMonth:'2027-02'}}),ui=f.store.getState().ui;
+  assert.equal(ui.timeScope,'year');assert.equal(ui.visibleMonth,'all');assert.equal(f.model().periods.length,3);
   for(const scope of ['year','calendar','dates','period']){
    const markup=timeControls(f.model(),{...ui,timeScope:scope})+studentCalendarControl(ui);assert.doesNotMatch(markup,/Por tramo|data-select-period|value="period"|Tramo: todo/);assert.equal(markup.includes('data-only-favorites'),role==='alumno');
   }

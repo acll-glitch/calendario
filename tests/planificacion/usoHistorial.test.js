@@ -6,19 +6,18 @@ import {createPlanningService} from '../../src/planning/service.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {createReferencePlanning,visibleActivities,queryRange,validateActivity} from '../../src/planning/domain.js';
 import {visibleCalendars} from '../../src/planning/access.js';
-import {prepareQueryModel} from '../../src/planning/queryModel.js';
 import {timeControls,calendarControls} from '../../src/planning/queryControls.js';
 import {visibleVocabulary,activityGroups} from '../../src/planning/presentation.js';
 import {historyContent} from '../../src/planning/historyPanel.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
 
-const payload=(patch={})=>({title:'Ensayo de uso',start:'2026-06-01',end:'2026-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],...patch});
+const payload=(patch={})=>({title:'Ensayo de uso',start:'2027-06-01',end:'2027-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],...patch});
 async function fixture(){
  const db=new Map();let fail=false,id=0;
  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('Cuota llena');db.set(k,v);}};
  const repository=createLocalPlanningRepository({storage,key:'uso-historial'});
  const store=createStore(planningReducer,{...planningInitialState,ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});
- const service=createPlanningService({store,repository,idFactory:()=>`uso-${++id}`,now:()=>new Date(Date.UTC(2026,10,24,12,0,id)).toISOString()});
+ const service=createPlanningService({store,repository,idFactory:()=>`uso-${++id}`,now:()=>new Date(Date.UTC(2027,10,24,12,0,id)).toISOString()});
  await service.initialize();return {service,store,repository,failSave:()=>{fail=true;},model:()=>store.getState().planning};
 }
 
@@ -26,7 +25,7 @@ test('El historial audita los cinco tipos, conserva instantáneas y se recupera 
  const f=await fixture(),s=f.service;
  await s.saveActivity(payload());
  await s.createPeriod({code:'2028-I',name:'Ensayo tramo',type:'academic',start:'2028-01-01',end:'2028-06-30'});
- await s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Ensayo calendario',type:'academic',activityIds:[f.model().activities.at(-1).id]});
+ await s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Ensayo calendario',type:'academic',activityIds:[f.model().activities.at(-1).id]});
  await s.addArea({name:'Ensayo área',directionId:'direccion-1'});
  await s.addCategory({name:'Ensayo categoría',color:'#123456'});
  const history=s.getHistory();
@@ -62,8 +61,8 @@ test('Areas, personas y categorias se conservan en las constancias de actividade
 });
 
 test('Crear periodos y calendarios queda auditado sin modificar las actividades',async()=>{
- const f=await fixture(),activities=structuredClone(f.model().activities);await f.service.createPeriod({code:'2028-I',name:'Temporal',start:'2028-01-01',end:'2028-03-01'});await f.service.createCalendar({group:'Ingresantes',name:'Temporal',type:'academic',start:'2026-01-01',end:'2026-12-31'});
- assert.equal(f.model().periods.length,5);assert.equal(f.model().calendars.length,9);assert.deepEqual(f.model().activities,activities);assert.deepEqual(f.service.getHistory().map(e=>e.entityType),['calendar','period']);
+ const f=await fixture(),activities=structuredClone(f.model().activities);await f.service.createPeriod({code:'2028-I',name:'Temporal',start:'2028-01-01',end:'2028-03-01'});await f.service.createCalendar({group:'Ingresantes',name:'Temporal',type:'academic',start:'2027-01-01',end:'2027-12-31'});
+ assert.equal(f.model().periods.length,4);assert.equal(f.model().calendars.length,6);assert.deepEqual(f.model().activities,activities);assert.deepEqual(f.service.getHistory().map(e=>e.entityType),['calendar','period']);
 });
 
 test('Un fallo de escritura de actividad conserva estado e historial anteriores',async()=>{
@@ -76,7 +75,7 @@ test('Alumno y público no pueden consultar historial ni crear calendarios sin a
   f.store.dispatch(planningActions.ui({role}));
   assert.throws(()=>f.service.getHistory(),/de consulta/);
   assert.equal(f.service.undoChange,undefined);
-  await assert.rejects(f.service.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Prohibido',type:'academic',activityIds:[]}),/de consulta/);
+  await assert.rejects(f.service.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Prohibido',type:'academic',activityIds:[]}),/de consulta/);
  }
 });
 
@@ -84,8 +83,8 @@ test('El calendario se crea vacío y consulta sus asignaciones; académico públ
  const f=await fixture(),s=f.service,chosen=f.model().activities.filter(a=>['registro','pago'].includes(a.category)).sort((a,b)=>a.category.localeCompare(b.category)).filter((a,i,all)=>i<4||i>=all.length-4);
  assert.ok(chosen.some(a=>a.audience==='internal'));assert.ok(chosen.some(a=>a.audience==='public'));
  const ids=chosen.map(a=>a.id);
- await s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Selección académica',type:'academic',activityIds:ids});const academic=f.model().calendars.at(-1);
- await s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Selección administrativa',type:'administrative',activityIds:ids});const admin=f.model().calendars.at(-1);
+ await s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2028-04-30',name:'Selección académica',type:'academic',activityIds:ids});const academic=f.model().calendars.at(-1);
+ await s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2028-04-30',name:'Selección administrativa',type:'administrative',activityIds:ids});const admin=f.model().calendars.at(-1);
  assert.deepEqual(academic.activityIds,[]);assert.deepEqual(admin.activityIds,[]);
  assert.deepEqual(visibleActivities(f.model(),{scope:'calendar',calendarId:academic.id}),[]);
  await s.publishCalendar(academic.id);
@@ -103,29 +102,14 @@ test('El calendario se crea vacío y consulta sus asignaciones; académico públ
 
 test('Crear calendario rechaza nombres duplicados normalizados y conserva una consulta vacía',async()=>{
  const f=await fixture(),s=f.service;
- await s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Selección Única',type:'academic',activityIds:[],start:'2026-06-01',end:'2026-06-30'});
- await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'  SELECCION   unica ',type:'administrative',activityIds:[]}),/mismo nombre|ese nombre/);
- await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Ingresantes MARZO 2026',type:'academic',activityIds:[]}),/ese nombre/);
+ await s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Selección Única',type:'academic',activityIds:[],start:'2027-06-01',end:'2027-06-30'});
+ await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'  SELECCION   unica ',type:'administrative',activityIds:[]}),/mismo nombre|ese nombre/);
+ await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Ingresantes MARZO 2027',type:'academic',activityIds:[]}),/ese nombre/);
  const c=f.model().calendars.at(-1);
- assert.deepEqual(queryRange(f.model(),{scope:'calendar',calendarId:c.id,role:'administrativo'}),{start:'2026-06-01',end:'2026-06-30'});
+ assert.deepEqual(queryRange(f.model(),{scope:'calendar',calendarId:c.id,role:'administrativo'}),{start:'2027-06-01',end:'2027-06-30'});
  assert.deepEqual(visibleActivities(f.model(),{scope:'calendar',calendarId:c.id}),[]);
- await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Inválido',type:'otro',activityIds:[]}),/tipo/);
- await assert.rejects(s.createCalendar({group:'Ingresantes',name:'Inválido',type:'academic',start:'2026-06-30',end:'2026-06-01'}),/anterior/);
-});
-
-test('Migrar etiquetas y tipos conserva las actividades, su origen y el historial local anterior',()=>{
- const model=createReferencePlanning(),activities=structuredClone(model.activities);
- delete model.meta.calendarModelVersion;
- model.calendars.forEach(c=>{delete c.type;delete c.group;c.name='Nombre anterior';});
- const before=structuredClone(model.activities[0]);
- model.history=[{id:'legacy',activityId:before.id,operation:'actualización',at:'2026-01-01T12:00:00Z',before,after:before}];
- const migrated=prepareQueryModel(model);
- assert.deepEqual(migrated.activities,activities);assert.deepEqual(migrated.history,model.history);
- assert.equal(migrated.calendars[0].name,'Regulares 2026');assert.ok(migrated.calendars.every(c=>c.type==='academic'&&c.group));
- const block=migrated.activities.find(a=>a.source.calendarId==='excel-2026-v1-6');
- assert.ok(block.title);
- assert.deepEqual(activityGroups(block),['Titulación 2025 · Turismo']);
- assert.ok(block.source.origins.some(o=>o.calendarTitle==='PES 2025 GOT'));
+ await assert.rejects(s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Inválido',type:'otro',activityIds:[]}),/tipo/);
+ await assert.rejects(s.createCalendar({group:'Ingresantes',name:'Inválido',type:'academic',start:'2027-06-30',end:'2027-06-01'}),/anterior/);
 });
 
 test('Constancias anteriores completas o incompletas se consultan sin habilitar acciones',async()=>{
@@ -134,10 +118,10 @@ test('Constancias anteriores completas o incompletas se consultan sin habilitar 
 });
 
 test('El selector agrupa los nombres claros y oculta calendarios administrativos en roles de consulta',async()=>{
- const f=await fixture();await f.service.createCalendar({group:'Ingresantes',start:'2026-01-01',end:'2027-12-31',name:'Reservado',type:'administrative',activityIds:[],start:'2026-01-01',end:'2026-12-31'});
+ const f=await fixture();await f.service.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Reservado',type:'administrative',activityIds:[],start:'2027-01-01',end:'2027-12-31'});
  for(const role of ['publico','alumno','administrativo']){
   const markup=calendarControls(f.model(),{...planningInitialState.ui,role,timeScope:'calendar'});
-  for(const label of ['Ingresantes','Regulares','Titulación'])assert.ok(markup.includes(`data-calendar-filter-group="${label}"`));
+  for(const label of ['Ingresantes','Regulares'])assert.ok(markup.includes(`data-calendar-filter-group="${label}"`));
   assert.equal(markup.includes('Reservado'),role==='administrativo');
   assert.match(markup,/data-calendar-choice/);
   assert.doesNotMatch(markup,/PES 2025|REG MARZO|ING MARZO/);
