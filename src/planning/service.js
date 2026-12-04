@@ -1,5 +1,6 @@
+import {createAnnotation as makeAnnotation,editAnnotation as changeAnnotation,moveAnnotation as shiftAnnotation,canDeleteAnnotation,canViewAnnotation,annotationsEnabled,annotationTypes} from './annotations.js';
+import {selectedCalendarIds} from './calendarSelection.js';
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
-import {canEditPeriodStart} from './periodStart.js';
 import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
 import {isAdministrator} from './access.js';
@@ -42,6 +43,38 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async refresh(){
    const loaded=await repository.load();if(!loaded)return get();
    validatePlanning(loaded);store.dispatch(planningActions.replace(loaded));return loaded;
+  },
+  async createAnnotation(data){
+   return transaction(current=>{
+    if(!annotationsEnabled(store.getState().ui))throw Error('Las anotaciones son solo de administración.');
+    const actor=currentUser(current,store.getState().ui.currentUserId);
+    const after=makeAnnotation(current,actor,data,{id:idFactory(),now:now(),calendarIds:selectedCalendarIds(store.getState().ui)});
+    return {...current,annotations:[...current.annotations,after],history:[...current.history,audit('CR','annotation',after.id,null,after,{entityLabel:annotationTypes[after.type]})]};
+   });
+  },
+  async editAnnotation(id,patch){
+   return transaction(current=>{
+    if(!annotationsEnabled(store.getState().ui))throw Error('Las anotaciones son solo de administración.');
+    const {before,after}=changeAnnotation(current,currentUser(current,store.getState().ui.currentUserId),id,patch,now());
+    if(before.content===after.content&&before.end===after.end)return current;
+    return {...current,annotations:current.annotations.map(a=>a.id===id?after:a),history:[...current.history,audit('ED','annotation',id,before,after,{entityLabel:annotationTypes[after.type]})]};
+   });
+  },
+  async moveAnnotation(id,start){
+   return transaction(current=>{
+    if(!annotationsEnabled(store.getState().ui))throw Error('Las anotaciones son solo de administración.');
+    const {before,after}=shiftAnnotation(current,currentUser(current,store.getState().ui.currentUserId),id,start,now());
+    if(before.start===after.start)return current;
+    return {...current,annotations:current.annotations.map(a=>a.id===id?after:a),history:[...current.history,audit('ED','annotation',id,before,after,{entityLabel:annotationTypes[after.type]})]};
+   });
+  },
+  async deleteAnnotation(id){
+   return transaction(current=>{
+    if(!annotationsEnabled(store.getState().ui))throw Error('Las anotaciones son solo de administración.');
+    const before=current.annotations.find(a=>a.id===id);
+    if(!canDeleteAnnotation(current,currentUser(current,store.getState().ui.currentUserId),before))throw Error('No puedes eliminar esta anotación.');
+    return {...current,annotations:current.annotations.filter(a=>a.id!==id),history:[...current.history,audit('EL','annotation',id,before,null,{entityLabel:annotationTypes[before.type]})]};
+   });
   },
   async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
    return transaction(current=>{
@@ -179,19 +212,8 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     parseDate(data.start);parseDate(data.end);
     if(data.end<data.start)throw Error('La fecha final no puede ser anterior al inicio.');
     const existingGroup=current.calendars.find(c=>!c.deletedAt&&activityNameKey(c.group)===activityNameKey(group))?.group;
-    const calendar={...found,id:found?.id||idFactory(),name,group:existingGroup||group,type:data.type,start:data.start,end:data.end,status:found?calendarStatus(found):'borrador',periodStart:found?.periodStart??null,deletedAt:null,...(!found?{created:true,activityIds:[]}: {})};
+    const calendar={...found,id:found?.id||idFactory(),name,group:existingGroup||group,type:data.type,start:data.start,end:data.end,status:found?calendarStatus(found):'borrador',deletedAt:null,...(!found?{created:true,activityIds:[]}: {})};
     return {...current,calendars:found?current.calendars.map(c=>c.id===found.id?calendar:c):[...current.calendars,calendar],history:[...current.history,audit(found?'actualización':'creación','calendar',calendar.id,found,calendar)]};
-   });
-  },
-  async setCalendarPeriodStart(id,periodStart){
-   return transaction(current=>{
-    const before=current.calendars.find(c=>c.id===id);
-    if(!canEditPeriodStart(store.getState().ui,before))throw Error('No puedes modificar la marca de este calendario.');
-    if(periodStart!==null)parseDate(periodStart);
-    if((before.periodStart??null)===periodStart)return current;
-    const after={...before,periodStart},date=periodStart?.split('-').reverse().join('/');
-    const summary=periodStart===null?'Quitó la marca de inicio de periodo':`${before.periodStart?'Movió inicio de periodo al':'Marcó inicio de periodo el'} ${date}`;
-    return {...current,calendars:current.calendars.map(c=>c.id===id?after:c),history:[...current.history,audit('marca de inicio','calendar',id,before,after,{summary,changes:{periodStart:{from:before.periodStart??null,to:periodStart}}})]};
    });
   },
   /** Una transacción: calendario, actividades nuevas y sus registros de auditoría. */
@@ -271,10 +293,10 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   getHistory(activityId=null,{calendarId=null,operation=null,search=''}={}){
    assertEdit();
-   const planning=get();
-   return planning.history.map(entry=>historyEntry(entry,planning)).filter(entry=>!activityId||(entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId)))||entry.activityChanges?.some(m=>m.entityId===activityId)).map(entry=>{
+   const planning=get(),state=store.getState().ui,actor=currentUser(planning,state.currentUserId);
+   return planning.history.filter(entry=>entry.entityType!=='annotation'||annotationsEnabled(state)&&canViewAnnotation(planning,actor,entry.after||entry.before)).map(entry=>historyEntry(entry,planning)).filter(entry=>!activityId||(entry.entityType==='activity'&&(entry.entityId===activityId||entry.batch?.some(m=>m.entityId===activityId)))||entry.activityChanges?.some(m=>m.entityId===activityId)).map(entry=>{
     const values=[entry.before,entry.after,...(entry.batch||[]).flatMap(m=>[m.before,m.after]),...(entry.activityChanges||[]).flatMap(m=>[m.before,m.after])].filter(Boolean);
-    const calendarIds=entry.entityType==='calendar'?[entry.entityId]:(entry.entityType==='activity'||entry.activityChanges?.length)?[...new Set(values.flatMap(v=>v.calendarIds||planning.calendars.filter(c=>c.activityIds?.includes(v.id)).map(c=>c.id)))]:[];
+    const calendarIds=entry.entityType==='annotation'?[...new Set(values.map(v=>v.calendarId).filter(Boolean))]:entry.entityType==='calendar'?[entry.entityId]:(entry.entityType==='activity'||entry.activityChanges?.length)?[...new Set(values.flatMap(v=>v.calendarIds||planning.calendars.filter(c=>c.activityIds?.includes(v.id)).map(c=>c.id)))]:[];
     const calendarNames=calendarIds.map(id=>planning.calendars.find(c=>c.id===id)?.name|| (entry.entityType==='calendar'?entry.entityName:id));
     const areaName=id=>get().areas.find(a=>a.id===id)?.name||id||'Ninguna';const areaChanges=[];
  if(entry.changes?.responsibleAreaId){const c=entry.changes.responsibleAreaId;areaChanges.push('Área responsable: '+areaName(c.from)+' → '+areaName(c.to));}

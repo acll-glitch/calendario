@@ -27,21 +27,35 @@ Salida: src/data/calendario-2027.json y revision-2027.md (fuera de src).
 Solo se importa lo fechado; no se completan notas, bienvenidas, pagos ni cuotas.
 
 GUARDADO
-Clave de datos: isur:planificacion:prueba-v1_3-consultas-v10
-Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v10:alumno-importantes
+Clave de datos: isur:planificacion:prueba-v1_3-consultas-v11
+Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v11:alumno-importantes
 Al abrir se borran las claves anteriores isur:planificacion:*, incluidas
 alumno-importantes-v1 y alumno-mi-calendario-v1, y las antiguas ya descartadas.
-Se conservan los datos nuevos v10 y las preferencias appstudio.v4.*,
+Se conservan los datos nuevos v11 y las preferencias appstudio.v4.*,
 isur:calendario:tema, isur:calendario:menu-lateral y perspectiva-visible.
 
 Detalle de los datos, las reglas y la organizacion del codigo: README.md
 
 RONDA 32
 Administracion: selector de 17 usuarios de prueba (1 administrador general,
-2 directores y 14 trabajadores). No cambia los permisos del rol.
+2 directores y 14 trabajadores). Las actividades, calendarios y categorias conservan sus permisos.
 Preferencia conservada: isur:calendario:usuario-actual.
 El Historial guarda el id y nombre del autor; cambiar de usuario no audita.
 La papelera del panel Calendarios permite recuperar sin perder asociaciones;
 un nombre duplicado exige otro nombre. El Historial sigue siendo solo consulta.
 El detalle del alumno muestra Calendarios y oculta Visibilidad.
-La marca de inicio de periodo actual se conserva hasta la ronda 33.
+
+RONDA 33
+Marca y Nota reemplazan la marca unica por calendario (ANTCNES_TRAMOS).
+Se crean desde + Nuevo: completar texto (hasta 150), aceptar y pulsar un dia.
+Escape o clic fuera cancela. El administrador general elige direccion.
+El trabajador necesita elegir un calendario para crear una nota de area.
+Solo se muestran en Meses de Administracion, segun direccion y calendarios
+elegidos. El administrador general ve todas; publico y alumno no reciben
+anotaciones. No aparecen en Gantt, no generan colisiones ni se replican.
+El autor edita texto y fin (manija o campo de fecha en el detalle). El director
+de la direccion puede mover marcas y eliminar anotaciones ajenas sin editarlas.
+El administrador general puede eliminar cualquiera; el inicio de una nota
+nunca cambia. Crear/editar/eliminar registran CR/ED/EL y el autor.
+La version v11 descarta los datos previos, incluidos los de v10.
+La papelera conserva notas vinculadas: se ocultan hasta recuperar el calendario.

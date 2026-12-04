@@ -454,4 +454,4 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 #app .planning-root.planning-studio .planning-parent-more .dropdown-item:is(:hover,:focus) { background: var(--bs-dropdown-link-hover-bg); color: var(--bs-dropdown-link-hover-color); }
 
 /* 17 usuarios: el menú mantiene desplazamiento propio dentro de la ventana. */
-#app [data-user-menu] { max-height: 70vh; }
+#app [data-user-menu] { max-height: 70vh; width: max-content; max-width: calc(100vw - 1rem); }

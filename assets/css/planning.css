@@ -638,7 +638,11 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 .planning-replica-row.is-excluded .planning-replica-title{text-decoration:line-through;color:var(--bs-secondary-color)}
 .planning-replica-dialog .planning-form-actions{flex-shrink:0}
 
-/* R28: cursor SVG solo en el modo temporal; el resaltado usa bg-primary-subtle. */
-[data-period-start-mode] :is(.range-day,.calendar-day,.event-band){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23003060' stroke='white' d='M4 2v20h2v-9c5-4 9 4 15 0V3c-6 4-10-4-15 0V2z'/%3E%3C/svg%3E") 4 2,crosshair}
+/* Colocación: cursores SVG de marca y nota; Bootstrap no incluye estos cursores. */
+[data-day-placement="flag"] :is(.range-day,.calendar-day,.event-band){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23003060' stroke='white' d='M4 2v20h2v-9c5-4 9 4 15 0V3c-6 4-10-4-15 0V2z'/%3E%3C/svg%3E") 4 2,crosshair}
 /* R28: blanco tactil de 32 px; la letra e icono heredan el texto, sin la regla de 18 px. */
 #app .planning-root button[data-compact-icon]{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;font-size:inherit!important}
+
+[data-day-placement="sticky"] :is(.range-day,.calendar-day,.event-band){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%23fff3cd' stroke='%23805a00' d='M3 2h18v14l-5 6H3z'/%3E%3Cpath fill='none' stroke='%23805a00' d='M21 16h-6v6'/%3E%3C/svg%3E") 3 2,crosshair}
+[data-annotation-resize]{cursor:ew-resize;touch-action:none}
+[data-annotation-dragging] :is(.range-day,.event-band){cursor:ew-resize}

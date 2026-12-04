@@ -1,4 +1,5 @@
-/** Repositorio local v10: las versiones anteriores se descartan, sin migrar datos. */
+import {planningForAnnotations} from './annotations.js';
+/** Repositorio local v11: las versiones anteriores se descartan, sin migrar datos. */
 import {validatePlanning} from './domain.js';
 import {PLANNING_STORAGE_KEY,IMPORTANT_STORAGE_KEY} from './storageKeys.js';
 export {PLANNING_STORAGE_KEY} from './storageKeys.js';
@@ -10,10 +11,15 @@ export function discardLegacyPlanning(storage){
  }
  for(const key of keys)storage.removeItem?.(key);
 }
-export function createLocalPlanningRepository({storage,key=PLANNING_STORAGE_KEY}={}){
+export function createLocalPlanningRepository({storage,key=PLANNING_STORAGE_KEY,includeAnnotations=true}={}){
  if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')throw Error('Repositorio sin almacenamiento.');
  return {
-  async load(){if(key===PLANNING_STORAGE_KEY)discardLegacyPlanning(storage);const raw=storage.getItem(key);if(raw===null)return null;const model=JSON.parse(raw);validatePlanning(model);return model;},
-  async save(model){validatePlanning(model);storage.setItem(key,JSON.stringify(model));return true;}
+  async load(){if(key===PLANNING_STORAGE_KEY)discardLegacyPlanning(storage);const raw=storage.getItem(key);if(raw===null)return null;const model=JSON.parse(raw);validatePlanning(model);return planningForAnnotations(model,includeAnnotations);},
+  async save(model){
+   if(!includeAnnotations){
+    const original=JSON.parse(storage.getItem(key)||'null');
+    if(original){const incoming=new Map(model.history.map(h=>[h.id,h]));model={...model,annotations:original.annotations,history:[...original.history.map(h=>incoming.get(h.id)||h),...model.history.filter(h=>!original.history.some(old=>old.id===h.id))]};}
+   }
+   validatePlanning(model);storage.setItem(key,JSON.stringify(model));return true;}
  };
 }

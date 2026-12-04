@@ -12,7 +12,7 @@ export function newMenuModel(role,{page='admin'}={}){
  return [{title:'Crear',items:[
   {label:'Actividad',icon:'plus-lg',attrs:{'data-planning-command':'activity','data-create-panel':'actividades'}},
   {label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}},
-  ...(page==='public'?[]:[{label:'Inicio de periodo',icon:'flag',attrs:{'data-planning-command':'period-start'}}]),
+  ...(page==='public'?[]:[{label:'Marca',icon:'flag',attrs:{'data-planning-command':'annotation-mark'}},{label:'Nota',icon:'sticky',attrs:{'data-planning-command':'annotation-note'}}]),
   {label:'Día no laborable',icon:'calendar-x',attrs:{'data-planning-command':'almanac-tiles','data-create-panel':'almanaque'}}
  ]}];
 }

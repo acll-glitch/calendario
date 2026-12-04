@@ -37,7 +37,7 @@ export function buildCalendarReplica(planning,sourceId,data,idFactory){
  if(!name||name.length>120)throw Error('Indica el nombre del nuevo calendario (máximo 120 caracteres).');
  if(planning.calendars.some(c=>!c.deletedAt&&activityNameKey(c.name)===activityNameKey(name)))throw Error('Ya existe un calendario con ese nombre.');
  if(preview.conflicts.length)throw Error(`Hay ${preview.conflicts.length} actividades con el mismo nombre y fechas que registros existentes. Cambia la fecha inicial para evitar duplicados.`);
- const source=preview.source,calendar={id:idFactory(),name,group:source.group,type:source.type||'academic',start:data.start,end:preview.end,periodStart:null,status:'borrador',deletedAt:null,created:true,activityIds:[]};
+ const source=preview.source,calendar={id:idFactory(),name,group:source.group,type:source.type||'academic',start:data.start,end:preview.end,status:'borrador',deletedAt:null,created:true,activityIds:[]};
  const mapping=new Map(preview.dates.map(({activity})=>[activity.id,idFactory()]));
  let number=planning.meta.nextActivityNumber||Math.max(0,...planning.activities.map(a=>a.activityNumber||0))+1;
  const activities=preview.dates.map(({activity:a,start,end})=>({

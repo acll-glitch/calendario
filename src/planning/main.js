@@ -19,7 +19,7 @@ const responsiveDock=createResponsivePlanningDock({store,storage:window.localSto
 responsiveDock.mount();
 window.addEventListener('pagehide',e=>{if(!e.persisted)responsiveDock.destroy();});
 const eventBus=createEventBus();
-const repository=createLocalPlanningRepository({storage:window.localStorage});
+const repository=createLocalPlanningRepository({storage:window.localStorage,includeAnnotations:page==='admin'&&store.getState().ui.role==='administrativo'});
 const service=createPlanningService({store,repository});
 const container=document.querySelector('#app');
 service.initialize().then(()=>{store.dispatch(planningActions.ui({currentUserId:loadCurrentUser(window.localStorage,store.getState().planning)}));if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({onlyFavorites:favoriteActivities(store.getState().planning,store.getState().ui.importantActivityIds).length>0}));const studio=window.AppStudio?.instancia(container.querySelector('[data-as="app-studio"]'));const app=createPlanningApp({element:container,store,eventBus,service,studio});app.mount();const iconControls=createIconControls({root:document.body,Tooltip:window.bootstrap.Tooltip});iconControls.mount();

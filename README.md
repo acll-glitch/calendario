@@ -48,7 +48,8 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 - **Categoría opcional.** «Sin clasificar» equivale a no tener categoría. Al desactivar una categoría, sus actividades quedan sin categoría; reactivarla no las devuelve.
 - **El historial es solo de consulta.** Registra Creación, Actualización, Retiro, Desactivación y demás acciones del modelo, y tiene un buscador. No permite deshacer ni restaurar.
 - **Papelera de calendarios.** El botón junto a Agregar, solo en Administración, permite buscar y recuperar calendarios retirados. Conserva su estado, actividades y asociaciones; si hay otro calendario activo con el mismo nombre, exige otro nombre. Registra Recuperación (RS) y su autor. Actividades y categorías no se recuperan desde la papelera ni desde el Historial.
-- **Marca de inicio de periodo.** Cada calendario admite **una** marca, que corresponde a `TRAMOS.FECHA_INICIO_PERIODO`. Se crea desde **＋ Nuevo → Inicio de periodo**: el cursor cambia a una banderita y se hace clic en un día del calendario elegido. Un clic fuera del calendario cancela. Se mueve o se quita desde el panel Calendarios. La ven solo los administrativos y queda en el historial.
+- **Marcas y notas (ANTCNES_TRAMOS).** Desde **＋ Nuevo → Marca / Nota**, completar el texto y colocar con un clic en un día; Escape o clic fuera cancela. La marca ocupa un día y es única por fecha y dirección efectiva. La nota de un trabajador exige un calendario elegido; la de un director o Administrador general pertenece a una dirección, sin calendario. El Administrador general elige la dirección al crear.
+- **Anotaciones en Meses de Administración.** Se ven las de la dirección del usuario (el Administrador general ve todas). Las notas de área se filtran por calendarios elegidos; las de un calendario retirado se conservan y reaparecen al recuperarlo. Cada nota tiene su carril sobre las actividades; los cruces muestran +N. Solo el autor puede editar texto o fecha final y alargar arrastrando la manija. El detalle ofrece también un campo de fecha. El autor, el director de la dirección y el Administrador general pueden eliminar; el autor o ese director pueden mover marcas. No se replican, no generan colisiones ni aparecen en el Gantt o la página pública, incluido el alumno. Crear, editar, mover y eliminar registran CR, ED y EL con autor. El Historial de anotaciones también respeta la dirección del lector.
 - **Tramos** (cuándo) y **calendarios** (para quién) son cosas distintas. Hay tres tramos: 2027-I (23/03/2027–05/08/2027), 2027-II (01/09/2027–14/01/2028) y 2027-III (26/10/2027–03/03/2028). No hay tramo de Admisión.
 - **Dependencias.** Se pueden crear predecesoras desde la interfaz; el Gantt avisa sobre conflictos y permite mover sucesoras. La base comienza sin vínculos de ejemplo. Los tipos FI, II, FF e IF con desfase del modelo Oracle no están implementados.
 
@@ -56,13 +57,13 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Crear y editar actividades, calendarios, categorías, áreas, personas y el almanaque. Usar el Gantt y el historial, y poner la marca de inicio. |
+| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Crear y editar actividades, calendarios, categorías, áreas, personas y el almanaque. Usar el Gantt y el historial, y crear marcas y notas según su usuario de prueba. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
 Consultas disponibles: año completo, por tramo, por calendario y por fechas. Hay filtros por categoría y por actividad. Se puede ver como calendario clásico, vista de meses, Gantt o listado.
 
-En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores y 14 trabajadores que reutilizan las personas existentes. El rango, área y dirección efectiva se consultan desde `users.js`. Todos conservan los mismos permisos del rol administrativo; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
+En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores y 14 trabajadores que reutilizan las personas existentes. El rango, área y dirección efectiva se consultan desde `users.js`. Los permisos sobre actividades, calendarios y categorías se conservan; las anotaciones aplican los permisos por autor y dirección; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
 
 ## Áreas y personas de demostración
 
@@ -70,9 +71,9 @@ Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coor
 
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v10`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v10:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v10 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
-- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v10 incorpora el id del autor en el historial y descarta los datos anteriores de v9.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v11`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v11:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v11 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v11 agrega `annotations`, elimina la marca única del calendario y descarta los datos anteriores, incluidos los de v10.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código

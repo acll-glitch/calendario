@@ -1,7 +1,6 @@
 import {createUserSelector} from './userSelection.js';
 import {createCalendarTrash} from './calendarTrashView.js';
-import {createPeriodStartMode} from './periodStartMode.js';
-import {periodStartMarks,canEditPeriodStart} from './periodStart.js';
+import {createAnnotationControls} from './annotationControls.js';
 import {categoryRecords,categoryChoices,categoryForNewActivity,categoryManagementMarkup} from './categoryManagement.js';
 import {appliedTimePatch} from './timeSelection.js';
 import {catalogMarkup,catalogActivityDraft,activityDuration} from './activityCatalog.js';
@@ -64,10 +63,10 @@ const short=iso=>formatDate(iso);
 /** Dos páginas, misma implementación. Core/Store/EventBus de la V9 sin duplicar lógica. */
 export function createPlanningApp({element,store,eventBus,service,studio}){
  let jumpSequence=0,dialogSequence=0,historySubject=null,historyCalendar=null,historyOperation=null,historySearch='',listToday;
- let userSelector,calendarTrash,periodStartMode,ganttElement=null,lastMobileNotice=0,monthLayout;
+ let userSelector,calendarTrash,annotationControls,ganttElement=null,lastMobileNotice=0,monthLayout;
  let treeExpanded=new Set(),treeSearchClosed=new Set();
  let lockedCalendarId=null; // ronda 15: candado del calendario elegido
- let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,lastHistoryCalendar,lastHistoryOperation,lastHistorySearch,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
+ let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,lastHistoryCalendar,lastHistoryOperation,lastHistorySearch,lastHistoryUser,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
  const filterSearch={calendars:'',organization:''};
  const personForms=new Map();
  let controller,unsubscribe,gantt,monthViews=[],dialog=null,confirmation=null,previousBodyOverflow='',search='',listTab='all',noticeTimeout=null,categoryStateFilter='active',categorySearch='';
@@ -261,7 +260,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const grids=document.createElement('div');grids.className='months-grid combined-months';calendar.append(grids);
   for(const code of chosen){
    const [year,mo]=code.split('-').map(Number),block=document.createElement('div');block.className='planning-month-cell';grids.append(block);
-   const month=createMonthGrid({element:block,eventBus});month.mount();month.render({year,month:mo-1,calendar:null,activities:area,selectedDay:s.selectedDay,inspectedEvent:s.selectedActivityId?{id:s.selectedActivityId}:null,selectedActivityKey:s.ganttActivityKey,mode:'combined',maxVisibleLanes:2,almanaque:p.almanaque||[],periodStarts:periodStartMarks(p,s)});monthViews.push(month);
+   const month=createMonthGrid({element:block,eventBus});month.mount();month.render({year,month:mo-1,calendar:null,activities:area,selectedDay:s.selectedDay,inspectedEvent:s.selectedActivityId?{id:s.selectedActivityId}:null,selectedActivityKey:s.ganttActivityKey,mode:'combined',maxVisibleLanes:2,almanaque:p.almanaque||[],annotations:annotationControls?.visible()||[]});monthViews.push(month);
    const header=block.querySelector('.month-title');if(header){header.querySelector(':scope > span')?.remove();const yearNode=document.createElement('small');yearNode.className='planning-month-year';yearNode.textContent=String(year);header.append(yearNode);}
   }
   monthLayout?.observe([...calendar.querySelectorAll('section.month-card')]);
@@ -287,15 +286,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(isAdmin()&&!filterBase().length)host('activity-list').innerHTML='<p class="planning-empty">No hay actividades para estos filtros. Ajusta la selección o crea una con ＋ Actividad.</p>';
   syncIndeterminate();
  }
- function render(){if(!model())return;userSelector?.render();calendarTrash?.refresh();periodStartMode?.sync();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCategories();renderCollisions();}
+ function render(){if(!model())return;userSelector?.render();calendarTrash?.refresh();annotationControls?.refresh();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCategories();renderCollisions();}
  function historyView(subject){
   return historyFilters(model(),{calendarId:historyCalendar,operation:historyOperation,activityId:subject,search:historySearch,entries:service.getHistory(subject,{calendarId:historyCalendar})})+'<div data-history-results>'+historyContent(service.getHistory(subject,{calendarId:historyCalendar,operation:historyOperation,search:historySearch}),{search:historySearch})+'</div>';
  }
  function renderHistory(){
   if(!isAdmin()||!model())return;
-  if(historyPlanning===model()&&lastHistorySubject===historySubject&&lastHistoryCalendar===historyCalendar&&lastHistoryOperation===historyOperation&&lastHistorySearch===historySearch)return;
+  if(historyPlanning===model()&&lastHistorySubject===historySubject&&lastHistoryCalendar===historyCalendar&&lastHistoryOperation===historyOperation&&lastHistorySearch===historySearch&&lastHistoryUser===ui().currentUserId)return;
   const body=host('history-panel');if(!body)return;
-  historyPlanning=model();lastHistorySubject=historySubject;lastHistoryCalendar=historyCalendar;lastHistoryOperation=historyOperation;lastHistorySearch=historySearch;
+  historyPlanning=model();lastHistorySubject=historySubject;lastHistoryCalendar=historyCalendar;lastHistoryOperation=historyOperation;lastHistorySearch=historySearch;lastHistoryUser=ui().currentUserId;
   body.innerHTML=historyView(historySubject);
  }
  function openHistory(subject=null){if(!isAdmin())return;historySubject=subject;historyCalendar=null;historyOperation=null;historySearch='';renderHistory();studioBar.openPanel('historial');}
@@ -642,14 +641,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   }catch(err){if(kind==='activity'&&/responsable|colaborador/i.test(err.message)){openActivityTile(form,'areas');personForms.get(form)?.open();personForms.get(form)?.showError(err.message);}else{const section=kind==='activity'&&activityErrorSection(err.message);if(!section||!showActivityTileError(form,section,err.message)){error.textContent=err.message;error.hidden=false;}}}finally{if(save?.isConnected)save.disabled=false;}
  }
  const onClick=e=>{
-  const periodAction=e.target.closest('[data-calendar-period-action]');
-  if(periodAction){
-   const calendar=model().calendars.find(c=>c.id===periodAction.dataset.calendarId);
-   if(!canEditPeriodStart(ui(),calendar))return;
-   if(periodAction.dataset.calendarPeriodAction==='set')periodStartMode.start(calendar.id);
-   else openConfirmation({title:'Quitar marca',name:calendar.name,message:'Se quitará solamente la marca de inicio de periodo.',label:'Quitar marca',run:async()=>{await service.setCalendarPeriodStart(calendar.id,null);notify('Marca de inicio de periodo quitada.');}});
-   return;
-  }
   if(e.target.closest('[data-perspective-toggle]')){perspective.toggle();return;}
   if(e.target.closest('[data-perspective-badge]')){perspective.show();return;}
   const collision=e.target.closest('[data-collision]');if(collision){focusCollision(collision.dataset.collision);return;}
@@ -732,7 +723,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const nav=e.target.closest('[data-nav-year]');if(nav){if(nav.disabled||timeQuery(ui()).valid)return;const year=ui().year+Number(nav.dataset.navYear);if(year>=2000&&year<=2100){dispatch({year,visibleMonth:'all'});host('scope').querySelector(`[data-nav-year="${nav.dataset.navYear}"]`)?.focus({preventScroll:true});}return;}
   const vis=e.target.closest('[data-planning-view]');if(vis){if(vis.dataset.planningView==='gantt'){if(!isAdmin())return;if(ui().compactPanels){notify(GANTT_MOBILE_MESSAGE);return;}}dispatch({view:vis.dataset.planningView,ganttActivityKey:null});return;}
   const commandButton=e.target.closest('[data-planning-command]'),command=commandButton?.dataset.planningCommand;
-  if(command==='period-start'){periodStartMode.request();return;}
+  if(command==='annotation-mark'||command==='annotation-note'){if(ui().view==='gantt')dispatch({view:'year'});annotationControls.request(command==='annotation-mark'?'MA':'NO',commandButton);return;}
   if(command==='new-category'){
    const panel=host('new-category');if(!panel)return;
    panel.hidden=!panel.hidden;
@@ -828,7 +819,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   controller=new AbortController();
   userSelector=createUserSelector({root:element,planning:model,ui,storage:window.localStorage,onSelect:currentUserId=>dispatch({currentUserId}),onError:notify});userSelector.mount();
   calendarTrash=createCalendarTrash({root:element,planning:model,service,notify,Tooltip:window.bootstrap.Tooltip,layersFor:()=>panelSide(studio,'calendario','left')==='right'?rightLayers:leftLayers});calendarTrash.mount();
-  periodStartMode=createPeriodStartMode({root:element,calendar:()=>host('calendar'),planning:model,ui,save:async(id,day)=>{await service.setCalendarPeriodStart(id,day);},notify,onStart:()=>{const preview=host('day-preview');preview.hidden=true;preview.replaceChildren();if(ui().view==='gantt')dispatch({view:'year'});}});periodStartMode.mount();
+  annotationControls=createAnnotationControls({root:element,calendar:()=>host('calendar'),planning:model,ui,service,notify,confirm:openConfirmation,Modal:window.bootstrap.Modal,layersFor:trigger=>triggerSide(trigger)==='left'?leftLayers:rightLayers,onStart:()=>{const preview=host('day-preview');preview.hidden=true;preview.replaceChildren();if(ui().view==='gantt')dispatch({view:'year'});}});annotationControls.mount();
   element.addEventListener('input',e=>{if(e.target.matches('[data-dependency-search]'))refreshDependencyOptions(e.target.form);},{signal:controller.signal});
   element.addEventListener('click',onClick,{signal:controller.signal});element.addEventListener('change',onChange,{signal:controller.signal});element.addEventListener('input',onInput,{signal:controller.signal});
   // Vista previa al pasar el cursor, sin abrir otra vista Día independiente.
@@ -836,11 +827,11 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   let lastPreviewDay=null;
   const closePreview=()=>{lastPreviewDay=null;preview.hidden=true;preview.replaceChildren();};
   const openPreview=button=>{
-   if(periodStartMode.active())return;
+   if(annotationControls.active())return;
    const day=button.dataset.day;if(lastPreviewDay===day&&!preview.hidden)return;lastPreviewDay=day;
    const items=currentList().filter(a=>a.start<=day&&a.end>=day);
-   if(items.length<=2){closePreview();return;}
-   preview.innerHTML=`<strong>${esc(formatDate(day))} · ${items.length} actividades</strong>${items.slice(0,12).map(a=>`<span>${esc(a.title)}</span>`).join('')}${items.length>12?`<small>+${items.length-12} restantes</small>`:''}<small>Haz clic en la fecha para consultar todas.</small>`;
+   const notes=annotationControls.preview(day);if(items.length<=2&&!notes){closePreview();return;}
+   preview.innerHTML=`<strong>${esc(formatDate(day))} · ${items.length} actividades</strong>${notes}${items.slice(0,12).map(a=>`<span>${esc(a.title)}</span>`).join('')}${items.length>12?`<small>+${items.length-12} restantes</small>`:''}<small>Haz clic en la fecha para consultar todas.</small>`;
    preview.hidden=false;
    const rect=button.getBoundingClientRect();
    const width=Math.min(290,window.innerWidth-20);
@@ -851,7 +842,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   // Las bandas pueden superponerse al botón del día. Calculamos la columna bajo
   // el puntero para que la vista previa funcione incluso sobre una banda.
   element.addEventListener('pointermove',e=>{
-   if(e.pointerType==='touch'||periodStartMode.active())return;
+   if(e.pointerType==='touch'||annotationControls.active())return;
    const week=e.target.closest('.range-week');if(!week)return;
    const day=[...week.querySelectorAll('.range-day[data-day]')].find(cell=>{
     const r=cell.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
@@ -876,6 +867,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    }
   },{signal:controller.signal});
   document.addEventListener('keydown',e=>{
+   if(element.querySelector('[data-annotation-modal].show'))return;
    if(e.key==='Escape'&&document.querySelector('.datepicker-dropdown.active'))return; // El calendario incrustado no bloquea el cierre de capas.
    if(confirmation){
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!confirmation.busy)closeConfirmation();}
@@ -891,6 +883,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    }
   },{signal:controller.signal,capture:true});
   document.addEventListener('focusin',e=>{
+   if(element.querySelector('[data-annotation-modal].show'))return;
    const top=confirmation?host('confirmation'):currentLayers()?.top()?.element||(dialog?host('modal'):null);if(!top||top.contains(e.target))return;
    [...top.querySelectorAll('button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),[tabindex="0"]')].find(node=>!node.closest('[hidden],[inert]')&&node.getClientRects().length)?.focus({preventScroll:true});
   },{signal:controller.signal});
@@ -911,5 +904,5 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(dialog?.kind==='day'&&next.planning!==previous?.planning)renderDialog();
   },{immediate:true});
  }
- return {mount,destroy(){userSelector?.destroy();calendarTrash?.destroy();periodStartMode?.destroy();personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
+ return {mount,destroy(){userSelector?.destroy();calendarTrash?.destroy();annotationControls?.destroy();personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
 }

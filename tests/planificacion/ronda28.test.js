@@ -10,11 +10,6 @@ import {syncClearFavorites} from '../../src/planning/highlightControls.js';
 import {historyActions,historyAction,historyDescription,historyMatches} from '../../src/planning/history.js';
 import {historyFilters,historyContent} from '../../src/planning/historyPanel.js';
 import {iconDescriptor,syncCompactAction} from '../../src/planning/iconControls.js';
-import {newMenuModel} from '../../src/planning/studioBar.js';
-import {createPeriodStartMode,PERIOD_START_SELECTION_NOTICE} from '../../src/planning/periodStartMode.js';
-import {calendarPeriodActions,periodStartMarks} from '../../src/planning/periodStart.js';
-import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
-import {createMonthGrid} from '../../src/components/Calendar/MonthGrid.js';
 
 const read=file=>readFile(new URL('../../'+file,import.meta.url),'utf8');
 async function fixture(){
@@ -28,19 +23,6 @@ const classList=(...initial)=>{
  const values=new Set(initial);
  return {add:(...items)=>items.forEach(item=>values.add(item)),remove:(...items)=>items.forEach(item=>values.delete(item)),contains:item=>values.has(item)};
 };
-function pointerHarness(f){
- const attrs=new Map(),listeners=new Map(),notices=[];
- const doc={addEventListener(type,handler,options){
-  listeners.set(type,{handler,...options});options.signal.addEventListener('abort',()=>listeners.delete(type));
- }};
- const root={ownerDocument:doc,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};
- const area={contains:node=>!!node?.inCalendar};
- const day=(date,marked=false)=>({inCalendar:true,dataset:{day:date},classList:classList(...(marked?['bg-primary-subtle']:[])),closest(selector){return selector.includes('.range-day[data-day]')?this:null;}});
- const mode=createPeriodStartMode({root,calendar:()=>area,planning:f.service.getPlanning,ui:()=>f.store.getState().ui,save:(id,date)=>f.service.setCalendarPeriodStart(id,date),notify:message=>notices.push(message)});
- const event=(target,extra={})=>({target,detail:1,preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;},...extra});
- return {mode,attrs,listeners,notices,day,event};
-}
-
 test('R28: quitar favoritas borra todas, incluso fuera de filtros, sin modificar datos ni Historial',async()=>{
  const f=await fixture(),ids=f.service.getPlanning().activities.slice(0,3).map(a=>a.id),planning=f.service.getPlanning();
  saveImportantActivities(f.storage,[...ids,'fuera-de-la-vista']);
@@ -127,73 +109,4 @@ test('R28: lápices y tachos usan Bootstrap compacto sin perder nombre accesible
  const styles=await read('assets/css/planning.css');assert.match(styles,/button\[data-compact-icon\]\{[^}]*32px[^}]*font-size:inherit!important/);
  const source=await read('src/planning/iconControls.js');assert.match(source,/'\[data-remove-holiday\]','trash'/);assert.match(source,/'\[data-edit-current\],\[data-gantt-edit\]','pencil'/);
  const attrs={getAttribute:name=>name==='aria-pressed'?'false':null,matches:selector=>selector.split(',').includes('[data-edit-current]')};assert.equal(iconDescriptor(attrs).label,'Editar actividad');
-});
-
-test('R28: + Nuevo ofrece Inicio de periodo solo a administración editable, sin selector de fecha',async()=>{
- for(const role of ['alumno','publico'])assert.deepEqual(newMenuModel(role),[]);
- const item=newMenuModel('administrativo')[0].items.find(item=>item.attrs['data-planning-command']==='period-start');assert.equal(item.label,'Inicio de periodo');assert.equal(item.icon,'flag');
- assert.ok(!newMenuModel('administrativo',{page:'public'})[0].items.some(item=>item.label==='Inicio de periodo'));
- const app=await read('src/planning/app.js');assert.doesNotMatch(app,/kind==='period-start'|field\('Inicio de periodo','periodStart','date'|openDialog\('period-start'/);assert.match(app,/command==='period-start'\)\{periodStartMode.request\(\)/);
-});
-
-test('R28: modo banderita exige un único calendario y respeta los permisos',async()=>{
- const f=await fixture(),h=pointerHarness(f),[a,b]=f.service.getPlanning().calendars;
- for(const calendarIds of [[],[a.id,b.id]]){
-  f.dispatch({calendarIds});assert.equal(h.mode.request(),false);assert.equal(h.mode.active(),false);assert.equal(h.notices.at(-1),PERIOD_START_SELECTION_NOTICE);
- }
- f.dispatch({calendarIds:[a.id]});assert.equal(h.mode.request(),true);assert.equal(h.attrs.get('data-period-start-mode'),a.id);
- for(const patch of [{role:'alumno'},{role:'publico'},{role:'administrativo',page:'public'}]){f.dispatch(patch);assert.equal(h.mode.start(a.id),false);assert.equal(h.mode.active(),false);}
- assert.deepEqual(f.service.getPlanning().history,[]);
-});
-
-test('R28: clic de puntero en un día coloca una sola marca y audita; otro clic la mueve',async()=>{
- const f=await fixture(),h=pointerHarness(f),c=f.service.getPlanning().calendars[0],before=f.service.getPlanning().activities;
- f.dispatch({calendarIds:[c.id]});h.mode.mount();assert.ok(h.listeners.get('click').capture);assert.ok(h.listeners.get('keydown').capture);
- for(const date of ['2026-03-24','2026-04-20']){
-  h.mode.request();const event=h.event(h.day(date));await h.listeners.get('click').handler(event);
-  assert.equal(event.prevented,true);assert.equal(event.stopped,true);assert.equal(h.mode.active(),false);assert.equal(h.attrs.has('data-period-start-mode'),false);
-  assert.equal(f.service.getPlanning().calendars.find(x=>x.id===c.id).periodStart,date);
- }
- const entries=f.service.getHistory();assert.equal(entries.length,2);assert.ok(entries.every(e=>e.entityType==='calendar'&&historyAction(e)==='Actualización'));
- assert.match(historyContent(entries),/Movió inicio de periodo al 20\/04\/2026/);assert.deepEqual(f.service.getPlanning().activities,before);assert.deepEqual((await f.repository.load()).history,f.service.getPlanning().history);
- h.mode.destroy();assert.equal(h.listeners.size,0);
-});
-
-test('R28: Escape y clic fuera cancelan la marca sin alterar calendario ni Historial',async()=>{
- const f=await fixture(),h=pointerHarness(f),c=f.service.getPlanning().calendars[0];await f.service.setCalendarPeriodStart(c.id,'2026-03-24');const before=f.service.getPlanning();
- h.mode.start(c.id);const escape=h.event(null,{key:'Escape'});h.mode.keydown(escape);assert.ok(escape.prevented&&escape.stopped);assert.equal(h.mode.active(),false);
- h.mode.start(c.id);const outside=h.event({inCalendar:false});await h.mode.click(outside);assert.equal(h.mode.active(),false);assert.equal(outside.stopped,undefined);
- assert.strictEqual(f.service.getPlanning(),before);assert.equal(f.service.getHistory().length,1);
-});
-
-test('R28: no coloca marcas por teclado y el hover se limpia sin borrar fondos de marcas existentes',async()=>{
- const f=await fixture(),h=pointerHarness(f),c=f.service.getPlanning().calendars[0],day=h.day('2026-03-24'),marked=h.day('2026-04-20',true);
- h.mode.start(c.id);h.mode.pointermove(h.event(day));assert.ok(day.classList.contains('bg-primary-subtle'));
- h.mode.pointermove(h.event(marked));assert.equal(day.classList.contains('bg-primary-subtle'),false);h.mode.cancel();assert.ok(marked.classList.contains('bg-primary-subtle'));
- h.mode.start(c.id);const enter=h.event(day,{detail:0});await h.mode.click(enter);assert.ok(enter.stopped);assert.equal(h.mode.active(),true);assert.equal(f.service.getHistory().length,0);
- h.mode.keydown(h.event(day,{key:'ArrowRight'}));assert.equal(h.mode.active(),true);h.mode.cancel();
-});
-
-test('R28: Mover desde el menú usa el mismo modo sobre su calendario aunque cambie la consulta',async()=>{
- const f=await fixture(),h=pointerHarness(f),[a,b]=f.service.getPlanning().calendars;await f.service.setCalendarPeriodStart(a.id,'2026-03-24');
- const c=f.service.getPlanning().calendars.find(c=>c.id===a.id),ui=f.store.getState().ui,html=calendarPeriodActions(c,ui);assert.match(html,/data-calendar-period-action="set"[^>]*>[^]*Mover marca/);assert.match(html,/Quitar marca/);
- assert.equal(calendarPeriodActions(b,ui),'');f.dispatch({calendarIds:[b.id]});assert.equal(h.mode.start(c.id),true);await h.mode.click(h.event(h.day('2026-05-01')));
- assert.equal(f.service.getPlanning().calendars.find(c=>c.id===a.id).periodStart,'2026-05-01');assert.equal(f.service.getPlanning().calendars.find(c=>c.id===b.id).periodStart,null);
- const app=await read('src/planning/app.js');assert.match(app,/periodAction.dataset.calendarPeriodAction==='set'\)periodStartMode.start\(calendar.id\)/);
-});
-
-test('R28: bandas de actividad no interceptan la colocación sobre el día bajo el puntero',async()=>{
- const f=await fixture(),h=pointerHarness(f),c=f.service.getPlanning().calendars[0],day=h.day('2026-03-24');day.getBoundingClientRect=()=>({left:10,right:30,top:20,bottom:70});
- const week={querySelectorAll:()=>[day]},bar={inCalendar:true,closest:selector=>selector==='.range-week'?week:null};
- h.mode.start(c.id);const event=h.event(bar,{clientX:15,clientY:50});await h.mode.click(event);assert.equal(event.stopped,true);assert.equal(f.service.getPlanning().calendars.find(x=>x.id===c.id).periodStart,'2026-03-24');
-});
-
-test('R28: banderas grandes, fondo Bootstrap y tooltip conservado sin crear actividades',async()=>{
- const f=await fixture(),c=f.service.getPlanning().calendars[0];await f.service.setCalendarPeriodStart(c.id,'2026-03-24');const marks=periodStartMarks(f.service.getPlanning(),f.store.getState().ui);
- for(const [maxVisibleLanes,size] of [[2,'fs-6'],[null,'fs-5']]){
-  const html=renderMonthBands({year:2026,month:2,activities:[],periodStarts:marks,maxVisibleLanes});assert.match(html,new RegExp('bi-flag-fill text-primary '+size));assert.match(html,/class="range-day position-relative bg-primary-subtle [^"]*"[^>]*data-day="2026-03-24"/);
-  assert.ok(html.includes(`title="Inicio de periodo · ${c.name}"`));assert.doesNotMatch(html,/data-event-id|range-overflow/);
- }
- const element={innerHTML:''};createMonthGrid({element}).render({year:2026,month:2,calendar:null,activities:[],periodStarts:marks});assert.match(element.innerHTML,/bi-flag-fill text-primary fs-5/);assert.match(element.innerHTML,/bg-primary-subtle/);
- const css=await read('assets/css/planning.css');assert.match(css,/\[data-period-start-mode\][^{]*\{cursor:url\("data:image\/svg\+xml/);
 });

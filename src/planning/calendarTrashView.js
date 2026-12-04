@@ -10,16 +10,16 @@ export function trashRowsMarkup(planning,search=''){
 }
 export function createCalendarTrash({root,planning,layersFor,service,notify,Tooltip}){
  const button=root.querySelector('[data-calendar-trash]');let controller,entry,stack,search='',lastPlanning,tooltip;const ids=new Map();
- function renderRows(){if(!entry||entry.element.hidden)return;entry.element.querySelector('[data-trash-count]').textContent=`${retiredCalendars(planning()).length} calendarios`;entry.element.querySelector('[data-trash-rows]').innerHTML=trashRowsMarkup(planning(),search);}
+ function renderRows(){if(!entry||entry.element.hidden)return;entry.element.querySelector('[data-trash-count]').textContent=`${retiredCalendars(planning()).length} ${retiredCalendars(planning()).length===1?'calendario':'calendarios'}`;entry.element.querySelector('[data-trash-rows]').innerHTML=trashRowsMarkup(planning(),search);}
  function refresh(){
   if(!button)return;const count=retiredCalendars(planning()).length;
-  button.innerHTML=trashButtonMarkup(count);button.setAttribute('aria-label',`Papelera (${count} calendarios retirados)`);
+  button.innerHTML=trashButtonMarkup(count);button.setAttribute('aria-label',`Papelera (${count} ${count===1?'calendario retirado':'calendarios retirados'})`);
   if(lastPlanning!==planning()){lastPlanning=planning();renderRows();}
  }
  function open(){
   stack=layersFor(button);if(!ids.has(stack))ids.set(stack,`planning-calendar-trash-${ids.size+1}`);const id=ids.get(stack);
   entry=stack.get(id);
-  if(!entry)entry=stack.create({id,title:'Papelera de calendarios',content:'<label class="form-label w-100">Buscar por nombre<input type="search" class="form-control form-control-sm" data-trash-search></label><div class="list-group mt-2" data-trash-rows></div>',initialFocus:()=>entry.element.querySelector('[data-trash-search]')});
+  if(!entry)entry=stack.create({id,title:'Papelera de calendarios',content:'<label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-trash-search placeholder="Buscar calendarios" aria-label="Buscar en papelera"></label><div class="list-group mt-2" data-trash-rows></div>',initialFocus:()=>entry.element.querySelector('[data-trash-search]')});
   if(!entry.element.querySelector('[data-trash-count]'))entry.element.querySelector('.offcanvas-header .btn-close').insertAdjacentHTML('beforebegin','<small class="text-body-secondary text-nowrap ms-2" data-trash-count></small>');
   search='';entry.element.querySelector('[data-trash-search]').value='';stack.open(id,button);renderRows();
  }

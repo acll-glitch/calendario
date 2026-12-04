@@ -1,17 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createReferencePlanning,validatePlanning,visibleActivities,queryOptions} from '../../src/planning/domain.js';
+import {createReferencePlanning,visibleActivities,queryOptions} from '../../src/planning/domain.js';
 import {createPlanningService} from '../../src/planning/service.js';
-import {createLocalPlanningRepository,PLANNING_STORAGE_KEY} from '../../src/planning/repository.js';
+import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {createStore} from '../../src/core/createStore.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
-import {periodStartMarks,periodStartFlags,calendarPeriodActions} from '../../src/planning/periodStart.js';
-import {calendarControls,categoryList} from '../../src/planning/queryControls.js';
+import {categoryList} from '../../src/planning/queryControls.js';
 import {historyContent,historyFilters} from '../../src/planning/historyPanel.js';
-import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
-import {createMonthGrid} from '../../src/components/Calendar/MonthGrid.js';
-import {projectGanttState} from '../../src/planning/ganttAdapter.js';
 import {categoryRecords,categoryManagementMarkup} from '../../src/planning/categoryManagement.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
 import {activityTreeMarkup} from '../../src/planning/activityTree.js';
@@ -23,55 +19,10 @@ async function fixture(){
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),page:'admin',role:'administrativo'}});
  const service=createPlanningService({store,repository});await service.initialize();return {service,store,repository,db};
 }
-test('R27: una marca opcional por calendario; colocar, mover y quitar no crea actividades ni cambia fechas',async()=>{
- const f=await fixture(),initial=f.service.getPlanning(),calendar=initial.calendars[0],gantt=projectGanttState(f.store.getState());
- assert.ok(initial.calendars.every(c=>c.periodStart===null));
- for(const day of ['2027-03-24','2027-04-20',null]){
-  await f.service.setCalendarPeriodStart(calendar.id,day);const p=f.service.getPlanning();
-  assert.equal(p.calendars.find(c=>c.id===calendar.id).periodStart,day);assert.deepEqual(p.activities,initial.activities);assert.deepEqual(p.periods,initial.periods);
-  assert.deepEqual(p.calendars.map(({periodStart,...c})=>c),initial.calendars.map(({periodStart,...c})=>c));
-  assert.deepEqual(projectGanttState(f.store.getState()).calendars,gantt.calendars);validatePlanning(p);
-  await f.service.setCalendarPeriodStart(calendar.id,day);assert.equal(f.service.getPlanning().history.length,p.history.length);
- }
- const p=f.service.getPlanning();assert.equal(p.history.length,3);assert.ok(p.history.every(e=>e.entityType==='calendar'&&e.entityId===calendar.id));
- assert.deepEqual(p.history.map(e=>e.summary),['Marcó inicio de periodo el 24/03/2027','Movió inicio de periodo al 20/04/2027','Quitó la marca de inicio de periodo']);
- assert.deepEqual(await f.repository.load(),p);assert.deepEqual(f.store.getState().ui.importantActivityIds,[]);
-});
-test('R27: la marca exige fecha válida y permiso; un fallo de guardado no altera datos ni Historial',async()=>{
- const f=await fixture(),p=f.service.getPlanning(),id=p.calendars[0].id;
- for(const day of ['',undefined,'2027-02-30',[],{start:'2027-01-01'}])await assert.rejects(f.service.setCalendarPeriodStart(id,day));
- await assert.rejects(f.service.setCalendarPeriodStart('ausente','2027-03-24'));
- for(const role of ['publico','alumno']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.setCalendarPeriodStart(id,'2027-03-24'));}
- f.store.dispatch(planningActions.ui({role:'administrativo',page:'public'}));await assert.rejects(f.service.setCalendarPeriodStart(id,'2027-03-24'));
- f.store.dispatch(planningActions.ui({page:'admin'}));const before=f.service.getPlanning();
- const service=createPlanningService({store:f.store,repository:{save:async()=>{throw Error('Sin espacio');}}});
- await assert.rejects(service.setCalendarPeriodStart(id,'2027-03-24'),/Sin espacio/);assert.strictEqual(f.service.getPlanning(),before);
- await f.service.deleteCalendar(id);await assert.rejects(f.service.setCalendarPeriodStart(id,'2027-03-24'));
-});
-test('R27: solo calendarios de la consulta y solo administración muestran banderas accesibles',async()=>{
- const f=await fixture(),[a,b]=f.service.getPlanning().calendars;
- await f.service.setCalendarPeriodStart(a.id,'2027-03-24');await f.service.setCalendarPeriodStart(b.id,'2027-03-24');const p=f.service.getPlanning(),ui=f.store.getState().ui;
- const marks=periodStartMarks(p,{...ui,calendarIds:[a.id]});assert.equal(marks.length,1);
- const html=renderMonthBands({year:2027,month:2,activities:[],periodStarts:marks});assert.match(html,/bi-flag-fill/);assert.match(html,/role="img" aria-label="Inicio de periodo · Regulares 2027" title="Inicio de periodo · Regulares 2027"/);
- assert.doesNotMatch(html,/data-event-id|range-overflow/);assert.equal((periodStartFlags('2027-03-24',periodStartMarks(p,ui)).match(/bi-flag-fill/g)||[]).length,2);
- const element={innerHTML:''};createMonthGrid({element}).render({year:2027,month:2,calendar:null,activities:[],periodStarts:marks});assert.match(element.innerHTML,/data-period-start/);
- for(const patch of [{role:'publico'},{role:'alumno'},{page:'public',role:'administrativo'}]){
-  const state={...ui,...patch};assert.deepEqual(periodStartMarks(p,state),[]);assert.equal(calendarPeriodActions({...a,periodStart:'2027-03-24'},state),'');
-  assert.doesNotMatch(calendarControls(p,state),/data-calendar-period|Marcar inicio|Mover marca|Quitar marca/);
- }
-});
-test('R27/R28: menú por calendario muestra mover/quitar y fecha; colocar usa el modo banderita',async()=>{
- const f=await fixture(),c=f.service.getPlanning().calendars[0],ui=f.store.getState().ui;
- assert.equal(calendarPeriodActions(c,ui),'');
- await f.service.setCalendarPeriodStart(c.id,'2027-03-24');const p=f.service.getPlanning(),marked=p.calendars.find(x=>x.id===c.id);
- assert.match(calendarPeriodActions(marked,ui),/Mover marca/);assert.match(calendarPeriodActions(marked,ui),/Quitar marca/);
- assert.match(calendarControls(p,ui),/data-calendar-period-date>Inicio de periodo: 24 mar\. 2027/);
- const app=await read('src/planning/app.js');assert.match(app,/periodStartMode.start\(calendar.id\)/);assert.doesNotMatch(app,/openDialog\('period-start'|field\('Inicio de periodo','periodStart','date'/);assert.match(app,/attachFormDatePickers/);
-});
 test('R27: Historial solo consulta; constancias antiguas se leen y filtran sin acciones ni promesas',async()=>{
- const f=await fixture(),c=f.service.getPlanning().calendars[0];await f.service.setCalendarPeriodStart(c.id,'2027-03-24');
+ const f=await fixture(),c=f.service.getPlanning().calendars[0];await f.service.saveCalendar({...c,name:'Calendario renombrado R27'});
  assert.equal(f.service.undoChange,undefined);assert.equal(f.service.restoreCalendar,undefined);assert.equal(f.service.restoreActivity,undefined);
- const entries=f.service.getHistory();assert.ok(entries.every(e=>!Object.hasOwn(e,'undo')));assert.match(historyContent(entries),/Marcó inicio de periodo el 24\/03\/2027/);
+ const entries=f.service.getHistory();assert.ok(entries.every(e=>!Object.hasOwn(e,'undo')));assert.match(historyContent(entries),/Calendario renombrado R27/);
  const historic={...entries[0],operation:'deshacer',undo:{allowed:true,message:'Deshacer'}};
  assert.doesNotMatch(historyContent([historic])+historyFilters({...f.service.getPlanning(),history:[historic]}),/deshac|revert|restaur|data-undo/iu);
  const oldPlanning={...f.service.getPlanning(),history:[historic]};f.store.dispatch(planningActions.replace(oldPlanning));
@@ -96,10 +47,10 @@ test('R27: Sin clasificar es visual en árbol y filtros, no existe en catálogo 
  assert.match(categoryList(items,activityCategories,[]),/Sin clasificar/);
  const app=await read('src/planning/app.js');assert.match(app,/quedarán sin categoría y no se recuperarán al reactivarla/);assert.match(app,/Ver actividades/);assert.doesNotMatch(app,/name="category" required/);
 });
-test('R27: réplicas sin categorías quedan null y no copian la marca',()=>{
- const p=createReferencePlanning(),source=p.calendars[0];source.periodStart='2027-03-24';p.activities=p.activities.filter(a=>a.calendarIds.includes(source.id)).slice(0,1);let id=0;
+test('R27: réplicas sin categorías quedan null',()=>{
+ const p=createReferencePlanning(),source=p.calendars[0];p.activities=p.activities.filter(a=>a.calendarIds.includes(source.id)).slice(0,1);let id=0;
  const result=buildCalendarReplica(p,source.id,{name:'Copia R27',start:'2030-01-01',copyCategories:false},()=>`r27-${++id}`);
- assert.equal(result.calendar.periodStart,null);assert.ok(result.activities.every(a=>a.category===null));assert.ok(result.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));
+ assert.ok(result.activities.every(a=>a.category===null));assert.ok(result.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));
 });
 test('R27: retirar no expone una vía para reactivar actividades o calendarios',async()=>{
  const f=await fixture(),p=f.service.getPlanning(),a=p.activities[0],c=p.calendars[0];await f.service.deleteActivity(a.id);await f.service.deleteCalendar(c.id);

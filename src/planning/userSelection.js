@@ -11,9 +11,9 @@ export function saveCurrentUser(storage,planning,id){
 export const userLabel=(planning,user)=>[user.name,userArea(planning,user)?.name||userDirection(planning,user)?.name].filter(Boolean).join(' · ');
 export function userMenuMarkup(planning,id){
  const users=listUsers(planning),selected=currentUser(planning,id);
- const row=user=>`<li><button type="button" class="dropdown-item text-wrap ${user.id===selected.id?'active':''}" data-current-user="${esc(user.id)}" ${user.id===selected.id?'aria-current="true"':''}>${esc(userLabel(planning,user))}</button></li>`;
+ const row=user=>`<li><button type="button" class="dropdown-item text-nowrap d-flex align-items-center gap-2 ${user.id===selected.id?'active':''}" data-current-user="${esc(user.id)}" ${user.id===selected.id?'aria-current="true"':''}><span class="text-truncate" title="${esc(userLabel(planning,user))}">${esc(userLabel(planning,user))}</span>${user.rank==='director'?'<span class="badge bg-primary-subtle text-primary-emphasis flex-shrink-0">Dirección</span>':''}</button></li>`;
  const groups=planning.directions.map(direction=>({direction,users:users.filter(user=>userDirection(planning,user)?.id===direction.id)})).filter(group=>group.users.length);
- return row(users[0])+groups.map(group=>`<li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header text-wrap">${esc(group.direction.name)}</h6></li>${group.users.sort((a,b)=>a.name.localeCompare(b.name,'es')).map(row).join('')}`).join('');
+ return row(users[0])+groups.map(group=>`<li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header text-truncate">${esc(group.direction.name)}</h6></li>${group.users.sort((a,b)=>Number(b.rank==='director')-Number(a.rank==='director')||a.name.localeCompare(b.name,'es')).map(row).join('')}`).join('');
 }
 export function createUserSelector({root,planning,ui,storage,onSelect,onError}){
  const button=root.querySelector('[data-user-toggle]'),menu=root.querySelector('[data-user-menu]');let controller;

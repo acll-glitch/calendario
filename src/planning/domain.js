@@ -1,3 +1,4 @@
+import {validateAnnotations} from './annotations.js';
 import {prepareDemoPeople} from './demoPeople.js';
 import {prepareDemoAssignments} from './demoAssignments.js';
 import {validateActivityTemplates} from './activityCatalog.js';
@@ -66,6 +67,7 @@ export function validatePlanning(planning){
  if(planning.periods.length>100||planning.activities.length>15000||planning.areas.length>500)throw Error('El archivo de planificación excede los límites permitidos.');
  validatePeopleCatalog(planning);
  validateActivityTemplates(planning);
+ validateAnnotations(planning);
  const periodCodes=new Set(),periodIds=new Set(),activityIds=new Set(),activityNumbers=new Set();
  for(const p of planning.periods){validatePeriod(p);if(periodCodes.has(p.code)||periodIds.has(p.id))throw Error('Tramos duplicados.');periodCodes.add(p.code);periodIds.add(p.id);}
  for(const a of planning.activities){
@@ -78,7 +80,7 @@ export function validatePlanning(planning){
  if(planning.calendars!==undefined){
   if(!Array.isArray(planning.calendars))throw Error('Calendarios de consulta inválidos.');
   const ids=new Set(),names=new Set();
-  for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(c.periodStart!==null&&c.periodStart!==undefined)parseDate(c.periodStart);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt)names.add(activityNameKey(c.name));}
+  for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt)names.add(activityNameKey(c.name));}
  }
  if(planning.almanaque!==undefined)validateAlmanac(planning.almanaque);
  const directionIds=new Set(planning.directions.map(x=>x.id));
@@ -99,9 +101,9 @@ export function createReferencePlanning(sourceCalendars=createSourceCalendars(),
  }));
  const numbers=new Map([...activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
  const planning={schemaVersion:1,periods,activities:activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),
-  calendars:sourceCalendars.map(c=>({id:c.id,sourceCalendarId:c.id,name:c.name,group:c.group,type:'academic',start:c.start,end:c.end,status:'publicado',periodStart:null})),
+  calendars:sourceCalendars.map(c=>({id:c.id,sourceCalendarId:c.id,name:c.name,group:c.group,type:'academic',start:c.start,end:c.end,status:'publicado'})),
   almanaque:sortHolidays(almanac.map(h=>({id:'almanaque:'+h.date,nombre:h.title,tipo:'feriado',recurrencia:'ninguna',desde:h.date,hasta:h.date,calendars:[...h.calendars]}))),
-  directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],
+  directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],annotations:[],
   meta:{origin:excelSources[0].file,source:structuredClone(excelSources[0]),referenceCount:sourceCalendars.length,initialActivityCount:activities.length,nextActivityNumber:activities.length+1}
  };
  const prepared=prepareDemoPeople(preparePeopleCatalog(prepareDemoAssignments(prepareDemoPlanning(planning))));

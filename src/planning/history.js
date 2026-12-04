@@ -1,7 +1,7 @@
-export const entityCollections=Object.freeze({activity:'activities',period:'periods',calendar:'calendars',area:'areas',category:'categories',almanac:'almanaque'});
-export const entityLabels=Object.freeze({activity:'Actividad',period:'Tramo',calendar:'Calendario',area:'Área',category:'Categoría',almanac:'Almanaque'});
+export const entityCollections=Object.freeze({annotation:'annotations',activity:'activities',period:'periods',calendar:'calendars',area:'areas',category:'categories',almanac:'almanaque'});
+export const entityLabels=Object.freeze({annotation:'Anotación',activity:'Actividad',period:'Tramo',calendar:'Calendario',area:'Área',category:'Categoría',almanac:'Almanaque'});
 export const entityKey=(type,value)=>type==='almanac'?value?.id||value?.fecha:value?.id;
-export const entityName=value=>value?.title||value?.name||value?.label||value?.nombre||'Elemento';
+export const entityName=value=>value?.content||value?.title||value?.name||value?.label||value?.nombre||'Elemento';
 export function historyEntry(entry,planning){
  const entityType=entry.entityType||'activity',entityId=entry.entityId||entry.activityId;
  const current=(planning?.[entityCollections[entityType]]||[]).find(value=>entityKey(entityType,value)===entityId);
@@ -24,5 +24,5 @@ export function historyDescription(entry){
 export function historyMatches(entry,search=''){
  const query=normalized(search);if(!query)return true;
  const values=[entry.before,entry.after,...(entry.batch||[]).flatMap(change=>[change.before,change.after]),...(entry.activityChanges||[]).flatMap(change=>[change.before,change.after])].filter(Boolean);
- return normalized([entry.entityName,...values.map(value=>value.title||value.name||value.label||value.nombre||'')].join(' ')).includes(query);
+ return normalized([entry.entityName,...values.map(value=>value.content||value.title||value.name||value.label||value.nombre||'')].join(' ')).includes(query);
 }
