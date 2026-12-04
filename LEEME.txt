@@ -18,7 +18,7 @@ La unica fuente es Calendario Academico 2027 v2.xlsx: 103 actividades en
 internos (30 actividades). La vista abre en 2027 si el año actual no tiene datos.
 La base empieza sin historial, favoritas, resaltados, marcas ni dependencias.
 Las areas, personas y roles son de DEMOSTRACION: no hay inicio de sesion,
-base de datos ni permisos reales. Todo se guarda en el navegador de cada equipo.
+base de datos ni autenticacion institucional. Se valida el alcance de los usuarios de prueba. Todo se guarda en el navegador de cada equipo.
 
 REGENERAR LOS DATOS (desde la carpeta del prototipo)
 node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx"
@@ -37,8 +37,8 @@ isur:calendario:tema, isur:calendario:menu-lateral y perspectiva-visible.
 Detalle de los datos, las reglas y la organizacion del codigo: README.md
 
 RONDA 32
-Administracion: selector de 17 usuarios de prueba (1 administrador general,
-2 directores y 14 trabajadores). Las actividades, calendarios y categorias conservan sus permisos.
+Administracion: selector inicial de 17 usuarios de prueba (1 administrador
+general, 2 directores y 14 trabajadores); ampliado a 18 en la ronda 34.
 Preferencia conservada: isur:calendario:usuario-actual.
 El Historial guarda el id y nombre del autor; cambiar de usuario no audita.
 La papelera del panel Calendarios permite recuperar sin perder asociaciones;
@@ -59,3 +59,19 @@ El administrador general puede eliminar cualquiera; el inicio de una nota
 nunca cambia. Crear/editar/eliminar registran CR/ED/EL y el autor.
 La version v11 descarta los datos previos, incluidos los de v10.
 La papelera conserva notas vinculadas: se ocultan hasta recuperar el calendario.
+
+RONDA 34
+Camino A: AD Administrador general, ED director, EA trabajador, CO consultor.
+Se agrega Docente de prueba, sin area ni direccion, en el grupo Consulta.
+Todos ven todos los calendarios y actividades, incluidas las internas.
+Solo AD gestiona calendarios/papelera, categorias, dias no laborables y areas.
+ED edita actividades de las areas de su direccion; EA, de su area principal.
+Colaborar solo concede consulta. CO no edita y no ve marcas/notas ni los paneles
+Historial, Colisiones, Categorias y Almanaque. Publico y alumno siguen iguales.
+Las reglas de anotaciones de R33 se mantienen para AD, ED y EA.
+El servicio comprueba cambios completos: no mueve o renombra solo parte de un
+lote si hay actividades fuera del alcance. El mensaje indica sus nombres.
+El formulario limita el area responsable (si es unica queda bloqueada); las
+colaboradoras pueden ser de cualquier area. El selector tambien esta en la
+cabecera de las capas para cambiar usuario sin cerrar el formulario.
+La forma de los datos no cambia: se conserva la clave consultas-v11.

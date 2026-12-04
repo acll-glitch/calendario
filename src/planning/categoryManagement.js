@@ -24,9 +24,9 @@ export function categoryActivityCounts(planning){
 }
 export const activityCountLabel=n=>n===1?'1 actividad':`${n} actividades`;
 /** Catalogo real, sin fila para la ausencia de categoria. */
-export function categoryManagementMarkup(planning,{filter='active',search=''}={}){
+export function categoryManagementMarkup(planning,{filter='active',search='',editable=true}={}){
  const counts=categoryActivityCounts(planning);
  const categories=categoryRecords(planning).filter(c=>(filter==='all'||c.active===(filter==='active'))&&searchKey(c.label).includes(searchKey(search))).sort((a,b)=>a.label.localeCompare(b.label,'es'));
  if(!categories.length)return `<p class="planning-empty m-0 p-2">${search.trim()?'No hay categorías con esta búsqueda.':filter==='inactive'?'No hay categorías inactivas.':'No hay categorías.'}</p>`;
- return categories.map(c=>`<div class="d-flex align-items-center gap-2 px-2 py-2 border rounded bg-body" data-category-record="${esc(c.id)}"><span class="planning-tree-color flex-shrink-0" style="background:${esc(c.color)}" aria-hidden="true"></span><span class="flex-grow-1 overflow-hidden"><span class="d-block">${esc(c.label)}</span><small class="d-block text-body-secondary">${activityCountLabel(counts.get(c.id)||0)}${c.active?'':' · inactiva'}</small></span><button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" aria-label="${c.active?'Desactivar':'Activar'} ${esc(c.label)}" data-category-toggle-state="${esc(c.id)}">${c.active?'Desactivar':'Activar'}</button></div>`).join('');
+ return categories.map(c=>`<div class="d-flex align-items-center gap-2 px-2 py-2 border rounded bg-body" data-category-record="${esc(c.id)}"><span class="planning-tree-color flex-shrink-0" style="background:${esc(c.color)}" aria-hidden="true"></span><span class="flex-grow-1 overflow-hidden"><span class="d-block">${esc(c.label)}</span><small class="d-block text-body-secondary">${activityCountLabel(counts.get(c.id)||0)}${c.active?'':' · inactiva'}</small></span>${editable?`<button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" aria-label="${c.active?'Desactivar':'Activar'} ${esc(c.label)}" data-category-toggle-state="${esc(c.id)}">${c.active?'Desactivar':'Activar'}</button>`:''}</div>`).join('');
 }

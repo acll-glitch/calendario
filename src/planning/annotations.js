@@ -49,7 +49,7 @@ export function validateAnnotations(planning){
  const ids=new Set();for(const a of planning.annotations){validateAnnotation(a,planning);if(ids.has(a.id))throw Error('Anotaciones duplicadas.');ids.add(a.id);}
  return true;
 }
-export const canViewAnnotation=(planning,user,a)=>!!a&&(userRank(user)==='administrador-general'||effectiveDirectionId(planning,user)===annotationDirectionId(planning,a));
+export const canViewAnnotation=(planning,user,a)=>!!a&&userRank(user)!=='consultor'&&(userRank(user)==='administrador-general'||effectiveDirectionId(planning,user)===annotationDirectionId(planning,a));
 export const canEditAnnotation=(planning,user,a)=>!!a&&a.authorId===user?.id&&canViewAnnotation(planning,user,a);
 export const canMoveAnnotation=(planning,user,a)=>!!a&&a.type==='MA'&&(canEditAnnotation(planning,user,a)||userRank(user)==='director'&&canViewAnnotation(planning,user,a));
 export function canDeleteAnnotation(planning,user,a){

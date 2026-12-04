@@ -10,7 +10,7 @@ const date=iso=>iso.split('-').reverse().join('/');
 export function createAnnotationControls({root,calendar,planning,ui,service,layersFor,notify,confirm,Modal,onStart}){
  const doc=root.ownerDocument,view=doc.defaultView,entries=new Map();let controller,sequence=0,modal=null,modalInstance=null,modalDone=null,lastPlanning,lastContext,drag=null,suppressClick=false;
  const user=()=>currentUser(planning(),ui().currentUserId);
- const allowed=()=>annotationsEnabled(ui());
+ const allowed=()=>annotationsEnabled(ui())&&user().rank!=='consultor';
  const visible=()=>visibleAnnotations(planning(),ui()).map(a=>({...a,canEdit:canEditAnnotation(planning(),user(),a)}));
  const placement=createDayPlacementMode({root,calendar,canPlace:allowed,context:()=>ui().currentUserId,notify,onStart});
  function clearPreview(){const preview=root.querySelector('[data-planning-host="day-preview"]');if(preview){preview.hidden=true;preview.replaceChildren();}}

@@ -646,3 +646,6 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 [data-day-placement="sticky"] :is(.range-day,.calendar-day,.event-band){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%23fff3cd' stroke='%23805a00' d='M3 2h18v14l-5 6H3z'/%3E%3Cpath fill='none' stroke='%23805a00' d='M21 16h-6v6'/%3E%3C/svg%3E") 3 2,crosshair}
 [data-annotation-resize]{cursor:ew-resize;touch-action:none}
 [data-annotation-dragging] :is(.range-day,.event-band){cursor:ew-resize}
+
+/* Bootstrap no incluye una utilidad de cursor para una barra de solo consulta. */
+[data-gantt-readonly]{cursor:default}

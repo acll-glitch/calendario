@@ -1,3 +1,4 @@
+import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges} from './permissions.js';
 import {createAnnotation as makeAnnotation,editAnnotation as changeAnnotation,moveAnnotation as shiftAnnotation,canDeleteAnnotation,canViewAnnotation,annotationsEnabled,annotationTypes} from './annotations.js';
 import {selectedCalendarIds} from './calendarSelection.js';
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
@@ -23,11 +24,13 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  let busy=false;
  const get=()=>store.getState().planning;
  // Editan el área responsable y la persona responsable; las áreas colaboradoras solo ven.
- // El prototipo aplica únicamente permisos por rol.
- const assertEdit=()=>{if(!isAdministrator(store.getState().ui))throw Error('Este rol es exclusivamente de consulta.');};
+ // El rol de página y el alcance de usuario se validan antes de cada escritura.
+ const actor=()=>currentUser(get(),store.getState().ui.currentUserId);
+ const assertEdit=()=>{if(!isAdministrator(store.getState().ui)||!canViewAdminPanels(actor()))throw Error('Este rol es exclusivamente de consulta.');};
+ const assertInstitution=()=>{assertEdit();if(!canManageInstitution(actor()))throw Error('Solo el Administrador general puede gestionar calendarios, categorías, días no laborables y organización.');};
  async function transaction(makeNext){
   assertEdit();if(busy)throw Error('Hay una operación en curso.');busy=true;
-  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const next=preparePeopleCatalog(makeNext(current));validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
+  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const proposed=makeNext(current);assertPlanningChanges(current,proposed,actor());const next=preparePeopleCatalog(proposed);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
   finally{busy=false;}
  }
  function audit(operation,type,id,before,after,extra={}){
@@ -77,7 +80,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     if(typeof nombre!=='string'||!nombre.trim()||nombre.trim().length>120)throw Error('Indica el nombre del día no laborable (máximo 120 caracteres).');
     if(!Object.hasOwn(holidayTypes,tipo)||!Object.hasOwn(holidayRecurrences,recurrencia))throw Error('Selecciona un tipo y una recurrencia válidos.');
     hasta=hasta||desde;
@@ -94,7 +97,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async removeHoliday(id,{year=null}={}){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const key=/^\d{4}-\d{2}-\d{2}$/.test(id)?expandHolidays(current.almanaque,id,id)[0]?.recordId:id;
     const before=current.almanaque.find(h=>h.id===key);if(!before)throw Error('Fecha no encontrada en el almanaque.');
     let after=null;
@@ -115,6 +118,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
+    assertEditableActivities(current,actor(),[found,{...found,...payload}]);
     if(payload.id&&!found)throw Error('La actividad que intentas editar no existe.');
     const links=Object.hasOwn(payload,'predecessorIds')||Object.hasOwn(payload,'predecessorId')?predecessorIds(payload):predecessorIds(found);
     const activity={...found,...payload,category:payload.category===undefined?found?.category??null:payload.category,id:found?.id||idFactory(),activityNumber:found?.activityNumber||current.meta.nextActivityNumber,predecessorIds:Array.isArray(links)?[...links]:links,collaboratorAreaIds:Object.hasOwn(payload,'collaboratorAreaIds')?payload.collaboratorAreaIds:found?.collaboratorAreaIds||[],deletedAt:null};
@@ -138,6 +142,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async renameActivityName(category,oldTitle,title){
    return transaction(current=>{
     const batch=renameActivityNameChanges(current,category,oldTitle,title);
+    assertEditableActivities(current,actor(),batch.map(m=>m.before));
     if(!batch.length)return current;
     const updates=new Map(batch.map(change=>[change.entityId,change.after])),first=batch[0];
     return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,audit('renombrar','activity',first.entityId,first.before,first.after,{entityName:`Renombrar · ${title.trim()} · ${batch.length} ${batch.length===1?'fecha':'fechas'}`,batch:snapshot(batch)})]};
@@ -193,7 +198,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async createPeriod(data){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const p={id:idFactory(),code:String(data.code||'').trim().toUpperCase(),name:String(data.name||'').trim(),type:data.type||'academic',start:data.start,end:data.end,provisional:true,rangeBasis:'configurado por operador local; pendiente de validación institucional'};
     validatePeriod(p,current.periods);
     return {...current,periods:[...current.periods,p],history:[...current.history,audit('creación','period',p.id,null,p)]};
@@ -201,7 +206,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   async createCalendar(data){return this.saveCalendar(data);},
   async saveCalendar(data){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const found=data.id?current.calendars.find(c=>c.id===data.id&&!c.deletedAt):null;
     if(data.id&&!found)throw Error('Calendario no encontrado.');
     const name=String(data.name||'').trim(),group=String(data.group||'').trim();
@@ -218,7 +223,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   /** Una transacción: calendario, actividades nuevas y sus registros de auditoría. */
   async replicateCalendar(sourceId,data){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const replica=buildCalendarReplica(current,sourceId,data,idFactory),{calendar,activities,source}=replica;
     const operationId=idFactory();
     const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
@@ -227,7 +232,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   /** Publicar pide para quién es: type ('academic' = todos, 'administrative' = solo administración). Sin type se conserva. */
   async publishCalendar(id,type=null){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)!=='borrador')throw Error('El calendario ya está publicado.');
@@ -238,7 +243,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   /** Volver a Borrador: deja de verse para alumnos y público; la visibilidad elegida se conserva. */
   async unpublishCalendar(id){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)==='borrador')throw Error('El calendario ya está en borrador.');
@@ -247,20 +252,20 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async deleteCalendar(id){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const found=current.calendars.find(c=>c.id===id&&!c.deletedAt);if(!found)throw Error('Calendario no encontrado.');
     const after={...found,deletedAt:now()};
     return {...current,calendars:current.calendars.map(c=>c.id===id?after:c),history:[...current.history,audit('retiro','calendar',id,found,after)]};
    });
   },
   async recoverCalendar(id,name){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const {before,after}=calendarRecovery(current,id,name);
     return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('RS','calendar',id,before,after)]};
    });
   },
   async addArea({name,directionId}){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     if(!current.directions.some(d=>d.id===directionId))throw Error('Selecciona una dirección.');
     if(!String(name||'').trim()||name.length>70)throw Error('Indica un nombre de área válido.');
     if(current.areas.some(a=>a.directionId===directionId&&a.name.toLowerCase()===name.trim().toLowerCase()))throw Error('Esa área ya está registrada en la dirección.');
@@ -269,7 +274,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async addCategory({name,color}){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     const normalized=String(name||'').trim();if(!normalized||normalized.length>70)throw Error('Indica un nombre de categoría válido.');
     if(!/^#[0-9a-fA-F]{6}$/.test(color))throw Error('Selecciona un color válido.');
     const compare=value=>String(value||'').trim().toLocaleLowerCase('es');
@@ -280,7 +285,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async setCategoryActive(id,active){
-   return transaction(current=>{
+   assertInstitution();return transaction(current=>{
     if(typeof active!=='boolean'||id==='sin_clasificar')throw Error('No se puede cambiar el estado de esta categoría.');
     const before=categoryRecords(current).find(c=>c.id===id);
     if(!before)throw Error('Categoría no encontrada.');
@@ -304,6 +309,6 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  return {...entry,calendarIds,calendarNames,areaChanges};
    }).filter(e=>(!calendarId||e.calendarIds.includes(calendarId))&&(!operation||historyOperationKey(e.operation)===historyOperationKey(operation))&&historyMatches(e,search)).reverse();
   },
-  canEdit:()=>{try{assertEdit();return true;}catch{return false;}}
+  canEdit:activity=>{try{assertEdit();return activity?canEditActivity(get(),actor(),activity):editableAreaIds(get(),actor()).length>0;}catch{return false;}}
  };
 }

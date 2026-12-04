@@ -1,3 +1,4 @@
+import {canManageInstitution,canViewAdminPanels,canOpenPlanningPanel} from './permissions.js';
 import {escapeHtml as esc} from '../utils/dom.js';
 import {resetConfirmationMarkup,resetLayout} from './resetConfirmation.js';
 
@@ -7,24 +8,24 @@ const zoneLabels={left:'Izquierda',right:'Derecha',bottom:'Abajo',top:'Arriba',f
 export const THEME_KEY='isur:calendario:tema',MENU_KEY='isur:calendario:menu-lateral';
 
 /** ＋ Nuevo = solo crear, y solo para administración. */
-export function newMenuModel(role,{page='admin'}={}){
- if(role!=='administrativo')return [];
+export function newMenuModel(role,{page='admin',user={rank:'administrador-general'}}={}){
+ if(role!=='administrativo'||!canViewAdminPanels(user))return [];
  return [{title:'Crear',items:[
   {label:'Actividad',icon:'plus-lg',attrs:{'data-planning-command':'activity','data-create-panel':'actividades'}},
-  {label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}},
+  ...(canManageInstitution(user)?[{label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}}]:[]),
   ...(page==='public'?[]:[{label:'Marca',icon:'flag',attrs:{'data-planning-command':'annotation-mark'}},{label:'Nota',icon:'sticky',attrs:{'data-planning-command':'annotation-note'}}]),
-  {label:'Día no laborable',icon:'calendar-x',attrs:{'data-planning-command':'almanac-tiles','data-create-panel':'almanaque'}}
+  ...(canManageInstitution(user)?[{label:'Día no laborable',icon:'calendar-x',attrs:{'data-planning-command':'almanac-tiles','data-create-panel':'almanaque'}}]:[])
  ]}];
 }
 /** Paneles = ver y ordenar, agrupados por función (no por zona). */
-export function panelsMenuModel(panels,role){
+export function panelsMenuModel(panels,role,user={rank:'administrador-general'}){
  const byId=new Map(panels.map(panel=>[panel.id,panel]));
  const groups=[
   {title:'Consulta',ids:['calendario',...(role==='administrativo'?['organizacion']:[])]},
   {title:'Actividades',ids:['actividades',...(role==='alumno'?['mi-calendario']:[]),...(role==='administrativo'?['colisiones']:[])]},
   ...(role==='administrativo'?[{title:'Administración',ids:['almanaque','categorias','historial']}]:[])
  ];
- return groups.map(group=>({title:group.title,items:group.ids.filter(id=>byId.has(id)).map(id=>{const panel=byId.get(id);return {id,label:panel.titulo,icon:studioPanelIcons[id]||'window',open:panel.abierto,zone:!panel.abierto?'':panel.autoOcultar?'Oculto':zoneLabels[panel.zona]||''};})})).filter(group=>group.items.length);
+ return groups.map(group=>({title:group.title,items:group.ids.filter(id=>byId.has(id)&&canOpenPlanningPanel(user,id)).map(id=>{const panel=byId.get(id);return {id,label:panel.titulo,icon:studioPanelIcons[id]||'window',open:panel.abierto,zone:!panel.abierto?'':panel.autoOcultar?'Oculto':zoneLabels[panel.zona]||''};})})).filter(group=>group.items.length);
 }
 
 /** Lado de pantalla de un panel: por su posición real si se ve; si no, por su zona en AppStudio. */
@@ -53,7 +54,7 @@ export function triggerSide(trigger){
 }
 
 /** Dos barras: controles del portal y herramientas propias del calendario. */
-export function createStudioBar({root,studio,role}){
+export function createStudioBar({root,studio,role,user=()=>({rank:'administrador-general'})}){
  const doc=root.ownerDocument,view=doc.defaultView,bar=root.querySelector('[data-studio-bars]'),newMenu=bar.querySelector('[data-studio-new-menu]'),panelsMenu=bar.querySelector('[data-studio-panels-menu]'),themeButton=bar.querySelector('[data-studio-theme]'),fullButton=bar.querySelector('[data-studio-fullscreen]'),menuButton=bar.querySelector('[data-portal-menu]');
  let controller,offPanels;
  const icon=name=>`<i class="bi bi-${name}" aria-hidden="true"></i>`;
@@ -61,10 +62,11 @@ export function createStudioBar({root,studio,role}){
  const save=(key,value)=>{try{view.localStorage.setItem(key,value);}catch{/* sin almacenamiento: dura hasta recargar */}};
  function renderNew(){
   if(!newMenu)return;
-  newMenu.innerHTML=newMenuModel(role,{page:doc.body?.dataset?.studioPage==='publico'?'public':'admin'}).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" ${attrs(item.attrs)}>${icon(item.icon)} ${item.label}</button></li>`).join('')).join('');
+  newMenu.closest('.dropdown').hidden=role!=='administrativo'||!canViewAdminPanels(user());
+  newMenu.innerHTML=newMenuModel(role,{user:user(),page:doc.body?.dataset?.studioPage==='publico'?'public':'admin'}).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" ${attrs(item.attrs)}>${icon(item.icon)} ${item.label}</button></li>`).join('')).join('');
  }
  function renderPanels(){
-  panelsMenu.innerHTML=panelsMenuModel(studio.paneles(),role).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-toggle="${esc(item.id)}" data-abierto="${item.open}" aria-pressed="${item.open}"><i class="bi bi-check2 text-primary ${item.open?'':'invisible'}" aria-hidden="true"></i>${icon(item.icon)}<span class="flex-grow-1">${esc(item.label)}</span><small class="text-body-secondary ps-3">${item.zone}</small></button></li>`).join('')).join('')
+  panelsMenu.innerHTML=panelsMenuModel(studio.paneles(),role,user()).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-toggle="${esc(item.id)}" data-abierto="${item.open}" aria-pressed="${item.open}"><i class="bi bi-check2 text-primary ${item.open?'':'invisible'}" aria-hidden="true"></i>${icon(item.icon)}<span class="flex-grow-1">${esc(item.label)}</span><small class="text-body-secondary ps-3">${item.zone}</small></button></li>`).join('')).join('')
    +'<li><hr class="dropdown-divider"></li><li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-reset><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restablecer distribución</button></li>';
  }
  function focusPanel(id){
@@ -74,7 +76,7 @@ export function createStudioBar({root,studio,role}){
    if(target)target.focus({preventScroll:true});else{section.tabIndex=-1;section.focus({preventScroll:true});}
   });
  }
- function openPanel(id){studio.comandos.ejecutar('panel.abrir',id);focusPanel(id);}
+ function openPanel(id){if(!canOpenPlanningPanel(user(),id))return;studio.comandos.ejecutar('panel.abrir',id);focusPanel(id);}
  function applyTheme(theme){
   doc.documentElement.setAttribute('data-bs-theme',theme);
   themeButton.setAttribute('aria-pressed',String(theme==='dark'));themeButton.title=theme==='dark'?'Tema oscuro (pulsa para claro)':'Tema claro (pulsa para oscuro)';
@@ -87,7 +89,7 @@ export function createStudioBar({root,studio,role}){
   const label=on?' Salir de pantalla completa':' Pantalla completa';fullButton.querySelectorAll('[data-fullscreen-label],[data-fullscreen-label-sr]').forEach(node=>node.textContent=label);fullButton.title=label.trim();
  }
  return {
-  openPanel,
+  openPanel,refresh(){renderNew();renderPanels();},
   mount(){
    controller=new AbortController();const signal=controller.signal;
    applyTheme(doc.documentElement.getAttribute('data-bs-theme')==='dark'?'dark':'light');syncMenu();syncFullscreen();
@@ -104,7 +106,7 @@ export function createStudioBar({root,studio,role}){
     // Ronda 13: elegir un panel cierra el menú. En celular (modo compacto) los paneles son pestañas laterales:
     // elegirlo lo despliega desde su costado (nunca lo cierra). En PC sigue siendo mostrar u ocultar.
     const toggle=event.target.closest('[data-studio-toggle]');if(toggle){
-     const id=toggle.dataset.studioToggle,open=toggle.dataset.abierto==='true',compact=!!studio.store.getState().ui?.compacto;
+     const id=toggle.dataset.studioToggle;if(!canOpenPlanningPanel(user(),id))return;const open=toggle.dataset.abierto==='true',compact=!!studio.store.getState().ui?.compacto;
      view.bootstrap.Dropdown.getOrCreateInstance(bar.querySelector('[data-studio-panels]')).hide();
      if(compact){if(open)studio.store.dispatch(view.AppStudio.acciones.flyoutMostrar(id));else studio.comandos.ejecutar('panel.abrir',id);focusPanel(id);return;}
      studio.comandos.ejecutar(open?'panel.cerrar':'panel.abrir',id);if(!open)focusPanel(id);return;

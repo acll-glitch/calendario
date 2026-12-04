@@ -23,9 +23,9 @@ async function fixture(){
  return {db,storage,repository,store,service,get:()=>service.getPlanning()};
 }
 
-test('R32: catálogo único con administrador, dos directores y 14 trabajadores existentes',()=>{
+test('R32: catálogo único con administrador, dos directores, 14 trabajadores y un consultor',()=>{
  const p=createReferencePlanning(),before=structuredClone(p),users=listUsers(p);
- assert.equal(users.length,17);assert.equal(new Set(users.map(u=>u.id)).size,17);
+ assert.equal(users.length,18);assert.equal(new Set(users.map(u=>u.id)).size,18);
  assert.equal(listUsers(p,{rank:'administrador-general'}).length,1);assert.equal(listUsers(p,{rank:'director'}).length,2);assert.equal(listUsers(p,{rank:'trabajador'}).length,14);
  assert.deepEqual(users[0],{id:'admin-general',name:'Administrador general',rank:'administrador-general',areaId:null,directionId:null});
  assert.deepEqual(listUsers(p,{rank:'director'}).map(u=>[u.name,u.areaId,effectiveDirectionId(p,u)]),[['María Chanamé',null,'direccion-2'],['Elvis Cáceres',null,'direccion-3']]);
@@ -52,15 +52,16 @@ test('R32: usuario predeterminado, inválido y preferencia que sobrevive a la pu
 
 test('R32: selector agrupado por dirección, sin terceras personas ni direcciones vacías y solo en administración',()=>{
  const p=createReferencePlanning();p.directions.push({id:'sin-usuarios',name:'Sin usuarios'});
- const html=userMenuMarkup(p,DEFAULT_USER_ID);assert.equal((html.match(/data-current-user=/g)||[]).length,17);assert.equal((html.match(/dropdown-header/g)||[]).length,5);assert.ok(html.indexOf('Administrador general')<html.indexOf('dropdown-header'));assert.doesNotMatch(html,/Sin usuarios|Jorge Salazar|Isabel Aguilar/);
+ const html=userMenuMarkup(p,DEFAULT_USER_ID);assert.equal((html.match(/data-current-user=/g)||[]).length,18);assert.equal((html.match(/dropdown-header/g)||[]).length,6);assert.ok(html.indexOf('Administrador general')<html.indexOf('dropdown-header'));assert.doesNotMatch(html,/Sin usuarios|Jorge Salazar|Isabel Aguilar/);
  assert.match(read('administracion.html'),/bi-person-circle/);assert.doesNotMatch(read('publico.html'),/data-user-toggle|data-user-menu|data-calendar-trash/);
 });
 
-test('R32: cambiar usuario no audita; cada usuario edita todo y el historial conserva su identidad',async()=>{
- const f=await fixture(),initial=f.get(),id=initial.calendars[0].id;
- for(const user of listUsers(initial)){
+test('R32: cambiar usuario no audita; los editores actúan dentro de su área y el historial conserva su identidad',async()=>{
+ const f=await fixture(),initial=f.get();
+ for(const user of listUsers(initial).filter(u=>u.rank!=='consultor')){
   const before=f.get();f.store.dispatch(planningActions.ui({currentUserId:saveCurrentUser(f.storage,f.get(),user.id)}));assert.strictEqual(f.get(),before);
-  await f.service.saveCalendar({...f.get().calendars.find(c=>c.id===id),name:'Calendario '+user.name});
+  const allowed=initial.areas.filter(area=>user.rank==='administrador-general'||user.rank==='director'&&area.directionId===user.directionId||area.id===user.areaId).map(area=>area.id);
+  const activity=f.get().activities.find(a=>allowed.includes(a.responsibleAreaId));await f.service.saveActivity({...activity,title:'Actividad '+user.name});
   const entry=f.get().history.at(-1);assert.equal(entry.actorId,user.id);assert.equal(entry.actorLabel,user.name);assert.ok(historyContent(f.service.getHistory()).includes('por '+user.name));
  }
  assert.equal(f.get().history.length,17);assert.equal(f.store.getState().ui.role,'administrativo');assert.equal(f.get().history[0].actorLabel,'Administrador general');

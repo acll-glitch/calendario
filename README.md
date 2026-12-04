@@ -57,13 +57,15 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Crear y editar actividades, calendarios, categorías, áreas, personas y el almanaque. Usar el Gantt y el historial, y crear marcas y notas según su usuario de prueba. |
+| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
 Consultas disponibles: año completo, por tramo, por calendario y por fechas. Hay filtros por categoría y por actividad. Se puede ver como calendario clásico, vista de meses, Gantt o listado.
 
-En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores y 14 trabajadores que reutilizan las personas existentes. El rango, área y dirección efectiva se consultan desde `users.js`. Los permisos sobre actividades, calendarios y categorías se conservan; las anotaciones aplican los permisos por autor y dirección; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
+En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores, 14 trabajadores que reutilizan las personas existentes y «Docente de prueba» (consultor), al final en Consulta. El rango, área y dirección efectiva se consultan desde `users.js`. El Administrador general (AD) edita todas las actividades; los directores (ED), las de las áreas de su dirección; los trabajadores (EA), las de su área principal. Colaborar no concede edición. El consultor (CO) ve todas, incluidas las internas, sin editar y sin marcas, notas o paneles Historial, Colisiones, Categorías y Almanaque. Las anotaciones conservan los permisos por autor y dirección; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. También está accesible desde la cabecera de las capas para actualizar un formulario abierto: si pierde permiso pasa a detalle de solo lectura; al crear se limitan las áreas y se conserva el borrador compatible. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
+
+Las reglas puras de `src/planning/permissions.js` se comparten con el servicio, el formulario y el Gantt. Antes de persistir se comprueba el cambio completo, incluidos ambos lados de una reasignación y todas las actividades de renombrados, vínculos o movimientos de sucesoras. Si alguna queda fuera del alcance, se rechaza el lote con sus nombres, sin cambios parciales. El área responsable solo ofrece las autorizadas; una única área se preselecciona y bloquea. Las colaboradoras pueden pertenecer a cualquier área. Las categorías y los días no laborables siguen disponibles para consulta de directores y trabajadores.
 
 ## Áreas y personas de demostración
 

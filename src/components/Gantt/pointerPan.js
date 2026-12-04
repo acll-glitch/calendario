@@ -8,7 +8,7 @@ export function createPointerPan(pane,{view=window,onStart=()=>{},onMove=()=>{},
   onEnd(previous.moved);
  }
  pane.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!(e.buttons&1)||e.target.closest('button,input,select,textarea,a,[data-predecessor-cell]'))return;
+  if(e.button!==0||!(e.buttons&1)||e.target.closest('button,input,select,textarea,a,[data-predecessor-cell],[data-gantt-readonly]'))return;
   end();const target=e.target.closest('[data-gantt-key]')||pane;
   gesture={id:e.pointerId,target,x:e.clientX,y:e.clientY,left:pane.scrollLeft,top:pane.scrollTop,moved:false};
   target.setPointerCapture(e.pointerId);pane.classList.add('grabbing');onStart();

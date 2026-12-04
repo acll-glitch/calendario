@@ -1,3 +1,4 @@
+import {assertEditableActivities} from './permissions.js';
 import {categoryForNewActivity} from './categoryManagement.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
@@ -30,11 +31,12 @@ export function templateDraft(template,planning,start,calendarIds=[]){
  return {title:template.title,category,start,end:addDays(start,template.duration-1),templateDuration:template.duration,responsibleAreaId,responsiblePersonId,collaboratorAreaIds:[...new Set(template.collaboratorAreaIds)].filter(id=>id!==responsibleAreaId&&area(id)),collaboratorPersonIds:[...new Set(template.collaboratorPersonIds)].filter(id=>id!==responsiblePersonId&&person(id)),calendarIds:[...calendarIds]};
 }
 // El catálogo consulta las actividades reales; no requiere guardar una plantilla.
-export function catalogActivityDraft(planning,activityId,start,calendarIds=[]){
+export function catalogActivityDraft(planning,activityId,start,calendarIds=[],user=null){
  const activity=planning.activities.find(a=>a.id===activityId&&!a.deletedAt);
+ if(user)assertEditableActivities(planning,user,[activity]);
  return templateDraft(makeActivityTemplate(activity,activityId),planning,start,calendarIds);
 }
-export function catalogMarkup(planning){
+export function catalogMarkup(planning,{canUse=()=>true}={}){
  const categories={...activityCategories,...Object.fromEntries((planning.categories||[]).map(c=>[c.id,c]))};
  const byName=new Map();
  for(const activity of planning.activities){
@@ -43,5 +45,5 @@ export function catalogMarkup(planning){
   if(!latest||activity.start>latest.start)byName.set(key,activity);
  }
  const activities=[...byName.values()].sort((a,b)=>a.title.localeCompare(b.title,'es'));
- return `<div class="planning-catalog-toolbar sticky-top bg-body pb-1"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-catalog-search placeholder="Buscar actividad" aria-label="Buscar en catálogo"></label></div><div class="planning-catalog-list list-group gap-1 mt-2">${activities.map(a=>`<label class="planning-catalog-item list-group-item d-flex align-items-center gap-2 rounded" data-catalog-name="${esc(a.title)}"><input type="radio" class="form-check-input flex-shrink-0" name="catalogSourceActivity" value="${esc(a.id)}" aria-label="Seleccionar ${esc(a.title)}"><span class="planning-catalog-use d-flex flex-column flex-grow-1 text-start p-0"><strong>${esc(a.title)}</strong><small>${esc(categories[a.category]?.label||'Sin clasificar')}</small></span></label>`).join('')||'<p class="text-body-secondary small mb-0">Sin actividades.</p>'}</div><p data-catalog-error class="small text-danger" role="alert" hidden></p>`;
+ return `<div class="planning-catalog-toolbar sticky-top bg-body pb-1"><label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-catalog-search placeholder="Buscar actividad" aria-label="Buscar en catálogo"></label></div><div class="planning-catalog-list list-group gap-1 mt-2">${activities.map(a=>`<label class="planning-catalog-item list-group-item d-flex align-items-center gap-2 rounded" data-catalog-name="${esc(a.title)}"><input type="radio" class="form-check-input flex-shrink-0" name="catalogSourceActivity" value="${esc(a.id)}" ${canUse(a)?'':'disabled'} aria-label="Seleccionar ${esc(a.title)}"><span class="planning-catalog-use d-flex flex-column flex-grow-1 text-start p-0"><strong>${esc(a.title)}</strong><small>${esc(categories[a.category]?.label||'Sin clasificar')}</small></span></label>`).join('')||'<p class="text-body-secondary small mb-0">Sin actividades.</p>'}</div><p data-catalog-error class="small text-danger" role="alert" hidden></p>`;
 }
