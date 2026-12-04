@@ -652,7 +652,8 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 
 /* R35: geometría propia de la tabla y del eje; Bootstrap aporta barra, controles y colores.
    Se reutilizan las clases de Gantt existentes y atributos para las nuevas filas de resumen. */
-.planning-root .project-gantt .isur-gantt-cells{grid-template-columns:36px minmax(66px,1fr) 40px 40px 34px;min-height:36px;padding:3px 4px;font-size:11px;line-height:1.2}
+/* Fechas: 40 px con «13/03»; 52 px cuando el rango cruza de año y se muestran como «13/03/27». */
+.planning-root .project-gantt .isur-gantt-cells{grid-template-columns:36px minmax(66px,1fr) var(--gantt-date-width,40px) var(--gantt-date-width,40px) 34px;min-height:36px;padding:3px 4px;font-size:11px;line-height:1.2}
 .planning-root .project-gantt .isur-gantt-row,.planning-root .project-gantt .isur-gantt-track{min-height:36px;background-size:var(--day-width) 100%}
 .planning-root .project-gantt .isur-gantt-header,.planning-root .project-gantt .isur-gantt-head-track{height:60px}
 .planning-root .project-gantt .isur-gantt-labels .isur-gantt-cells{height:60px;padding-bottom:9px}
