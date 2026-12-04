@@ -75,3 +75,7 @@ El formulario limita el area responsable (si es unica queda bloqueada); las
 colaboradoras pueden ser de cualquier area. El selector tambien esta en la
 cabecera de las capas para cambiar usuario sin cerrar el formulario.
 La forma de los datos no cambia: se conserva la clave consultas-v11.
+
+Gantt (ronda 35): una sola barra de herramientas, escala Año / Mes / Semana,
+filas agrupadas por categoría y plegadas al abrir (Expandir todo / Contraer
+todo), tabla sin Id y con «Pred.», fechas cortas y nombre en la barra.

@@ -11,7 +11,7 @@ export function createDependencyControls({element,store,eventBus,actions={}}){
  const modal=createDependencyModal({catalog,eventBus,actions});
  function updateSelection(){
   element.querySelectorAll('[data-chain-action]').forEach(b=>b.disabled=busy||marked.size<2);
-  const count=element.querySelector('[data-marked-count]');if(count)count.textContent=`${marked.size} marcadas`;
+  const count=element.querySelector('[data-marked-count]');if(count){count.textContent=`${marked.size} marcadas`;count.hidden=marked.size===0;}
  }
  async function link(unlink){
   if(busy)return;busy=true;updateSelection();
@@ -29,7 +29,7 @@ export function createDependencyControls({element,store,eventBus,actions={}}){
   toolbar(){
    if(!enabled())return '';
    const all=activities().flatMap(a=>a.dependencyNotices||[]);
-   return `<div class="gantt-dependency-tools" data-dependency-control><button type="button" data-chain-action="link" ${busy||marked.size<2?'disabled':''}><i class="bi bi-link-45deg" aria-hidden="true"></i> Vincular</button><button type="button" data-chain-action="unlink" ${busy||marked.size<2?'disabled':''}>Desvincular</button><small data-marked-count>${marked.size} marcadas</small>${all.length?`<button type="button" class="gantt-notice-summary" data-dependency-notices><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${dependencyNoticeSummary(all.length)}</button>`:''}<div role="alert" data-chain-error hidden></div></div>`;
+   return `<div class="d-flex align-items-center gap-1 flex-wrap" data-dependency-control><button type="button" class="btn btn-sm btn-outline-secondary" data-chain-action="link" ${busy||marked.size<2?'disabled':''}><i class="bi bi-link-45deg" aria-hidden="true"></i> Vincular</button><button type="button" class="btn btn-sm btn-outline-secondary" data-chain-action="unlink" ${busy||marked.size<2?'disabled':''}>Desvincular</button><small class="text-body-secondary ms-1" data-marked-count ${marked.size?'':'hidden'}>${marked.size} marcadas</small>${all.length?`<button type="button" class="btn btn-sm btn-outline-warning" data-dependency-notices><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${dependencyNoticeSummary(all.length)}</button>`:''}<div class="text-danger small" role="alert" data-chain-error hidden></div></div>`;
   },
   onRender(){if(!enabled()||store.getState().ui.view!=='gantt')modal.close(false);for(const id of marked)if(!catalog().some(a=>a.id===id&&!a.deletedAt)&&activities().some(a=>a.id===id&&a.editable!==false))marked.delete(id);},
   mount(signal){

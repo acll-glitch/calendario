@@ -6,6 +6,12 @@ import {expandHolidays,holidayTypes} from '../../planning/nonWorkingDays.js';
 export function ganttAlmanacMarkup(t,almanaque=[],{header=false}={}){
  return expandHolidays(almanaque,t.from,t.to).map(h=>{
   const left=Math.round((parseDate(h.fecha)-parseDate(t.from))/86400000)*t.px;
-  return `<span class="${header?'gantt-holiday-header':'gantt-holiday-band'}" data-gantt-holiday="${h.fecha}" style="left:${left}px;width:${t.px}px" ${header?`title="${esc(`${formatDate(h.fecha)} · ${holidayTypes[h.tipo]} · ${h.nombre}`)}" aria-label="${esc(`${formatDate(h.fecha)} · ${holidayTypes[h.tipo]} · ${h.nombre}`)}"`:''}></span>`;
+  return `<span class="${header?'gantt-holiday-header':'gantt-holiday-band'} bg-danger-subtle opacity-25" data-gantt-holiday="${h.fecha}" style="left:${left}px;width:${t.px}px" title="${esc(`${holidayTypes[h.tipo]} · ${h.nombre}`)}" aria-label="${esc(`${formatDate(h.fecha)} · ${holidayTypes[h.tipo]} · ${h.nombre}`)}"></span>`;
  }).join('');
+}
+
+export function ganttTodayMarkup(t,today,{header=false}={}){
+ if(today<t.from||today>t.to)return '';
+ const left=Math.round((parseDate(today)-parseDate(t.from))/86400000)*t.px+t.px/2;
+ return header?`<span class="position-absolute top-0 badge text-bg-danger rounded-0 px-1 py-0 z-3" data-gantt-today-label style="left:${left}px" title="Hoy · ${today}">Hoy</span>`:`<span class="position-absolute top-0 bottom-0 border-start border-danger border-2 pe-none" data-gantt-today style="left:${left}px" aria-label="Hoy · ${today}"></span>`;
 }

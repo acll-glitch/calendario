@@ -649,3 +649,39 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 
 /* Bootstrap no incluye una utilidad de cursor para una barra de solo consulta. */
 [data-gantt-readonly]{cursor:default}
+
+/* R35: geometría propia de la tabla y del eje; Bootstrap aporta barra, controles y colores.
+   Se reutilizan las clases de Gantt existentes y atributos para las nuevas filas de resumen. */
+.planning-root .project-gantt .isur-gantt-cells{grid-template-columns:36px minmax(66px,1fr) 40px 40px 34px;min-height:36px;padding:3px 4px;font-size:11px;line-height:1.2}
+.planning-root .project-gantt .isur-gantt-row,.planning-root .project-gantt .isur-gantt-track{min-height:36px;background-size:var(--day-width) 100%}
+.planning-root .project-gantt .isur-gantt-header,.planning-root .project-gantt .isur-gantt-head-track{height:60px}
+.planning-root .project-gantt .isur-gantt-labels .isur-gantt-cells{height:60px;padding-bottom:9px}
+.planning-root .project-gantt .isur-gantt-date{font-size:10px;overflow:visible;text-overflow:clip;white-space:nowrap;font-variant-numeric:tabular-nums}
+.planning-root .project-gantt .isur-gantt-name small{margin-top:1px}
+/* El lápiz aparece encima del final del nombre solo al pasar el puntero; no reserva espacio. */
+.planning-root .project-gantt .isur-gantt-name{padding-right:0}
+.planning-root .project-gantt .isur-gantt-edit{opacity:0;pointer-events:none}
+.planning-root .project-gantt .isur-gantt-row:hover .isur-gantt-edit,.planning-root .project-gantt .isur-gantt-row:focus-within .isur-gantt-edit{opacity:1;pointer-events:auto}
+.planning-root .project-gantt .isur-gantt-bar{top:11px;height:14px}
+.planning-root .project-gantt .isur-gantt-diamond{top:14px;height:9px}
+.planning-root .project-gantt [data-gantt-bar-label="inside"]{font-size:10px;line-height:14px;color:var(--bar-label-color,#fff)}
+.planning-root .project-gantt [data-gantt-group]{background:var(--bs-tertiary-bg)}
+.planning-root .project-gantt [data-gantt-group] .isur-gantt-task,.planning-root .project-gantt [data-gantt-group] .isur-gantt-track{background-color:var(--bs-tertiary-bg)}
+.planning-root .project-gantt [data-gantt-category-dot]{width:7px;height:7px;display:inline-block}
+.planning-root .project-gantt .isur-gantt-month{height:28px;padding:3px 2px;white-space:normal;line-height:1.1;text-overflow:clip}
+.planning-root .project-gantt .isur-gantt-tick{top:28px;height:32px}
+.planning-root .project-gantt .gantt-holiday-header{top:28px;height:32px}
+.planning-root .project-gantt .gantt-almanac-layer{top:60px}
+.planning-root .project-gantt .gantt-holiday-band{pointer-events:auto}
+.planning-root .project-gantt .isur-gantt-foot{padding:5px 8px;gap:10px}
+.planning-root .project-gantt .gantt-table-scroll{height:8px}
+.planning-root .project-gantt [data-gantt-group]:focus-visible{outline:2px solid var(--bs-primary);outline-offset:-2px}
+
+.planning-root .project-gantt [data-gantt-group] small{font-size:10px;white-space:nowrap}
+.planning-root .project-gantt [data-gantt-toolbar-right]{flex:1 1 360px}
+.planning-root .project-gantt [data-gantt-toolbar] .form-select{font-size:11px;min-height:28px;padding-block:2px;max-width:120px}
+.planning-root .project-gantt [data-gantt-count]{font-size:10px}
+
+/* La barra se adapta al ancho real del panel, también al entrar en pantalla completa. */
+.planning-root [data-gantt-toolbar]{container-type:inline-size}
+@container (max-width:600px){.planning-root [data-gantt-toolbar] [data-gantt-count]{position:absolute;right:8px;top:10px}}
