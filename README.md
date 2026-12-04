@@ -63,11 +63,21 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 Consultas disponibles: año completo, por tramo, por calendario y por fechas. Hay filtros por categoría y por actividad. Se puede ver como calendario clásico, vista de meses, Gantt o listado.
 
-El Gantt (ronda 35) sigue el diseño del senior: una sola barra con Vincular y Desvincular a la izquierda y la escala Año · Mes · Semana a la derecha; tabla N.º · Actividad · Inicio · Fin · Pred. con fechas cortas; filas agrupadas por categoría, plegadas al abrir, con su cantidad y una barra resumen; nombre en la barra o a su derecha; feriados en rojo suave y línea «Hoy». Mientras no se mueva el divisor, la tabla recupera su ancho normal cuando vuelve a haber espacio.
+El Gantt conserva el diseño del senior de la ronda 35: una sola barra con Vincular y Desvincular a la izquierda y la escala Año · Mes · Semana a la derecha; tabla N.º · Actividad · Inicio · Fin · Pred. con fechas cortas; filas en tres niveles categoría ▸ padre ▸ hijas, plegadas al abrir; la categoría conserva su cantidad y no tiene barra, mientras el padre tiene un resumen delgado; nombre en la barra o a su derecha; feriados en rojo suave y línea «Hoy». Mientras no se mueva el divisor, la tabla recupera su ancho normal cuando vuelve a haber espacio.
 
 En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores, 14 trabajadores que reutilizan las personas existentes y «Docente de prueba» (consultor), al final en Consulta. El rango, área y dirección efectiva se consultan desde `users.js`. El Administrador general (AD) edita todas las actividades; los directores (ED), las de las áreas de su dirección; los trabajadores (EA), las de su área principal. Colaborar no concede edición. El consultor (CO) ve todas, incluidas las internas, sin editar y sin marcas, notas o paneles Historial, Colisiones, Categorías y Almanaque. Las anotaciones conservan los permisos por autor y dirección; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. También está accesible desde la cabecera de las capas para actualizar un formulario abierto: si pierde permiso pasa a detalle de solo lectura; al crear se limitan las áreas y se conserva el borrador compatible. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
 
 Las reglas puras de `src/planning/permissions.js` se comparten con el servicio, el formulario y el Gantt. Antes de persistir se comprueba el cambio completo, incluidos ambos lados de una reasignación y todas las actividades de renombrados, vínculos o movimientos de sucesoras. Si alguna queda fuera del alcance, se rechaza el lote con sus nombres, sin cambios parciales. El área responsable solo ofrece las autorizadas; una única área se preselecciona y bloquea. Las colaboradoras pueden pertenecer a cualquier área. Las categorías y los días no laborables siguen disponibles para consulta de directores y trabajadores.
+
+## Gantt en tres niveles (ronda 38)
+
+La categoría clasifica y se puede plegar, sin ocupar tiempo con una barra. Cada padre aparece dentro de su propia categoría, con un resumen más delgado y sin casilla de Vincular. Sus hijas van debajo con sangría y el punto de su categoría original: Promoción de carreras mantiene el color de Admisión dentro de Matrícula periodo 1. Las actividades sueltas siguen bajo su categoría.
+
+Las categorías y los padres empiezan plegados. Expandir todo y Contraer todo actúan sobre ambos niveles; el estado solo dura mientras esté abierta la página. Cerrar una categoría conserva el plegado elegido para sus padres. Las cantidades incluyen padres e hijas que pasan los filtros.
+
+Si un filtro deja visible una hija, el Gantt añade su padre consultable como encabezado, incluso si está en otro calendario, sin traer hermanas que no pasan el filtro. Solo Ingresantes marzo muestra así Matrícula periodo 2 con tres hijas de agosto: 31 actividades filtradas y un encabezado de contexto. Si el rol no puede consultar al padre, la hija queda suelta en su categoría. Las dependencias solo unen filas desplegadas y visibles.
+
+Se conservan controles, escalas, pantalla completa, permisos y doble clic por id. Las fechas mantienen 40 px o 52 px al cruzar de año. Los datos guardados y la clave consultas-v13 no cambian.
 
 ## Áreas y personas de demostración
 
@@ -84,7 +94,7 @@ El padre es una actividad real, independiente de calendarios y categorías. Solo
 
 El vínculo lo modifica quien puede editar la hija. El ajuste automático exacto de fechas del padre no amplía permisos: Admisión puede mover su Promoción de carreras y ajustar el padre de Registro, pero no editar otros campos de este. El historial registra la operación de la hija, sin otra entrada por el recálculo.
 
-El formulario ofrece Actividad padre (opcional) con buscador. El detalle enlaza al padre o a sus hijas. Meses muestra hijas y actividades sueltas, sin bandas del padre; el listado muestra Proceso · N actividades o Parte de. Un padre administrativo queda oculto al alumno y al público, y sus hijas públicas se muestran sueltas. En el Gantt el padre sigue siendo una fila normal; los tres niveles quedan para la ronda 38. Al replicar un calendario se excluyen los padres, incluso si sus hijas están retiradas y las copias de las hijas quedan sin parentId.
+El formulario ofrece Actividad padre (opcional) con buscador. El detalle enlaza al padre o a sus hijas. Meses muestra hijas y actividades sueltas, sin bandas del padre; el listado muestra Proceso · N actividades o Parte de. Un padre administrativo queda oculto al alumno y al público, y sus hijas públicas se muestran sueltas. En el Gantt el padre se despliega dentro de su categoría y contiene sus hijas, aunque sean de otra categoría. Al replicar un calendario se excluyen los padres, incluso si sus hijas están retiradas, y las copias de las hijas quedan sin parentId.
 
 ## Dónde se guarda
 

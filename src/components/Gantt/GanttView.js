@@ -101,7 +101,7 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
   const days=t.days,width=t.width,headers=headerLabels(t,days,state.ui.almanaque);
   const activities=visible.filter(a=>isInsideGanttRange(a,t));
   groups=ganttCategoryGroups(activities,state.ui.ganttCategories);
-  if(dependencyAdmin&&state.ui.ganttJump&&state.ui.ganttJump.token!==jumpToken){const target=activities.find(a=>a.id===state.ui.ganttJump.id);if(target)groupState.open(target.category??'sin_clasificar');}
+  if(dependencyAdmin&&state.ui.ganttJump&&state.ui.ganttJump.token!==jumpToken){const target=activities.find(a=>a.id===state.ui.ganttJump.id);if(target){const group=groups.find(g=>g.activities.some(a=>a.id===target.id));if(group)groupState.open(group.id);if(target.parentId)groupState.openParent(target.parentId);}}
   const rendered=ganttRowsMarkup({groups,groupState,t,ui:state.ui,project,dependencyAdmin,controls:dependencyControls,flashId,flashUntil});
   const today=todayInLima();
   element.innerHTML=ganttToolbarMarkup({ui:state.ui,activities,dependencyToolbar:dependencyControls.toolbar(),fullscreen:fullscreen.isOpen(),allowFullscreen:dependencyAdmin})+`
@@ -166,10 +166,12 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
   const selected=store.getState().ui.ganttActivityKey;
   element.querySelectorAll('[data-gantt-key]').forEach(row=>{const active=row.dataset.ganttKey===selected;row.classList.toggle('selected',active);row.setAttribute('aria-pressed',String(active));});
  }
+ function toggleParent(id){cancelAnimationFrame(frame);frame=null;groupState.toggleParent(id);render();[...element.querySelectorAll('[data-gantt-parent-toggle]')].find(node=>node.dataset.ganttParentToggle===id)?.focus({preventScroll:true});}
  function toggleGroup(id){cancelAnimationFrame(frame);frame=null;groupState.toggle(id);render();[...element.querySelectorAll('[data-gantt-group]')].find(node=>node.dataset.ganttGroup===id)?.focus({preventScroll:true});}
  return {
   mount(){controller=new AbortController();element.className='isur-gantt';dependencyControls.mount(controller.signal);fullscreen.mount(controller.signal);window.addEventListener('resize',fitViewport,{signal:controller.signal});window.addEventListener('scroll',fitViewport,{passive:true,signal:controller.signal});element.addEventListener('click',e=>{
     if(e.target.closest('[data-gantt-fullscreen]')){const pane=element.querySelector('[data-gantt-scroll]');scrollLeft=pane.scrollLeft;scrollTop=pane.scrollTop;fullscreen.toggle();return;}
+    const parent=e.target.closest('[data-gantt-parent-toggle]');if(parent){toggleParent(parent.dataset.ganttParentToggle);return;}
     const group=e.target.closest('[data-gantt-group]');if(group){if(dragged){dragged=false;return;}toggleGroup(group.dataset.ganttGroup);return;}
     if(e.target.closest('[data-gantt-expand-all]')){groupState.expandAll(groups);render();element.querySelector('[data-gantt-expand-all]')?.focus({preventScroll:true});return;}
     if(e.target.closest('[data-gantt-collapse-all]')){groupState.collapseAll();render();element.querySelector('[data-gantt-collapse-all]')?.focus({preventScroll:true});return;}
@@ -187,8 +189,8 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
     if(edit&&!isReadOnlyScope(store.getState().ui)){eventBus.emit('activity:edit',{id:edit});return;}
     const row=e.target.closest('[data-gantt-key]');if(row){if(dragged){dragged=false;return;}store.dispatch(actions.selectGanttActivity(row.dataset.ganttKey));}
   },{signal:controller.signal});
-  element.addEventListener('dblclick',e=>{const row=e.target.closest('[data-gantt-key]');if(!row||dragged||isReadOnlyScope(store.getState().ui))return;eventBus.emit('activity:edit',{id:row.dataset.ganttKey});},{signal:controller.signal});
-  element.addEventListener('keydown',e=>{const group=e.target.closest('[data-gantt-group]');if(group&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(group.dataset.ganttGroup);return;}const row=e.target.closest('[data-gantt-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();store.dispatch(actions.selectGanttActivity(row.dataset.ganttKey));}},{signal:controller.signal});
+  element.addEventListener('dblclick',e=>{if(e.target.closest('[data-gantt-parent-toggle]'))return;const row=e.target.closest('[data-gantt-key]');if(!row||dragged||isReadOnlyScope(store.getState().ui))return;eventBus.emit('activity:edit',{id:row.dataset.ganttKey});},{signal:controller.signal});
+  element.addEventListener('keydown',e=>{const group=e.target.closest('[data-gantt-group]');if(group&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(group.dataset.ganttGroup);return;}if(e.target.closest('[data-gantt-parent-toggle]'))return;const row=e.target.closest('[data-gantt-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();store.dispatch(actions.selectGanttActivity(row.dataset.ganttKey));}},{signal:controller.signal});
   element.addEventListener('change',e=>{if(e.target.matches('[data-gantt-focus-month]'))store.dispatch(actions.setVisibleMonth(e.target.value));},{signal:controller.signal});
   element.addEventListener('pointerover',e=>{const bar=e.target.closest('.isur-gantt-bar,.isur-gantt-diamond'),path=e.target.closest('.gantt-dependency');if(bar?.closest('[data-gantt-key]'))setDependencyHighlight(element,{activityId:bar.closest('[data-gantt-key]').dataset.ganttKey});else if(path)setDependencyHighlight(element,path.dataset.predecessors?{predecessorIds:JSON.parse(path.dataset.predecessors),dependentId:path.dataset.dependent}:{predecessorId:path.dataset.predecessor,dependentId:path.dataset.dependent});},{signal:controller.signal});
   element.addEventListener('pointerout',e=>{if(e.target.closest('.isur-gantt-bar,.isur-gantt-diamond,.gantt-dependency')&&!e.relatedTarget?.closest?.('.isur-gantt-bar,.isur-gantt-diamond,.gantt-dependency'))setDependencyHighlight(element,null);},{signal:controller.signal});

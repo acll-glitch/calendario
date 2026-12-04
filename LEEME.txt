@@ -52,7 +52,21 @@ El formulario tiene buscador de padre y el detalle enlaza padre e hijas.
 Meses no pinta al padre; el listado muestra Proceso y Parte de.
 Alumno y publico no ven padres administrativos ni las hijas internas; las hijas
 publicas se muestran sueltas. Los ejemplos nuevos no se publican.
-El Gantt mantiene al padre como fila normal (tres niveles: ronda 38).
+GANTT EN TRES NIVELES (RONDA 38)
+Categoria > padre > hijas. La categoria conserva punto, cantidad y plegado,
+pero no tiene barra. El padre tiene resumen delgado y no casilla de Vincular.
+Las hijas se muestran con sangria y el color de su propia categoria, aunque
+sea distinta de la del padre. Las sueltas siguen bajo su propia categoria.
+Ambos niveles empiezan plegados. Expandir/Contraer todo actua sobre ambos.
+El plegado solo dura en la pagina; no se guarda. Cerrar una categoria conserva
+la eleccion de plegado de cada padre hasta Contraer todo.
+Un padre consultable acompana a las hijas filtradas como encabezado aunque
+su calendario no este elegido. No agrega otras hijas. Ingresantes marzo
+muestra Matricula periodo 2 con tres hijas de agosto (31 + 1 encabezado).
+Si el padre no es consultable, la hija queda suelta. Las cantidades incluyen
+padres e hijas del grupo; las flechas solo unen filas desplegadas visibles.
+Se conservan barra, escalas, pantalla completa y doble clic por id.
+Las fechas conservan 40 px, o 52 px al cruzar de ano. La clave sigue en v13.
 Replicar no copia padres, aunque sus hijas esten retiradas, ni parentId en las copias.
 
 GUARDADO

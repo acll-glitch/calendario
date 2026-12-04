@@ -686,3 +686,7 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 /* La barra se adapta al ancho real del panel, también al entrar en pantalla completa. */
 .planning-root [data-gantt-toolbar]{container-type:inline-size}
 @container (max-width:600px){.planning-root [data-gantt-toolbar] [data-gantt-count]{position:absolute;right:8px;top:10px}}
+
+/* R38: Bootstrap no ofrece el grosor de un resumen temporal; 6 px centrados
+   distinguen el padre de la barra normal de 14 px sin cambiar filas ni columnas. */
+.planning-root .project-gantt [data-gantt-parent-summary]{top:15px;height:6px;opacity:.65}
