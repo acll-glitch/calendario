@@ -8,7 +8,7 @@ import {rememberFocusTarget,restoreFocusTarget} from '../../src/planning/focusRe
 
 test('Categoría con proceso pone la flecha antes de su casilla; el proceso no tiene tercer nivel',()=>{
  const html=activityTreeMarkup({activities:[{id:'p',title:'Proceso',category:'c'},{id:'h',title:'Hija',category:'c',parentId:'p'}],categories:{c:{label:'Categoría',color:'#003060'}},ui:{}});
- assert.equal((html.match(/bi-chevron-/g)||[]).length,1);assert.ok(html.indexOf('data-tree-toggle')<html.indexOf('data-category-filter'));
+ assert.equal((html.match(/data-tree-toggle=/g)||[]).length,1);assert.ok(html.indexOf('data-tree-toggle')<html.indexOf('data-category-filter'));
  assert.match(html,/data-parent-filter value="p"/);assert.doesNotMatch(html,/>Hija</);
 });
 
