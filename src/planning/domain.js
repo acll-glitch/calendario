@@ -145,8 +145,8 @@ export function activityNameOptions(activities){
  for(const a of activities){const key=activityNameKey(a.title);if(!names.has(key))names.set(key,{key,title:a.title,count:0});names.get(key).count++;}
  return [...names.values()].sort((a,b)=>a.title.localeCompare(b.title,'es'));
 }
-export const queryOptions=ui=>({scope:ui.timeScope==='period'?'period':timeQuery(ui).scope,year:ui.year,periodId:ui.periodId,calendarIds:selectedCalendarIds(ui),from:ui.dateFrom,to:ui.dateTo,areaIds:ui.role==='administrativo'?ui.organizationAreaIds||[]:[],viewScope:ui.viewScope,categories:ui.unifiedNameSelection?[]:ui.categoryFilters,activityNames:ui.activityNameFilters,activityNamesRestricted:ui.unifiedNameSelection?false:!!ui.activityNamesRestricted,audience:'both',role:ui.role,importantIds:ui.importantActivityIds,onlyFavorites:ui.role==='alumno'&&(ui.onlyFavorites===true||ui.timeScope==='favorites'),month:ui.view==='gantt'?null:ui.visibleMonth});
-export function visibleActivities(planning,{scope='year',year=initialYear(planning),periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
+export const queryOptions=ui=>({scope:ui.timeScope==='period'?'period':timeQuery(ui).scope,year:ui.year,periodId:ui.periodId,calendarIds:selectedCalendarIds(ui),from:ui.dateFrom,to:ui.dateTo,areaIds:ui.role==='administrativo'?ui.organizationAreaIds||[]:[],viewScope:ui.viewScope,categories:ui.unifiedNameSelection?[]:ui.categoryFilters,activityNames:ui.activityNameFilters,activityIds:ui.activityFilterIds||[],activityNamesRestricted:ui.unifiedNameSelection?false:!!ui.activityNamesRestricted,audience:'both',role:ui.role,importantIds:ui.importantActivityIds,onlyFavorites:ui.role==='alumno'&&(ui.onlyFavorites===true||ui.timeScope==='favorites'),month:ui.view==='gantt'?null:ui.visibleMonth});
+export function visibleActivities(planning,{scope='year',year=initialYear(planning),periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityIds=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
  const names=new Set(activityNameKeys(activityNames));
  const range=queryRange(planning,{scope,year,periodId,calendarIds,from,to,role,importantIds});
  const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
@@ -158,6 +158,7 @@ export function visibleActivities(planning,{scope='year',year=initialYear(planni
   .filter(a=>scope!=='favorites'||role==='alumno'&&importantIds.includes(a.id))
   .filter(a=>!onlyFavorites||role==='alumno'&&importantIds.includes(a.id))
   .filter(a=>audience==='both'||a.audience===audience)
+  .filter(a=>!activityIds.length||activityIds.includes(a.id))
   .filter(a=>!categories.length||categories.includes(a.category)||a.category===null&&categories.includes('sin_clasificar'))
   .filter(a=>(!activityNamesRestricted&&!names.size)||names.has(activityNameKey(a.title)))
   .filter(a=>belongsToView(a,planning,role!=='administrativo'?'all':viewScope))

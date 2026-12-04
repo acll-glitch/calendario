@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {fitPlanningDockWidths,planningDockBounds} from '../../src/planning/dockAdapter.js';
 import {createReferencePlanning,queryOptions,visibleActivities} from '../../src/planning/domain.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
-import {showControls,studentCalendarControl} from '../../src/planning/queryControls.js';
+import {activityTreeMarkup} from '../../src/planning/activityTree.js';
+import {studentCalendarControl} from '../../src/planning/queryControls.js';
 import {viewHelpText} from '../../src/planning/organization.js';
 import {iconDescriptor} from '../../src/planning/iconControls.js';
 
@@ -34,7 +35,7 @@ test('Solo favoritas desaparece, se ignora su estado antiguo y Mi calendario con
  assert.ok(!Object.hasOwn(planningInitialState.ui,'importantOnly'));assert.ok(!Object.hasOwn(state.ui,'importantOnly'));assert.ok(!Object.hasOwn(queryOptions(state.ui),'importantOnly'));
  assert.deepEqual(visibleActivities(planning,queryOptions(saved.ui)),visibleActivities(planning,queryOptions(state.ui)));
  assert.deepEqual(visibleActivities(planning,queryOptions({...state.ui,timeScope:'favorites'})).map(a=>a.id),[favorite.id]);
- for(const filterMode of ['category','activity'])assert.doesNotMatch(showControls(planning,{...state.ui,filterMode},[favorite],{[favorite.category]:{label:'Categoría',color:'#003060'}}),/Solo favoritas|data-important-only/);
+ assert.doesNotMatch(activityTreeMarkup({activities:[favorite],ui:state.ui,categories:{[favorite.category]:{label:'Categoría',color:'#003060'}}}),/Solo favoritas|data-important-only/);
  assert.match(studentCalendarControl(state.ui),/Mi calendario/);
 });
 

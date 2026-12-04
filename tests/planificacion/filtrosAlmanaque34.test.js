@@ -17,7 +17,7 @@ const state=patch=>planningReducer({...structuredClone(planningInitialState),ui:
 test('CalendarId guardado migra a calendarIds; favoritos a Lista y filtros antiguos a Todas',()=>{
  const id=planning.calendars[0].id,s=state({calendarId:id,timeScope:'calendar',listTab:'favorites',directionId:'direccion-2',areaId:'demo-docencia'});
  assert.deepEqual(s.ui.calendarIds,[id]);assert.equal(Object.hasOwn(s.ui,'calendarId'),false);
- assert.equal(s.ui.listTab,'all');assert.deepEqual(s.ui.organizationAreaIds,[]);assert.equal(Object.hasOwn(s.ui,'organizationScope'),false);
+ assert.equal(Object.hasOwn(s.ui,'listTab'),false);assert.deepEqual(s.ui.organizationAreaIds,[]);assert.equal(Object.hasOwn(s.ui,'organizationScope'),false);
  const none=planningReducer(s,planningActions.ui({calendarIds:[]}));assert.deepEqual(none.ui.calendarIds,[]);
  assert.deepEqual(visibleActivities(planning,queryOptions(none.ui)),visibleActivities(planning,{role:'administrativo'}));
  assert.doesNotMatch(timeControls(planning,none.ui),/Marca al menos un calendario/);

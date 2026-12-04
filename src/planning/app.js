@@ -27,8 +27,7 @@ import {selectedCalendars,selectedCalendarIds,calendarGroups} from './calendarSe
 import {holidayRangeLabel} from './holidayRanges.js';
 import {expandHolidays,holidayTypes,holidaySummary} from './nonWorkingDays.js';
 import {almanacTilesMarkup,almanacListMarkup,almanacFormContent,syncAlmanacForm,readAlmanacForm} from './almanacForm.js';
-import {activityTreeGroups,activityTreeMarkup,activityTreeKeydown,toggleActivityTreeNode,renderActivityTreeTransition} from './activityTree.js';
-import {newActivityDateDraft} from './activityNames.js';
+import {activityTreeMarkup,activityTreeKeydown,toggleActivityTreeNode,toggleTreeCategory,toggleTreeParent} from './activityTree.js';
 import {buildStudentCalendar,saveImportantActivities,favoriteActivities,clearFavoriteActivities} from './studentTools.js';
 import {activityStatus,todayInLima} from './activityStatus.js';
 import {historyContent,historyFilters} from './historyPanel.js';
@@ -42,7 +41,7 @@ import {calendarStatus} from './calendarPublication.js';
 import {predecessorIds,validateDependency,successorMoveSummary} from './dependencies.js';
 import {dependencyNavigation} from './dependencyNavigation.js';
 import {activityParentField,activityDefaults,outsideCalendars,hiddenActivityReason} from './activityFormContext.js';
-import {selectedNames,nameSelectionPatch,toggleCategoryNames} from './nameSelection.js';
+import {selectedNames,nameSelectionPatch} from './nameSelection.js';
 import {mountActivityTiles,destroyActivityTiles,updateActivityTiles,openActivityTile,closeActivityTile,showActivityTileError,activityErrorSection} from './activityTiles.js';
 import {GANTT_MOBILE_MESSAGE} from './ganttAvailability.js';
 import {rememberFocusTarget,restoreFocusTarget} from './focusReturn.js';
@@ -68,12 +67,12 @@ const short=iso=>formatDate(iso);
 export function createPlanningApp({element,store,eventBus,service,studio}){
  let jumpSequence=0,dialogSequence=0,historySubject=null,historyCalendar=null,historyOperation=null,historySearch='',listToday;
  let scopeControls,userSelector,calendarTrash,annotationControls,ganttElement=null,lastMobileNotice=0,monthLayout;
- let treeExpanded=new Set(),treeSearchClosed=new Set();
+ let treeSearchClosed=new Set();
  let lockedCalendarId=null; // ronda 15: candado del calendario elegido
  let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,lastHistoryCalendar,lastHistoryOperation,lastHistorySearch,lastHistoryUser,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
  const filterSearch={calendars:'',organization:''};
  const personForms=new Map();
- let controller,unsubscribe,gantt,monthViews=[],dialog=null,confirmation=null,previousBodyOverflow='',search='',listTab='all',noticeTimeout=null,categoryStateFilter='active',categorySearch='';
+ let controller,unsubscribe,gantt,monthViews=[],dialog=null,confirmation=null,previousBodyOverflow='',search='',processSearch='',noticeTimeout=null,categoryStateFilter='active',categorySearch='';
  const ui=()=>store.getState().ui,model=()=>store.getState().planning;
  const dispatch=patch=>store.dispatch(planningActions.ui(patch));
  const host=id=>id==='modal'&&dialog?.layer?dialog.layer.element:id==='gantt'&&ganttElement?ganttElement:element.querySelector(`[data-planning-host="${id}"]`);
@@ -92,8 +91,9 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  let groupPlanning,groupRole,groupCache=new WeakMap();
  const groupsFor=activity=>{if(groupPlanning!==model()||groupRole!==ui().role){groupPlanning=model();groupRole=ui().role;groupCache=new WeakMap();}if(!groupCache.has(activity))groupCache.set(activity,activityGroups(activity,{planning:model(),role:ui().role}));return groupCache.get(activity);};
  const rawList=memo(()=>visibleActivities(model(),queryOptions(ui())));
- const filterBase=memo(()=>visibleActivities(model(),{...queryOptions(ui()),categories:[],activityNames:[],activityNamesRestricted:false}));
+ const filterBase=memo(()=>visibleActivities(model(),{...queryOptions(ui()),categories:[],activityNames:[],activityIds:[],activityNamesRestricted:false}));
  const treeBase=filterBase;
+ const filterUniverse=memo(()=>model().activities.filter(a=>canViewActivity(a,model(),ui().role)));
  const perspective=createPerspectiveControl({element,storage:element.ownerDocument.defaultView.localStorage,role:ui().role});
  function remapNameSelection(from,to,selection){
   const oldKey=activityNameKey(from);if(!selection.includes(oldKey))return;
@@ -102,13 +102,13 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  }
  function keepRenamedNameVisible(activity){
   if(!search.trim())return;
-  const matches=activityTreeGroups(filterBase(),getCats(model()),search).some(category=>category.id===activity.category&&category.names.some(name=>name.key===activityNameKey(activity.title)));
+  const matches=activityNameKey(activity.title).includes(activityNameKey(search));
   if(!matches){search=activity.title;host('tools').querySelector('[data-search]').value=search;renderList();}
  }
- function updateCategory(id,checked){dispatch(toggleCategoryNames(filterBase(),ui(),id,checked));}
- function syncIndeterminate(){host('activity-list')?.querySelectorAll('[data-category-filter]').forEach(input=>input.indeterminate=input.hasAttribute('data-indeterminate'));}
- function restoreTreeControl(selector,value){[...host('activity-list').querySelectorAll(selector)].find(input=>!input.closest('[inert]')&&input.value===value)?.focus({preventScroll:true});}
- const favorites=()=>{const names=selectedNames(filterBase(),ui());return favoriteActivities(model(),ui().importantActivityIds).filter(a=>!names.length||names.includes(activityNameKey(a.title)));};
+ function updateCategory(id,checked){dispatch(toggleTreeCategory(filterBase(),ui(),id,checked,filterUniverse()));}
+ function syncIndeterminate(){host('category-filters')?.querySelectorAll('[data-category-filter],[data-parent-filter]').forEach(input=>input.indeterminate=input.hasAttribute('data-indeterminate'));}
+ function restoreTreeControl(selector,value){[...host('category-filters').querySelectorAll(selector)].find(input=>!input.closest('[inert]')&&input.value===value)?.focus({preventScroll:true});}
+ const favorites=()=>{const names=selectedNames(filterBase(),ui());return favoriteActivities(model(),ui().importantActivityIds).filter(a=>(!ui().activityFilterIds?.length||ui().activityFilterIds.includes(a.id))&&(!names.length||names.includes(activityNameKey(a.title))));};
  const favoriteCount=()=>favoriteActivities(model(),ui().importantActivityIds).length;
  const currentList=memo(rawList);
  const shownActivities=()=>{const q=activityNameKey(search),list=currentList();if(!q)return list;const cats=getCats(model());return list.filter(a=>activityNameKey([a.title,cats[a.category]?.label,groupsFor(a).join(' '),short(a.start),short(a.end),a.start,a.end,a.start.split('-').reverse().join('/'),a.end.split('-').reverse().join('/')].join(' ')).includes(q));};
@@ -283,18 +283,20 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  }
  function renderList(){
   listToday=todayInLima();
-  const p=model(),list=currentList(),shown=listTab==='category'?[]:shownActivities();
+  const list=currentList(),shown=shownActivities();
   if(host('student-download'))host('student-download').disabled=false;
-  host('list-tabs').hidden=false;host('list-tabs').querySelectorAll('button').forEach(b=>{const selected=b.dataset.listTab===listTab;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
-  host('list-count').textContent=`${listTab==='category'?shownActivities().length:shown.length} de ${list.length}`;
+  host('list-count').textContent=`${shown.length} de ${list.length}`;
   syncClearHighlights(host('clear-selection'),highlightIds());
   syncClearFavorites(host('clear-favorites'),isStudent()?ui().importantActivityIds:[]);
   const sorted=[...shown].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)||a.title.localeCompare(b.title,'es'));
-  host('activity-list').innerHTML=listTab==='category'?activityTreeMarkup({activities:filterBase(),categories:getCats(p),ui:ui(),expanded:treeExpanded,collapsed:treeSearchClosed,search,admin:isEditable(),canEdit:isEditable,canRename:activities=>activityNameMembers(p,activities[0].category,activities[0].title).every(isEditable),renderOccurrence:a=>occurrenceRow(a,true)}):(sorted.length?sorted.map(a=>occurrenceRow(a)).join(''):'<p class="planning-empty">No hay actividades con esta búsqueda.</p>');
+  host('activity-list').innerHTML=(sorted.length?sorted.map(a=>occurrenceRow(a)).join(''):'<p class="planning-empty">No hay actividades con esta búsqueda.</p>');
   if(isAdmin()&&!filterBase().length)host('activity-list').innerHTML='<p class="planning-empty">No hay actividades para estos filtros. Ajusta la selección o crea una con ＋ Actividad.</p>';
+ }
+ function renderCategoryFilters(){
+  host('category-filters').innerHTML=activityTreeMarkup({activities:filterBase(),categories:getCats(model()),ui:ui(),collapsed:treeSearchClosed,search:processSearch});
   syncIndeterminate();
  }
- function render(){if(!model())return;studioBar?.refresh();scopeControls?.refresh();userSelector?.render();calendarTrash?.refresh();annotationControls?.refresh();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCategories();renderCollisions();}
+ function render(){if(!model())return;studioBar?.refresh();scopeControls?.refresh();userSelector?.render();calendarTrash?.refresh();annotationControls?.refresh();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderCategoryFilters();renderAlmanac();renderCategories();renderCollisions();}
  function historyView(subject){
   return historyFilters(model(),{calendarId:historyCalendar,operation:historyOperation,activityId:subject,search:historySearch,entries:service.getHistory(subject,{calendarId:historyCalendar})})+'<div data-history-results>'+historyContent(service.getHistory(subject,{calendarId:historyCalendar,operation:historyOperation,search:historySearch}),{search:historySearch})+'</div>';
  }
@@ -634,7 +636,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    else if(kind==='replicate-calendar'){
     const next=await service.replicateCalendar(subject,{...data,excludedActivityIds:[...(dialog.replicaExcluded||[])],copyCategories:!!data.copyCategories,copyPeople:!!data.copyPeople,copyDependencies:!!data.copyDependencies});
     const id=next.calendars.at(-1).id;
-    lockedCalendarId=null;selectSavedCalendar(id,next);dispatch({calendarIds:[id],year:Number(data.start.slice(0,4)),visibleMonth:'all',selectedDay:null,categoryFilters:[],activityNameFilters:[],activityNamesRestricted:false});
+    lockedCalendarId=null;selectSavedCalendar(id,next);dispatch({calendarIds:[id],year:Number(data.start.slice(0,4)),visibleMonth:'all',selectedDay:null,categoryFilters:[],activityFilterIds:[],activityNameFilters:[],activityNamesRestricted:false});
     closeDialog();notify('Calendario replicado.');return;
    }
    else if(kind==='calendar'){
@@ -708,15 +710,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    const count=affected.length;
    openConfirmation({title:label+' categoría',name:category.label,message:category.active?(count===1?'La actividad asociada quedará sin categoría y no se recuperará al reactivarla.':count?`Las ${count} actividades asociadas quedarán sin categoría y no se recuperarán al reactivarla.`:'No hay actividades asociadas. La categoría dejará de estar disponible.'):'La categoría volverá a estar disponible para nuevas asignaciones.',label,danger:category.active,categoryWarning:category.active,affected:category.active?affected.map(a=>({title:a.title,detail:[short(a.start)+(a.start===a.end?'':' – '+short(a.end)),...(a.calendarIds||[]).map(calendarName).filter(Boolean)].join(' · ')})):[],run:async()=>{await service.setCategoryActive(category.id,!category.active);notify(category.active?`Se desactivó la categoría ${visibleVocabulary(category.label)}.`:'Categoría activada.');}});return;
   }
-  const treeAction=e.target.closest('[data-tree-add-category],[data-tree-add-date],[data-tree-rename]');
-  if(treeAction){
-   if(!isEditable())return;
-   if(treeAction.hasAttribute('data-tree-add-category')){openDialog('activity',null,{category:treeAction.dataset.treeAddCategory==='sin_clasificar'?null:treeAction.dataset.treeAddCategory},treeAction);return;}
-   const a=model().activities.find(a=>a.id===(treeAction.dataset.treeAddDate||treeAction.dataset.treeRename)&&!a.deletedAt);if(!a||!isEditable(a))return;
-   if(treeAction.hasAttribute('data-tree-add-date'))openDialog('activity',null,newActivityDateDraft(a),treeAction);else openDialog('rename',a.id,null,treeAction);
-   return;
-  }
-  const treeToggle=e.target.closest('[data-tree-toggle]');if(treeToggle){const key=treeToggle.dataset.treeToggle,isExpander=treeToggle.classList.contains('planning-tree-expander'),open=treeToggle.getAttribute('aria-expanded')==='true',next=toggleActivityTreeNode({expanded:treeExpanded,collapsed:treeSearchClosed,key,open,search});treeExpanded=next.expanded;treeSearchClosed=next.collapsed;renderActivityTreeTransition(host('activity-list'),renderList);[...host('activity-list').querySelectorAll('[data-tree-toggle]')].find(button=>!button.closest('[inert]')&&button.dataset.treeToggle===key&&button.classList.contains('planning-tree-expander')===isExpander)?.focus({preventScroll:true});return;}
+  const treeToggle=e.target.closest('[data-tree-toggle]');if(treeToggle){const key=treeToggle.dataset.treeToggle,open=treeToggle.getAttribute('aria-expanded')==='true',next=toggleActivityTreeNode({collapsed:treeSearchClosed,key,open});treeSearchClosed=next.collapsed;renderCategoryFilters();[...host('category-filters').querySelectorAll('[data-tree-toggle]')].find(button=>button.dataset.treeToggle===key)?.focus({preventScroll:true});return;}
   if(e.target.closest('[data-clear-favorites]')){try{clearFavoriteActivities({storage:window.localStorage,ui:ui(),dispatch});host('tools').querySelector('[data-search]').focus({preventScroll:true});}catch(error){notify(error.message);}return;}
   if(e.target.closest('[data-clear-selection]')){dispatch({highlightedActivityIds:[]});host('tools').querySelector('[data-search]').focus({preventScroll:true});return;}
   const tile=e.target.closest('[data-activity-tile]');if(tile){openActivityTile(tile.form,tile.getAttribute('aria-expanded')==='true'?null:tile.dataset.activityTile);return;}
@@ -730,7 +724,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const important=e.target.closest('[data-important]');if(important){toggleImportant(important.dataset.important);return;}
   if(e.target.closest('[data-download-calendar]')){if(isStudent())openDialog('download');return;}
   const download=e.target.closest('[data-download-choice]');if(download){downloadCalendar(download.dataset.downloadChoice==='favorites');closeDialog();return;}
-  const tab=e.target.closest('[data-list-tab]');if(tab){listTab=tab.dataset.listTab;renderList();return;}
   if(e.target.closest('[data-calendar-lock]')&&isAdmin()){const ids=selectedCalendarIds(ui());lockedCalendarId=lockedCalendarId||ids.length!==1?null:ids[0];renderFilterPanel();element.querySelector('[data-calendar-lock]')?.focus({preventScroll:true});return;}
   // Ronda 20: todas las acciones del calendario elegido viven en "⋯" (reemplaza los botones en línea).
   const calendarMenu=e.target.closest('[data-calendar-menu]');if(calendarMenu&&isManager()){
@@ -801,9 +794,9 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.matches('[data-single-date],[name="start"],[name="responsibleAreaId"]')){const form=e.target.form;if(e.target.matches('[data-single-date]')&&form?.dataset.templateDuration&&e.target.checked)form.dataset.templateDuration='1';syncActivityFields(form);return;}
   if(e.target.matches('[name="calendarIds"]')){updateActivityTiles(e.target.form,model());return;}
   if(e.target.matches('[data-dependency-select]')){addPredecessor(e.target);return;}
+  if(e.target.matches('[data-parent-filter]')){const id=e.target.value;dispatch(toggleTreeParent(filterBase(),ui(),id,e.target.checked,filterUniverse()));restoreTreeControl('[data-parent-filter]',id);return;}
   if(e.target.matches('[data-category-filter]')){const id=e.target.value;updateCategory(id,e.target.checked);restoreTreeControl('[data-category-filter]',id);return;}
   if(e.target.matches('[data-date-from],[data-date-to]')){const key=e.target.matches('[data-date-from]')?'dateFrom':'dateTo';if(ui()[key]!==e.target.value)dispatch({[key]:e.target.value,visibleMonth:'all',selectedDay:null});return;}
-  if(e.target.matches('[data-activity-name]')){const key=e.target.value,selected=selectedNames(filterBase(),ui());dispatch(nameSelectionPatch(filterBase(),e.target.checked?[...selected,key]:selected.filter(value=>value!==key)));restoreTreeControl('[data-activity-name]',key);return;}
   if(isAdmin()&&e.target.matches('[data-institutional-view]'))dispatch({viewScope:e.target.value,selectedDay:null});
   if(e.target.matches('[data-focus-month]'))dispatch({visibleMonth:e.target.value});
  }
@@ -812,6 +805,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.matches('[data-history-search]')){historySearch=e.target.value;const inDialog=dialog?.kind==='filter-history'&&e.target.form,scope=inDialog?host('modal'):host('history-panel'),subject=inDialog?dialog.subject:historySubject;scope.querySelector('[data-history-results]').innerHTML=historyContent(service.getHistory(subject,{calendarId:historyCalendar,operation:historyOperation,search:historySearch}),{search:historySearch});return;}
   if(e.target.matches('[data-replica-search]')){dialog.replicaSearch=e.target.value;filterReplicaRows(e.target.closest('[data-replica-preview]'),e.target.value);return;}
   if(e.target.form?.querySelector('[data-replica-preview]')){if(!e.target.matches('[type=checkbox]'))updateReplicaPreview(e.target.form);return;}
+  if(e.target.matches('[data-process-search]')){processSearch=e.target.value;treeSearchClosed.clear();renderCategoryFilters();return;}
   if(e.target.matches('[data-filter-search]')){filterSearch[e.target.dataset.filterSearch]=e.target.value;renderFilterPanel();return;}
   if(e.target.matches('[data-date-from],[data-date-to]')){onChange(e);return;}
   if(e.target.matches('[data-catalog-search]')){const attr='data-catalog-name',q=activityNameKey(e.target.value);e.target.closest('[data-activity-catalog]').querySelectorAll('['+attr+']').forEach(row=>row.hidden=!activityNameKey(row.getAttribute(attr)).includes(q));return;}
@@ -819,7 +813,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.matches('[name="end"]')&&e.target.form?.dataset.templateDuration){const form=e.target.form;try{const duration=activityDuration({start:form.elements.start.value,end:form.elements.end.value});if(duration>0)form.dataset.templateDuration=duration;}catch{}}
   if(e.target.matches('[data-calendar-search]')){const q=activityNameKey(e.target.value);e.target.form.querySelectorAll('[data-calendar-name]').forEach(label=>label.hidden=!activityNameKey(label.dataset.calendarName).includes(q));}
   if(e.target.matches('[data-area-search]')){const q=activityNameKey(e.target.value);e.target.form.querySelectorAll('[data-area-name]').forEach(label=>label.hidden=!activityNameKey(label.dataset.areaName).includes(q));}
-  if(e.target.matches('[data-search]')){search=e.target.value;treeSearchClosed.clear();renderList();}
+  if(e.target.matches('[data-search]')){search=e.target.value;renderList();}
   if(e.target.matches('[data-category-search]')){categorySearch=e.target.value;renderCategories();}
  }
  function mount(){
@@ -828,7 +822,6 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(!Offcanvas)throw Error('No se pudo cargar el componente Offcanvas de Bootstrap.');
   if(!studio)throw Error('No se pudo cargar el componente de paneles AppStudio.');
   const root=element.querySelector('.planning-root');
-  listTab='category';
   studioBar=createStudioBar({root,studio,role:ui().role,user});studioBar.mount();
   scopeControls=createScopeControls({root:element,studio,user,isAdministrative:isAdmin,canCreateActivity:isEditable});scopeControls.mount();
   if(isStudent())host('student-calendar-filter').innerHTML=studentCalendarControl(ui());
@@ -889,7 +882,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(e.key==='Enter'&&e.target.matches('.planning-organization-tree input[type="checkbox"]')){e.preventDefault();e.target.click();return;}
    const calendarNode=e.target.closest('[data-calendar-toggle]');
    if(calendarNode&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if((e.key==='ArrowRight')!==(calendarNode.getAttribute('aria-expanded')==='true'))calendarNode.click();return;}
-   if(e.target.closest('.planning-activity-tree')){activityTreeKeydown(e);if(e.defaultPrevented)return;}
+   if(e.target.closest('[data-category-tree]')){activityTreeKeydown(e);if(e.defaultPrevented)return;}
    if(e.key==='Enter'&&e.target.matches('[data-area-search], [data-dependency-search]')){e.preventDefault();return;}
    if(e.key==='Enter'&&e.target.matches('[data-new-category-name]')){
     e.preventDefault();void createCategoryFromActivity();

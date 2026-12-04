@@ -6,10 +6,10 @@ import {planningInitialState} from '../../src/planning/state.js';
 import {activityTreeMarkup} from '../../src/planning/activityTree.js';
 import {rememberFocusTarget,restoreFocusTarget} from '../../src/planning/focusReturn.js';
 
-test('Ambos niveles ponen el triángulo antes de la casilla y fuera del botón del nombre',()=>{
- const html=activityTreeMarkup({activities:[{id:'a',title:'Actividad',category:'c',start:'2027-06-01',end:'2027-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}],categories:{c:{label:'Categoría',color:'#003060'}},ui:{},expanded:new Set(['category:c']),renderOccurrence:a=>a.id});
- const headers=[...html.matchAll(/<div class="planning-tree-heading[^>]*>(.*?)<\/div>/g)].map(match=>match[1]);assert.equal(headers.length,2);
- for(const header of headers){assert.ok(header.indexOf('planning-tree-expander')<header.indexOf('type="checkbox"'));assert.ok(header.indexOf('type="checkbox"')<header.indexOf('planning-tree-label-button'));assert.equal((header.match(/bi-chevron-/g)||[]).length,1);}
+test('Categoría con proceso pone la flecha antes de su casilla; el proceso no tiene tercer nivel',()=>{
+ const html=activityTreeMarkup({activities:[{id:'p',title:'Proceso',category:'c'},{id:'h',title:'Hija',category:'c',parentId:'p'}],categories:{c:{label:'Categoría',color:'#003060'}},ui:{}});
+ assert.equal((html.match(/bi-chevron-/g)||[]).length,1);assert.ok(html.indexOf('data-tree-toggle')<html.indexOf('data-category-filter'));
+ assert.match(html,/data-parent-filter value="p"/);assert.doesNotMatch(html,/>Hija</);
 });
 
 test('El foco vuelve al mismo botón, o a su reemplazo tras repintar, y respeta la capa activa',()=>{

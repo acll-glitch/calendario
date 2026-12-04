@@ -8,21 +8,12 @@ import {visibleVocabulary} from '../../src/planning/presentation.js';
 import {planningDockWidths} from '../../src/planning/dockAdapter.js';
 import {iconDescriptor} from '../../src/planning/iconControls.js';
 
-test('Claves de periodo, mayúsculas y caracteres HTML se conservan al desplegar y seleccionar',()=>{
- const category='periodos & "cierre"',categories={[category]:{label:'Periodos',color:'#003060'}};
- const titles=['Consolidado del periodo académico','Inicio del periodo','Nombre & "uno"'];
- const activities=titles.map((title,i)=>({id:String(i),title,category,start:'2027-06-01',end:'2027-06-01',responsibleAreaId:'',collaboratorAreaIds:[],audience:'public'}));
- const expanded=new Set([`category:${category}`,...titles.map(title=>`name:${category}:${activityNameKey(title)}`)]);
- const html=activityTreeMarkup({activities,categories,ui:nameSelectionPatch(activities,titles.map(activityNameKey)),expanded,renderOccurrence:a=>`<button data-date="${a.id}">Fecha</button>`});
- const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
- assert.match(html,/value="periodos &amp; &quot;cierre&quot;"/);
- for(const title of titles){
-  const key=activityNameKey(title),node=escape(`name:${category}:${key}`);
-  assert.ok(html.includes(`data-tree-node="${node}"`));assert.ok(html.includes(`data-tree-toggle="${node}" aria-expanded="true"`));
-  assert.ok(html.includes(`data-activity-name value="${escape(key)}"`));
- }
- assert.equal((html.match(/data-date=/g)||[]).length,3);assert.doesNotMatch(html,/\btramos?\b/iu);
- const filtered=activityTreeGroups(activities,categories,'consolidado');assert.equal(filtered[0].names[0].activities[0].title,titles[0]);
+test('Claves y títulos de procesos se escapan sin confundir nombres repetidos',()=>{
+ const category='periodos & "cierre"',activities=[{id:'p&1',title:'Nombre & "uno"',category},{id:'h',title:'Hija',category,parentId:'p&1'}];
+ const html=activityTreeMarkup({activities,categories:{[category]:{label:'Periodos',color:'#003060'}},ui:{}});
+ assert.match(html,/value="periodos &amp; &quot;cierre&quot;"/);assert.match(html,/data-parent-filter value="p&amp;1"/);
+ assert.match(html,/Nombre &amp; &quot;uno&quot;/);assert.doesNotMatch(html,/>Hija</);
+ assert.equal(activityTreeGroups(activities,{},'nombre')[0].parents[0].id,'p&1');
 });
 
 test('Presentación mantiene periodo y limpia tramo sin modificar registros ni separar sus nombres',()=>{

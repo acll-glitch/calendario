@@ -4,19 +4,19 @@ import assert from 'node:assert/strict';
 import {createReferencePlanning,visibleActivities} from '../../src/planning/domain.js';
 import {visibleVocabulary} from '../../src/planning/presentation.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
-import {categoryList,showControls} from '../../src/planning/queryControls.js';
+import {activityTreeMarkup} from '../../src/planning/activityTree.js';
 import {planningInitialState} from '../../src/planning/state.js';
 import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 
 test('El buscador de categorías ignora tildes y conserva el filtro aunque su casilla quede oculta',()=>{
  const p=createReferencePlanning(),ui={...planningInitialState.ui,filterMode:'category',categoryFilters:['pago']};
- const markup=categoryList(p.activities,activityCategories,ui.categoryFilters,'MATRICULA');
+ const markup=activityTreeMarkup({activities:p.activities,categories:activityCategories,ui,search:'MATRICULA'});
  assert.match(markup,/value="matricula"/);assert.doesNotMatch(markup,/value="pago"/);
  assert.deepEqual(ui.categoryFilters,['pago']);
- assert.match(categoryList(p.activities,activityCategories,ui.categoryFilters,''),/value="pago" checked/);
+ assert.match(activityTreeMarkup({activities:p.activities,categories:activityCategories,ui}),/value="pago"[^>]*checked/);
  assert.ok(visibleActivities(p,{categories:ui.categoryFilters}).every(a=>a.category==='pago'));
- const panel=showControls(p,ui,p.activities,activityCategories);
- assert.ok(panel.indexOf('>Todas</button>')<panel.indexOf('Buscar categoría'));
+ const panel=activityTreeMarkup({activities:p.activities,categories:activityCategories,ui});
+ assert.doesNotMatch(panel,/data-show-mode/);
  assert.match(panel,/type="checkbox" data-category-filter/);
 });
 test('Varios resaltados muestran sus barras sin pintar los días aunque excedan las dos bandas anuales',()=>{

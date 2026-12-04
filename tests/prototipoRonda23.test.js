@@ -12,7 +12,7 @@ const pages=['administracion.html','publico.html'].map(read);
 
 test('Categorías tiene panel propio, solo para administración; Actividades ya no tiene la tuerca',()=>{
  for(const html of pages){
-  assert.match(html,/data-id="categorias" data-title="Categorías"[^>]*data-dock="right"[^>]*data-roles="administrativo"/);
+  assert.match(html,/data-id="categorias" data-title="Gestionar categorías"[^>]*data-dock="right"[^>]*data-roles="administrativo"/);
   assert.match(html,/data-planning-host="categories-panel"[\s\S]*data-category-search[\s\S]*data-category-state-filter="inactive"[\s\S]*data-category-list/);
   assert.doesNotMatch(html,/Cantidades totales/);
   assert.doesNotMatch(html,/data-category-manage|planning-category-manage-button|bi-gear/);
@@ -45,7 +45,7 @@ test('El panel cuenta las actividades vigentes sin filtros; las actividades sin 
  assert.match(active,/class="d-flex align-items-center gap-2 px-2 py-2 border rounded bg-body" data-category-record="clases"/);
 });
 
-test('Un diseño ya guardado recibe Categorías como pestaña junto al Almanaque',()=>{
+test('El diseño v2 se conserva inerte: v3 no lo modifica',()=>{
  const key='appstudio.v4.isur-calendario-v2-administracion-administrativo';
  const run=saved=>{
   const storage=new Map(saved?[[key,JSON.stringify(saved)]]:[]),root={dataset:{}};
@@ -55,8 +55,8 @@ test('Un diseño ya guardado recibe Categorías como pestaña junto al Almanaque
   vm.runInNewContext(read('src/planning/studioMarkup.js'),{window,document,URLSearchParams});
   return storage.has(key)?JSON.parse(storage.get(key)):null;
  };
- assert.deepEqual(run({groups:{g4:{panels:['actividades','historial','almanaque','otro']}}}).groups.g4.panels,['actividades','historial','almanaque','categorias','otro']);
- assert.deepEqual(run({groups:{g9:{panels:['historial']}}}).groups.g9.panels,['historial','categorias']);
+ assert.deepEqual(run({groups:{g4:{panels:['actividades','historial','almanaque','otro']}}}).groups.g4.panels,['actividades','historial','almanaque','otro']);
+ assert.deepEqual(run({groups:{g9:{panels:['historial']}}}).groups.g9.panels,['historial']);
  assert.deepEqual(run({groups:{g4:{panels:['almanaque']},g5:{panels:['categorias']}}}).groups,{g4:{panels:['almanaque']},g5:{panels:['categorias']}});
  assert.equal(run(null),null);
 });
@@ -80,7 +80,7 @@ test('El menú "⋯" no se mide desde la lista y el árbol deja la cantidad bajo
  assert.match(app,/affected:category\.active\?affected\.map\(a=>\(\{title:a\.title,detail:/);
  const activities=[{id:'a',title:'Matrícula de recuperación',category:'matricula',start:'2026-01-05',end:'2026-01-09'},{id:'b',title:'Matrícula de recuperación',category:'matricula',start:'2026-03-02',end:'2026-03-06'}];
  const html=activityTreeMarkup({activities,categories:{matricula:{label:'Matrícula',color:'#246b9b'}},ui:{},expanded:new Set(['category:matricula']),admin:true,renderOccurrence:a=>a.id});
- assert.match(html,/<span class="planning-tree-label" title="Matrícula">Matrícula<\/span><small class="text-body-secondary" data-tree-count>2 actividades<\/small>/);
- assert.match(html,/title="Matrícula de recuperación">Matrícula de recuperación<\/span><small class="text-body-secondary" data-tree-count>2 fechas<\/small>/);
- assert.match(html,/data-row-more="a" data-bs-toggle="dropdown"/);
+ assert.ok(html.includes('<span title="Matrícula">Matrícula</span><small class="text-body-secondary" data-tree-count>2 actividades</small>'));
+ assert.doesNotMatch(html,/Matrícula de recuperación|data-row-more/);
+
 });

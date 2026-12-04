@@ -16,7 +16,7 @@ test('Barras: subtítulo antes de Nuevo y Paneles; identidad en el portal',()=>{
 });
 test('Por categoría: cada nombre lleva el texto completo como tooltip',()=>{
  const planning=createReferencePlanning(),html=activityTreeMarkup({activities:planning.activities,categories:activityCategories,ui:{role:'administrativo',activityNameFilters:[],categoryFilters:[]},expanded:new Set(),collapsed:new Set(),search:'',admin:true,renderOccurrence:()=>''});
- const labels=[...html.matchAll(/<span class="planning-tree-label" title="([^"]+)">([^<]+)<\/span>/g)];
+ const labels=[...html.matchAll(/<span title="([^"]+)">([^<]+)<\/span>/g)];
  assert.ok(labels.length>0);assert.ok(labels.every(([,title,text])=>title===text));
  const css=readFileSync(new URL('../assets/css/appstudio-shell.css',import.meta.url),'utf8');
  assert.match(css,/\.planning-tree-label \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;[^}]*word-break: normal;/);

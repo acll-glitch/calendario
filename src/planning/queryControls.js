@@ -1,7 +1,5 @@
 import {escapeHtml as esc} from '../utils/dom.js';
 import {calendarGroups,calendarGroupSelection,selectedCalendarIds} from './calendarSelection.js';
-import {activityNameOptions,activityNameKey} from './domain.js';
-import {selectedNames,categorySelection} from './nameSelection.js';
 import {visibleVocabulary} from './presentation.js';
 import {timeQuery} from './timeQuery.js';
 import {matchingGroups} from './filterSelection.js';
@@ -54,23 +52,6 @@ export function calendarControls(planning,ui,expandedGroups=new Set(),search='',
   return `<div class="planning-calendar-group"><div class="planning-time-row"><button type="button" data-calendar-toggle="${esc(g.name)}" aria-label="${open?'Plegar':'Desplegar'} ${esc(g.name)}" aria-expanded="${open}" aria-controls="${id}"><i class="bi bi-chevron-${open?'down':'right'}" aria-hidden="true"></i></button><label><input type="checkbox" data-calendar-filter-group="${esc(g.name)}" ${selection.checked?'checked':''} ${selection.indeterminate?'data-indeterminate aria-checked="mixed"':''}><span>${esc(g.name)}</span></label><span class="planning-tree-count">${g.calendars.length}</span></div><div id="${id}" class="planning-time-children" ${open?'':'hidden'}>${g.calendars.map(c=>`${lock?.id===c.id?calendarLockButton(c,lock.locked):'<div class="d-flex align-items-center gap-2">'}<label class="planning-calendar-option flex-grow-1"><input type="checkbox" data-calendar-choice value="${esc(c.id)}" ${ids.includes(c.id)?'checked':''}><span class="d-flex flex-column"><span>${esc(c.name)}</span></span>${ui.role==='administrativo'&&calendarStatus(c)==='borrador'?'<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Borrador</span>':''}</label></div>`).join('')}</div></div>`;
  }).join('')||`<p class="planning-empty">${search.trim()?'No hay calendarios con esta búsqueda.':ui.role==='administrativo'?'No hay calendarios. Crea uno con ＋ Calendario.':'No hay calendarios para mostrar.'}</p>`;
 
-}
-
-export function activityNameList(activities,selected,search=''){
- const query=activityNameKey(search);
- const names=activityNameOptions(activities).filter(item=>activityNameKey(item.title).includes(query));
- return names.length?names.map(item=>`<label class="planning-name-option"><input type="checkbox" data-activity-name value="${esc(item.key)}" ${selected===null||selected.includes(item.key)?'checked':''}><span>${esc(visibleVocabulary(item.title))}</span><small>${item.count}</small></label>`).join(''):'<p class="planning-empty">Sin nombres con esta consulta.</p>';
-}
-export function categoryList(activities,categories,selected,search='',names=null){
- const counts=new Map();activities.forEach(a=>{const id=a.category??'sin_clasificar';counts.set(id,(counts.get(id)||0)+1);});
- const query=activityNameKey(search);
- return Object.entries(categories).filter(([id,c])=>counts.has(id)&&activityNameKey(c.label).includes(query)).map(([id,c])=>`<label class="planning-category-option"><input type="checkbox" data-category-filter value="${esc(id)}" ${(names===null?selected.includes(id):categorySelection(activities,id,names).checked)?'checked':''} ${names!==null&&categorySelection(activities,id,names).indeterminate?'data-indeterminate aria-checked="mixed"':''}><span class="planning-category-dot" style="background:${esc(c.color)}"></span><span>${esc(visibleVocabulary(c.label))}</span><small>${counts.get(id)}</small></label>`).join('')||'<p class="planning-empty">Sin categorías con esta consulta.</p>';
-}
-export function showControls(planning,ui,activities,categories,search='',categorySearch=''){
- const names=selectedNames(activities,ui);
- const tabs=`<div class="planning-show-tabs" role="tablist" aria-label="Mostrar"><button type="button" role="tab" data-show-mode="category" aria-selected="${ui.filterMode==='category'}" class="${ui.filterMode==='category'?'active':''}">Por categoría</button><button type="button" role="tab" data-show-mode="activity" aria-selected="${ui.filterMode==='activity'}" class="${ui.filterMode==='activity'?'active':''}">Por actividad</button></div>`;
- if(ui.filterMode==='activity')return tabs+`<button type="button" class="planning-legend-chip ${!names.length?'active':''}" data-clear-activity-names>Mostrar todas</button><label class="planning-search"><input type="search" data-name-search value="${esc(search)}" placeholder="Buscar nombre de actividad" aria-label="Buscar nombre de actividad"></label><div class="planning-name-list" data-planning-host="name-list">${activityNameList(activities,names,search)}</div>`;
- return tabs+`<button type="button" data-category="all" class="planning-legend-chip ${!names.length?'active':''}">Todas</button><label class="planning-search"><input type="search" data-category-search value="${esc(categorySearch)}" placeholder="Buscar categoría…" aria-label="Buscar categoría"></label><div class="planning-category-list" data-planning-host="category-list">${categoryList(activities,categories,ui.categoryFilters,categorySearch,names)}</div>`;
 }
 
 /** Candado del calendario elegido: abierto = se puede marcar otro; cerrado = la lista queda fija en este. */

@@ -6,7 +6,6 @@ import {createPlanningService} from '../../src/planning/service.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {createStore} from '../../src/core/createStore.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
-import {categoryList} from '../../src/planning/queryControls.js';
 import {historyContent,historyFilters} from '../../src/planning/historyPanel.js';
 import {categoryRecords,categoryManagementMarkup} from '../../src/planning/categoryManagement.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
@@ -44,7 +43,7 @@ test('R27: Sin clasificar es visual en árbol y filtros, no existe en catálogo 
  const a=p.activities[0];await f.service.saveActivity({...a,category:null});const next=f.service.getPlanning(),items=[next.activities.find(x=>x.id===a.id)];
  const tree=activityTreeMarkup({activities:items,categories:activityCategories,ui:{},renderOccurrence:a=>a.title});assert.match(tree,/Sin clasificar/);assert.match(tree,/data-category-filter value="sin_clasificar"/);
  const patch=toggleCategoryNames(items,{},'sin_clasificar',true);assert.ok(visibleActivities(next,queryOptions({...f.store.getState().ui,...patch})).some(x=>x.id===a.id));assert.deepEqual(visibleActivities(next,{role:'administrativo',categories:[null]}).map(x=>x.id),[a.id]);
- assert.match(categoryList(items,activityCategories,[]),/Sin clasificar/);
+ assert.match(activityTreeMarkup({activities:items,categories:activityCategories,ui:{}}),/Sin clasificar/);
  const app=await read('src/planning/app.js');assert.match(app,/quedarán sin categoría y no se recuperarán al reactivarla/);assert.match(app,/Ver actividades/);assert.doesNotMatch(app,/name="category" required/);
 });
 test('R27: réplicas sin categorías quedan null',()=>{

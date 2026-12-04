@@ -10,7 +10,10 @@ import {currentUser,DEFAULT_USER_ID} from './users.js';
 const safePeriodId=(planning,ui)=>canViewPeriod(planning?.periods.find(period=>period.id===ui.periodId),ui.role)?ui.periodId:visiblePeriods(planning,ui.role)[0]?.id??null;
 function safeUI(planning,ui){
  ui={...ui,currentUserId:currentUser(planning,ui.currentUserId).id};
- ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[])])].filter(id=>planning.areas.some(area=>area.id===id)):[],listTab:ui.listTab==='favorites'?'all':ui.listTab};
+ ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[])])].filter(id=>planning.areas.some(area=>area.id===id)):[]};
+ if(Array.isArray(ui.activityFilterIds))ui.activityFilterIds=[...new Set(ui.activityFilterIds)].filter(id=>planning.activities.some(a=>a.id===id&&canViewActivity(a,planning,ui.role)));
+ delete ui.filterMode;
+ delete ui.listTab; // R39: Actividades es solo un listado.
  delete ui.organizationInstitutional;
  delete ui.organizationScope;
  delete ui.yearOverCalendars; // Ronda 21: descarta la preferencia retirada de R20 al hidratar datos anteriores.
@@ -24,7 +27,7 @@ function safeUI(planning,ui){
 const highlightContextKeys=['timeScope','onlyFavorites','periodId','calendarIds','dateFrom','dateTo','year','view','viewScope'];
 export const planningInitialState={
  planning:null,
- ui:{page:'admin',role:'publico',currentUserId:DEFAULT_USER_ID,timeScope:'year',year:initialYear({activities:createSourceCalendars().flatMap(c=>c.activities)}),periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
+ ui:{page:'admin',role:'publico',currentUserId:DEFAULT_USER_ID,timeScope:'year',year:initialYear({activities:createSourceCalendars().flatMap(c=>c.activities)}),periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
 };
 export const planningActions={
  hydrate:planning=>({type:'planning/hydrate',payload:planning}),

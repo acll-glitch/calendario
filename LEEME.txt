@@ -122,3 +122,23 @@ La ronda 36 unio las referencias; la ronda 37 usa consultas-v13, sin migrar v12.
 Gantt (ronda 35): una sola barra de herramientas, escala Año / Mes / Semana,
 filas agrupadas por categoría y plegadas al abrir (Expandir todo / Contraer
 todo), tabla sin Id y con «Pred.», fechas cortas y nombre en la barra.
+
+RONDA 39: FILTROS Y LISTADO
+A la izquierda: Calendarios, Categorías y Organización (solo administración).
+El menú Paneles los agrupa en Filtros, en ese orden.
+Categorías es un filtro disponible para administración, alumno y público:
+buscador «Buscar categorías o procesos», color y cantidad por categoría.
+El segundo nivel contiene solo actividades padre, sin hijas ni actividades
+sueltas. Sin padres no hay flecha. Los procesos empiezan desplegados y se
+pueden plegar. No se impone ocultación al nuevo panel.
+Las casillas admiten selección múltiple y estado parcial; categoría conserva
+el filtro por nombres normalizados y proceso selecciona padre e hijas por id.
+Sin selección se muestran todas. Tiempo, calendarios y organización se siguen
+aplicando. Los padres internos no aparecen al alumno ni al público.
+Actividades queda a la derecha como listado, sin pestañas, conservando buscador,
+conteo y Agregar según permisos. El panel administrativo de categorías ahora
+se llama Gestionar categorías; conserva su id y permisos.
+Meses muestra las hijas del proceso, sin pintar al padre; el Gantt mantiene
+los tres niveles de la ronda 38. Los filtros no abren capas ni cambian datos.
+Diseño: appstudio.v4.isur-calendario-v3-<página>-<rol>; v2 deja de cargarse.
+Datos: consultas-v13, sin cambio. Tema, menú y usuario se conservan.

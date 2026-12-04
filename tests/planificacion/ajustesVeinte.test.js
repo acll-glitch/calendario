@@ -2,21 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReferencePlanning,queryOptions,visibleActivities,activityNameKey,validatePlanning} from '../../src/planning/domain.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
-import {showControls} from '../../src/planning/queryControls.js';
+import {activityTreeMarkup} from '../../src/planning/activityTree.js';
 import {activityCategories} from '../../src/domain/activityCategories.js';
 import {createLocalPlanningRepository} from '../../src/planning/repository.js';
 import {buildStudentCalendar} from '../../src/planning/studentTools.js';
 
-test('Categorías y nombres filtran juntos en toda consulta y pestaña, incluidos todos desmarcados',()=>{
+test('Categorías y nombres filtran juntos en toda consulta, incluidos todos desmarcados',()=>{
  const planning=createReferencePlanning(),base={...planningInitialState.ui,role:'alumno',categoryFilters:['pago']};
  const calendar=planning.calendars.find(c=>c.type==='academic');
  const target=visibleActivities(planning,{scope:'calendar',calendarId:calendar.id,role:'alumno'}).find(a=>a.category==='pago'&&a.start.startsWith('2027'));
  for(const scope of ['year','calendar','dates','favorites']){
   const ui={...base,timeScope:scope,calendarId:calendar.id,dateFrom:target.start,dateTo:target.end,importantActivityIds:[target.id]};
   const categories=visibleActivities(planning,queryOptions(ui));assert.ok(categories.length);
-  const html=showControls(planning,{...ui,filterMode:'activity'},visibleActivities(planning,{...queryOptions(ui),categories:[]}),activityCategories);
-  assert.ok(html.includes('data-activity-name'));
-  assert.ok([...html.matchAll(/data-activity-name[^>]+>/g)].some(([input])=>input.includes('checked')));
+  const html=activityTreeMarkup({ui,activities:visibleActivities(planning,{...queryOptions(ui),categories:[]}),categories:activityCategories});
+  assert.ok(html.includes('data-category-filter'));
+  assert.ok([...html.matchAll(/data-category-filter[^>]+>/g)].some(([input])=>input.includes('checked')));
   for(const filterMode of ['category','activity']){
    const selected=visibleActivities(planning,queryOptions({...ui,filterMode,activityNameFilters:[activityNameKey(target.title)],activityNamesRestricted:true}));
    assert.ok(selected.some(a=>a.id===target.id));assert.ok(selected.every(a=>a.category==='pago'&&activityNameKey(a.title)===activityNameKey(target.title)));
