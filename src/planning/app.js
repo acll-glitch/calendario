@@ -1,3 +1,5 @@
+import {createUserSelector} from './userSelection.js';
+import {createCalendarTrash} from './calendarTrashView.js';
 import {createPeriodStartMode} from './periodStartMode.js';
 import {periodStartMarks,canEditPeriodStart} from './periodStart.js';
 import {categoryRecords,categoryChoices,categoryForNewActivity,categoryManagementMarkup} from './categoryManagement.js';
@@ -62,7 +64,7 @@ const short=iso=>formatDate(iso);
 /** Dos páginas, misma implementación. Core/Store/EventBus de la V9 sin duplicar lógica. */
 export function createPlanningApp({element,store,eventBus,service,studio}){
  let jumpSequence=0,dialogSequence=0,historySubject=null,historyCalendar=null,historyOperation=null,historySearch='',listToday;
- let periodStartMode,ganttElement=null,lastMobileNotice=0,monthLayout;
+ let userSelector,calendarTrash,periodStartMode,ganttElement=null,lastMobileNotice=0,monthLayout;
  let treeExpanded=new Set(),treeSearchClosed=new Set();
  let lockedCalendarId=null; // ronda 15: candado del calendario elegido
  let calendarExpanded=new Set(),organizationExpanded=new Set(),historyPlanning=null,lastHistorySubject,lastHistoryCalendar,lastHistoryOperation,lastHistorySearch,leftLayers,rightLayers,lastAlmanac,studioBar,collisionCount=0,offStudioPanels,dateControl,formPickers=new Map(),holidayCache={source:null,years:new Map()};
@@ -285,7 +287,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(isAdmin()&&!filterBase().length)host('activity-list').innerHTML='<p class="planning-empty">No hay actividades para estos filtros. Ajusta la selección o crea una con ＋ Actividad.</p>';
   syncIndeterminate();
  }
- function render(){if(!model())return;periodStartMode?.sync();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCategories();renderCollisions();}
+ function render(){if(!model())return;userSelector?.render();calendarTrash?.refresh();periodStartMode?.sync();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderAlmanac();renderCategories();renderCollisions();}
  function historyView(subject){
   return historyFilters(model(),{calendarId:historyCalendar,operation:historyOperation,activityId:subject,search:historySearch,entries:service.getHistory(subject,{calendarId:historyCalendar})})+'<div data-history-results>'+historyContent(service.getHistory(subject,{calendarId:historyCalendar,operation:historyOperation,search:historySearch}),{search:historySearch})+'</div>';
  }
@@ -719,7 +721,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(action==='history'){openCalendarHistory(id);return;}
    if(action==='edit'){openDialog('calendar',id);return;}
    const c=model().calendars.find(c=>c.id===id);if(!c)return;
-   if(action==='retire'){openConfirmation({title:'Retirar calendario',name:c.name,dates:short(c.start)+' – '+short(c.end),message:'El calendario dejará de mostrarse. Sus actividades y asociaciones se conservan.',run:async()=>{await service.deleteCalendar(c.id);notify('Calendario retirado.');}});return;}
+   if(action==='retire'){openConfirmation({title:'Retirar calendario',name:c.name,dates:short(c.start)+' – '+short(c.end),message:'El calendario pasará a la papelera. Sus actividades y asociaciones se conservan.',run:async()=>{await service.deleteCalendar(c.id);notify('Calendario retirado.');}});return;}
    if(action==='publish'&&calendarStatus(c)==='borrador')openAudience(toggle,{calendarId:c.id});
    return;
   }
@@ -824,6 +826,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   // Ronda 11: el año vuelve a elegirse (pestaña Año); se respeta el guardado.
   offStudioPanels=studio.bus.on('paneles:cambio',()=>setCollisionTitle(collisionCount));
   controller=new AbortController();
+  userSelector=createUserSelector({root:element,planning:model,ui,storage:window.localStorage,onSelect:currentUserId=>dispatch({currentUserId}),onError:notify});userSelector.mount();
+  calendarTrash=createCalendarTrash({root:element,planning:model,service,notify,Tooltip:window.bootstrap.Tooltip,layersFor:()=>panelSide(studio,'calendario','left')==='right'?rightLayers:leftLayers});calendarTrash.mount();
   periodStartMode=createPeriodStartMode({root:element,calendar:()=>host('calendar'),planning:model,ui,save:async(id,day)=>{await service.setCalendarPeriodStart(id,day);},notify,onStart:()=>{const preview=host('day-preview');preview.hidden=true;preview.replaceChildren();if(ui().view==='gantt')dispatch({view:'year'});}});periodStartMode.mount();
   element.addEventListener('input',e=>{if(e.target.matches('[data-dependency-search]'))refreshDependencyOptions(e.target.form);},{signal:controller.signal});
   element.addEventListener('click',onClick,{signal:controller.signal});element.addEventListener('change',onChange,{signal:controller.signal});element.addEventListener('input',onInput,{signal:controller.signal});
@@ -907,5 +911,5 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    if(dialog?.kind==='day'&&next.planning!==previous?.planning)renderDialog();
   },{immediate:true});
  }
- return {mount,destroy(){periodStartMode?.destroy();personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
+ return {mount,destroy(){userSelector?.destroy();calendarTrash?.destroy();periodStartMode?.destroy();personForms.forEach(view=>view.destroy());personForms.clear();if(dialog?.layer)finishDialog(dialog);leftLayers?.destroy();rightLayers?.destroy();monthLayout?.destroy();gantt?.destroy();unsubscribe?.();offStudioPanels?.();dateControl?.destroy();formPickers.forEach(pickers=>pickers.destroy());formPickers.clear();studioBar?.destroy();controller?.abort();monthViews.forEach(m=>m.destroy());clearTimeout(noticeTimeout);if(confirmation)closeConfirmation(false);if(dialog)closeDialog();}};
 }

@@ -90,13 +90,13 @@ test('2027 v2: Unidad Académica en Dirección Académica y consolidado; matríc
  for(const a of reviews){assert.equal(a.category,'matricula');assert.equal(a.responsibleAreaId,'demo-registro-academico');assert.deepEqual(a.collaboratorAreaIds,['demo-tesoreria']);}
 });
 
-test('v9: descarta todas las claves de datos anteriores y conserva paneles, tema, menú y perspectiva',async()=>{
+test('v10: descarta todas las claves de datos anteriores y conserva paneles, tema, menú y perspectiva',async()=>{
  const old=['isur:planificacion:prueba-v1_3-consultas-v8','isur:planificacion:alumno-importantes-v1','isur:planificacion:alumno-mi-calendario-v1','isur:planificacion:base-funcional-v1','isur:planificacion:paneles-prueba-v1_3','isur:planificacion:otra-version','calendario-academico:v1','isur-v2:categorias','isur-periodos-v8','isur:own-direction','isur:own-area'];
  const keep=['appstudio.v4.panels','appstudio.v4.theme','appstudio.v4.sidebar','appstudio.v4.otro-diseno','isur:calendario:tema','isur:calendario:menu-lateral','isur:calendario:perspectiva-visible','otra-aplicacion'];
  const {db,storage}=memory([...old.map(k=>[k,'datos inválidos']),...keep.map(k=>[k,'conservar'])]);
  const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);
  assert.deepEqual([...db.keys()],keep);assert.deepEqual(loadImportantActivities(storage),[]);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v9');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v10');
  const model=createReferencePlanning();model.activities[0].title='Edición v9';model.history.push({id:'historial-v9'});
  await repository.save(model);saveImportantActivities(storage,[model.activities[1].id]);discardLegacyPlanning(storage);
  assert.deepEqual(await repository.load(),model);assert.deepEqual(loadImportantActivities(storage),[model.activities[1].id]);assert.ok(db.has(IMPORTANT_STORAGE_KEY));

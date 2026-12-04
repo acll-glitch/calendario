@@ -69,10 +69,10 @@ test('R28: botón de favoritas cuenta todas, se oculta a cero y no se ofrece a o
 });
 
 test('R28: CAMBIOS tiene nombres fijos; las demás acciones muestran Actualización y su detalle',()=>{
- const expected={CR:'Creación',ED:'Actualización',RT:'Retiro',AC:'Activación',DA:'Desactivación',PB:'Publicación',DP:'Paso a borrador',RP:'Replicación',EL:'Eliminación'};
+ const expected={CR:'Creación',ED:'Actualización',RT:'Retiro',RS:'Recuperación',AC:'Activación',DA:'Desactivación',PB:'Publicación',DP:'Paso a borrador',RP:'Replicación',EL:'Eliminación'};
  assert.deepEqual(historyActions,expected);
  for(const [operation,label] of Object.entries(expected))assert.equal(historyAction({operation}),label);
- for(const operation of ['renombrar','reprogramación','marca de inicio','mover sucesoras','vincular','desvincular','deshacer','restaurar','RS','AS','DV','Cambio anterior','registró cambio anterior','historical-change']){
+ for(const operation of ['renombrar','reprogramación','marca de inicio','mover sucesoras','vincular','desvincular','deshacer','restaurar','AS','DV','Cambio anterior','registró cambio anterior','historical-change']){
   const entry={operation,before:{title:'Antes'},after:{title:'Después'}};
   assert.equal(historyAction(entry),'Actualización');assert.ok(historyDescription(entry));
   assert.doesNotMatch(historyContent([{...entry,entityName:'Actividad',entityType:'activity'}]),/Cambio anterior|registró cambio anterior/iu);

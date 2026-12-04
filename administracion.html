@@ -106,7 +106,10 @@
             </section>
               <p class="small text-danger mt-1 mb-0" data-range-invalid role="alert" hidden>Fecha no válida</p>
               <div class="d-flex justify-content-end align-items-center gap-2 mt-2 pt-2 border-top"><button type="button" class="btn btn-sm btn-link text-body-secondary text-decoration-none p-0 me-auto" data-range-clear data-time-pane="range" aria-label="Limpiar fechas" hidden>Limpiar</button><button type="button" class="btn btn-sm btn-light py-0 px-2" data-time-today>Hoy</button><button type="button" class="btn btn-sm btn-primary py-0 px-3" data-time-accept>Aceptar</button></div>
-            </div></div><div class="planning-studio-context text-sm-center flex-grow-1 py-2 me-2 isur-min-w-0"><span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span></div><div class="dropdown" data-roles="administrativo">
+            </div></div><div class="planning-studio-context text-sm-center flex-grow-1 py-2 me-2 isur-min-w-0"><span class="d-block small lh-sm text-body-secondary text-truncate" data-view-heading><span data-planning-host="view-title"></span> <span data-planning-host="view-subtitle"></span></span></div><div class="dropdown flex-shrink-0 col-lg-3" data-roles="administrativo">
+            <button type="button" class="btn btn-sm btn-link text-body text-decoration-none d-flex align-items-center gap-1 w-100" data-bs-toggle="dropdown" aria-expanded="false" data-user-toggle title="Administrador general" aria-label="Usuario de prueba: Administrador general"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="d-none d-lg-block text-truncate flex-grow-1 text-start" data-user-label>Administrador general</span></button>
+            <ul class="dropdown-menu dropdown-menu-end w-100 overflow-y-auto" data-user-menu></ul>
+          </div><div class="dropdown" data-roles="administrativo">
             <button type="button" class="btn btn-sm btn-link text-body text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-studio-new><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Nuevo</span><span class="visually-hidden d-sm-none"> Nuevo</span></button>
             <ul class="dropdown-menu dropdown-menu-end" data-studio-new-menu></ul>
           </div><div class="dropdown">
@@ -126,6 +129,7 @@
             <div class="tool-panel planning-studio-panel">
               <div class="d-flex flex-nowrap align-items-center gap-1 planning-panel-actions">
                 <button type="button" class="btn btn-sm btn-outline-primary text-nowrap flex-grow-1 planning-add-calendar" data-planning-command="calendar" data-roles="administrativo"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agregar</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" data-calendar-trash data-roles="administrativo" title="Papelera" aria-label="Papelera (0 calendarios retirados)"><i class="bi bi-trash3" aria-hidden="true"></i></button>
                 <div class="dropdown flex-shrink-0 planning-calendar-actions" data-planning-host="calendar-actions" hidden>
                   <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Acciones del calendario" title="Acciones del calendario"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
                   <ul class="dropdown-menu dropdown-menu-end">

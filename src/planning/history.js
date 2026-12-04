@@ -8,9 +8,9 @@ export function historyEntry(entry,planning){
  const record={...entry};delete record.undo;
  return {...record,entityType,entityId,entityName:entry.entityName||entityName(entry.after||entry.before||current)};
 }
-export const historyActions=Object.freeze({CR:'Creación',ED:'Actualización',RT:'Retiro',AC:'Activación',DA:'Desactivación',PB:'Publicación',DP:'Paso a borrador',RP:'Replicación',EL:'Eliminación'});
+export const historyActions=Object.freeze({CR:'Creación',ED:'Actualización',RT:'Retiro',RS:'Recuperación',AC:'Activación',DA:'Desactivación',PB:'Publicación',DP:'Paso a borrador',RP:'Replicación',EL:'Eliminación'});
 const normalized=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').trim().toLocaleLowerCase('es');
-const actionKeys={creacion:'CR',actualizacion:'ED',retiro:'RT',activacion:'AC',desactivacion:'DA',publicacion:'PB','vuelta a borrador':'DP','paso a borrador':'DP',despublicacion:'DP',replicacion:'RP',eliminacion:'EL'};
+const actionKeys={creacion:'CR',actualizacion:'ED',retiro:'RT',recuperacion:'RS',activacion:'AC',desactivacion:'DA',publicacion:'PB','vuelta a borrador':'DP','paso a borrador':'DP',despublicacion:'DP',replicacion:'RP',eliminacion:'EL'};
 export const historyOperationKey=operation=>Object.hasOwn(historyActions,operation)?operation:actionKeys[normalized(operation)]||'ED';
 export const historyOperationLabel=operation=>historyActions[historyOperationKey(operation)];
 export const historyAction=entry=>historyOperationLabel(entry.operation);

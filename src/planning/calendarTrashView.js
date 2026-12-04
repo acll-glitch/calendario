@@ -1,0 +1,41 @@
+import {escapeHtml as esc} from '../utils/dom.js';
+import {retiredCalendars,calendarNameConflict} from './calendarTrash.js';
+
+export function trashButtonMarkup(count){
+ return `<i class="bi bi-trash3${count?'-fill':''}" aria-hidden="true"></i>${count?`<span class="badge bg-danger rounded-pill ms-1">${count}</span>`:''}`;
+}
+export function trashRowsMarkup(planning,search=''){
+ const calendars=retiredCalendars(planning,search);
+ return calendars.map(calendar=>`<div class="list-group-item" data-trash-row="${esc(calendar.id)}"><div class="d-flex align-items-start gap-2"><i class="bi bi-calendar3" aria-hidden="true"></i><div class="flex-grow-1 overflow-hidden"><strong class="d-block text-break">${esc(calendar.name)}</strong><small class="text-body-secondary">Retirado: ${esc(calendar.deletedAt.slice(0,10).split('-').reverse().join('/'))}</small></div><button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" data-recover-calendar="${esc(calendar.id)}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recuperar</button></div><div class="mt-2" data-recovery-editor hidden><label class="form-label w-100">Otro nombre<input type="text" class="form-control form-control-sm" data-recovery-name maxlength="120" value="${esc(calendar.name)}"></label></div><p class="small text-danger mb-0 mt-1" role="alert" data-recovery-error hidden></p></div>`).join('')||`<p class="text-body-secondary">${retiredCalendars(planning).length?'No hay calendarios con ese nombre.':'No hay calendarios retirados.'}</p>`;
+}
+export function createCalendarTrash({root,planning,layersFor,service,notify,Tooltip}){
+ const button=root.querySelector('[data-calendar-trash]');let controller,entry,stack,search='',lastPlanning,tooltip;const ids=new Map();
+ function renderRows(){if(!entry||entry.element.hidden)return;entry.element.querySelector('[data-trash-count]').textContent=`${retiredCalendars(planning()).length} calendarios`;entry.element.querySelector('[data-trash-rows]').innerHTML=trashRowsMarkup(planning(),search);}
+ function refresh(){
+  if(!button)return;const count=retiredCalendars(planning()).length;
+  button.innerHTML=trashButtonMarkup(count);button.setAttribute('aria-label',`Papelera (${count} calendarios retirados)`);
+  if(lastPlanning!==planning()){lastPlanning=planning();renderRows();}
+ }
+ function open(){
+  stack=layersFor(button);if(!ids.has(stack))ids.set(stack,`planning-calendar-trash-${ids.size+1}`);const id=ids.get(stack);
+  entry=stack.get(id);
+  if(!entry)entry=stack.create({id,title:'Papelera de calendarios',content:'<label class="form-label w-100">Buscar por nombre<input type="search" class="form-control form-control-sm" data-trash-search></label><div class="list-group mt-2" data-trash-rows></div>',initialFocus:()=>entry.element.querySelector('[data-trash-search]')});
+  if(!entry.element.querySelector('[data-trash-count]'))entry.element.querySelector('.offcanvas-header .btn-close').insertAdjacentHTML('beforebegin','<small class="text-body-secondary text-nowrap ms-2" data-trash-count></small>');
+  search='';entry.element.querySelector('[data-trash-search]').value='';stack.open(id,button);renderRows();
+ }
+ async function recover(button){
+  const row=button.closest('[data-trash-row]'),calendar=planning().calendars.find(c=>c.id===button.dataset.recoverCalendar),editor=row.querySelector('[data-recovery-editor]'),input=row.querySelector('[data-recovery-name]'),error=row.querySelector('[data-recovery-error]');
+  if(editor.hidden&&calendarNameConflict(planning(),calendar.name,calendar.id)){editor.hidden=false;error.textContent='Ya existe un calendario con ese nombre. Elige otro nombre para recuperarlo.';error.hidden=false;input.focus();input.select();return;}
+  button.disabled=true;
+  try{const next=await service.recoverCalendar(calendar.id,editor.hidden?undefined:input.value);const restored=next.calendars.find(c=>c.id===calendar.id);refresh();renderRows();notify(`Se recuperó el calendario ${restored.name}`);entry.element.querySelector('[data-trash-search]').focus();}
+  catch(reason){error.textContent=reason.message;error.hidden=false;if(!editor.hidden){input.classList.add('is-invalid');input.focus();}}
+  finally{if(button.isConnected)button.disabled=false;}
+ }
+ return {refresh,mount(){
+  if(!button)return;controller=new AbortController();const signal=controller.signal;
+  tooltip=Tooltip.getOrCreateInstance(button,{title:'Papelera',container:root});
+  root.addEventListener('click',event=>{if(event.target.closest('[data-calendar-trash]')){tooltip.hide();open();return;}const target=event.target.closest('[data-recover-calendar]');if(target&&entry?.element.contains(target))void recover(target);},{signal});
+  root.addEventListener('input',event=>{if(event.target.matches('[data-trash-search]')){search=event.target.value;renderRows();}},{signal});
+  root.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('[data-recovery-name]')){event.preventDefault();event.target.closest('[data-trash-row]').querySelector('[data-recover-calendar]').click();}},{signal});refresh();
+ },destroy(){controller?.abort();tooltip?.dispose();}};
+}

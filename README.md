@@ -47,6 +47,7 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 - **Área y responsable obligatorios.** Cada actividad tiene una sola área principal y una persona responsable, y puede tener áreas y personas colaboradoras. No existe un área «Institucional».
 - **Categoría opcional.** «Sin clasificar» equivale a no tener categoría. Al desactivar una categoría, sus actividades quedan sin categoría; reactivarla no las devuelve.
 - **El historial es solo de consulta.** Registra Creación, Actualización, Retiro, Desactivación y demás acciones del modelo, y tiene un buscador. No permite deshacer ni restaurar.
+- **Papelera de calendarios.** El botón junto a Agregar, solo en Administración, permite buscar y recuperar calendarios retirados. Conserva su estado, actividades y asociaciones; si hay otro calendario activo con el mismo nombre, exige otro nombre. Registra Recuperación (RS) y su autor. Actividades y categorías no se recuperan desde la papelera ni desde el Historial.
 - **Marca de inicio de periodo.** Cada calendario admite **una** marca, que corresponde a `TRAMOS.FECHA_INICIO_PERIODO`. Se crea desde **＋ Nuevo → Inicio de periodo**: el cursor cambia a una banderita y se hace clic en un día del calendario elegido. Un clic fuera del calendario cancela. Se mueve o se quita desde el panel Calendarios. La ven solo los administrativos y queda en el historial.
 - **Tramos** (cuándo) y **calendarios** (para quién) son cosas distintas. Hay tres tramos: 2027-I (23/03/2027–05/08/2027), 2027-II (01/09/2027–14/01/2028) y 2027-III (26/10/2027–03/03/2028). No hay tramo de Admisión.
 - **Dependencias.** Se pueden crear predecesoras desde la interfaz; el Gantt avisa sobre conflictos y permite mover sucesoras. La base comienza sin vínculos de ejemplo. Los tipos FI, II, FF e IF con desfase del modelo Oracle no están implementados.
@@ -61,14 +62,17 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 Consultas disponibles: año completo, por tramo, por calendario y por fechas. Hay filtros por categoría y por actividad. Se puede ver como calendario clásico, vista de meses, Gantt o listado.
 
+En Administración, el selector de usuarios de prueba ofrece un Administrador general por defecto, dos directores y 14 trabajadores que reutilizan las personas existentes. El rango, área y dirección efectiva se consultan desde `users.js`. Todos conservan los mismos permisos del rol administrativo; `?rol=` sigue decidiendo el rol. Cada cambio del Historial guarda el id y nombre del usuario seleccionado y muestra «por Nombre». Cambiar el selector no genera historial. En la página pública se oculta Visibilidad para público y alumno; el alumno conserva Calendarios en el detalle.
+
 ## Áreas y personas de demostración
 
 Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coordinación de Evaluaciones, Registro Académico, Tesorería, Admisión y Unidad Académica. Las 21 personas son ficticias, 3 por área; se conservan las 18 anteriores. Unidad Académica pertenece a Dirección Académica (`direccion-2`) y es responsable del Consolidado del periodo académico, sin áreas colaboradoras. El cierre del proceso de admisión corresponde a Admisión y la Revisión de grupos a cerrar, de categoría matrícula, a Registro Académico. Se mantienen las demás reglas de `demoAssignments.js`: **no representan el organigrama oficial**.
 
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v9`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v9:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v9 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v10`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v10:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v10 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v10 incorpora el id del autor en el historial y descarta los datos anteriores de v9.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código
@@ -86,4 +90,4 @@ Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coor
 
 ## Fuera de alcance
 
-No incluye base de datos, inicio de sesión institucional ni permisos reales, sincronización entre equipos, el organigrama oficial ni dependencias automáticas. Para la versión definitiva, la referencia es el modelo de datos consolidado (Oracle, 15 tablas) y no este prototipo.
+No incluye base de datos, inicio de sesión institucional ni permisos reales, sincronización entre equipos, el organigrama oficial ni dependencias automáticas. Para la versión definitiva, la referencia es el modelo de datos consolidado Oracle v3 (16 tablas). Las marcas y notas de ANTCNES_TRAMOS quedan para la ronda 33; esta ronda conserva la marca de inicio de periodo actual.

@@ -1,7 +1,7 @@
 import {escapeHtml as esc} from '../utils/dom.js';
 export const isPublicDetail=ui=>ui.page==='public'&&ui.role==='publico';
 export const detailHasCancel=()=>false;
-export const detailVisibility=(ui,activity)=>isPublicDetail(ui)?'':`<dt>Visibilidad</dt><dd>${activity.audience==='public'?'Pública':'Administrativa'}</dd>`;
+export const detailVisibility=(ui,activity)=>ui.page==='public'&&['publico','alumno'].includes(ui.role)?'':`<dt>Visibilidad</dt><dd>${activity.audience==='public'?'Pública':'Administrativa'}</dd>`;
 export function detailCalendars(ui,names){
  return isPublicDetail(ui)||!names.length?'':`<section class="planning-detail-groups" data-detail-calendars><h3>Calendarios:</h3><p>${esc(names.join(', '))}</p></section>`;
 }

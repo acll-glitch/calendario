@@ -14,6 +14,8 @@ import {predecessorIds,successorMoves,resolvePredecessorNumbers} from './depende
 import {renameActivityNameChanges} from './activityNames.js';
 import {holidayDates,holidayRangeLabel} from './holidayRanges.js';
 import {holidayTypes,holidayRecurrences,fixedDates,fixedRangeLabel,assertHolidayAvailable,expandHolidays,sortHolidays} from './nonWorkingDays.js';
+import {currentUser} from './users.js';
+import {calendarNameConflict,calendarRecovery} from './calendarTrash.js';
 const snapshot=a=>a?structuredClone(a):null;
 /** Operaciones sin conocimiento del navegador; persistencia confirmada ANTES de actualizar el Store. */
 export function createPlanningService({store,repository,seed=createReferencePlanning,idFactory=defaultId,now=()=>new Date().toISOString()}={}){
@@ -28,7 +30,8 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   finally{busy=false;}
  }
  function audit(operation,type,id,before,after,extra={}){
-  return {id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorLabel:'Usuario actual',changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
+  const actor=currentUser(get(),store.getState().ui.currentUserId);
+  return {id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
  }
  return {
   async initialize(){
@@ -172,7 +175,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(!name||name.length>120)throw Error('Indica el nombre del calendario (máximo 120 caracteres).');
     if(!group||group.length>70)throw Error('Indica un grupo (máximo 70 caracteres).');
     if(!['academic','administrative'].includes(data.type))throw Error('Selecciona un tipo de calendario válido.');
-    if(current.calendars.some(c=>!c.deletedAt&&c.id!==found?.id&&activityNameKey(c.name)===activityNameKey(name)))throw Error('Ya existe un calendario con ese nombre.');
+    if(calendarNameConflict(current,name,found?.id))throw Error('Ya existe un calendario con ese nombre.');
     parseDate(data.start);parseDate(data.end);
     if(data.end<data.start)throw Error('La fecha final no puede ser anterior al inicio.');
     const existingGroup=current.calendars.find(c=>!c.deletedAt&&activityNameKey(c.group)===activityNameKey(group))?.group;
@@ -226,6 +229,12 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     const found=current.calendars.find(c=>c.id===id&&!c.deletedAt);if(!found)throw Error('Calendario no encontrado.');
     const after={...found,deletedAt:now()};
     return {...current,calendars:current.calendars.map(c=>c.id===id?after:c),history:[...current.history,audit('retiro','calendar',id,found,after)]};
+   });
+  },
+  async recoverCalendar(id,name){
+   return transaction(current=>{
+    const {before,after}=calendarRecovery(current,id,name);
+    return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('RS','calendar',id,before,after)]};
    });
   },
   async addArea({name,directionId}){

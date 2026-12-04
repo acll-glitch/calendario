@@ -2,3 +2,4 @@
 .ronda*-browser/
 test-*.log
 node_modules/
+RONDA*_RESULTADO.txt

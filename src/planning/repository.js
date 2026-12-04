@@ -1,4 +1,4 @@
-/** Repositorio local v9: las versiones anteriores se descartan, sin migrar datos. */
+/** Repositorio local v10: las versiones anteriores se descartan, sin migrar datos. */
 import {validatePlanning} from './domain.js';
 import {PLANNING_STORAGE_KEY,IMPORTANT_STORAGE_KEY} from './storageKeys.js';
 export {PLANNING_STORAGE_KEY} from './storageKeys.js';

@@ -6,8 +6,10 @@ import {activityNameKeys,initialYear} from './domain.js';
 import {createSourceCalendars} from '../data/calendarData.js';
 import {timeQuery} from './timeQuery.js';
 import {enforceGanttAvailability} from './ganttAvailability.js';
+import {currentUser,DEFAULT_USER_ID} from './users.js';
 const safePeriodId=(planning,ui)=>canViewPeriod(planning?.periods.find(period=>period.id===ui.periodId),ui.role)?ui.periodId:visiblePeriods(planning,ui.role)[0]?.id??null;
 function safeUI(planning,ui){
+ ui={...ui,currentUserId:currentUser(planning,ui.currentUserId).id};
  ui={...ui,calendarIds:selectedCalendarIds(ui),activityNameFilters:activityNameKeys(ui.activityNameFilters),organizationAreaIds:ui.role==='administrativo'?[...new Set([...(ui.organizationAreaIds||[])])].filter(id=>planning.areas.some(area=>area.id===id)):[],listTab:ui.listTab==='favorites'?'all':ui.listTab};
  delete ui.organizationInstitutional;
  delete ui.organizationScope;
@@ -22,7 +24,7 @@ function safeUI(planning,ui){
 const highlightContextKeys=['timeScope','onlyFavorites','periodId','calendarIds','dateFrom','dateTo','year','view','viewScope'];
 export const planningInitialState={
  planning:null,
- ui:{page:'admin',role:'publico',timeScope:'year',year:initialYear({activities:createSourceCalendars().flatMap(c=>c.activities)}),periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
+ ui:{page:'admin',role:'publico',currentUserId:DEFAULT_USER_ID,timeScope:'year',year:initialYear({activities:createSourceCalendars().flatMap(c=>c.activities)}),periodId:null,calendarIds:[],organizationAreaIds:[],dateFrom:'',dateTo:'',onlyFavorites:false,visibleMonth:'all',view:'year',ganttScale:'months',ganttActivityKey:null,filterMode:'category',categoryFilters:[],activityNameFilters:[],importantActivityIds:[],audienceFilter:'both',directionId:'all',areaId:'all',viewScope:'all',dock:structuredClone(defaultDock),selectedDay:null,selectedActivityId:null,dialog:null,loading:true,error:null}
 };
 export const planningActions={
  hydrate:planning=>({type:'planning/hydrate',payload:planning}),
