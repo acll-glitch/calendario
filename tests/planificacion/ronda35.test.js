@@ -48,7 +48,7 @@ test('R35: línea y etiqueta Hoy únicamente dentro del rango visible',()=>{cons
 function arrowHarness(activities){let html='';const canvas={scrollWidth:900,scrollHeight:300,getBoundingClientRect:()=>({left:0,top:0}),querySelector:()=>null,querySelectorAll:()=>activities.map((a,i)=>({dataset:{ganttKey:a.id},querySelector:()=>({getBoundingClientRect:()=>({left:200+i*70,right:240+i*70,top:90+i*36,bottom:104+i*36})}),getBoundingClientRect:()=>({top:78+i*36,bottom:114+i*36})})),insertAdjacentHTML:(_,value)=>html=value};return {element:{querySelector:()=>canvas,querySelectorAll:()=>[]},html:()=>html};}
 test('R35: flechas solo entre actividades de grupos desplegados, sin cambiar sus rutas',()=>{const a=activity('1'),b=activity('2','pago',{predecessorIds:['1']}),f=fixture([a,b]);for(const open of [[],['clases'],['pago'],['clases','pago']]){f.groupState.collapseAll();open.forEach(id=>f.groupState.open(id));const visible=f.render().visibleActivities,h=arrowHarness(visible);drawDependencyArrows(h.element,visible);if(open.length===2)assert.match(h.html(),/data-predecessor="1" data-dependent="2"/);else assert.equal(h.html(),'');}});
 
-test('R35: la agrupación usa el catálogo proyectado y no modifica datos o clave v12',()=>{const p=createReferencePlanning(),before=JSON.stringify(p);const projected=projectGanttState({planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo',view:'gantt'}});const f=fixture(projected.calendars[0].activities);f.groupState.expandAll(f.groups);f.render();assert.equal(JSON.stringify(p),before);assert.deepEqual(projected.ui.ganttCategories,{});});
+test('R35: la agrupación usa el catálogo proyectado y no modifica datos o clave vigente',()=>{const p=createReferencePlanning(),before=JSON.stringify(p);const projected=projectGanttState({planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo',view:'gantt'}});const f=fixture(projected.calendars[0].activities);f.groupState.expandAll(f.groups);f.render();assert.equal(JSON.stringify(p),before);assert.deepEqual(projected.ui.ganttCategories,{});});
 import {createPointerPan} from '../../src/components/Gantt/pointerPan.js';
 import {PLANNING_STORAGE_KEY} from '../../src/planning/storageKeys.js';
 test('R35: la captura de explorar conserva la fila de grupo como destino del clic',()=>{
@@ -59,5 +59,5 @@ test('R35: la captura de explorar conserva la fila de grupo como destino del cli
  const pan=createPointerPan(pane,{view});
  const send=(type,buttons)=>{const e=new Event(type);for(const [k,v] of Object.entries({target,pointerId:1,button:0,buttons,clientX:100,clientY:100}))Object.defineProperty(e,k,{value:v});pane.dispatchEvent(e);};
  send('pointerdown',1);assert.equal(captures.has(1),true);send('pointerup',0);assert.equal(captures.size,0);assert.equal(pan.isActive(),false);pan.destroy();
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v12');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v13');
 });

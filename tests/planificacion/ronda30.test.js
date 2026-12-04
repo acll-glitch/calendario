@@ -45,7 +45,7 @@ test('2027 v2: no completa bienvenida, pagos sin fecha ni notas; conserva el inf
 
 test('2027 v2: une registros compatibles; mantiene todos sus orígenes, fechas, celdas y títulos',()=>{
  const source=createSourceCalendars(),before=structuredClone(source),planning=createReferencePlanning(source);
- assert.deepEqual(source,before);assert.equal(planning.activities.length,64);assert.equal(planning.calendars.length,5);
+ assert.deepEqual(source,before);assert.equal(planning.activities.length,74);assert.equal(planning.calendars.length,5);
  for(const c of source){
   const calendar=planning.calendars.find(item=>item.id===c.id);
   assert.equal(calendar.name,c.name);assert.equal(calendar.group,c.group);assert.equal(calendar.start,c.start);assert.equal(calendar.end,c.end);assert.equal(calendar.status,'publicado');assert.equal(calendar.type,'academic');
@@ -61,13 +61,13 @@ test('2027 v2: une registros compatibles; mantiene todos sus orígenes, fechas, 
  assert.ok(Object.keys(planning.meta).every(key=>!key.endsWith('Version')));validatePlanning(planning);
 });
 
-test('2027 v2: tres tramos exactos, 17 internas y almanaque limitado a las fechas de origen',()=>{
+test('2027 v2: tres tramos exactos, 27 internas y almanaque limitado a las fechas de origen',()=>{
  const planning=createReferencePlanning();
  assert.deepEqual(planning.periods.map(p=>[p.code,p.start,p.end]),[
   ['2027-I','2027-03-23','2027-08-05'],['2027-II','2027-09-01','2028-01-14'],['2027-III','2027-10-26','2028-03-03']
  ]);
- assert.equal(planning.activities.filter(a=>a.audience==='internal').length,17);
- for(const a of planning.activities)assert.equal(a.audience,['registro','cierre'].includes(a.category)?'internal':'public');
+ assert.equal(planning.activities.filter(a=>a.audience==='internal').length,27);
+ for(const a of planning.activities.filter(a=>a.source.kind==='excel-reference'))assert.equal(a.audience,['registro','cierre'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico']){
   const result=visibleActivities(planning,{scope:'dates',from:'2027-01-01',to:'2028-04-30',role});
   assert.equal(result.length,47);assert.ok(result.every(a=>a.audience==='public'));
@@ -96,7 +96,7 @@ test('v10: descarta todas las claves de datos anteriores y conserva paneles, tem
  const {db,storage}=memory([...old.map(k=>[k,'datos inválidos']),...keep.map(k=>[k,'conservar'])]);
  const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);
  assert.deepEqual([...db.keys()],keep);assert.deepEqual(loadImportantActivities(storage),[]);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v12');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v13');
  const model=createReferencePlanning();model.activities[0].title='Edición v9';model.history.push({id:'historial-v9'});
  await repository.save(model);saveImportantActivities(storage,[model.activities[1].id]);discardLegacyPlanning(storage);
  assert.deepEqual(await repository.load(),model);assert.deepEqual(loadImportantActivities(storage),[model.activities[1].id]);assert.ok(db.has(IMPORTANT_STORAGE_KEY));

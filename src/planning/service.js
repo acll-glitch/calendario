@@ -1,3 +1,4 @@
+import {recalculateParentDates,assertManualParentDates,assertParentRetirable} from './activityParents.js';
 import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges} from './permissions.js';
 import {createAnnotation as makeAnnotation,editAnnotation as changeAnnotation,moveAnnotation as shiftAnnotation,canDeleteAnnotation,canViewAnnotation,annotationsEnabled,annotationTypes} from './annotations.js';
 import {selectedCalendarIds} from './calendarSelection.js';
@@ -30,12 +31,14 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  const assertInstitution=()=>{assertEdit();if(!canManageInstitution(actor()))throw Error('Solo el Administrador general puede gestionar calendarios, categorías, días no laborables y organización.');};
  async function transaction(makeNext){
   assertEdit();if(busy)throw Error('Hay una operación en curso.');busy=true;
-  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const proposed=makeNext(current);assertPlanningChanges(current,proposed,actor());const next=preparePeopleCatalog(proposed);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
+  try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const manual=makeNext(current);assertManualParentDates(current,manual);const proposed=recalculateParentDates(manual);assertPlanningChanges(current,proposed,actor());const next=preparePeopleCatalog(proposed);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
   finally{busy=false;}
  }
  function audit(operation,type,id,before,after,extra={}){
   const actor=currentUser(get(),store.getState().ui.currentUserId);
-  return {id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
+  const parentName=id=>get().activities.find(a=>a.id===id)?.title||'Ninguna';
+  const parentChange=type==='activity'&&(before?.parentId||null)!==(after?.parentId||null)?`Actividad padre: ${parentName(before?.parentId)} → ${parentName(after?.parentId)}`:null;
+  return {...(parentChange?{parentChange}:{}),id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
  }
  return {
   async initialize(){
@@ -193,6 +196,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async deleteActivity(id){
    return transaction(current=>{
     const found=current.activities.find(a=>a.id===id&&!a.deletedAt);if(!found)throw Error('Actividad no encontrada.');
+    assertParentRetirable(current,found);
     const updated={...found,deletedAt:now()};
     return {...current,activities:current.activities.map(a=>a.id===id?updated:a),history:[...current.history,audit('retiro','activity',id,found,updated)]};
    });

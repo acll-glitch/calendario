@@ -1,3 +1,5 @@
+import {validateActivityParents} from './activityParents.js';
+import {addDemoActivityParents} from './demoActivityParents.js';
 import {mergeActivities} from './activityMerge.js';
 import {validateAnnotations} from './annotations.js';
 import {prepareDemoPeople} from './demoPeople.js';
@@ -69,6 +71,7 @@ export function validatePlanning(planning){
  validatePeopleCatalog(planning);
  validateActivityTemplates(planning);
  validateAnnotations(planning);
+ validateActivityParents(planning);
  const periodCodes=new Set(),periodIds=new Set(),activityIds=new Set(),activityNumbers=new Set();
  for(const p of planning.periods){validatePeriod(p);if(periodCodes.has(p.code)||periodIds.has(p.id))throw Error('Tramos duplicados.');periodCodes.add(p.code);periodIds.add(p.id);}
  for(const a of planning.activities){
@@ -109,8 +112,9 @@ export function createReferencePlanning(sourceCalendars=createSourceCalendars(),
  const assigned=prepareDemoAssignments(prepareDemoPlanning(planning));
  const merged=mergeActivities(assigned.activities);
  const numbers=new Map([...merged.activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
- const prepared=prepareDemoPeople(preparePeopleCatalog({...assigned,activities:merged.activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),meta:{...assigned.meta,initialActivityCount:merged.activities.length,excelRecordCount:merged.recordCount,nextActivityNumber:merged.activities.length+1,mergeConflicts:merged.conflicts,mergeAreaConflicts:merged.areaConflicts}}));
- validatePlanning(prepared);return prepared;
+ const prepared=prepareDemoPeople(preparePeopleCatalog({...assigned,activities:merged.activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),meta:{...assigned.meta,initialActivityCount:merged.activities.length,mergedActivityCount:merged.activities.length,excelRecordCount:merged.recordCount,nextActivityNumber:merged.activities.length+1,mergeConflicts:merged.conflicts,mergeAreaConflicts:merged.areaConflicts}}));
+ const complete=addDemoActivityParents(prepared);
+ validatePlanning(complete);return complete;
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */
 export const belongsToCalendar=(activity,id,planning)=>{
@@ -176,6 +180,6 @@ export function initialYear(planning,currentYear=new Date().getFullYear()){
  return years.has(currentYear)?currentYear:years.size?Math.min(...years):currentYear;
 }
 export function changeSet(before,after){
- const keys=['title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
+ const keys=['parentId','title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
  return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));
 }

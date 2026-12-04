@@ -1,4 +1,5 @@
-﻿import {userRank,effectiveDirectionId} from './users.js';
+import {isCalculatedParentChange} from './activityParents.js';
+import {userRank,effectiveDirectionId} from './users.js';
 
 export const canManageInstitution=user=>userRank(user)==='administrador-general';
 export const canViewAdminPanels=user=>['administrador-general','director','trabajador'].includes(userRank(user));
@@ -20,7 +21,7 @@ export function assertPlanningChanges(planning,next,user){
  if(!canManageInstitution(user)&&institutional.some(key=>!same(planning[key],next[key])))throw Error('Solo el Administrador general puede gestionar calendarios, categorías, días no laborables y organización.');
  for(const key of ['activities','activityTemplates']){
   const before=new Map((planning[key]||[]).map(a=>[a.id,a])),after=new Map((next[key]||[]).map(a=>[a.id,a])),changes=[];
-  for(const id of new Set([...before.keys(),...after.keys()]))if(!same(before.get(id),after.get(id)))changes.push(before.get(id),after.get(id));
+  for(const id of new Set([...before.keys(),...after.keys()]))if(!same(before.get(id),after.get(id))&&!(key==='activities'&&isCalculatedParentChange(next,before.get(id),after.get(id))))changes.push(before.get(id),after.get(id));
   assertEditableActivities(planning,user,changes);
  }
 }

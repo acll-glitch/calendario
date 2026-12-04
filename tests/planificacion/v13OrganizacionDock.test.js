@@ -15,14 +15,14 @@ const fixture=async()=>{const {db,storage}=memory(),store=createStore(planningRe
 
 test('V1.3 conserva la procedencia y incluye siete áreas de demostración',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,64);
+ assert.equal(model.activities.length,74);
  assert.equal(model.areas.length,demoAreas.length);
  assert.ok(model.areas.filter(a=>a.id!=='demo-docencia').every(a=>a.provisional&&!a.name.includes('(simulación)')));
  assert.ok(model.activities.every(a=>['area','institutional'].includes(a.responsibilityType)));
  assert.ok(model.activities.filter(a=>a.responsibilityType==='area').every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>involvedAreaIds(a).length>0));
  assert.ok(model.activities.every(a=>!a.classification?.requiresInstitutionalValidation));
- assert.ok(model.activities.every(a=>a.source?.calendarId&&a.source?.originalActivityId));
+ assert.ok(model.activities.filter(a=>a.source.kind==='excel-reference').every(a=>a.source?.calendarId&&a.source?.originalActivityId));
  assert.equal(model.periods.length,3);
  validatePlanning(model);
 });
@@ -32,7 +32,7 @@ test('Las vistas filtran la visibilidad entre públicas e internas',()=>{
  const academic=visibleActivities(model,{role:'administrativo',year:2027,viewScope:'academic'});
  const admin=visibleActivities(model,{role:'administrativo',year:2027,viewScope:'administrative'});
  const all=visibleActivities(model,{role:'administrativo',year:2027});
- assert.equal(all.length,55);
+ assert.equal(all.length,65);
  assert.ok(academic.length>0&&admin.length>0&&academic.length<all.length&&admin.length<all.length);
  assert.ok(academic.some(a=>involvedAreaIds(a).includes('demo-docencia')));
  assert.ok(admin.some(a=>involvedAreaIds(a).includes('demo-registro-academico')));

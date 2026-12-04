@@ -32,12 +32,35 @@ Agregar --check al final para revisar sin escribir.
 Salida: src/data/calendario-2027.json y revision-2027.md (fuera de src).
 Solo se importa lo fechado; no se completan notas, bienvenidas, pagos ni cuotas.
 
+PADRES E HIJAS (RONDA 37)
+Ademas de las 64 actividades del Excel hay 10 administrativas de demostracion:
+2 padres y 8 hijas nuevas. Total: 74 actividades, de ellas 27 internas.
+Las otras 6 hijas son del Excel; las de agosto conservan ambos calendarios.
+Matricula periodo 1: 01/02 a 22/03/2027, con 7 hijas.
+Matricula periodo 2: 19/07 a 30/08/2027, con 7 hijas.
+Cada proceso incluye Registro Academico, Unidad Academica y Admision.
+Los ejemplos nuevos estan solo en Regulares y usan la persona A de cada area.
+El padre es una actividad, no un calendario ni una categoria. Solo hay un nivel.
+La hija tiene parentId opcional y conserva area, categoria, calendarios y visibilidad.
+Las fechas del padre se calculan con las hijas activas; no se editan a mano.
+Sin hijas activas conserva sus fechas y vuelve a ser editable.
+No se puede retirar un padre con hijas activas. Retirar o quitar el padre de una
+hija recalcula el proceso. Quitarle un calendario no quita su padre.
+El permiso sigue siendo por area de cada actividad: el recalculo exacto de las
+fechas del padre no concede permiso para modificar otros campos del padre.
+El formulario tiene buscador de padre y el detalle enlaza padre e hijas.
+Meses no pinta al padre; el listado muestra Proceso y Parte de.
+Alumno y publico no ven padres administrativos ni las hijas internas; las hijas
+publicas se muestran sueltas. Los ejemplos nuevos no se publican.
+El Gantt mantiene al padre como fila normal (tres niveles: ronda 38).
+Replicar no copia padres, aunque sus hijas esten retiradas, ni parentId en las copias.
+
 GUARDADO
-Clave de datos: isur:planificacion:prueba-v1_3-consultas-v12
-Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v12:alumno-importantes
+Clave de datos: isur:planificacion:prueba-v1_3-consultas-v13
+Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v13:alumno-importantes
 Al abrir se borran las claves anteriores isur:planificacion:*, incluidas
 alumno-importantes-v1 y alumno-mi-calendario-v1, y las antiguas ya descartadas.
-Se conservan los datos nuevos v12 y las preferencias appstudio.v4.*,
+Se conservan los datos nuevos v13 y las preferencias appstudio.v4.*,
 isur:calendario:tema, isur:calendario:menu-lateral y perspectiva-visible.
 
 Detalle de los datos, las reglas y la organizacion del codigo: README.md
@@ -63,7 +86,7 @@ El autor edita texto y fin (manija o campo de fecha en el detalle). El director
 de la direccion puede mover marcas y eliminar anotaciones ajenas sin editarlas.
 El administrador general puede eliminar cualquiera; el inicio de una nota
 nunca cambia. Crear/editar/eliminar registran CR/ED/EL y el autor.
-La version v12 descarta los datos previos, incluidos los de v11.
+La version v13 descarta los datos previos, incluidos los de v12.
 La papelera conserva notas vinculadas: se ocultan hasta recuperar el calendario.
 
 RONDA 34
@@ -80,7 +103,7 @@ lote si hay actividades fuera del alcance. El mensaje indica sus nombres.
 El formulario limita el area responsable (si es unica queda bloqueada); las
 colaboradoras pueden ser de cualquier area. El selector tambien esta en la
 cabecera de las capas para cambiar usuario sin cerrar el formulario.
-La ronda 36 une las referencias al cargar y usa consultas-v12; no migra v11.
+La ronda 36 unio las referencias; la ronda 37 usa consultas-v13, sin migrar v12.
 
 Gantt (ronda 35): una sola barra de herramientas, escala Año / Mes / Semana,
 filas agrupadas por categoría y plegadas al abrir (Expandir todo / Contraer

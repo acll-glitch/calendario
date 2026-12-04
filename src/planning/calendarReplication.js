@@ -1,3 +1,4 @@
+import {hasChildren} from './activityParents.js';
 import {categoryForNewActivity} from './categoryManagement.js';
 import {validatePeopleSelection} from './people.js';
 import {addDays,parseDate} from '../utils/dates.js';
@@ -13,7 +14,7 @@ export function replicationPreview(planning,sourceId,{start,excludedActivityIds=
  const source=planning.calendars.find(c=>c.id===sourceId&&!c.deletedAt);
  if(!source)throw Error('Calendario de origen no encontrado.');
  parseDate(start);
- const candidates=planning.activities.filter(a=>!a.deletedAt&&belongsToCalendar(a,sourceId,planning)).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es'));
+ const candidates=planning.activities.filter(a=>!a.deletedAt&&!hasChildren(planning,a.id)&&belongsToCalendar(a,sourceId,planning)).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es'));
  const excluded=new Set(excludedActivityIds);
  const activities=candidates.filter(a=>!excluded.has(a.id));
  // Ronda 21 reemplaza el anclaje a la primera actividad: excluir filas nunca mueve las restantes.

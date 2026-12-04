@@ -18,7 +18,7 @@ El rol se elige en la cabecera o con `?rol=`. Solo sirve para probar: no hay ini
 
 La única fuente es `Calendario Academico 2027 v2.xlsx`. El importador lee sus **5 hojas visibles** y genera `src/data/calendario-2027.json`; `revision-2027.md`, fuera de `src`, permite comparar los datos y consultar lo omitido.
 
-| Calendario publicado | Actividades |
+| Calendario del Excel | Registros de origen |
 |---|---:|
 | Regulares 2027 | 32 |
 | Ingresantes marzo 2027 | 31 |
@@ -27,7 +27,7 @@ La única fuente es `Calendario Academico 2027 v2.xlsx`. El importador lee sus *
 | Ingresantes octubre 2027 (2027-III) | 13 |
 | **Registros del Excel (antes de unir)** | **103** |
 
-El almanaque contiene **25 feriados distintos**, con las fechas y el título del JSON. No se añaden recurrencias ni fechas futuras. Las categorías son clases, matrícula, modificatoria, pago, registro, evaluación, bienvenida, admisión y cierre. La carga une los 103 registros en **64 actividades independientes**, 29 compartidas entre calendarios. La unión usa nombre normalizado, inicio, fin y área responsable; exige también categoría, visibilidad, colaboradoras y predecesoras compatibles. Conserva el primer id y todos los orígenes (hojas y celdas), y registra los conflictos sin unirlos. Cada actividad tiene una lista opcional `calendarIds`: editar una compartida la cambia en todos sus calendarios; quitar un calendario solo la desvincula. Hay **17 actividades internas** únicas. Todas las actividades tienen área y conservan sus fechas, hojas y celdas; el JSON identifica el Excel por nombre y SHA-256.
+El almanaque contiene **25 feriados distintos**, con las fechas y el título del JSON. No se añaden recurrencias ni fechas futuras. Las categorías son clases, matrícula, modificatoria, pago, registro, evaluación, bienvenida, admisión y cierre. La carga une los 103 registros en **64 actividades independientes**, 29 compartidas entre calendarios. La unión usa nombre normalizado, inicio, fin y área responsable; exige también categoría, visibilidad, colaboradoras y predecesoras compatibles. Conserva el primer id y todos los orígenes (hojas y celdas), y registra los conflictos sin unirlos. Cada actividad tiene una lista opcional `calendarIds`: editar una compartida la cambia en todos sus calendarios; quitar un calendario solo la desvincula. El Excel aporta **17 actividades internas** únicas. Todas las actividades tienen área y conservan sus fechas, hojas y celdas; el JSON identifica el Excel por nombre y SHA-256.
 
 Solo se importa lo que tiene fecha o rango. Se ignoran los días blancos, las letras de los márgenes, los colores fuera de la leyenda y las tablas de pagos sin fecha. Los cuatro días morados de notas de Regulares quedan fuera. No se completan bienvenidas, pagos de abril ni cuotas. El pago fechado del 17 al 20 de agosto en la hoja de Ingresantes abril se conserva tal como está en la fuente.
 
@@ -57,7 +57,7 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas las 17 actividades internas de registro y cierre. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
+| Administrativo | Ver todo, incluidas 27 actividades internas: 17 del Excel y 10 de los procesos de demostración. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
@@ -73,11 +73,24 @@ Las reglas puras de `src/planning/permissions.js` se comparten con el servicio, 
 
 Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coordinación de Evaluaciones, Registro Académico, Tesorería, Admisión y Unidad Académica. Las 21 personas son ficticias, 3 por área; se conservan las 18 anteriores. Unidad Académica pertenece a Dirección Académica (`direccion-2`) y es responsable del Consolidado del periodo académico, sin áreas colaboradoras. El cierre del proceso de admisión corresponde a Admisión y la Revisión de grupos a cerrar, de categoría matrícula, a Registro Académico. Se mantienen las demás reglas de `demoAssignments.js`: **no representan el organigrama oficial**.
 
+## Actividades padre e hijas
+
+La base suma **10 actividades administrativas de demostración** a las 64 del Excel: dos padres y ocho hijas nuevas. Hay **74 actividades** en total, 27 internas. Las seis hijas restantes ya procedían del Excel; las de agosto siguen compartidas entre Regulares e Ingresantes marzo. Los ejemplos están en Regulares y usan la persona A del área indicada. No son datos del Excel y no aparecen al alumno ni al público.
+
+- **Matrícula periodo 1**: 01/02–22/03/2027, siete hijas de Registro Académico, Unidad Académica y Admisión.
+- **Matrícula periodo 2**: 19/07–30/08/2027, otras siete hijas de esas áreas.
+
+El padre es una actividad real, independiente de calendarios y categorías. Solo se permite un nivel mediante el campo opcional `parentId` de la hija. Cada hija conserva su área, categoría, calendarios y visibilidad. El padre toma el inicio más temprano y el fin más tardío de sus hijas activas. Esas fechas se recalculan al crear, mover, retirar o quitar el padre de una hija; no se editan a mano mientras tenga hijas activas. Sin ellas conserva las últimas fechas y vuelve a ser editable. No se puede retirar un padre con hijas activas.
+
+El vínculo lo modifica quien puede editar la hija. El ajuste automático exacto de fechas del padre no amplía permisos: Admisión puede mover su Promoción de carreras y ajustar el padre de Registro, pero no editar otros campos de este. El historial registra la operación de la hija, sin otra entrada por el recálculo.
+
+El formulario ofrece Actividad padre (opcional) con buscador. El detalle enlaza al padre o a sus hijas. Meses muestra hijas y actividades sueltas, sin bandas del padre; el listado muestra Proceso · N actividades o Parte de. Un padre administrativo queda oculto al alumno y al público, y sus hijas públicas se muestran sueltas. En el Gantt el padre sigue siendo una fila normal; los tres niveles quedan para la ronda 38. Al replicar un calendario se excluyen los padres, incluso si sus hijas están retiradas y las copias de las hijas quedan sin parentId.
+
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v12`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v12:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v12 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
-- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v12 carga las actividades unidas y descarta los datos anteriores, incluidos los de v11; conserva `annotations`.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v13`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v13:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v13 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v13 carga las actividades unidas y los procesos padre/hijas; descarta los datos anteriores, incluidos los de v12, y conserva las preferencias de pantalla.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código
