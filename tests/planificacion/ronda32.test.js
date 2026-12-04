@@ -42,7 +42,7 @@ test('R32: catálogo único con administrador, dos directores, 14 trabajadores y
 test('R32: usuario predeterminado, inválido y preferencia que sobrevive a la purga de versiones anteriores',()=>{
  const p=createReferencePlanning(),{storage,db}=memory();
  assert.equal(loadCurrentUser(storage,p),DEFAULT_USER_ID);assert.equal(currentUser(p,'inexistente').id,DEFAULT_USER_ID);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v11');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v12');
  const director=listUsers(p,{rank:'director'})[0];saveCurrentUser(storage,p,director.id);
  db.set('isur:planificacion:prueba-v1_3-consultas-v9','anterior');db.set('isur:planificacion:prueba-v1_3-consultas-v9:alumno-importantes','anterior');db.set('isur:calendario:tema','dark');
  discardLegacyPlanning(storage);assert.equal(loadCurrentUser(storage,p),director.id);assert.equal(db.get(CURRENT_USER_KEY),director.id);assert.equal(db.get('isur:calendario:tema'),'dark');assert.equal(db.has('isur:planificacion:prueba-v1_3-consultas-v9'),false);assert.equal(db.size,2);

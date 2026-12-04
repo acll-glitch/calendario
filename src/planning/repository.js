@@ -1,5 +1,5 @@
 import {planningForAnnotations} from './annotations.js';
-/** Repositorio local v11: las versiones anteriores se descartan, sin migrar datos. */
+/** Repositorio local v12: las versiones anteriores se descartan, sin migrar datos. */
 import {validatePlanning} from './domain.js';
 import {PLANNING_STORAGE_KEY,IMPORTANT_STORAGE_KEY} from './storageKeys.js';
 export {PLANNING_STORAGE_KEY} from './storageKeys.js';

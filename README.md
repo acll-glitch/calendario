@@ -25,9 +25,9 @@ La única fuente es `Calendario Academico 2027 v2.xlsx`. El importador lee sus *
 | Ingresantes abril 2027 | 15 |
 | Ingresantes agosto 2027 | 12 |
 | Ingresantes octubre 2027 (2027-III) | 13 |
-| **Total** | **103** |
+| **Registros del Excel (antes de unir)** | **103** |
 
-El almanaque contiene **25 feriados distintos**, con las fechas y el título del JSON. No se añaden recurrencias ni fechas futuras. Las categorías son clases, matrícula, modificatoria, pago, registro, evaluación, bienvenida, admisión y cierre. Todas las actividades tienen área y conservan su calendario, fechas, hoja y celdas; el JSON identifica el Excel por nombre y SHA-256.
+El almanaque contiene **25 feriados distintos**, con las fechas y el título del JSON. No se añaden recurrencias ni fechas futuras. Las categorías son clases, matrícula, modificatoria, pago, registro, evaluación, bienvenida, admisión y cierre. La carga une los 103 registros en **64 actividades independientes**, 29 compartidas entre calendarios. La unión usa nombre normalizado, inicio, fin y área responsable; exige también categoría, visibilidad, colaboradoras y predecesoras compatibles. Conserva el primer id y todos los orígenes (hojas y celdas), y registra los conflictos sin unirlos. Cada actividad tiene una lista opcional `calendarIds`: editar una compartida la cambia en todos sus calendarios; quitar un calendario solo la desvincula. Hay **17 actividades internas** únicas. Todas las actividades tienen área y conservan sus fechas, hojas y celdas; el JSON identifica el Excel por nombre y SHA-256.
 
 Solo se importa lo que tiene fecha o rango. Se ignoran los días blancos, las letras de los márgenes, los colores fuera de la leyenda y las tablas de pagos sin fecha. Los cuatro días morados de notas de Regulares quedan fuera. No se completan bienvenidas, pagos de abril ni cuotas. El pago fechado del 17 al 20 de agosto en la hoja de Ingresantes abril se conserva tal como está en la fuente.
 
@@ -57,7 +57,7 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas las 30 actividades internas de registro y cierre. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
+| Administrativo | Ver todo, incluidas las 17 actividades internas de registro y cierre. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
@@ -75,9 +75,9 @@ Hay 7 áreas en 5 direcciones: Vida Estudiantil, Coordinación de Docencia, Coor
 
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v11`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v11:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v11 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
-- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v11 agrega `annotations`, elimina la marca única del calendario y descarta los datos anteriores, incluidos los de v10.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v12`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v12:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v12 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v12 carga las actividades unidas y descarta los datos anteriores, incluidos los de v11; conserva `annotations`.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código

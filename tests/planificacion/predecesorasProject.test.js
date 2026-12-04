@@ -144,7 +144,7 @@ test('Ruteo entre filas con obstáculos variables y ramificaciones conserva libr
 test('SVG conserva los vínculos y los une antes del hito con una única flecha, debajo de las barras',async()=>{
  const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,height,width});
  const rows=[['a',rect(200,19,100,15),rect(0,0,600,53)],['b',rect(80,73,13,13),rect(0,53,600,53)],['c',rect(40,126,13,13),rect(0,106,600,53)]];
- let html='';const canvas={querySelector:()=>null,getBoundingClientRect:()=>rect(0,0,600,159),scrollWidth:600,scrollHeight:159,querySelectorAll:()=>rows.map(([id,bar,row])=>({dataset:{ganttKey:`project::${id}`},getBoundingClientRect:()=>row,querySelector:()=>({getBoundingClientRect:()=>bar})})),insertAdjacentHTML:(_,text)=>{html=text;}};
+ let html='';const canvas={querySelector:()=>null,getBoundingClientRect:()=>rect(0,0,600,159),scrollWidth:600,scrollHeight:159,querySelectorAll:()=>rows.map(([id,bar,row])=>({dataset:{ganttKey:id},getBoundingClientRect:()=>row,querySelector:()=>({getBoundingClientRect:()=>bar})})),insertAdjacentHTML:(_,text)=>{html=text;}};
  drawDependencyArrows({querySelector:()=>canvas},[
   {id:'a',title:'Tardía',start:'2027-06-01',end:'2027-06-20',predecessorIds:[]},
   {id:'b',title:'Hito',start:'2027-06-10',end:'2027-06-10',predecessorIds:['a','c']},

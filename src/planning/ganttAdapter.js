@@ -21,7 +21,17 @@ export function projectGanttState(state){
 }
 export function createGanttStoreAdapter(store){
  let previousState=null,previousProjection=null;
- const projected=()=>{const state=store.getState();if(state!==previousState){if(!panelVisibilityOnlyChange(previousState,state))previousProjection=projectGanttState(state);previousState=state;}return previousProjection;};
+ const projected=()=>{
+  const state=store.getState();
+  if(state!==previousState){
+   // La selección cambia solo el resaltado. Conservar las filas permite el doble clic.
+   const selectionOnly=previousProjection&&previousState?.planning===state.planning&&JSON.stringify({...state.ui,ganttActivityKey:null})===JSON.stringify({...previousState.ui,ganttActivityKey:null});
+   if(selectionOnly)previousProjection={...previousProjection,ui:{...previousProjection.ui,ganttActivityKey:state.ui.ganttActivityKey}};
+   else if(!panelVisibilityOnlyChange(previousState,state))previousProjection=projectGanttState(state);
+   previousState=state;
+  }
+  return previousProjection;
+ };
  return {
   getState:projected,
   subscribe(selector,listener,options={}){return store.subscribe(()=>selector(projected()),listener,options);},

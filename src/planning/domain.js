@@ -1,3 +1,4 @@
+import {mergeActivities} from './activityMerge.js';
 import {validateAnnotations} from './annotations.js';
 import {prepareDemoPeople} from './demoPeople.js';
 import {prepareDemoAssignments} from './demoAssignments.js';
@@ -87,7 +88,7 @@ export function validatePlanning(planning){
  if(directionIds.size!==planning.directions.length||planning.areas.some(a=>!directionIds.has(a.directionId)))throw Error('Dirección o área inválida.');
  return true;
 }
-/** Adapta una copia del JSON limpio al modelo editable, sin unir ni excluir registros. */
+/** Adapta una copia del JSON limpio al modelo editable, uniendo referencias compatibles de la misma actividad. */
 export function createReferencePlanning(sourceCalendars=createSourceCalendars(),almanac=createSourceAlmanac()){
  const periods=defaultPeriods();
  const activities=sourceCalendars.flatMap(calendar=>calendar.activities.map(original=>{
@@ -99,14 +100,16 @@ export function createReferencePlanning(sourceCalendars=createSourceCalendars(),
    predecessorIds:[],deletedAt:null,source:{...origin,kind:'excel-reference',origins:[origin]}
   };
  }));
- const numbers=new Map([...activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
- const planning={schemaVersion:1,periods,activities:activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),
+ const planning={schemaVersion:1,periods,activities,
   calendars:sourceCalendars.map(c=>({id:c.id,sourceCalendarId:c.id,name:c.name,group:c.group,type:'academic',start:c.start,end:c.end,status:'publicado'})),
   almanaque:sortHolidays(almanac.map(h=>({id:'almanaque:'+h.date,nombre:h.title,tipo:'feriado',recurrencia:'ninguna',desde:h.date,hasta:h.date,calendars:[...h.calendars]}))),
   directions:structuredClone(DEMO_DIRECTIONS),areas:[],categories:[],history:[],annotations:[],
   meta:{origin:excelSources[0].file,source:structuredClone(excelSources[0]),referenceCount:sourceCalendars.length,initialActivityCount:activities.length,nextActivityNumber:activities.length+1}
  };
- const prepared=prepareDemoPeople(preparePeopleCatalog(prepareDemoAssignments(prepareDemoPlanning(planning))));
+ const assigned=prepareDemoAssignments(prepareDemoPlanning(planning));
+ const merged=mergeActivities(assigned.activities);
+ const numbers=new Map([...merged.activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
+ const prepared=prepareDemoPeople(preparePeopleCatalog({...assigned,activities:merged.activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),meta:{...assigned.meta,initialActivityCount:merged.activities.length,excelRecordCount:merged.recordCount,nextActivityNumber:merged.activities.length+1,mergeConflicts:merged.conflicts,mergeAreaConflicts:merged.areaConflicts}}));
  validatePlanning(prepared);return prepared;
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */

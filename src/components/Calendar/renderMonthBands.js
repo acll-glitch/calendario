@@ -22,7 +22,7 @@ export function renderMonthBands({year,month,activities,selectedDay,inspectedEve
     const dates=week.days.map((day,column)=>{
       if(!day)return `<span class="range-blank" style="grid-column:${column+2};grid-row:1/-1"></span>`;
       const matches=activities.filter(a=>a.start<=day&&a.end>=day);
-      const isSelectedActivity=activities.some(a=>a.calendarId+'::'+a.id===selectedActivityKey&&a.start<=day&&a.end>=day);
+      const isSelectedActivity=activities.some(a=>a.id===selectedActivityKey&&a.start<=day&&a.end>=day);
       const holiday=almanacByDate.get(day);
       const label=`${formatDate(day)}${holiday?' · '+holiday:''}${matches.length?': '+matches.map(a=>`${a.calendarTag} ${a.title}`.trim()).join(', '):', sin actividades'}`;
       const overflow=hiddenSegments.filter(segment=>segment.start<=day&&segment.end>=day).length;
@@ -32,7 +32,7 @@ export function renderMonthBands({year,month,activities,selectedDay,inspectedEve
       const a=segment.activity,span=segment.endColumn-segment.startColumn+1;
       const label=[a.calendarTag,a.title,a.audience==='internal'?'Administrativa':'',`${formatDate(a.start)} – ${formatDate(a.end)}`].filter(Boolean).join(' · ');
       const text=!a.calendarTag?a.title:span===1?`${a.calendarTag}${a.academicCalendarId?'':'·'+activityCodes[a.category]}`:`${a.calendarTag} · ${a.title}`;
-      const selected=(inspectedEvent?.calendarId===a.calendarId&&inspectedEvent?.id===a.id)||(selectedActivityKey===a.calendarId+'::'+a.id);
+      const selected=(inspectedEvent?.calendarId===a.calendarId&&inspectedEvent?.id===a.id)||(selectedActivityKey===a.id);
       return `<button type="button" class="event-band ${selected?'inspected-band':''} ${a.highlighted?'highlighted-band':''} ${segment.continuesBefore?'continues-before':''} ${segment.continuesAfter?'continues-after':''}" data-event-key="${html(segment.key)}" data-event-id="${html(a.id)}" data-event-owner="${html(a.calendarId||'')}" aria-pressed="${selected||!!a.highlighted}" style="grid-column:${segment.startColumn+2}/${segment.endColumn+3};grid-row:${segment.lane+2+holidayOffset+noteOffset};${appearanceStyle(eventAppearance(a,'combined'))}" title="${html(label)}" aria-label="${html(label)}${segment.continuesBefore?', continúa desde antes':''}${segment.continuesAfter?', continúa después':''}">${segment.continuesBefore?'<span class="continuation-arrow" aria-hidden="true">‹</span>':''}<span class="event-band-label">${a.favorite?'<i class="bi bi-star-fill" aria-hidden="true"></i> ':''}${html(text)}${a.audience==='internal'?' · Administrativa':''}</span>${segment.continuesAfter?'<span class="continuation-arrow" aria-hidden="true">›</span>':''}</button>`;
     }).join('');
     const holidayBands=holidays.map(s=>{const label=`${holidayTypes[s.activity.tipo]} · ${s.activity.nombre}`;return `<button type="button" class="event-band holiday-band ${s.continuesBefore?'continues-before':''} ${s.continuesAfter?'continues-after':''}" data-day="${s.start}" style="grid-column:${s.startColumn+2}/${s.endColumn+3};grid-row:2" title="${html(label)}" aria-label="${html(label)}"><span class="event-band-label">${html(label)}</span></button>`;}).join('');

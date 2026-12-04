@@ -1,5 +1,4 @@
 import {activityNameKey} from './domain.js';
-import {groupDisplayActivities} from './displayGroups.js';
 import {categorySelection,selectedNames} from './nameSelection.js';
 import {formatDate} from '../utils/dates.js';
 import {escapeHtml} from '../utils/dom.js';
@@ -17,7 +16,7 @@ const expander=(key,id,open,label)=>`<button type="button" class="planning-tree-
 
 export function activityTreeGroups(activities,categories,search=''){
  const query=activityNameKey(search),byCategory=new Map();
- for(const activity of groupDisplayActivities(activities)){
+ for(const activity of activities){
   const categoryId=activity.category??'sin_clasificar',category=categories[categoryId]||{label:activity.category===null?'Sin clasificar':'Categoría',color:'#607080'};
   if(!byCategory.has(categoryId))byCategory.set(categoryId,{id:categoryId,...category,names:new Map()});
   const group=byCategory.get(categoryId),key=activityNameKey(activity.title);

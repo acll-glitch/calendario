@@ -28,7 +28,7 @@ test('F6 utiliza las cinco direcciones referenciales sin cambiar sus identificad
  assert.equal(DEMO_DIRECTIONS.length,5);
  assert.deepEqual(DEMO_DIRECTIONS.map(x=>x.id),['direccion-1','direccion-2','direccion-3','direccion-4','direccion-5']);
  assert.deepEqual(DEMO_DIRECTIONS.map(x=>x.name),Object.values(referenceDirectionNames));
- assert.equal(createReferencePlanning().activities.length,103);
+ assert.equal(createReferencePlanning().activities.length,64);
 });
 
 test('F6 presenta nombres nuevos incluso para datos locales V1 con Dirección 1–5',()=>{

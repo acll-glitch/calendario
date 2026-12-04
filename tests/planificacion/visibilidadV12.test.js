@@ -3,30 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createReferencePlanning,visibleActivities} from '../../src/planning/domain.js';
-import {groupDisplayActivities} from '../../src/planning/displayGroups.js';
 import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
 import {createStore} from '../../src/core/createStore.js';
 import {panelVisibilityOnlyChange} from '../../src/planning/layout.js';
 
 test('los registros de 2027 se muestran sin duplicar sus identificadores',()=>{
- const p=createReferencePlanning(),raw=visibleActivities(p,{role:'administrativo',scope:'year',year:2027}),shown=groupDisplayActivities(raw);
- assert.equal(p.activities.length,103);
- assert.equal(raw.length,90);
- assert.equal(shown.length,55);
- assert.equal(new Set(p.activities.map(a=>a.id)).size,103);
-});
-
-test('no agrupa registros manuales, orígenes dentro de la misma hoja ni áreas distintas',()=>{
- const one={id:'a',periodId:'p',title:'Cierre',start:'2027-01-01',end:'2027-01-02',category:'cierre',audience:'public',responsibleAreaId:'',collaboratorAreaIds:[],source:{kind:'excel-reference',calendarId:'sheet-1'}};
- const two={...one,id:'b',source:{kind:'excel-reference',calendarId:'sheet-2'}};
- const sameSheet={...one,id:'c'};
- const manual={...one,id:'d',source:{kind:'manual'}};
- const assigned={...two,id:'e',responsibleAreaId:'area-1',collaboratorAreaIds:[]};
- const groups=groupDisplayActivities([one,two,sameSheet,manual,assigned]);
- assert.equal(groups.length,4);
- assert.equal(groups[0].displayMembers.length,2);
- assert.equal(groups[1].displayMembers.length,1);
+ const p=createReferencePlanning(),raw=visibleActivities(p,{role:'administrativo',scope:'year',year:2027});
+ assert.equal(p.activities.length,64);
+ assert.equal(raw.length,55);
+ assert.equal(new Set(p.activities.map(a=>a.id)).size,64);
 });
 
 test('el calendario de planificación limita las bandas visibles a dos y conserva indicadores por día',()=>{

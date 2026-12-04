@@ -43,16 +43,16 @@ test('2027 v2: no completa bienvenida, pagos sin fecha ni notas; conserva el inf
  const markdown=revisionMarkdown(dataset);assert.match(markdown,/103|32/);assert.match(markdown,/25 feriados distintos/);assert.match(markdown,/#5f497a/);
 });
 
-test('2027 v2: adapta todos los registros sin excluir ni unir; mantiene calendario, fechas, celdas y títulos',()=>{
+test('2027 v2: une registros compatibles; mantiene todos sus orígenes, fechas, celdas y títulos',()=>{
  const source=createSourceCalendars(),before=structuredClone(source),planning=createReferencePlanning(source);
- assert.deepEqual(source,before);assert.equal(planning.activities.length,103);assert.equal(planning.calendars.length,5);
+ assert.deepEqual(source,before);assert.equal(planning.activities.length,64);assert.equal(planning.calendars.length,5);
  for(const c of source){
   const calendar=planning.calendars.find(item=>item.id===c.id);
   assert.equal(calendar.name,c.name);assert.equal(calendar.group,c.group);assert.equal(calendar.start,c.start);assert.equal(calendar.end,c.end);assert.equal(calendar.status,'publicado');assert.equal(calendar.type,'academic');
   for(const original of c.activities){
-   const a=planning.activities.find(a=>a.id===original.id);
+   const a=planning.activities.find(a=>a.source.origins.some(o=>o.originalActivityId===original.id));
    for(const field of ['title','category','start','end'])assert.equal(a[field],original[field]);
-   assert.deepEqual(a.calendarIds,[c.id]);assert.deepEqual(a.source.cells,original.cells);assert.equal(a.source.sheet,original.sheet);assert.equal(a.source.file,dataset.source.file);
+   assert.ok(a.calendarIds.includes(c.id));const origin=a.source.origins.find(o=>o.originalActivityId===original.id);assert.deepEqual(origin.cells,original.cells);assert.equal(origin.sheet,original.sheet);assert.equal(a.source.file,dataset.source.file);
    assert.ok(a.responsibleAreaId&&a.responsiblePersonId);
   }
  }
@@ -61,16 +61,16 @@ test('2027 v2: adapta todos los registros sin excluir ni unir; mantiene calendar
  assert.ok(Object.keys(planning.meta).every(key=>!key.endsWith('Version')));validatePlanning(planning);
 });
 
-test('2027 v2: tres tramos exactos, 30 internas y almanaque limitado a las fechas de origen',()=>{
+test('2027 v2: tres tramos exactos, 17 internas y almanaque limitado a las fechas de origen',()=>{
  const planning=createReferencePlanning();
  assert.deepEqual(planning.periods.map(p=>[p.code,p.start,p.end]),[
   ['2027-I','2027-03-23','2027-08-05'],['2027-II','2027-09-01','2028-01-14'],['2027-III','2027-10-26','2028-03-03']
  ]);
- assert.equal(planning.activities.filter(a=>a.audience==='internal').length,30);
+ assert.equal(planning.activities.filter(a=>a.audience==='internal').length,17);
  for(const a of planning.activities)assert.equal(a.audience,['registro','cierre'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico']){
   const result=visibleActivities(planning,{scope:'dates',from:'2027-01-01',to:'2028-04-30',role});
-  assert.equal(result.length,73);assert.ok(result.every(a=>a.audience==='public'));
+  assert.equal(result.length,47);assert.ok(result.every(a=>a.audience==='public'));
  }
  const holidays=expandHolidays(planning.almanaque,'2027-01-01','2028-04-30');
  assert.equal(holidays.length,25);assert.deepEqual(holidays.map(h=>[h.fecha,h.nombre]),dataset.almanac.map(h=>[h.date,h.title]));
@@ -96,7 +96,7 @@ test('v10: descarta todas las claves de datos anteriores y conserva paneles, tem
  const {db,storage}=memory([...old.map(k=>[k,'datos inválidos']),...keep.map(k=>[k,'conservar'])]);
  const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);
  assert.deepEqual([...db.keys()],keep);assert.deepEqual(loadImportantActivities(storage),[]);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v11');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v12');
  const model=createReferencePlanning();model.activities[0].title='Edición v9';model.history.push({id:'historial-v9'});
  await repository.save(model);saveImportantActivities(storage,[model.activities[1].id]);discardLegacyPlanning(storage);
  assert.deepEqual(await repository.load(),model);assert.deepEqual(loadImportantActivities(storage),[model.activities[1].id]);assert.ok(db.has(IMPORTANT_STORAGE_KEY));

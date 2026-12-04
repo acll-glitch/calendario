@@ -63,7 +63,7 @@ export function headerLabels(t,days,almanaque=[]){
 
 /** Vista reactiva. Nunca almacena eventos por su cuenta: recibe datos del Store. */
 export function createGanttView({element,store,eventBus,dependencyActions}){
- let off,controller,resizerObserver,lastWidth=0;
+ let off,offSelection,controller,resizerObserver,lastWidth=0;
  let taskWidth=null,taskWidthByUser=false,scrollLeft=0,scrollTop=0,dragged=false,lastDisplayedYear=null,lastFocus=null;
  let frame=null,resizing=false;
  let jumpToken=null,flashId=null,flashUntil=0,flashTimer=null,jumpFrame=null;
@@ -145,7 +145,7 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
    clearTimeout(flashTimer);cancelAnimationFrame(jumpFrame);
    jumpFrame=requestAnimationFrame(()=>{
     const currentPane=element.querySelector('[data-gantt-scroll]');if(!currentPane)return;
-    const row=[...element.querySelectorAll('[data-gantt-key]')].find(r=>r.dataset.ganttKey.split('::')[1]===flashId);
+    const row=[...element.querySelectorAll('[data-gantt-key]')].find(r=>r.dataset.ganttKey===flashId);
     if(!row)return;
     row.classList.add('gantt-jump-highlight');
     currentPane.scrollTop=Math.max(0,row.offsetTop-currentPane.clientHeight/2+row.offsetHeight/2);
@@ -160,8 +160,12 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
    resize.addEventListener('pointermove',move);resize.addEventListener('pointerup',finish);resize.addEventListener('pointercancel',finish);resize.addEventListener('lostpointercapture',finish);
   };
   resize.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();taskWidthByUser=true;taskWidth=clamp(taskWidth+(e.key==='ArrowRight'?20:-20),minTaskWidth,maxTaskWidth);element.querySelector('.isur-gantt-canvas')?.style.setProperty('--isur-task-width',`${taskWidth}px`);updateHandle();requestAnimationFrame(render)}};
-  pan=createPointerPan(pane,{onStart:()=>{dragged=false;},onMove:()=>{dragged=true;},onEnd:()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(render);}});
+  pan=createPointerPan(pane,{onStart:()=>{dragged=false;},onMove:()=>{dragged=true;},onEnd:moved=>{if(moved){cancelAnimationFrame(frame);frame=requestAnimationFrame(render);}}});
  };
+ function renderSelection(){
+  const selected=store.getState().ui.ganttActivityKey;
+  element.querySelectorAll('[data-gantt-key]').forEach(row=>{const active=row.dataset.ganttKey===selected;row.classList.toggle('selected',active);row.setAttribute('aria-pressed',String(active));});
+ }
  function toggleGroup(id){cancelAnimationFrame(frame);frame=null;groupState.toggle(id);render();[...element.querySelectorAll('[data-gantt-group]')].find(node=>node.dataset.ganttGroup===id)?.focus({preventScroll:true});}
  return {
   mount(){controller=new AbortController();element.className='isur-gantt';dependencyControls.mount(controller.signal);fullscreen.mount(controller.signal);window.addEventListener('resize',fitViewport,{signal:controller.signal});window.addEventListener('scroll',fitViewport,{passive:true,signal:controller.signal});element.addEventListener('click',e=>{
@@ -180,21 +184,22 @@ export function createGanttView({element,store,eventBus,dependencyActions}){
       return;
     }
     const edit=e.target.closest('[data-gantt-edit]')?.dataset.ganttEdit;
-    if(edit&&!isReadOnlyScope(store.getState().ui)){const [calendarId,id]=edit.split('::');eventBus.emit('activity:edit',{calendarId,id});return;}
+    if(edit&&!isReadOnlyScope(store.getState().ui)){eventBus.emit('activity:edit',{id:edit});return;}
     const row=e.target.closest('[data-gantt-key]');if(row){if(dragged){dragged=false;return;}store.dispatch(actions.selectGanttActivity(row.dataset.ganttKey));}
   },{signal:controller.signal});
-  element.addEventListener('dblclick',e=>{const row=e.target.closest('[data-gantt-key]');if(!row||dragged||isReadOnlyScope(store.getState().ui))return;const [calendarId,id]=row.dataset.ganttKey.split('::');eventBus.emit('activity:edit',{calendarId,id});},{signal:controller.signal});
+  element.addEventListener('dblclick',e=>{const row=e.target.closest('[data-gantt-key]');if(!row||dragged||isReadOnlyScope(store.getState().ui))return;eventBus.emit('activity:edit',{id:row.dataset.ganttKey});},{signal:controller.signal});
   element.addEventListener('keydown',e=>{const group=e.target.closest('[data-gantt-group]');if(group&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGroup(group.dataset.ganttGroup);return;}const row=e.target.closest('[data-gantt-key]');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();store.dispatch(actions.selectGanttActivity(row.dataset.ganttKey));}},{signal:controller.signal});
   element.addEventListener('change',e=>{if(e.target.matches('[data-gantt-focus-month]'))store.dispatch(actions.setVisibleMonth(e.target.value));},{signal:controller.signal});
-  element.addEventListener('pointerover',e=>{const bar=e.target.closest('.isur-gantt-bar,.isur-gantt-diamond'),path=e.target.closest('.gantt-dependency');if(bar?.closest('[data-gantt-key]'))setDependencyHighlight(element,{activityId:bar.closest('[data-gantt-key]').dataset.ganttKey.split('::')[1]});else if(path)setDependencyHighlight(element,path.dataset.predecessors?{predecessorIds:JSON.parse(path.dataset.predecessors),dependentId:path.dataset.dependent}:{predecessorId:path.dataset.predecessor,dependentId:path.dataset.dependent});},{signal:controller.signal});
+  element.addEventListener('pointerover',e=>{const bar=e.target.closest('.isur-gantt-bar,.isur-gantt-diamond'),path=e.target.closest('.gantt-dependency');if(bar?.closest('[data-gantt-key]'))setDependencyHighlight(element,{activityId:bar.closest('[data-gantt-key]').dataset.ganttKey});else if(path)setDependencyHighlight(element,path.dataset.predecessors?{predecessorIds:JSON.parse(path.dataset.predecessors),dependentId:path.dataset.dependent}:{predecessorId:path.dataset.predecessor,dependentId:path.dataset.dependent});},{signal:controller.signal});
   element.addEventListener('pointerout',e=>{if(e.target.closest('.isur-gantt-bar,.isur-gantt-diamond,.gantt-dependency')&&!e.relatedTarget?.closest?.('.isur-gantt-bar,.isur-gantt-diamond,.gantt-dependency'))setDependencyHighlight(element,null);},{signal:controller.signal});
-  off=store.subscribe(s=>[s.calendars,s.ui.selectedCalendarIds,s.ui.selectedPeriods,s.ui.category,s.ui.categoryFilters,s.ui.view,s.ui.year,s.ui.visibleMonth,s.ui.ganttScale,s.ui.ganttActivityKey,s.ui.ganttJump,s.ui.accessMode,s.ui.area,s.ui.audienceFilter],render,{equals:sameItems,immediate:true});
+  off=store.subscribe(s=>[s.calendars,s.ui.selectedCalendarIds,s.ui.selectedPeriods,s.ui.category,s.ui.categoryFilters,s.ui.view,s.ui.year,s.ui.visibleMonth,s.ui.ganttScale,s.ui.ganttJump,s.ui.accessMode,s.ui.area,s.ui.audienceFilter],render,{equals:sameItems,immediate:true});
+  offSelection=store.subscribe(s=>s.ui.ganttActivityKey,renderSelection);
   if(typeof ResizeObserver!=='undefined'){resizerObserver=new ResizeObserver(entries=>{
    const newWidth=Math.round(entries[0]?.contentRect.width||0);
    if(store.getState().ui.view!=='gantt'||Math.abs(newWidth-lastWidth)<5)return;
    lastWidth=newWidth;cancelAnimationFrame(frame);frame=requestAnimationFrame(render);
   });resizerObserver.observe(element);}
   },
-  destroy(){off?.();resizerObserver?.disconnect();pan?.destroy();fullscreen.destroy();cancelAnimationFrame(frame);cancelAnimationFrame(jumpFrame);clearTimeout(flashTimer);dependencyControls.destroy();controller?.abort();element.replaceChildren()}
+  destroy(){off?.();offSelection?.();resizerObserver?.disconnect();pan?.destroy();fullscreen.destroy();cancelAnimationFrame(frame);cancelAnimationFrame(jumpFrame);clearTimeout(flashTimer);dependencyControls.destroy();controller?.abort();element.replaceChildren()}
  };
 }

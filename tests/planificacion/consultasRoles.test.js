@@ -20,7 +20,7 @@ test('Por calendario selecciona por origen, incluye coincidencias compartidas y 
  }
  const shared=model.activities.find(a=>a.category==='clases'&&a.source.origins.some(o=>o.calendarId==='ing-marzo-2027')&&a.start==='2027-03-23');
  assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'ing-marzo-2027'}).some(a=>a.id===shared.id));
- assert.ok(!visibleActivities(model,{scope:'calendar',calendarId:'reg-2027'}).some(a=>a.id===shared.id));
+ assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'reg-2027'}).some(a=>a.id===shared.id));
  assert.ok(visibleActivities(model,{scope:'calendar',calendarId:'ing-marzo-2027',role:'administrativo'}).length>0);
  const fixedEnd=model.calendars.find(c=>c.id==='reg-2027').end;
  const moved=model.activities.find(a=>a.audience==='public'&&a.source.origins.some(o=>o.calendarId==='reg-2027'));

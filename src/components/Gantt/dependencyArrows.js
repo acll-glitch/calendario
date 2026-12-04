@@ -54,7 +54,7 @@ export function drawDependencyArrows(element,activities){
  const bounds=canvas.getBoundingClientRect(),bars=new Map();
  for(const row of canvas.querySelectorAll('[data-gantt-key]')){
   const bar=row.querySelector('.isur-gantt-bar,.isur-gantt-diamond');if(!bar)continue;
-  const rect=bar.getBoundingClientRect(),rowRect=row.getBoundingClientRect(),id=row.dataset.ganttKey.split('::')[1];
+  const rect=bar.getBoundingClientRect(),rowRect=row.getBoundingClientRect(),id=row.dataset.ganttKey;
   bars.set(id,{left:rect.left-bounds.left,right:rect.right-bounds.left,top:rect.top-bounds.top,bottom:rect.bottom-bounds.top,row:{top:rowRect.top-bounds.top,bottom:rowRect.bottom-bounds.top},start:{x:rect.left-bounds.left,y:rect.top-bounds.top+rect.height/2},end:{x:rect.right-bounds.left,y:rect.top-bounds.top+rect.height/2}});
  }
  const used=[],obstacles=[...bars.values()],paths=[];

@@ -31,15 +31,15 @@ test('La consulta de un tramo usa sus días inclusivos y no los extremos de sus 
  assert.deepEqual(new Set(visibleActivities(model,{scope:'period',periodId:period.id,role:'administrativo'}).map(a=>a.id)),new Set(['start','end','whole']));
 });
 
-test('R26 sesiones con fechas iguales conservan su calendario de origen',()=>{
- const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,22);
- assert.ok(classes.every(a=>activityGroups(a).length===1));assert.ok(classes.some((a,i)=>classes.some((b,j)=>j!==i&&b.start===a.start&&b.end===a.end&&b.source.calendarId!==a.source.calendarId)));
+test('R36 sesiones compartidas conservan todos sus calendarios de origen',()=>{
+ const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,13);
+ assert.ok(classes.some(a=>activityGroups(a).length>1));assert.ok(classes.every(a=>a.source.origins.every(o=>a.calendarIds.includes(o.calendarId))));
 });
 
 test('Solo Cierre y Registro de permanentes son internas; alumno y público no las consultan',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,103);
- assert.equal(model.activities.filter(a=>a.audience==='internal').length,30);
+ assert.equal(model.activities.length,64);
+ assert.equal(model.activities.filter(a=>a.audience==='internal').length,17);
  for(const a of model.activities)assert.equal(a.audience,['cierre','registro'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico'])assert.ok(visibleActivities(model,{role}).every(a=>!['cierre','registro'].includes(a.category)));
  assert.ok(visibleActivities(model,{role:'administrativo'}).some(a=>a.category==='cierre'));
