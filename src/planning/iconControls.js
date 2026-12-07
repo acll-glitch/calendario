@@ -46,6 +46,9 @@ export function workModeTooltip(button){
  return null;
 }
 
+/** Foco visible = llegó por teclado. Un navegador sin :focus-visible lo trata como teclado. */
+const keyboardFocus=button=>{try{return button.matches(':focus-visible');}catch{return true;}};
+
 /** Incluye paneles y ventanas que se trasladan fuera de #app; limpia avisos al repintar. */
 export function createIconControls({root,Tooltip,Observer=root.ownerDocument.defaultView.MutationObserver}){
  const instances=new Map(),view=root.ownerDocument.defaultView;let observer,stopped=false;
@@ -103,6 +106,8 @@ export function createIconControls({root,Tooltip,Observer=root.ownerDocument.def
   if(event.relatedTarget&&button.contains(event.relatedTarget))return;
   if(enter){
    if(button.hasAttribute('data-favorites-guide-anchor'))return;
+   // R43.1: el foco que llega solo (al abrir una capa o tras un clic) no muestra el aviso; con Tab, sí.
+   if(kind==='focus'&&!keyboardFocus(button))return;
    const current=instances.get(button);if(current){current[kind]=true;return;}
    sync([button]);const label=tooltipLabel(button);if(!label)return;
    const entry={label,hover:false,focus:false,tooltip:null,frame:null};entry[kind]=true;instances.set(button,entry);

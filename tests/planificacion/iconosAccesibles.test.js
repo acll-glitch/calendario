@@ -5,7 +5,7 @@ import {iconDescriptor,createIconControls,workModeTooltip} from '../../src/plann
 function button(attributes={}){
  const attrs=new Map(Object.entries(attributes)),classes=new Set();
  return {nodeType:1,innerHTML:'Texto anterior',textContent:'Texto anterior',visible:true,connected:true,
-  matches(selector){return selector.split(',').some(part=>{if(part.trim()==='button')return true;const m=part.trim().match(/^(?:button)?\[([^=\]]+)(?:="([^"]*)")?\]$/);return !!m&&attrs.has(m[1])&&(m[2]===undefined||attrs.get(m[1])===m[2]);});},
+  matches(selector){if(selector===':focus-visible')return this.focusVisible!==false;return selector.split(',').some(part=>{if(part.trim()==='button')return true;const m=part.trim().match(/^(?:button)?\[([^=\]]+)(?:="([^"]*)")?\]$/);return !!m&&attrs.has(m[1])&&(m[2]===undefined||attrs.get(m[1])===m[2]);});},
   getAttribute:k=>attrs.get(k)??null,setAttribute:(k,v)=>attrs.set(k,v),hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k),
   classList:{contains:k=>classes.has(k),add:k=>classes.add(k)},getClientRects(){this.measurements=(this.measurements||0)+1;return this.visible?[{}]:[];},closest(selector){return selector==='button'?this:null;},contains(node){return node===this||node.parent===this;},querySelectorAll:()=>[],
  };

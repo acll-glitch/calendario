@@ -122,7 +122,7 @@
         <!-- Maquetado AppStudio: el HTML decide los paneles; el componente da el comportamiento. -->
         <div data-as="app-studio" data-id="isur-calendario-publico" data-ancho-izquierda="240" data-ancho-derecha="270" data-alto-inferior="170" class="planning-studio-root flex-grow-1">
 
-          <section data-as="app-studio-panel" data-id="calendario" data-title="Calendarios" data-icono="&#xF214;" data-dock="left">
+          <section data-as="app-studio-panel" data-id="calendario" data-title="Calendarios" data-icono="&#xF214;" data-dock="left" data-cerrado>
             <div class="tool-panel planning-studio-panel">
               <div class="d-flex flex-nowrap align-items-center gap-1 planning-panel-actions">
                 <button type="button" class="btn btn-sm btn-outline-primary text-nowrap flex-grow-1 planning-add-calendar" data-planning-command="calendar" data-roles="administrativo"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Agregar</button>
@@ -150,14 +150,14 @@
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="filtro-categorias" data-title="Categorías" data-icono="&#xF3E1;" data-dock="left">
+          <section data-as="app-studio-panel" data-id="filtro-categorias" data-title="Categorías" data-icono="&#xF3E1;" data-dock="left" data-cerrado>
             <div class="tool-panel planning-studio-panel">
               <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-process-search aria-label="Buscar categorías o procesos" placeholder="Buscar categorías o procesos"></label>
               <div data-planning-host="category-filters"></div>
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="organizacion" data-title="Organización" data-icono="&#xF2EE;" data-dock="left" data-roles="administrativo">
+          <section data-as="app-studio-panel" data-id="organizacion" data-title="Organización" data-icono="&#xF2EE;" data-dock="left" data-roles="administrativo" data-cerrado>
             <div class="tool-panel planning-studio-panel">
               <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-filter-search="organization" aria-label="Buscar direcciones o áreas" placeholder="Buscar direcciones o áreas"></label>
               <div class="d-flex align-items-center justify-content-between gap-2">
@@ -168,11 +168,11 @@
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="colisiones" data-title="Colisiones / cruces" data-roles="administrativo" data-icono="&#xF33B;" data-dock="bottom" data-auto-ocultar="true">
+          <section data-as="app-studio-panel" data-id="colisiones" data-title="Colisiones / cruces" data-roles="administrativo" data-icono="&#xF33B;" data-dock="bottom" data-auto-ocultar="true" data-cerrado>
             <div class="tool-panel planning-studio-panel" data-planning-host="collisions" aria-live="polite"></div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="actividades" data-title="Actividades" data-icono="&#xF478;" data-dock="right" data-grupo="derecha">
+          <section data-as="app-studio-panel" data-id="actividades" data-title="Actividades" data-icono="&#xF478;" data-dock="right" data-grupo="derecha" data-cerrado>
             <div class="tool-panel planning-studio-panel planning-studio-fill pt-3" data-planning-host="tools">
               <div class="planning-tool-content gap-3">
                 <div class="planning-list-topline d-flex align-items-center justify-content-between column-gap-2 row-gap-3">
@@ -190,10 +190,10 @@
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="historial" data-title="Historial" data-icono="&#xF292;" data-dock="right" data-grupo="derecha" data-roles="administrativo">
+          <section data-as="app-studio-panel" data-id="historial" data-title="Historial" data-icono="&#xF292;" data-dock="right" data-grupo="derecha" data-roles="administrativo" data-cerrado>
             <div class="tool-panel planning-studio-panel" data-planning-host="history-panel"></div>
           </section>
-          <section data-as="app-studio-panel" data-id="almanaque" data-title="Almanaque" data-icono="&#xF1E8;" data-dock="right" data-grupo="derecha" data-roles="administrativo">
+          <section data-as="app-studio-panel" data-id="almanaque" data-title="Almanaque" data-icono="&#xF1E8;" data-dock="right" data-grupo="derecha" data-roles="administrativo" data-cerrado>
             <div class="tool-panel planning-studio-panel planning-studio-fill" data-planning-host="almanac-panel">
               <div class="d-flex align-items-center justify-content-between gap-2">
                 <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-almanac-add aria-haspopup="dialog"><i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar</button>
@@ -202,7 +202,7 @@
             </div>
           </section>
           <!-- Ronda 23: las categorías se gestionan en su propio panel; reemplaza la tuerca dentro de Actividades. -->
-          <section data-as="app-studio-panel" data-id="categorias" data-title="Gestionar categorías" data-icono="&#xF5B2;" data-dock="right" data-grupo="derecha" data-roles="administrativo">
+          <section data-as="app-studio-panel" data-id="categorias" data-title="Gestionar categorías" data-icono="&#xF5B2;" data-dock="right" data-grupo="derecha" data-roles="administrativo" data-cerrado>
             <div class="tool-panel planning-studio-panel planning-studio-fill" data-planning-host="categories-panel">
               <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-planning-command="category" aria-haspopup="dialog"><i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar</button>
               <label class="planning-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-category-search placeholder="Buscar categorías…" aria-label="Buscar categorías"></label>
@@ -211,7 +211,7 @@
             </div>
           </section>
 
-          <section data-as="app-studio-panel" data-id="mi-calendario" data-title="Mi calendario" data-icono="&#xF588;" data-dock="right" data-grupo="derecha" data-roles="alumno">
+          <section data-as="app-studio-panel" data-id="mi-calendario" data-title="Mi calendario" data-icono="&#xF588;" data-dock="right" data-grupo="derecha" data-roles="alumno" data-cerrado>
             <div class="tool-panel planning-studio-panel">
               <div class="planning-my-calendar" data-planning-host="student-calendar-filter"></div>
               <button class="planning-open-tool mt-2" type="button" data-download-calendar data-planning-host="student-download">Descargar a mi calendario (.ics)</button>
