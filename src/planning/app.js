@@ -41,6 +41,7 @@ import {isAdministrator,visibleCalendars,canViewActivity} from './access.js';
 import {calendarStatus} from './calendarPublication.js';
 import {predecessorIds,validateDependency,successorMoveSummary} from './dependencies.js';
 import {dependencyNavigation} from './dependencyNavigation.js';
+import {buildExport,exportFileName,readImport,importSummary,applyImport} from './dataTransfer.js';
 import {activityParentField,parentChoiceField,filterParentRows,activityDefaults,outsideCalendars,hiddenActivityReason} from './activityFormContext.js';
 import {selectedNames,nameSelectionPatch} from './nameSelection.js';
 import {mountActivityTiles,destroyActivityTiles,updateActivityTiles,openActivityTile,closeActivityTile,showActivityTileError,activityErrorSection} from './activityTiles.js';
@@ -145,6 +146,27 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const trigger=rememberFocusTarget(document.activeElement);
   try{const next=saveImportantActivities(window.localStorage,ids.includes(id)?ids.filter(value=>value!==id):[...ids,id]);dispatch({importantActivityIds:next});if(dialog)renderDialog();restoreFocusTarget(trigger,element);}
   catch(error){notify(`No se pudo guardar la marca: ${error.message}`);}
+ }
+ /** R43.5: descarga lo guardado en este navegador para enviarlo a quien revisa. */
+ function exportData(){
+  if(!isAdmin())return;
+  try{
+   const now=new Date(),content=JSON.stringify(buildExport(model(),{userName:user()?.name||'',now}),null,1),url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download=exportFileName(now);document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   notify('Datos exportados. Envía el archivo .json a quien revisa.');
+  }catch(error){notify(`No se pudo exportar: ${error.message}`);}
+ }
+ /** R43.5: carga un .json exportado. Valida todo y pide confirmación antes de reemplazar. */
+ function chooseImport(){
+  if(!isAdmin())return;
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.append(input);
+  input.addEventListener('change',async()=>{
+   const file=input.files?.[0];input.remove();if(!file)return;
+   let data;try{data=readImport(await file.text());}catch(error){notify(`No se importó nada. ${error.message}`);return;}
+   const summary=importSummary(data);
+   openConfirmation({title:'Importar datos',name:`${summary.who} · exportado el ${summary.when}`,literalName:true,dates:summary.counts,message:'Se reemplazarán los datos guardados en este navegador por los del archivo. Si necesitas lo actual, expórtalo antes.',label:'Importar',danger:true,run:async()=>{applyImport(window.localStorage,data);window.location.reload();}});
+  },{once:true});
+  input.click();
  }
  function downloadCalendar(favoritesOnly=false){
   if(!isStudent())return;
@@ -911,6 +933,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   // Ronda 11: el año vuelve a elegirse (pestaña Año); se respeta el guardado.
   offStudioPanels=studio.bus.on('paneles:cambio',()=>setCollisionTitle(collisionCount));
   controller=new AbortController();
+  // R43.5: los avisa studioBar desde el menú Paneles (Exportar / Importar datos).
+  element.addEventListener('planning:export',exportData,{signal:controller.signal});element.addEventListener('planning:import',chooseImport,{signal:controller.signal});
   element.addEventListener('toggle',event=>{if(event.target.matches('[data-catalog-tree] details')){const icon=event.target.querySelector(':scope > summary .bi-chevron-right,:scope > summary .bi-chevron-down');if(icon)icon.className='bi bi-chevron-'+(event.target.open?'down':'right');}},{capture:true,signal:controller.signal});
   userSelector=createUserSelector({root:element,planning:model,ui,storage:window.localStorage,onSelect:currentUserId=>dispatch({currentUserId}),onError:notify});userSelector.mount();
   calendarTrash=createCalendarTrash({root:element,planning:model,service,notify,Tooltip:window.bootstrap.Tooltip,canManage:canCreateCalendars,user,layersFor:()=>panelSide(studio,'calendario','left')==='right'?rightLayers:leftLayers});calendarTrash.mount();

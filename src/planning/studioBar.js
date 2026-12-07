@@ -67,7 +67,9 @@ export function createStudioBar({root,studio,role,user=()=>({rank:'administrador
  }
  function renderPanels(){
   panelsMenu.innerHTML=panelsMenuModel(studio.paneles(),role,user()).map(group=>`<li><h6 class="dropdown-header text-uppercase small">${group.title}</h6></li>`+group.items.map(item=>`<li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-toggle="${esc(item.id)}" data-abierto="${item.open}" aria-pressed="${item.open}"><i class="bi bi-check2 text-primary ${item.open?'':'invisible'}" aria-hidden="true"></i>${icon(item.icon)}<span class="flex-grow-1">${esc(item.label)}</span><small class="text-body-secondary ps-3">${item.zone}</small></button></li>`).join('')).join('')
-   +'<li><hr class="dropdown-divider"></li><li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-reset><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restablecer distribución</button></li>';
+   +'<li><hr class="dropdown-divider"></li><li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-reset><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restablecer distribución</button></li>'
+   // R43.5: exportar e importar los datos guardados en este navegador (solo administración).
+   +(role==='administrativo'&&canViewAdminPanels(user())?'<li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header text-uppercase small">Datos de prueba</h6></li><li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-export><i class="bi bi-download" aria-hidden="true"></i> Exportar mis datos (.json)</button></li><li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-studio-import><i class="bi bi-upload" aria-hidden="true"></i> Importar datos (.json)</button></li>':'');
  }
  function focusPanel(id){
   requestAnimationFrame(()=>{
@@ -114,6 +116,7 @@ export function createStudioBar({root,studio,role,user=()=>({rank:'administrador
     // Ronda 12: la confirmación reemplaza a "Restablecer distribución" en el mismo renglón del menú.
     const reset=event.target.closest('[data-studio-reset]');if(reset){const slot=reset.closest('li');slot.innerHTML=resetConfirmationMarkup();slot.querySelector('[data-studio-reset-accept]').focus({preventScroll:true});return;}
     if(event.target.closest('[data-studio-reset-accept]')){resetLayout({studio,view});const paneles=bar.querySelector('[data-studio-panels]');view.bootstrap.Dropdown.getOrCreateInstance(paneles).hide();paneles.focus({preventScroll:true});return;}
+    const transfer=event.target.closest('[data-studio-export],[data-studio-import]');if(transfer){view.bootstrap.Dropdown.getOrCreateInstance(bar.querySelector('[data-studio-panels]')).hide();root.dispatchEvent(new view.CustomEvent(transfer.hasAttribute('data-studio-export')?'planning:export':'planning:import',{bubbles:true}));return;}
     if(event.target.closest('[data-portal-menu]')){
      if(wide()){const next=doc.body.dataset.menuLateral==='oculto'?'visible':'oculto';doc.body.dataset.menuLateral=next;save(MENU_KEY,next);}
      else doc.body.dataset.menuLateralMovil=doc.body.dataset.menuLateralMovil==='abierto'?'cerrado':'abierto';
