@@ -211,7 +211,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const selectedCalendar=calendars.length===1?calendars[0]:null;
   host('calendar-owner').textContent=selectedCalendar&&isAdmin()?(selectedCalendar.areaId?'Área: '+(p.areas.find(a=>a.id===selectedCalendar.areaId)?.name||''):'Institucional')+(managesCalendar(selectedCalendar.id)?'':' · '+calendarReadOnlyReason(p,user(),selectedCalendar)):'';
   element.querySelector('[data-calendar-info]').hidden=!selectedCalendar||!isAdmin();
-  host('calendar-actions').hidden=!(calendars.length===1&&managesCalendar(calendars[0].id));
+  // Para roles de consulta studioMarkup quita los controles del panel Calendarios: el menú puede no existir.
+  const calendarActions=host('calendar-actions');if(calendarActions)calendarActions.hidden=!(calendars.length===1&&managesCalendar(calendars[0].id));
   element.querySelectorAll('[data-calendar-menu-publish]').forEach(node=>node.hidden=!(calendars.length===1&&managesCalendar(calendars[0].id)&&calendarStatus(calendars[0])==='borrador'));
  }
  function isHoliday(iso){
