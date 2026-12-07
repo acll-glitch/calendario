@@ -14,6 +14,17 @@
   });
   const raiz = document.querySelector('[data-as="app-studio"]');
   if (raiz) raiz.dataset.id = `isur-calendario-v3-${document.body.dataset.studioPage || 'pagina'}-${rol}`;
+  // R43.3: cada entrada empieza con todos los paneles cerrados. Se recuerda dónde y de qué tamaño
+  // estaba cada uno (AppStudio lo guarda); solo se marca cerrado antes de que AppStudio lo lea.
+  if (raiz) {
+    try {
+      const clave = `appstudio.v4.${raiz.dataset.id}`, guardado = JSON.parse(window.localStorage.getItem(clave) || 'null');
+      if (guardado?.panels && typeof guardado.panels === 'object') {
+        for (const panel of Object.values(guardado.panels)) if (panel && typeof panel === 'object') panel.closed = true;
+        window.localStorage.setItem(clave, JSON.stringify(guardado));
+      }
+    } catch { /* sin almacenamiento o dato dañado: AppStudio usa el maquetado, que ya está cerrado */ }
+  }
   // R39: nuevo diseño por rol; no se migra la distribución v2.
   let tema = null;
   try { tema = window.localStorage.getItem('isur:calendario:tema'); } catch { /* sin almacenamiento */ }

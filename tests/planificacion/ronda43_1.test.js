@@ -49,3 +49,19 @@ test('La lista del almanaque muestra nombre, insignias y fechas, sin repetir «F
  const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');
  assert.match(css,/\.range-overflow\{position:absolute;right:1px;top:16px;[^}]*font-size:8px/);
 });
+
+// R43.3 · Al entrar todo está cerrado, aunque la persona hubiera dejado paneles abiertos la vez anterior.
+test('Cada entrada marca cerrados los paneles guardados y conserva su ubicación y tamaño',async()=>{
+ const vm=await import('node:vm');
+ const code=await readFile(new URL('../../src/planning/studioMarkup.js',import.meta.url),'utf8');
+ const key='appstudio.v4.isur-calendario-v3-administracion-administrativo';
+ const saved=new Map([[key,JSON.stringify({version:1,sizes:{right:333},panels:{calendario:{id:'calendario',closed:false},actividades:{id:'actividades',closed:false}},groups:{g1:{panels:['actividades']}},docks:{right:['g1']}})]]);
+ const root={dataset:{}};
+ const document={body:{dataset:{studioPage:'administracion'}},documentElement:{setAttribute(){}},querySelectorAll:()=>[],querySelector:()=>root};
+ const window={location:{search:'?rol=administrativo'},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)}};
+ vm.runInNewContext(code,{window,document,URLSearchParams});
+ const after=JSON.parse(saved.get(key));
+ assert.deepEqual(Object.values(after.panels).map(p=>p.closed),[true,true]);
+ assert.equal(after.sizes.right,333);assert.deepEqual(after.docks.right,['g1']);
+ saved.set(key,'{dañado');assert.doesNotThrow(()=>vm.runInNewContext(code,{window,document,URLSearchParams}));
+});
