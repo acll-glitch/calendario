@@ -25,14 +25,16 @@ test('Crear siempre deja borrador, editar conserva el estado y recargar no lo pu
  assert.equal((await f.repository.load()).calendars.find(c=>c.id===created.id).status,'borrador');assert.equal(canViewCalendar(created,'administrativo'),true);for(const role of ['alumno','publico'])assert.equal(canViewCalendar(created,role),false);
  assert.throws(()=>validatePlanning({...f.get(),calendars:f.get().calendars.map(c=>c.id===created.id?{...c,status:'otro'}:c)}),/Calendario/);
 });
-test('Público y alumno excluyen actividades solo en borradores; admiten compartidas publicadas y sin calendario',()=>{
+// R42.5 (07/12/2026, decisión del usuario): una actividad sin calendario publicado ya no se ve en público
+// ni para el alumno. Reemplaza «admiten … sin calendario» de esta prueba.
+test('Público y alumno excluyen actividades solo en borradores o sin calendario; admiten compartidas publicadas',()=>{
  const planning=createReferencePlanning(),template=planning.activities.find(a=>a.audience==='public'),published=planning.calendars.find(c=>c.type==='academic');
  const draft={...published,id:'draft43',name:'Reservado',status:'borrador'};planning.calendars.push(draft);
  planning.activities=[{...template,id:'solo',calendarIds:[draft.id],start:'2027-06-01',end:'2027-06-01'},{...template,id:'compartida',calendarIds:[draft.id,published.id],start:'2027-06-01',end:'2027-06-01'},{...template,id:'sin',calendarIds:[],start:'2027-06-01',end:'2027-06-01'},{...template,id:'interna',calendarIds:[published.id],audience:'internal',start:'2027-06-01',end:'2027-06-01'}];
- for(const role of ['publico','alumno']){assert.deepEqual(visibleActivities(planning,{role}).map(a=>a.id).sort(),['compartida','sin']);assert.ok(!visibleCalendars(planning,role).some(c=>c.id===draft.id));assert.deepEqual(activityGroups(planning.activities[1],{planning,role}),[published.name]);}
+ for(const role of ['publico','alumno']){assert.deepEqual(visibleActivities(planning,{role}).map(a=>a.id).sort(),['compartida']);assert.ok(!visibleCalendars(planning,role).some(c=>c.id===draft.id));assert.deepEqual(activityGroups(planning.activities[1],{planning,role}),[published.name]);}
  assert.equal(visibleActivities(planning,{role:'administrativo'}).length,4);
- assert.deepEqual(favoriteActivities(planning,['solo','compartida','sin']).map(a=>a.id).sort(),['compartida','sin']);
- const ics=buildStudentCalendar(planning,{role:'alumno',importantActivityIds:['solo','compartida','sin']},{favorites:true});assert.doesNotMatch(ics,/UID:solo@/);assert.match(ics,/UID:compartida@/);
+ assert.deepEqual(favoriteActivities(planning,['solo','compartida','sin']).map(a=>a.id).sort(),['compartida']);
+ const ics=buildStudentCalendar(planning,{role:'alumno',importantActivityIds:['solo','compartida','sin']},{favorites:true});assert.doesNotMatch(ics,/UID:solo@/);assert.match(ics,/UID:compartida@/);assert.doesNotMatch(ics,/UID:sin@/);
 });
 test('Publicar es un único cambio auditado y no cambia la visibilidad administrativa',async()=>{
  const f=await fixture();for(const type of ['academic','administrative']){

@@ -61,7 +61,9 @@ test('Los tramos académicos y administrativos consultan cruces inclusivos sin v
 test('El cruce incluye el último día bisiesto y excluye el día siguiente',()=>{
  const model=createReferencePlanning();
  model.periods=[{id:'febrero',code:'2028-I',name:'Febrero',start:'2028-02-01',end:'2028-02-29'}];
- model.activities=[{...payload,id:'limite',start:'2028-02-29',end:'2028-03-01'},{...payload,id:'fuera',start:'2028-03-01',end:'2028-03-02'},{...payload,id:'abarca',start:'2028-01-01',end:'2028-12-31'}];
+ // R42.5: el público solo ve actividades de un calendario publicado.
+ const calendarIds=[model.calendars.find(c=>c.type==='academic'&&c.status==='publicado').id];
+ model.activities=[{...payload,calendarIds,id:'limite',start:'2028-02-29',end:'2028-03-01'},{...payload,calendarIds,id:'fuera',start:'2028-03-01',end:'2028-03-02'},{...payload,calendarIds,id:'abarca',start:'2028-01-01',end:'2028-12-31'}];
  assert.deepEqual(visibleActivities(model,{scope:'period',periodId:'febrero'}).map(a=>a.id),['abarca','limite']);
 });
 

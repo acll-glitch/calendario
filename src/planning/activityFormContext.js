@@ -8,9 +8,23 @@ export function parentActivityOptions(planning,activity,search=''){
  const query=activityNameKey(search);
  return planning.activities.filter(a=>!a.deletedAt&&!a.parentId&&a.id!==activity?.id&&activityNameKey(a.title).includes(query)).sort((a,b)=>a.title.localeCompare(b.title,'es')||a.start.localeCompare(b.start));
 }
-export function activityParentField(planning,activity){
- const count=activityChildren(planning,activity?.id).length,calculated=activeChildren(planning,activity?.id).length,disabled=count?'disabled':'',fieldId='activity-parent-'+encodeURIComponent(activity?.id||'new');
- return `<div class="mb-3" data-parent-field ${calculated?'data-calculated-parent':''}><label class="form-label" for="${esc(fieldId)}">Actividad padre (opcional)</label><input type="search" class="form-control form-control-sm mb-2" data-parent-search aria-label="Buscar actividad padre" placeholder="Buscar actividad padre…" ${disabled}><select class="form-select" id="${esc(fieldId)}" name="parentId" ${disabled}><option value="">Sin actividad padre</option>${parentActivityOptions(planning,activity).map(a=>`<option value="${esc(a.id)}" ${activity?.parentId===a.id?'selected':''}>${esc(a.title)} · ${esc(formatDate(a.start))} – ${esc(formatDate(a.end))}</option>`).join('')}</select>${count?`<p class="form-text mb-0">Es padre de ${count} actividades; no puede tener padre</p>${calculated?'<p class="form-text mb-0">Se calculan con sus actividades hijas</p>':''}`:''}</div>`;
+// Ronda 42.3: con hidden el campo no se ve, pero sigue en el formulario: conserva el padre al guardar
+// y su marca data-calculated-parent mantiene bloqueadas las fechas de un padre.
+const parentDates=a=>formatDate(a.start)+(a.end&&a.end!==a.start?' – '+formatDate(a.end):'');
+export const parentChoiceLabel=a=>a?`${a.title} · ${parentDates(a)}`:'Ninguna';
+// Ronda 42.4: lista plegable con buscador y una opción por fila (como «Ver actividades» de Replicar),
+// en lugar del desplegable: hay nombres muy repetidos y las fechas ayudan a distinguirlos (sin calendarios, a pedido del usuario).
+export function activityParentField(planning,activity,{hidden=false}={}){
+ const count=activityChildren(planning,activity?.id).length,calculated=activeChildren(planning,activity?.id).length,disabled=count?'disabled':'';
+ const options=parentActivityOptions(planning,activity),current=options.find(a=>a.id===activity?.parentId)||null;
+ const row=(a,checked)=>`<label class="list-group-item d-flex align-items-start gap-2" data-parent-name="${esc(a?a.title:'')}"><input type="radio" class="form-check-input flex-shrink-0" name="parentId" ${disabled} value="${esc(a?.id||'')}" data-parent-label="${esc(parentChoiceLabel(a))}" ${checked?'checked':''}><span>${a?`<span class="d-block">${esc(a.title)}</span><small class="text-body-secondary">${esc(parentDates(a))}</small>`:'Sin actividad padre'}</span></label>`;
+ return `<div class="mb-3" data-parent-field ${calculated?'data-calculated-parent':''} ${hidden?'hidden':''}><details class="planning-replica-details"><summary><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="text-nowrap flex-shrink-0">Actividad padre:</span><span class="text-body-secondary text-truncate" data-parent-current>${esc(parentChoiceLabel(current))}</span></summary><div class="d-flex flex-column border rounded bg-body mt-2"><label class="planning-search planning-replica-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-parent-search placeholder="Buscar actividad padre" aria-label="Buscar actividad padre" ${disabled}></label><div class="list-group list-group-flush overflow-auto planning-parent-list" role="radiogroup" aria-label="Actividad padre">${row(null,!current)}${options.map(a=>row(a,a===current)).join('')}</div><p class="small text-body-secondary px-3 py-2 mb-0" data-parent-empty hidden>Ninguna actividad coincide.</p></div></details>${count?`<p class="form-text mb-0">Es padre de ${count} actividades; no puede tener padre</p>${calculated?'<p class="form-text mb-0">Se calculan con sus actividades hijas</p>':''}`:''}</div>`;
+}
+/** Filtra las filas por nombre; «Sin actividad padre» y la elegida quedan siempre a la vista. */
+export function filterParentRows(field,query){
+ const key=activityNameKey(query),rows=[...field.querySelectorAll('[data-parent-name]')];
+ rows.forEach(row=>{const input=row.querySelector('input');row.hidden=!!key&&!!input.value&&!input.checked&&!activityNameKey(row.dataset.parentName).includes(key);});
+ field.querySelector('[data-parent-empty]').hidden=!key||rows.some(row=>!row.hidden&&row.querySelector('input').value);
 }
 
 export function activityDefaults(planning,ui){

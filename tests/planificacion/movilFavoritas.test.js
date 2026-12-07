@@ -52,8 +52,9 @@ test('Pasada se decide por el fin: hoy y actividades en curso conservan su lugar
   {id:'today',start:today,end:today},
   {id:'ongoing',start:'2026-11-20',end:'2026-11-25'},
   {id:'yesterday',start:'2026-11-23',end:'2026-11-23'}
- ].map(a=>({...a,audience:'public'}));
- const ordered=favoriteActivities({activities},activities.map(a=>a.id),today);
+ ].map(a=>({...a,audience:'public',calendarIds:['pub']}));
+ // R42.5: el alumno solo ve actividades de un calendario publicado.
+ const ordered=favoriteActivities({activities,calendars:[{id:'pub',name:'Publicado',type:'academic',status:'publicado'}]},activities.map(a=>a.id),today);
  assert.deepEqual(ordered.map(a=>a.id),['ongoing','today','next','old','yesterday']);
  assert.deepEqual(ordered.filter(a=>isPastActivity(a,today)).map(a=>a.id),['old','yesterday']);
 });

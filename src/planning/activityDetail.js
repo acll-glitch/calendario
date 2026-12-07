@@ -18,7 +18,7 @@ export function detailParentage(ui,activity,planning){
 }
 export const isPublicDetail=ui=>ui.page==='public'&&ui.role==='publico';
 export const detailHasCancel=()=>false;
-export const detailVisibility=(ui,activity)=>ui.page==='public'&&['publico','alumno'].includes(ui.role)?'':`<dt>Visibilidad</dt><dd>${activity.audience==='public'?'Pública':'Administrativa'}</dd>`;
+export const detailVisibility=(ui,activity)=>ui.page==='public'&&['publico','alumno'].includes(ui.role)?'':`<dt>Tipo</dt><dd>${activity.audience==='public'?'Académica':'Administrativa'}</dd>`;
 export function detailCalendars(ui,names){
  if(names.length>1)return `<section class="planning-detail-groups" data-detail-calendars><p>Está en ${names.length} calendarios: ${esc(names.join(', '))}</p></section>`;
  return isPublicDetail(ui)||!names.length?'':`<section class="planning-detail-groups" data-detail-calendars><h3>Calendarios:</h3><p>${esc(names.join(', '))}</p></section>`;

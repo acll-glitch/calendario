@@ -16,10 +16,12 @@ test('Elegir mes cruza sus límites sin perder los filtros anteriores ni cambiar
  }
 });
 test('Favoritas: próximas y en curso primero, pasadas después, sin internas ni retiradas',()=>{
- const base={category:'pago',audience:'public',responsibleAreaId:'',collaboratorAreaIds:[],start:'2027-01-01',end:'2027-01-01'};
+ // R42.5: el alumno solo ve actividades de un calendario publicado.
+ const calendars=[{id:'pub',name:'Publicado',type:'academic',status:'publicado'}];
+ const base={category:'pago',audience:'public',calendarIds:['pub'],responsibleAreaId:'',collaboratorAreaIds:[],start:'2027-01-01',end:'2027-01-01'};
  const activities=[{...base,id:'past'},{...base,id:'next',start:'2028-01-01',end:'2028-01-01'},
  {...base,id:'current',start:'2027-11-01',end:'2027-12-01',title:'Actual'},{...base,id:'internal',audience:'internal'},{...base,id:'deleted',deletedAt:'2027-01-01'}];
- assert.deepEqual(favoriteActivities({activities},activities.map(a=>a.id),'2027-11-24').map(a=>a.id),['current','next','past']);
+ assert.deepEqual(favoriteActivities({activities,calendars},activities.map(a=>a.id),'2027-11-24').map(a=>a.id),['current','next','past']);
 });
 test('ICS de favoritas ignora la consulta actual y mantiene exclusiones de visibilidad',()=>{
  const p=createReferencePlanning(),chosen=p.activities.filter(a=>a.audience==='public').slice(0,3),internal=p.activities.find(a=>a.audience==='internal');

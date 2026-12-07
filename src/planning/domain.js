@@ -57,7 +57,7 @@ export function validateActivity(activity,planning){
  if(activity.calendarIds!==undefined&&(!Array.isArray(activity.calendarIds)||activity.calendarIds.some(id=>!planning.calendars?.some(c=>c.id===id))))throw Error('Calendario asignado no válido.');
  parseDate(activity.start);parseDate(activity.end);
  if(activity.end<activity.start)throw Error('La fecha final no puede ser anterior al inicio.');
- if(!['public','internal'].includes(activity.audience))throw Error('Selecciona una visibilidad válida.');
+ if(!['public','internal'].includes(activity.audience))throw Error('Selecciona un tipo válido.');
  if(typeof activity.responsibleAreaId!=='string'||!activity.responsibleAreaId)throw Error('Elige el área responsable');
  const collaborators=activity.collaboratorAreaIds;
  if(!Array.isArray(collaborators)||new Set(collaborators).size!==collaborators.length||collaborators.includes(activity.responsibleAreaId))throw Error('Revisa las áreas colaboradoras');

@@ -421,6 +421,9 @@ body:has(.planning-studio) .offcanvas-backdrop.show { opacity: .5; }
 #app .planning-root.planning-studio .planning-replica-dialog .planning-form-content:has(.planning-replica-details[open]) {padding-bottom:20px;}
 .planning-replica-search {flex:none;margin:8px 10px 4px;}
 .planning-replica-row[hidden] {display:none!important;}
+/* R42.4 · Actividad padre: Bootstrap no tiene utilidad de alto máximo, y d-flex (!important) le gana a [hidden]. */
+.planning-parent-list {max-height:240px;}
+.planning-parent-list>[hidden] {display:none!important;}
 .planning-catalog-item:has(input[type=radio]) {cursor:pointer;}
 .planning-catalog-item:has(input[type=radio]:checked) {border-color:var(--bs-primary);background:var(--bs-primary-bg-subtle);}
 .planning-catalog-item>input[type=radio] {flex:none;margin:0 4px;}

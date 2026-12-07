@@ -107,5 +107,6 @@ test('R32: alumno sin Visibilidad y con Calendarios; público mantiene sus campo
  const p=createReferencePlanning(),a=p.activities[0];
  assert.equal(detailVisibility({page:'public',role:'alumno'},a),'');assert.match(detailCalendars({page:'public',role:'alumno'},['Regulares 2027']),/Calendarios:.*Regulares 2027/s);
  assert.equal(detailVisibility({page:'public',role:'publico'},a),'');assert.equal(detailCalendars({page:'public',role:'publico'},['Regulares 2027']),'');
- assert.match(detailVisibility({page:'admin',role:'administrativo'},a),/Visibilidad/);
+ // R42.5: «Visibilidad» pasó a llamarse «Tipo» (Académica / Administrativa).
+ assert.match(detailVisibility({page:'admin',role:'administrativo'},a),/<dt>Tipo<\/dt>/);
 });
