@@ -146,7 +146,9 @@ body.planning-dialog-open{overscroll-behavior:none}
 .planning-docked .planning-calendar-wrapper .month-card{padding:12px 9px 10px}
 .planning-docked .planning-calendar-wrapper .range-week{grid-template-rows:25px repeat(var(--band-lanes),21px) 5px}
 .planning-docked .planning-calendar-wrapper .event-band{font-size:11px;line-height:18px;height:19px}
-.planning-docked .planning-calendar-wrapper .range-overflow{position:absolute;right:2px;top:3px;font-weight:750;font-size:10px;color:var(--bs-body-color);background:var(--bs-secondary-bg);border-radius:3px;padding:0 2px;line-height:15px;z-index:1}
+/* R43.2: «+n» en la esquina opuesta al número: abajo a la derecha de la franja del día (las barras empiezan a 26 px)
+   y más chico, para que en celdas angostas no se monte sobre el número. */
+.planning-docked .planning-calendar-wrapper .range-overflow{position:absolute;right:1px;top:16px;font-weight:700;font-size:8px;color:var(--bs-secondary-color);background:var(--bs-secondary-bg);border-radius:3px;padding:0 1px;line-height:9px;z-index:1}
 .planning-docked .planning-calendar-wrapper .range-day-number{font-size:12px}
 .planning-docked .planning-calendar-wrapper .range-day-head{font-size:11px}
 .planning-docked .planning-context{margin:0;min-height:48px}

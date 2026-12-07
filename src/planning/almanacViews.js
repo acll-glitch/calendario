@@ -1,6 +1,7 @@
 import {escapeHtml as esc} from '../utils/dom.js';
 import {monthNames,formatDate} from '../utils/dates.js';
-import {holidayTypes,holidayRecurrences,holidaySummary,variableRangeLabel} from './nonWorkingDays.js';
+import {holidayTypes,holidayRecurrences,variableRangeLabel,fixedRangeLabel} from './nonWorkingDays.js';
+import {holidayRangeLabel} from './holidayRanges.js';
 
 const options=(entries,value)=>entries.map(([id,label])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(label)}</option>`).join('');
 const monthDayFields=(name,label,required=false)=>`<fieldset class="border-0 p-0 m-0"><legend class="form-label fs-6">${label}</legend><div class="row g-2"><label class="col form-label">Mes<select class="form-select" name="${name}Mes" aria-label="Mes de ${label}" ${required?'required':''}>${options([['','Mes'],...monthNames.map((month,i)=>[String(i+1).padStart(2,'0'),month])],'')}</select></label><label class="col form-label">Día<select class="form-select" name="${name}Dia" aria-label="Día de ${label}" ${required?'required':''}>${options([['','Día'],...Array.from({length:31},(_,i)=>[String(i+1).padStart(2,'0'),String(i+1)])],'')}</select></label></div></fieldset>`;
@@ -16,8 +17,17 @@ export function almanacTilesMarkup(){
 export function almanacContent(){
  return `<h3 class="planning-almanac-heading mt-0">Agregar día no laborable</h3>${almanacTilesMarkup()}<h3 class="planning-almanac-heading">Días no laborables</h3><div class="planning-almanac-list" data-almanac-list></div>`;
 }
+const typeBadges={feriado:'bg-danger-subtle text-danger-emphasis',suspension:'bg-warning-subtle text-warning-emphasis',receso:'bg-info-subtle text-info-emphasis'};
+const keyOf=text=>String(text).trim().toLowerCase();
+/** R43.2: dos líneas por fila (nombre con insignias; fechas debajo) y tacho sin borde. El tipo no se repite si el nombre ya lo dice («Feriado»). */
 export function almanacListMarkup(records,{editable=true}={}){
- return records.map(record=>`<div class="d-flex align-items-start gap-2 border-bottom py-1 small" data-holiday-record="${esc(record.id)}"><div class="flex-grow-1"><span>${esc(record.recurrencia==='variable'?`${record.nombre} · ${holidayTypes[record.tipo]} · fecha variable:`:holidaySummary(record))}</span>${record.recurrencia==='variable'?`<ul class="list-unstyled mb-1">${record.fechas.map(range=>`<li class="d-flex flex-wrap align-items-center gap-2 mt-1"><span>${range.desde.slice(0,4)}: ${esc(variableRangeLabel(range))}</span>${editable?`<button type="button" class="btn btn-sm btn-outline-secondary" data-remove-holiday-year="${range.desde.slice(0,4)}" data-holiday-id="${esc(record.id)}" aria-label="Quitar fecha de ${range.desde.slice(0,4)}">Quitar fecha</button>`:''}</li>`).join('')}</ul>${editable?`<button type="button" class="btn btn-sm btn-outline-primary" data-holiday-add-year="${esc(record.id)}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Fecha de otro año</button>`:''}`:''}</div>${editable?`<button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" data-remove-holiday="${esc(record.id)}">Quitar</button>`:''}</div>`).join('')||'<p>No hay días no laborables en el almanaque.</p>';
+ return records.map(record=>{
+  const type=holidayTypes[record.tipo]||'Feriado',variable=record.recurrencia==='variable';
+  const badges=(keyOf(record.nombre)===keyOf(type)?'':`<span class="badge rounded-pill ${typeBadges[record.tipo]||typeBadges.feriado}">${esc(type)}</span>`)+(record.recurrencia==='fija'?'<span class="badge rounded-pill text-bg-light border">Cada año</span>':'')+(variable?'<span class="badge rounded-pill text-bg-light border">Fecha variable</span>':'');
+  const dates=record.recurrencia==='fija'?fixedRangeLabel(record.desde,record.hasta):variable?'':holidayRangeLabel(record.desde||record.fecha,record.hasta||record.fecha);
+  const years=variable?`<ul class="list-unstyled small text-body-secondary mb-0">${record.fechas.map(range=>`<li class="d-flex align-items-center gap-1">${range.desde.slice(0,4)}: ${esc(variableRangeLabel(range))}${editable?`<button type="button" class="btn btn-link btn-sm link-danger p-0 ms-auto small" data-remove-holiday-year="${range.desde.slice(0,4)}" data-holiday-id="${esc(record.id)}" aria-label="Quitar fecha de ${range.desde.slice(0,4)}">Quitar fecha</button>`:''}</li>`).join('')}</ul>${editable?`<button type="button" class="btn btn-link btn-sm p-0 small" data-holiday-add-year="${esc(record.id)}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Fecha de otro año</button>`:''}`:'';
+  return `<div class="d-flex align-items-center gap-2 border-bottom py-2" data-holiday-record="${esc(record.id)}"><div class="flex-grow-1 text-break"><div class="d-flex flex-wrap align-items-center gap-1"><span class="fw-semibold me-1">${esc(record.nombre)}</span>${badges}</div>${dates?`<div class="small text-body-secondary">${esc(dates)}</div>`:''}${years}</div>${editable?`<button type="button" class="btn btn-sm btn-link link-danger flex-shrink-0" data-remove-holiday="${esc(record.id)}">Quitar</button>`:''}</div>`;
+ }).join('')||'<p class="small text-body-secondary">No hay días no laborables en el almanaque.</p>';
 }
 export function almanacFormContent(records,{type='feriado',editingId=null}={}){
  const editing=records.find(record=>record.id===editingId&&record.recurrencia==='variable'),tipo=editing?.tipo||type,recurrence=editing?.recurrencia||(tipo==='feriado'?'fija':'ninguna');

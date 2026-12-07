@@ -38,3 +38,14 @@ test('Ningún panel se abre al inicio, y Restablecer vuelve a ese estado',async(
  const reset=await readFile(new URL('../../src/planning/resetConfirmation.js',import.meta.url),'utf8');
  assert.match(reset,/structuredClone\(studio\.inicial\)/,'Restablecer usa el estado inicial del maquetado (todo cerrado)');
 });
+
+// R43.2 · Lista del almanaque en dos líneas y «+n» en la esquina opuesta al número.
+test('La lista del almanaque muestra nombre, insignias y fechas, sin repetir «Feriado» y con tacho sin borde',async()=>{
+ const {almanacListMarkup}=await import('../../src/planning/almanacViews.js');
+ const html=almanacListMarkup([{id:'a',nombre:'Feriado',tipo:'feriado',recurrencia:'ninguna',desde:'2027-01-01',hasta:'2027-01-01'},{id:'b',nombre:'Día del Maestro',tipo:'feriado',recurrencia:'fija',desde:'07-06',hasta:'07-06'},{id:'c',nombre:'Paro',tipo:'suspension',recurrencia:'ninguna',desde:'2027-10-04',hasta:'2027-10-05'}]);
+ assert.doesNotMatch(html,/Feriado · Feriado/);assert.equal((html.match(/badge[^>]*>Feriado</g)||[]).length,1,'Solo el que no se llama «Feriado» lleva la insignia');
+ assert.match(html,/>Cada año</);assert.match(html,/>Suspensión</);assert.match(html,/text-body-secondary">1 ene\. 2027</);
+ assert.match(html,/btn btn-sm btn-link link-danger flex-shrink-0" data-remove-holiday="a"/);assert.doesNotMatch(html,/btn-outline-danger/);
+ const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');
+ assert.match(css,/\.range-overflow\{position:absolute;right:1px;top:16px;[^}]*font-size:8px/);
+});
