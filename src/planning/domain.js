@@ -1,3 +1,4 @@
+import {validateCalendarOwnership} from './calendarOwnership.js';
 import {validateActivityParents} from './activityParents.js';
 import {addDemoActivityParents} from './demoActivityParents.js';
 import {mergeActivities} from './activityMerge.js';
@@ -86,6 +87,7 @@ export function validatePlanning(planning){
   const ids=new Set(),names=new Set();
   for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt)names.add(activityNameKey(c.name));}
  }
+ validateCalendarOwnership(planning);
  if(planning.almanaque!==undefined)validateAlmanac(planning.almanaque);
  const directionIds=new Set(planning.directions.map(x=>x.id));
  if(directionIds.size!==planning.directions.length||planning.areas.some(a=>!directionIds.has(a.directionId)))throw Error('Dirección o área inválida.');

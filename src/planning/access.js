@@ -13,7 +13,7 @@ export function canViewActivity(activity,planning,role='publico'){
  if(role==='administrativo')return true;
  if(activity.audience!=='public')return false;
  const linked=(planning.calendars||[]).filter(calendar=>Array.isArray(activity.calendarIds)?activity.calendarIds.includes(calendar.id):calendar.activityIds?.includes(activity.id)||(activity.source?.origins||[]).some(origin=>origin.calendarId===calendar.id)||activity.source?.calendarId===calendar.id);
- return !linked.length||linked.some(calendar=>calendarStatus(calendar)==='publicado');
+ return !linked.length||linked.some(calendar=>canViewCalendar(calendar,role));
 }
 export const visibleCalendars=(planning,role='publico')=>(planning?.calendars||[]).filter(calendar=>canViewCalendar(calendar,role));
 export const roleQuery=role=>['administrativo','alumno'].includes(role)?`?rol=${role}`:'';

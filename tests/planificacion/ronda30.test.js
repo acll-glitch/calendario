@@ -96,7 +96,7 @@ test('v10: descarta todas las claves de datos anteriores y conserva paneles, tem
  const {db,storage}=memory([...old.map(k=>[k,'datos inválidos']),...keep.map(k=>[k,'conservar'])]);
  const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);
  assert.deepEqual([...db.keys()],keep);assert.deepEqual(loadImportantActivities(storage),[]);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v13');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v14');
  const model=createReferencePlanning();model.activities[0].title='Edición v9';model.history.push({id:'historial-v9'});
  await repository.save(model);saveImportantActivities(storage,[model.activities[1].id]);discardLegacyPlanning(storage);
  assert.deepEqual(await repository.load(),model);assert.deepEqual(loadImportantActivities(storage),[model.activities[1].id]);assert.ok(db.has(IMPORTANT_STORAGE_KEY));

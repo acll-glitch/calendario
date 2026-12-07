@@ -66,15 +66,15 @@ muestra Matricula periodo 2 con tres hijas de agosto (31 + 1 encabezado).
 Si el padre no es consultable, la hija queda suelta. Las cantidades incluyen
 padres e hijas del grupo; las flechas solo unen filas desplegadas visibles.
 Se conservan barra, escalas, pantalla completa y doble clic por id.
-Las fechas conservan 40 px, o 52 px al cruzar de ano. La clave sigue en v13.
+Las fechas conservan 40 px, o 52 px al cruzar de ano. La clave vigente es v14.
 Replicar no copia padres, aunque sus hijas esten retiradas, ni parentId en las copias.
 
 GUARDADO
-Clave de datos: isur:planificacion:prueba-v1_3-consultas-v13
-Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v13:alumno-importantes
+Clave de datos: isur:planificacion:prueba-v1_3-consultas-v14
+Favoritas nuevas: isur:planificacion:prueba-v1_3-consultas-v14:alumno-importantes
 Al abrir se borran las claves anteriores isur:planificacion:*, incluidas
 alumno-importantes-v1 y alumno-mi-calendario-v1, y las antiguas ya descartadas.
-Se conservan los datos nuevos v13 y las preferencias appstudio.v4.*,
+Se conservan los datos nuevos v14 y las preferencias appstudio.v4.*,
 isur:calendario:tema, isur:calendario:menu-lateral y perspectiva-visible.
 
 Detalle de los datos, las reglas y la organizacion del codigo: README.md
@@ -100,14 +100,15 @@ El autor edita texto y fin (manija o campo de fecha en el detalle). El director
 de la direccion puede mover marcas y eliminar anotaciones ajenas sin editarlas.
 El administrador general puede eliminar cualquiera; el inicio de una nota
 nunca cambia. Crear/editar/eliminar registran CR/ED/EL y el autor.
-La version v13 descarta los datos previos, incluidos los de v12.
+La version v14 descarta los datos previos, incluidos los de v13.
 La papelera conserva notas vinculadas: se ocultan hasta recuperar el calendario.
 
 RONDA 34
 Camino A: AD Administrador general, ED director, EA trabajador, CO consultor.
 Se agrega Docente de prueba, sin area ni direccion, en el grupo Consulta.
 Todos ven todos los calendarios y actividades, incluidas las internas.
-Solo AD gestiona calendarios/papelera, categorias, dias no laborables y areas.
+Calendarios/papelera: AD todos; ED su direccion; EA sus areas.
+Categorias, dias no laborables y organizacion: solo AD.
 ED edita actividades de las areas de su direccion; EA, de su area principal.
 Colaborar solo concede consulta. CO no edita y no ve marcas/notas ni los paneles
 Historial, Colisiones, Categorias y Almanaque. Publico y alumno siguen iguales.
@@ -117,7 +118,7 @@ lote si hay actividades fuera del alcance. El mensaje indica sus nombres.
 El formulario limita el area responsable (si es unica queda bloqueada); las
 colaboradoras pueden ser de cualquier area. El selector tambien esta en la
 cabecera de las capas para cambiar usuario sin cerrar el formulario.
-La ronda 36 unio las referencias; la ronda 37 usa consultas-v13, sin migrar v12.
+La ronda 36 unio las referencias; la ronda 42 usa consultas-v14, sin migrar v13.
 
 Gantt (ronda 35): una sola barra de herramientas, escala Año / Mes / Semana,
 filas agrupadas por categoría y plegadas al abrir (Expandir todo / Contraer
@@ -141,7 +142,7 @@ se llama Gestionar categorías; conserva su id y permisos.
 Meses muestra las hijas del proceso, sin pintar al padre; el Gantt mantiene
 los tres niveles de la ronda 38. Los filtros no abren capas ni cambian datos.
 Diseño: appstudio.v4.isur-calendario-v3-<página>-<rol>; v2 deja de cargarse.
-Datos: consultas-v13, sin cambio. Tema, menú y usuario se conservan.
+Datos actuales: consultas-v14 (ronda 42). Tema, menú y usuario se conservan.
 
 RONDA 41: CATALOGO EN ARBOL Y FRENO A COPIAS
 Agregar actividad > Catálogo muestra área > actividad real > hijas por parentId.
@@ -165,5 +166,36 @@ Replicar sigue desplazando fechas para otro año y bloquea duplicados exactos.
 Detalle > Quitar del calendario: solo desvincula. Retirar actividad es distinto.
 Plantillas históricas: se conservan por compatibilidad y como cálculo de borrador;
 el árbol selecciona solo actividades reales, nunca plantillas guardadas.
-Datos: consultas-v13, sin cambios de estructura. No se tocó el almanaque ni el
-motor/arrastre del Gantt. Calendarios por área o dirección sigue pendiente.
+La ronda 42 amplía los calendarios; clave vigente: consultas-v14. No se tocó el almanaque ni el
+motor/arrastre del Gantt. Calendarios con área dueña se incorporan en la ronda 42.
+
+RONDA 42: CALENDARIOS CON AREA DUENA
+Los cinco calendarios Excel siguen institucionales (sin areaId), solo para AD.
+AD administra todos; ED los de las areas de su direccion; EA los de sus areas;
+CO ninguno. El dueño es el área, no el autor: todos los EA del área tienen el
+mismo permiso. El autor original se conserva como constancia histórica.
+Crear, compartir y replicar: EA única área automática; EA con varias elige;
+ED elige dentro de su dirección; AD elige cualquiera o Institucional.
+Solo AD cambia la condición institucional. ED transfiere entre áreas de su
+misma dirección; EA no cambia el área dueña.
+Administrar permite datos, publicar/despublicar, asociaciones, retiro y papelera.
+La papelera solo ofrece calendarios administrables; recuperar conserva estado,
+asociaciones y nombre único. No requiere aprobación del director para publicar.
+Agregar o quitar actividades: administrar el calendario O editar la actividad.
+Admisión incluye Matrículas sin editar sus fechas; Tesorería pone pagos propios
+en Regulares. Cambios ajenos solo de calendarIds se validan antes de persistir;
+si mezclan otro campo o afectan calendarios ajenos se rechaza todo.
+Calendario padre opcional: solo uno que se administra, con validación de ciclos
+y referencias. Solo AD cuelga hijos de institucionales. Es independiente del
+parentesco de actividades y de los grupos del panel Calendarios.
+Replicar no concede permiso para crear actividades de áreas ajenas: si hay
+alguna, el lote se rechaza. Compartir crea asociaciones, sin copiar registros.
+Se muestra área o Institucional y el motivo de solo lectura. Las capas mantienen
+su lado y los controles reaccionan al selector de usuario.
+Datos: areaId, parentId, autor/fecha de creación y constancia de autorización del
+padre son opcionales. Como se añade relación y constancia además del área, clave
+v14: isur:planificacion:prueba-v1_3-consultas-v14. Descarta v13 y anteriores;
+conserva preferencias de paneles, tema, menú y usuario.
+Historial usa códigos existentes y muestra autor y cambio de área dueña.
+Alumno/público: solo calendarios públicos publicados, sin importar el área.
+No se modifican Oracle, documentos, almanaque ni motor/arrastre del Gantt.

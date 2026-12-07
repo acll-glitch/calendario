@@ -1,5 +1,6 @@
+import {calendarOwnership} from './calendarOwnership.js';
 import {recalculateParentDates,assertManualParentDates,assertParentRetirable} from './activityParents.js';
-import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges} from './permissions.js';
+import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges,canManageCalendar,canCreateCalendar,canAssociateActivity,calendarOwnerAreaIds,isCalendarAssociationChange} from './permissions.js';
 import {createAnnotation as makeAnnotation,editAnnotation as changeAnnotation,moveAnnotation as shiftAnnotation,canDeleteAnnotation,canViewAnnotation,annotationsEnabled,annotationTypes} from './annotations.js';
 import {selectedCalendarIds} from './calendarSelection.js';
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
@@ -29,7 +30,8 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  // El rol de página y el alcance de usuario se validan antes de cada escritura.
  const actor=()=>currentUser(get(),store.getState().ui.currentUserId);
  const assertEdit=()=>{if(!isAdministrator(store.getState().ui)||!canViewAdminPanels(actor()))throw Error('Este rol es exclusivamente de consulta.');};
- const assertInstitution=()=>{assertEdit();if(!canManageInstitution(actor()))throw Error('Solo el Administrador general puede gestionar calendarios, categorías, días no laborables y organización.');};
+ const assertCalendar=id=>{assertEdit();const calendar=get()?.calendars.find(c=>c.id===id);if(!canManageCalendar(get(),actor(),calendar))throw Error('No puedes administrar este calendario.');return calendar;};
+ const assertInstitution=()=>{assertEdit();if(!canManageInstitution(actor()))throw Error('Solo el Administrador general puede gestionar categorías, días no laborables y organización.');};
  async function transaction(makeNext){
   assertEdit();if(busy)throw Error('Hay una operación en curso.');busy=true;
   try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const manual=makeNext(current);assertManualParentDates(current,manual);const proposed=recalculateParentDates(manual);assertPlanningChanges(current,proposed,actor());const next=preparePeopleCatalog(proposed);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
@@ -39,7 +41,9 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   const actor=currentUser(get(),store.getState().ui.currentUserId);
   const parentName=id=>get().activities.find(a=>a.id===id)?.title||'Ninguna';
   const parentChange=type==='activity'&&(before?.parentId||null)!==(after?.parentId||null)?`Actividad padre: ${parentName(before?.parentId)} → ${parentName(after?.parentId)}`:null;
-  return {...(parentChange?{parentChange}:{}),id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
+  const areaLabel=id=>get().areas.find(a=>a.id===id)?.name||'Institucional';
+  const calendarAreaChange=type==='calendar'&&before&&after&&(before.areaId||null)!==(after.areaId||null)?'Área dueña: '+areaLabel(before.areaId)+' → '+areaLabel(after.areaId):null;
+  return {...(calendarAreaChange?{calendarAreaChange}:{}),...(parentChange?{parentChange}:{}),id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
  }
  return {
   async initialize(){
@@ -120,7 +124,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(!Array.isArray(ids)||!ids.length)throw Error('Marca al menos una actividad.');
     const chosen=[...new Set(ids)].map(id=>current.activities.find(a=>a.id===id&&!a.deletedAt));
     if(chosen.some(a=>!a||!canViewActivity(a,current,store.getState().ui.role)))throw Error('Actividad no disponible.');
-    assertEditableActivities(current,actor(),chosen);
+    if(chosen.some(a=>!canAssociateActivity(current,actor(),a,calendar)))throw Error('No puedes modificar asociaciones fuera de tu alcance.');
     const updates=new Map(),entries=[];
     for(const before of chosen){
      const links=Array.isArray(before.calendarIds)?before.calendarIds:current.calendars.filter(c=>belongsToCalendar(before,c.id,current)).map(c=>c.id);
@@ -132,14 +136,14 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,...entries]};
    });
   },
-  async shareCalendar(sourceId,name){
-   assertInstitution();return transaction(current=>{
+  async shareCalendar(sourceId,name,data={}){
+   assertEdit();if(!canCreateCalendar(get(),actor()))throw Error('No puedes crear calendarios.');return transaction(current=>{
     const source=current.calendars.find(c=>c.id===sourceId&&!c.deletedAt);
     if(!source)throw Error('Calendario no encontrado.');
     name=String(name||'').trim();
     if(!name||name.length>120)throw Error('Indica el nombre del calendario (máximo 120 caracteres).');
     if(calendarNameConflict(current,name))throw Error('Ya existe un calendario con ese nombre.');
-    const calendar={id:idFactory(),name,group:source.group,type:source.type,start:source.start,end:source.end,status:'borrador',deletedAt:null,created:true,activityIds:[]},entries=[];
+    const ownership=calendarOwnership(current,actor(),data),calendar={...ownership,authorId:actor().id,authorName:actor().name,createdAt:now(),id:idFactory(),name,group:source.group,type:source.type,start:source.start,end:source.end,status:'borrador',deletedAt:null,created:true,activityIds:[]},entries=[];
     const activities=current.activities.map(before=>{
      if(before.deletedAt||!belongsToCalendar(before,sourceId,current))return before;
      const links=Array.isArray(before.calendarIds)?before.calendarIds:current.calendars.filter(c=>belongsToCalendar(before,c.id,current)).map(c=>c.id);
@@ -158,7 +162,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
-    assertEditableActivities(current,actor(),[found,{...found,...payload}]);
+
     if(payload.id&&!found)throw Error('La actividad que intentas editar no existe.');
     const links=Object.hasOwn(payload,'predecessorIds')||Object.hasOwn(payload,'predecessorId')?predecessorIds(payload):predecessorIds(found);
     const activity={...found,...payload,category:payload.category===undefined?found?.category??null:payload.category,id:found?.id||idFactory(),activityNumber:found?.activityNumber||current.meta.nextActivityNumber,predecessorIds:Array.isArray(links)?[...links]:links,collaboratorAreaIds:Object.hasOwn(payload,'collaboratorAreaIds')?payload.collaboratorAreaIds:found?.collaboratorAreaIds||[],deletedAt:null};
@@ -167,6 +171,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     // no se crean ni se guardan asociaciones al registrar o modificar actividades.
     delete activity.periodId;
     if(found?.deletedAt)throw Error('No puedes editar una actividad retirada.');
+    if(!isCalendarAssociationChange(current,current,actor(),found,activity))assertEditableActivities(current,actor(),[found,activity]);
     validateActivity(activity,current);
     if((!found||found.category!==activity.category)&&!categoryIsActive(current,activity.category))throw Error('La categoría está inactiva. Selecciona otra categoría.');
     // R22 reemplaza el guardado opcional: toda escritura de actividad exige persona responsable.
@@ -248,7 +253,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   async createCalendar(data){return this.saveCalendar(data);},
   async saveCalendar(data){
-   assertInstitution();return transaction(current=>{
+   assertEdit();if(!canCreateCalendar(get(),actor()))throw Error('No puedes crear calendarios.');return transaction(current=>{
     const found=data.id?current.calendars.find(c=>c.id===data.id&&!c.deletedAt):null;
     if(data.id&&!found)throw Error('Calendario no encontrado.');
     const name=String(data.name||'').trim(),group=String(data.group||'').trim();
@@ -259,14 +264,23 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     parseDate(data.start);parseDate(data.end);
     if(data.end<data.start)throw Error('La fecha final no puede ser anterior al inicio.');
     const existingGroup=current.calendars.find(c=>!c.deletedAt&&activityNameKey(c.group)===activityNameKey(group))?.group;
-    const calendar={...found,id:found?.id||idFactory(),name,group:existingGroup||group,type:data.type,start:data.start,end:data.end,status:found?calendarStatus(found):'borrador',deletedAt:null,...(!found?{created:true,activityIds:[]}: {})};
-    return {...current,calendars:found?current.calendars.map(c=>c.id===found.id?calendar:c):[...current.calendars,calendar],history:[...current.history,audit(found?'actualización':'creación','calendar',calendar.id,found,calendar)]};
+    const ownership=calendarOwnership(current,actor(),data,found);
+    const calendar={...found,...ownership,...(!found?{authorId:actor().id,authorName:actor().name,createdAt:now()}:{}),id:found?.id||idFactory(),name,group:existingGroup||group,type:data.type,start:data.start,end:data.end,status:found?calendarStatus(found):'borrador',deletedAt:null,...(!found?{created:true,activityIds:[]}: {})};
+    const calendars=found?current.calendars.map(c=>{
+     if(c.id===found.id)return calendar;
+     if(c.parentId===found.id&&(found.areaId||null)!==(calendar.areaId||null)&&c.parentAuthorization?.rank!=='administrador-general'&&!c.parentAuthorization?.areaIds?.includes(calendar.areaId)){
+      if(!canManageCalendar(current,actor(),c))throw Error('El cambio de área requiere administrar también los calendarios hijos.');
+      return {...c,parentAuthorization:{actorId:actor().id,rank:actor().rank,areaIds:calendarOwnerAreaIds(current,actor())}};
+     }return c;
+    }):[...current.calendars,calendar];
+    return {...current,calendars,history:[...current.history,audit(found?'actualización':'creación','calendar',calendar.id,found,calendar)]};
    });
   },
   /** Una transacción: calendario, actividades nuevas y sus registros de auditoría. */
   async replicateCalendar(sourceId,data){
-   assertInstitution();return transaction(current=>{
+   assertEdit();if(!canCreateCalendar(get(),actor()))throw Error('No puedes crear calendarios.');return transaction(current=>{
     const replica=buildCalendarReplica(current,sourceId,data,idFactory),{calendar,activities,source}=replica;
+    Object.assign(calendar,calendarOwnership(current,actor(),data),{authorId:actor().id,authorName:actor().name,createdAt:now()});
     const operationId=idFactory();
     const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
     return {...current,calendars:[...current.calendars,calendar],activities:[...current.activities,...activities],meta:{...current.meta,nextActivityNumber:replica.nextActivityNumber},history:[...current.history,...entries]};
@@ -274,7 +288,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   /** Publicar pide para quién es: type ('academic' = todos, 'administrative' = solo administración). Sin type se conserva. */
   async publishCalendar(id,type=null){
-   assertInstitution();return transaction(current=>{
+   assertCalendar(id);return transaction(current=>{
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)!=='borrador')throw Error('El calendario ya está publicado.');
@@ -285,7 +299,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   /** Volver a Borrador: deja de verse para alumnos y público; la visibilidad elegida se conserva. */
   async unpublishCalendar(id){
-   assertInstitution();return transaction(current=>{
+   assertCalendar(id);return transaction(current=>{
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)==='borrador')throw Error('El calendario ya está en borrador.');
@@ -294,14 +308,14 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   async deleteCalendar(id){
-   assertInstitution();return transaction(current=>{
+   assertCalendar(id);return transaction(current=>{
     const found=current.calendars.find(c=>c.id===id&&!c.deletedAt);if(!found)throw Error('Calendario no encontrado.');
     const after={...found,deletedAt:now()};
     return {...current,calendars:current.calendars.map(c=>c.id===id?after:c),history:[...current.history,audit('retiro','calendar',id,found,after)]};
    });
   },
   async recoverCalendar(id,name){
-   assertInstitution();return transaction(current=>{
+   assertCalendar(id);return transaction(current=>{
     const {before,after}=calendarRecovery(current,id,name);
     return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('RS','calendar',id,before,after)]};
    });

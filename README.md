@@ -57,7 +57,7 @@ El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; 
 
 | Rol | Puede |
 |---|---|
-| Administrativo | Ver todo, incluidas 27 actividades internas: 17 del Excel y 10 de los procesos de demostración. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios, categorías, organización y almanaque queda para el Administrador general. |
+| Administrativo | Ver todo, incluidas 27 actividades internas: 17 del Excel y 10 de los procesos de demostración. Editar según el alcance del usuario de prueba (AD/ED/EA/CO). La gestión de calendarios depende de su área dueña; categorías, organización y almanaque quedan para el Administrador general. |
 | Alumno | Consultar las actividades públicas. Marcar favoritas, usar «Mi calendario» y quitar todas las favoritas de una vez. Descargar `.ics`. |
 | Público | Consultar las actividades públicas. |
 
@@ -77,7 +77,7 @@ Las casillas admiten selección múltiple y estado parcial. Elegir una categorí
 
 A la derecha, **Actividades** queda como listado rápido, sin las pestañas Listado / Por categoría. Conserva buscador, conteo y Agregar según permisos. La administración de categorías mantiene su id y permisos, pero se llama **Gestionar categorías**. Filtrar no abre capas ni formularios.
 
-La distribución usa ahora appstudio.v4.isur-calendario-v3-<página>-<rol>: el diseño v2 deja de cargarse. Tema, menú, usuario y datos se conservan; la clave de datos sigue en **consultas-v13**. En Meses, elegir un proceso muestra sus hijas, respetando que el padre no ocupa días; en el Gantt aparecen el padre y las hijas en la jerarquía de la ronda 38.
+La distribución usa ahora appstudio.v4.isur-calendario-v3-<página>-<rol>: el diseño v2 deja de cargarse. Tema, menú, usuario y datos se conservan; la clave de datos vigente es **consultas-v14**. En Meses, elegir un proceso muestra sus hijas, respetando que el padre no ocupa días; en el Gantt aparecen el padre y las hijas en la jerarquía de la ronda 38.
 
 ## Gantt en tres niveles (ronda 38)
 
@@ -87,7 +87,7 @@ Las categorías y los padres empiezan plegados. Expandir todo y Contraer todo ac
 
 Si un filtro deja visible una hija, el Gantt añade su padre consultable como encabezado, incluso si está en otro calendario, sin traer hermanas que no pasan el filtro. Solo Ingresantes marzo muestra así Matrícula periodo 2 con tres hijas de agosto: 31 actividades filtradas y un encabezado de contexto. Si el rol no puede consultar al padre, la hija queda suelta en su categoría. Las dependencias solo unen filas desplegadas y visibles.
 
-Se conservan controles, escalas, pantalla completa, permisos y doble clic por id. Las fechas mantienen 40 px o 52 px al cruzar de año. Los datos guardados y la clave consultas-v13 no cambian.
+Se conservan controles, escalas, pantalla completa, permisos y doble clic por id. Las fechas mantienen 40 px o 52 px al cruzar de año. La ronda 38 no cambió los datos; la clave vigente desde la ronda 42 es consultas-v14.
 
 ## Áreas y personas de demostración
 
@@ -108,9 +108,9 @@ El formulario ofrece Actividad padre (opcional) con buscador. El detalle enlaza 
 
 ## Dónde se guarda
 
-- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v13`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v13:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
-- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v13 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
-- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v13 carga las actividades unidas y los procesos padre/hijas; descarta los datos anteriores, incluidos los de v12, y conserva las preferencias de pantalla.
+- Los datos se guardan en el `localStorage` del navegador, con la clave `isur:planificacion:prueba-v1_3-consultas-v14`. Las favoritas nuevas usan `isur:planificacion:prueba-v1_3-consultas-v14:alumno-importantes`. Cada navegador y cada equipo tiene su propia copia.
+- Al abrir se eliminan las claves anteriores `isur:planificacion:*`, incluidas `alumno-importantes-v1`, `alumno-mi-calendario-v1`, y las claves antiguas ya descartadas. Se conservan los datos nuevos de v14 y las preferencias `appstudio.v4.*`, `isur:calendario:tema`, `isur:calendario:menu-lateral` e `isur:calendario:perspectiva-visible`.
+- El usuario actual se recuerda en `isur:calendario:usuario-actual`, independiente de los datos y conservado durante la purga. Un id inválido vuelve al Administrador general. v14 carga las actividades unidas y los procesos padre/hijas con soporte para calendarios de área; descarta los datos anteriores, incluidos los de v13, y conserva las preferencias de pantalla.
 - Para volver a los datos originales, borrar esa clave desde las herramientas del navegador (F12 → Aplicación → Almacenamiento local). «Restablecer distribución» solo reordena los paneles.
 
 ## Organización del código
@@ -134,10 +134,31 @@ No incluye base de datos, inicio de sesión institucional ni permisos reales, si
 
 En **Agregar actividad → Catálogo**, el árbol muestra áreas, actividades reales con sus fechas y sus hijas por parentId. Las hijas de otra área permanecen bajo su padre. La búsqueda conserva al padre si coincide una hija; el área del usuario se abre inicialmente. El catálogo ya no reduce nombres iguales a una plantilla: cada fila seleccionable representa un id real y las fechas permiten distinguirlo.
 
-Primero elige el **Calendario actual**. **Agregar existente** admite varias actividades y crea únicamente asociaciones, sin cambiar ids ni fechas. La selección se conserva al buscar. Una actividad ya asociada indica «Esta actividad ya está incluida». Antes de confirmar se explica que los cambios se verán en todos los calendarios que la incluyen. **Crear a partir de esta** requiere una sola selección: reutiliza nombre, duración, categoría, áreas y participantes, pide un nuevo inicio y calcula el fin. Crea otro id solo en el calendario elegido, sin padre ni dependencias de la referencia. Siguen vigentes los permisos por área; ver una actividad ajena en el catálogo no autoriza editarla, asociarla o retirarla.
+Primero elige el **Calendario actual**. **Agregar existente** admite varias actividades y crea únicamente asociaciones, sin cambiar ids ni fechas. La selección se conserva al buscar. Una actividad ya asociada indica «Esta actividad ya está incluida». Antes de confirmar se explica que los cambios se verán en todos los calendarios que la incluyen. **Crear a partir de esta** requiere una sola selección: reutiliza nombre, duración, categoría, áreas y participantes, pide un nuevo inicio y calcula el fin. Crea otro id solo en el calendario elegido, sin padre ni dependencias de la referencia. Siguen vigentes los permisos por área; ver una actividad ajena no autoriza editarla o retirarla; se puede asociar o desasociar si se administra el calendario destino.
 
 Al guardar una actividad nueva o cambiar su nombre o fechas se bloquea un nombre normalizado con inicio y fin idénticos a otro registro vigente, aunque cambie el área. El formulario muestra la coincidencia consultable y ofrece Agregar existente. Si las fechas solo se cruzan, avisa y permite **Crear otra de todas formas**; sin cruce no hay aviso. Los conflictos no consultables se informan sin datos. El servicio repite la comprobación antes de persistir; un rechazo no cambia los datos ni el Historial.
 
 Desde el menú del calendario, **Nuevo calendario con las mismas actividades** crea un borrador que comparte sus actividades, sin copiarlas. **Replicar calendario** sigue creando registros con fechas desplazadas para otro año; se bloquea si produce copias exactas y su mensaje sugiere compartir. En el detalle, **Quitar del calendario** elimina solo la asociación; **Retirar actividad** sigue siendo la operación de retiro habitual. Se conservan las filas únicas y la edición compartida de la ronda 36.
 
-Las funciones históricas de plantillas continúan disponibles para compatibilidad de datos y pruebas; no aparecen como registros seleccionables del nuevo árbol. Los borradores de Crear a partir de esta usan esas utilidades para calcular duración y depurar áreas/personas inactivas. No cambia la estructura persistida ni la clave **consultas-v13**. No hay asociación de calendarios a áreas o direcciones: esa decisión sigue pendiente.
+Las funciones históricas de plantillas continúan disponibles para compatibilidad de datos y pruebas; no aparecen como registros seleccionables del nuevo árbol. Los borradores de Crear a partir de esta usan esas utilidades para calcular duración y depurar áreas/personas inactivas. La ronda 42 amplía los calendarios con área dueña y usa **consultas-v14**, como se detalla a continuación.
+
+## Calendarios con área dueña (ronda 42)
+
+El calendario tiene un área dueña opcional: sin área es **Institucional**, administrado solo por AD. Los cinco calendarios del Excel siguen sin área. El autor queda como dato histórico; cambiar de persona o salir del área no cambia la titularidad.
+
+| Tipo | Calendarios que administra | Área al crear | Cambiar área dueña |
+|---|---|---|---|
+| AD | Todos, incluidos institucionales | Cualquier área o Institucional | Sin límite |
+| ED | Áreas de su dirección | Debe elegir una de su dirección | Entre áreas de su dirección |
+| EA | Sus áreas | Automática si tiene una; elige si tiene varias | No |
+| CO | Ninguno | No crea | No |
+
+Administrar incluye datos, publicación y vuelta a borrador sin aprobación, asociaciones, retiro y recuperación. La papelera muestra solo calendarios administrables y mantiene la validación global de nombre único. La capa de calendario y el panel muestran el área, o Institucional, y el motivo de solo lectura. El selector reacciona al cambiar de usuario.
+
+Asociar o quitar una actividad requiere **administrar el calendario o poder editar la actividad**. Admisión puede incluir Matrículas de Registro en su calendario, pero no cambiarle las fechas. Tesorería conserva la posibilidad de poner sus pagos en Regulares, aunque no administre ese calendario institucional. El catálogo distingue Agregar existente de Crear a partir de esta con esos dos permisos. El servicio y assertPlanningChanges aceptan la excepción ajena solo si calendarIds es el único campo cambiado y todos los calendarios afectados son administrables; cualquier cambio mixto se rechaza entero.
+
+Los calendarios pueden elegir un calendario padre real, aparte del grupo de presentación y de los padres de actividades. Se exige administrar al padre al crear o cambiar ese vínculo; solo AD puede colgar hijos de institucionales. Se validan referencias y ciclos. Se guarda una constancia del alcance que autorizó el vínculo, sin depender de que el autor continúe en el selector. Al transferir un padre, el servicio revalida sus hijos; AD puede ratificar vínculos entre áreas sin trasladar sus actividades.
+
+Replicar y Nuevo calendario con las mismas actividades piden el área del calendario nuevo. Compartir conserva ids, áreas y parentesco de las actividades. Replicar crea actividades nuevas: si hay actividades ajenas fuera del alcance de edición, se rechaza el lote; administrar el calendario no permite copiarlas como nuevas en otra área. Los grupos del Excel no se convierten en calendarios padre.
+
+Los nuevos datos opcionales son areaId, parentId, authorId, authorName, createdAt y parentAuthorization. Al incorporar la relación padre y su constancia además del área, la clave pasa a **isur:planificacion:prueba-v1_3-consultas-v14**, descartando la base v13 y anteriores. Tema, menú, usuario y disposición de paneles se conservan. El historial usa las operaciones existentes, con autor, y muestra el cambio de área en Actualización. Categorías, organización y días no laborables siguen reservados al AD. El rol público/alumno mantiene su visibilidad: solo calendarios públicos publicados, independientemente del dueño.

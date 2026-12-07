@@ -98,8 +98,8 @@ test('R37: réplica de Regulares excluye padres y cada copia queda sin parentId'
 test('R37: validación y servicio rechazan vínculo inválido de forma atómica',async()=>{
  const f=await fixture(),before=structuredClone(f.p()),child=promotion(f.p());await assert.rejects(f.service.saveActivity({...child,parentId:child.id}),/propio padre/);assert.deepEqual(f.p(),before);await assert.rejects(f.service.saveActivity({...child,parentId:'inexistente'}),/no existe/);assert.deepEqual(f.p(),before);
 });
-test('R37: clave v13 purga v12 y conserva preferencias de pantalla',async()=>{
- const db=new Map([['isur:planificacion:prueba-v1_3-consultas-v12','anterior'],['isur:planificacion:prueba-v1_3-consultas-v12:alumno-importantes','anteriores'],['appstudio.v4.panels','paneles'],['isur:calendario:usuario-actual','persona-demo-admision-A'],['isur:calendario:tema','dark']]),storage={get length(){return db.size;},key:i=>[...db.keys()][i],getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};assert.match(PLANNING_STORAGE_KEY,/consultas-v13$/);assert.equal(await createLocalPlanningRepository({storage}).load(),null);assert.deepEqual([...db.keys()],['appstudio.v4.panels','isur:calendario:usuario-actual','isur:calendario:tema']);
+test('R37: clave vigente purga v12 y conserva preferencias de pantalla',async()=>{
+ const db=new Map([['isur:planificacion:prueba-v1_3-consultas-v12','anterior'],['isur:planificacion:prueba-v1_3-consultas-v12:alumno-importantes','anteriores'],['appstudio.v4.panels','paneles'],['isur:calendario:usuario-actual','persona-demo-admision-A'],['isur:calendario:tema','dark']]),storage={get length(){return db.size;},key:i=>[...db.keys()][i],getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};assert.match(PLANNING_STORAGE_KEY,/consultas-v14$/);assert.equal(await createLocalPlanningRepository({storage}).load(),null);assert.deepEqual([...db.keys()],['appstudio.v4.panels','isur:calendario:usuario-actual','isur:calendario:tema']);
 });
 
 test('R37: padre con todas sus hijas retiradas edita fechas, sigue sin padre y no se replica ni pinta días',async()=>{

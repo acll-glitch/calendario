@@ -12,7 +12,7 @@ export function newMenuModel(role,{page='admin',user={rank:'administrador-genera
  if(role!=='administrativo'||!canViewAdminPanels(user))return [];
  return [{title:'Crear',items:[
   {label:'Actividad',icon:'plus-lg',attrs:{'data-planning-command':'activity','data-create-panel':'actividades'}},
-  ...(canManageInstitution(user)?[{label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}}]:[]),
+  ...(canViewAdminPanels(user)?[{label:'Calendario',icon:'calendar-plus',attrs:{'data-planning-command':'calendar','data-create-panel':'calendario'}}]:[]),
   ...(page==='public'?[]:[{label:'Marca',icon:'flag',attrs:{'data-planning-command':'annotation-mark'}},{label:'Nota',icon:'sticky',attrs:{'data-planning-command':'annotation-note'}}]),
   ...(canManageInstitution(user)?[{label:'Día no laborable',icon:'calendar-x',attrs:{'data-planning-command':'almanac-tiles','data-create-panel':'almanaque'}}]:[])
  ]}];

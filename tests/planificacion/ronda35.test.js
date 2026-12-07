@@ -59,5 +59,5 @@ test('R35: la captura de explorar conserva la fila de grupo como destino del cli
  const pan=createPointerPan(pane,{view});
  const send=(type,buttons)=>{const e=new Event(type);for(const [k,v] of Object.entries({target,pointerId:1,button:0,buttons,clientX:100,clientY:100}))Object.defineProperty(e,k,{value:v});pane.dispatchEvent(e);};
  send('pointerdown',1);assert.equal(captures.has(1),true);send('pointerup',0);assert.equal(captures.size,0);assert.equal(pan.isActive(),false);pan.destroy();
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v13');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v14');
 });

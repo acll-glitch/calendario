@@ -1,6 +1,6 @@
 import {monthActivities,hasActiveChildren} from './activityParents.js';
 import {currentUser} from './users.js';
-import {canManageInstitution,canViewAdminPanels,editableAreaIds} from './permissions.js';
+import {canManageInstitution,canViewAdminPanels,editableAreaIds,canManageCalendar,canCreateCalendar,canAssociateActivity,calendarReadOnlyReason,calendarOwnerAreaIds} from './permissions.js';
 import {createScopeControls} from './scopeControls.js';
 import {activityNameMembers} from './activityNames.js';
 import {createUserSelector} from './userSelection.js';
@@ -80,6 +80,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  const isEditable=activity=>service.canEdit(activity);
  const editableDialog=(kind,id)=>{const activity=model().activities.find(a=>a.id===id);return isEditable(activity)&&(kind!=='rename'||activityNameMembers(model(),activity.category,activity.title).every(isEditable));};
  const isManager=()=>isAdmin()&&canManageInstitution(user());
+ const canCreateCalendars=()=>isAdmin()&&canCreateCalendar(model(),user());
+ const managesCalendar=id=>isAdmin()&&canManageCalendar(model(),user(),model().calendars.find(c=>c.id===id));
  const hasAdminPanels=()=>isAdmin()&&canViewAdminPanels(user());
  const isAdmin=()=>isAdministrator(ui());
  const isStudent=()=>ui().role==='alumno';
@@ -206,8 +208,11 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   host('gantt-choice').hidden=!isAdmin();
   host('gantt-choice').setAttribute('aria-disabled',String(isAdmin()&&!!s.compactPanels));
   if(s.ganttMobileNotice!==lastMobileNotice){lastMobileNotice=s.ganttMobileNotice;if(isAdmin()&&lastMobileNotice)notify(GANTT_MOBILE_MESSAGE);}
-  host('calendar-actions').hidden=!(isManager()&&calendars.length===1);
-  element.querySelectorAll('[data-calendar-menu-publish]').forEach(node=>node.hidden=!(isManager()&&calendars.length===1&&calendarStatus(calendars[0])==='borrador'));
+  const selectedCalendar=calendars.length===1?calendars[0]:null;
+  host('calendar-owner').textContent=selectedCalendar&&isAdmin()?(selectedCalendar.areaId?'Área: '+(p.areas.find(a=>a.id===selectedCalendar.areaId)?.name||''):'Institucional')+(managesCalendar(selectedCalendar.id)?'':' · '+calendarReadOnlyReason(p,user(),selectedCalendar)):'';
+  element.querySelector('[data-calendar-info]').hidden=!selectedCalendar||!isAdmin();
+  host('calendar-actions').hidden=!(calendars.length===1&&managesCalendar(calendars[0].id));
+  element.querySelectorAll('[data-calendar-menu-publish]').forEach(node=>node.hidden=!(calendars.length===1&&managesCalendar(calendars[0].id)&&calendarStatus(calendars[0])==='borrador'));
  }
  function isHoliday(iso){
   if(!iso)return false;
@@ -367,9 +372,11 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(kind==='history'&&!fromFilter){if(dialog)closeDialog();openHistory(subject);return;}
   if(kind==='history'){kind='filter-history';historyCalendar=null;historyOperation=null;historySearch='';}
   if(['history','filter-history'].includes(kind)&&!hasAdminPanels())return;
-  if(['calendar','share-calendar','replicate-calendar','area','category','almanac','audience'].includes(kind)&&!isManager())return;
+  if(['area','category','almanac'].includes(kind)&&!isManager())return;
+  if(['calendar','share-calendar','replicate-calendar','audience'].includes(kind)&&!canCreateCalendars())return;
+  if(kind==='calendar'&&subject&&!managesCalendar(subject))kind='calendar-detail';
   if(['activity','rename'].includes(kind)&&subject&&!editableDialog(kind,subject))kind='source-detail';
-  if(!['detail','source-detail','day','history','download'].includes(kind)&&!isEditable())return;
+  if(!['detail','source-detail','calendar-detail','day','history','download'].includes(kind)&&!isEditable())return;
   const stack=parent?.stack||(side==='right'?rightLayers:leftLayers),id=`planning-${side}-dialog${parent?'-'+(++dialogSequence):''}`;
   let layer=stack.get(id);
   if(!layer){layer=stack.create({id,title:'Actividad',onRequestClose:requestDialogClose,onClosed:()=>{if(dialog?.layer===layer)finishDialog(dialog);},initialFocus:()=>layer.element.querySelector('[name]:not([type="hidden"]):not([readonly]):not(:disabled)')});layer.element.classList.add('planning-dialog');}
@@ -403,14 +410,19 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const toggle=form.querySelector('[data-activity-catalog-toggle]'),add=form.querySelector('[data-catalog-add]'),use=form.querySelector('[data-catalog-use]'),submit=form.querySelector('.planning-form-actions [type="submit"]');
   panel.hidden=!open;form.classList.toggle('is-catalog-open',open);toggle.setAttribute('aria-expanded',String(open));
   toggle.hidden=open;if(submit)submit.hidden=open;use.hidden=!open;use.disabled=true;add.hidden=!open;add.disabled=true;
-  if(open){dialog.catalogSelected=new Set();panel.innerHTML=catalogMarkup(model(),{canUse:isEditable,role:ui().role,areaId:user().areaId,calendarId:new FormData(form).getAll('calendarIds')[0]||selectedCalendarIds(ui())[0]||''});panel.querySelector('[data-catalog-search]').focus();}else toggle.focus({preventScroll:true});
+  if(open){const calendarId=new FormData(form).getAll('calendarIds')[0]||selectedCalendarIds(ui())[0]||'';dialog.catalogSelected=new Set();panel.innerHTML=catalogMarkup(model(),{canUse:isEditable,canAdd:a=>canAssociateActivity(model(),user(),a,model().calendars.find(c=>c.id===calendarId)),role:ui().role,areaId:user().areaId,calendarId});panel.querySelector('[data-catalog-search]').focus();}else toggle.focus({preventScroll:true});
   return true;
+ }
+ function syncCatalogActions(form){
+  const selected=dialog.catalogSelected||new Set(),calendar=model().calendars.find(c=>c.id===form.querySelector('[data-catalog-calendar]').value);
+  form.querySelector('[data-catalog-use]').disabled=selected.size!==1||![...selected].every(id=>isEditable(model().activities.find(a=>a.id===id)));
+  form.querySelector('[data-catalog-add]').disabled=!selected.size||![...selected].every(id=>canAssociateActivity(model(),user(),model().activities.find(a=>a.id===id),calendar));
  }
  function renderCatalog(form,query=''){
   const panel=form.querySelector('[data-activity-catalog]'),calendarId=panel.querySelector('[data-catalog-calendar]')?.value||'',selected=dialog.catalogSelected??=new Set();
-  panel.innerHTML=catalogMarkup(model(),{canUse:isEditable,role:ui().role,areaId:user().areaId,calendarId,search:query});
+  panel.innerHTML=catalogMarkup(model(),{canUse:isEditable,canAdd:a=>canAssociateActivity(model(),user(),a,model().calendars.find(c=>c.id===calendarId)),role:ui().role,areaId:user().areaId,calendarId,search:query});
   for(const input of panel.querySelectorAll('[name="catalogSourceActivity"]'))input.checked=selected.has(input.value);
-  form.querySelector('[data-catalog-use]').disabled=selected.size!==1;form.querySelector('[data-catalog-add]').disabled=!selected.size;
+  form.querySelector('[data-catalog-use]').disabled=selected.size!==1||![...selected].every(id=>isEditable(model().activities.find(a=>a.id===id)));form.querySelector('[data-catalog-add]').disabled=!selected.size||![...selected].every(id=>canAssociateActivity(model(),user(),model().activities.find(a=>a.id===id),model().calendars.find(c=>c.id===form.querySelector('[data-catalog-calendar]').value)));
  }
  function closeActivityCatalog(form){return form?.classList.contains('is-catalog-open')?setActivityCatalog(form,false):false;}
  function openAreaFromActivity(trigger){
@@ -426,7 +438,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  const audienceChoices=[['administrative','Solo administración'],['academic','Todos (alumnos y público)']];
  /** Capa "¿Para quién es?": se abre al pasar un calendario de Borrador a Publicado, encima y del mismo lado. */
  function openAudience(trigger,{calendarId=null,form=null}={}){
-  if(!isManager())return;
+  if(!canCreateCalendars()||calendarId&&!managesCalendar(calendarId))return;
   const parent=dialog?.layer?dialog:null,side=parent?(parent.stack===rightLayers?'right':'left'):(triggerSide(trigger)||createSide(trigger)||'left');
   const stack=parent?.stack||(side==='right'?rightLayers:leftLayers),id=`planning-${stack===rightLayers?'right':'left'}-audience-dialog`;
   let layer=stack.get(id);
@@ -442,8 +454,18 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   dispatch({calendarIds:[...new Set([...selectedCalendarIds(ui()),id])],visibleMonth:'all',selectedDay:null,dateFrom:'',dateTo:''});
  }
  function field(label,name,type,value='',extra=''){return `<label class="planning-form-field"><span>${label}</span><input name="${name}" type="${type}" value="${esc(value??'')}" ${extra}></label>`;}
+ function calendarOwnerFields(calendar=null){
+  const p=model(),areas=calendarOwnerAreaIds(p,user()),manager=isManager(),locked=!!calendar&&user().rank==='trabajador';
+  const selected=calendar?calendar.areaId||'':user().rank==='trabajador'&&areas.length===1?areas[0]:'';
+  const entries=[...(manager?[['','Institucional (sin área)']]:[['','Elige un área']]),...p.areas.filter(a=>areas.includes(a.id)).map(a=>[a.id,a.name])];
+  const parents=p.calendars.filter(c=>c.id!==calendar?.id&&!c.deletedAt&&(managesCalendar(c.id)||c.id===calendar?.parentId));
+  return `<label class="d-block mb-2">Área dueña<select class="form-select" name="areaId" ${manager?'':'required'} ${locked?'disabled':''}>${options(entries,selected)}</select></label>${locked?`<input type="hidden" name="areaId" value="${esc(selected)}">`:''}<label class="d-block mb-2">Calendario padre (opcional)<select class="form-select" name="parentId">${options([['','Sin calendario padre'],...parents.map(c=>[c.id,c.name])],calendar?.parentId||'')}</select></label>`;
+ }
  function formContent(){
   const s=ui(),p=model(),data=dialog?.subject,cat=getCats(p);
+  if(dialog.kind==='calendar-detail'){
+   const c=p.calendars.find(c=>c.id===data);return {title:'Detalle del calendario',body:c?`<h3 class="fs-6">${esc(c.name)}</h3><dl><dt>Área</dt><dd>${esc(c.areaId?p.areas.find(a=>a.id===c.areaId)?.name:'Institucional')}</dd><dt>Fechas</dt><dd>${short(c.start)} – ${short(c.end)}</dd><dt>Calendario padre</dt><dd>${esc(p.calendars.find(parent=>parent.id===c.parentId)?.name||'Ninguno')}</dd><dt>Estado</dt><dd>${esc(calendarStatus(c))}</dd><dt>Autor</dt><dd>${esc(c.authorName||'Fuente Excel 2027 v2')}</dd></dl><p class="small text-body-secondary">${esc(calendarReadOnlyReason(p,user(),c))}</p>`:'Calendario no encontrado.'};
+  }
   if(dialog.kind==='filter-history')return {title:'Historial de actividad',body:historyView(data)};
   if(dialog.kind==='rename'){
    const a=p.activities.find(a=>a.id===data&&!a.deletedAt);
@@ -457,15 +479,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   // R22: el responsable obligatorio se conserva al replicar; la opción sustituye copiar personas por copiar solo colaboradoras.
   if(dialog.kind==='share-calendar'){
    const c=p.calendars.find(c=>c.id===data&&!c.deletedAt);
-   return {title:'Nuevo calendario con las mismas actividades',body:`<p>Se asociarán las actividades de ${esc(c.name)} sin copiarlas. Los cambios se verán en todos los calendarios que las incluyen.</p>${field('Nombre','name','text','','required maxlength="120"')}<div class="planning-form-actions"><button type="submit" class="btn btn-primary">Crear calendario</button></div>`};
+   return {title:'Nuevo calendario con las mismas actividades',body:`<p>Se asociarán las actividades de ${esc(c.name)} sin copiarlas. Los cambios se verán en todos los calendarios que las incluyen.</p>${calendarOwnerFields()}${field('Nombre','name','text','','required maxlength="120"')}<div class="planning-form-actions"><button type="submit" class="btn btn-primary">Crear calendario</button></div>`};
   }
   if(dialog.kind==='replicate-calendar'){
    const c=p.calendars.find(c=>c.id===data&&!c.deletedAt),d=replicationDefaults(c,p);
-   return {title:'Replicar calendario',body:`<div class="mb-2"><strong>${esc(c.name)}</strong></div>${field('Nombre','name','text',d.name,'required maxlength="120"')}<div class="text-danger small" data-replica-name-error hidden>Ya existe un calendario con ese nombre.</div><div class="planning-form-row">${field('Fecha inicial','start','date',d.start,'required')}${field('Fecha final','end','text','','readonly class="form-control bg-body-tertiary" aria-label="Fecha final calculada"')}</div><fieldset class="planning-areas-field"><legend>Conservar</legend><label><input type="checkbox" name="copyCategories" checked> Categorías</label><label><input type="checkbox" name="copyPeople"> Personas colaboradoras</label><label><input type="checkbox" name="copyDependencies"> Dependencias</label></fieldset><div data-replica-preview class="d-flex flex-column gap-2"></div><div class="planning-form-actions"><button type="submit" class="btn btn-primary">Replicar</button></div>`};
+   return {title:'Replicar calendario',body:`${calendarOwnerFields()}<div class="mb-2"><strong>${esc(c.name)}</strong></div>${field('Nombre','name','text',d.name,'required maxlength="120"')}<div class="text-danger small" data-replica-name-error hidden>Ya existe un calendario con ese nombre.</div><div class="planning-form-row">${field('Fecha inicial','start','date',d.start,'required')}${field('Fecha final','end','text','','readonly class="form-control bg-body-tertiary" aria-label="Fecha final calculada"')}</div><fieldset class="planning-areas-field"><legend>Conservar</legend><label><input type="checkbox" name="copyCategories" checked> Categorías</label><label><input type="checkbox" name="copyPeople"> Personas colaboradoras</label><label><input type="checkbox" name="copyDependencies"> Dependencias</label></fieldset><div data-replica-preview class="d-flex flex-column gap-2"></div><div class="planning-form-actions"><button type="submit" class="btn btn-primary">Replicar</button></div>`};
   }
   if(dialog.kind==='calendar'){
    const c=p.calendars.find(c=>c.id===data),groups=[...new Set(['Ingresantes','Regulares','Titulación',...p.calendars.filter(c=>!c.deletedAt).map(c=>c.group)])].filter(Boolean);
-   return {title:c?'Editar calendario':'Crear calendario',body:field('Nombre','name','text',c?.name||'','required maxlength="120"')+'<label class="planning-form-field"><span>Grupo</span><select name="group" data-calendar-group>'+options(groups.map(g=>[g,g]),c?.group||'Ingresantes')+'</select></label><button type="button" class="planning-inline-add" data-new-group><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo</button><div class="planning-new-category planning-new-group" data-group-editor hidden><label>Nombre del grupo<input type="text" data-group-name maxlength="70" autocomplete="off" placeholder="Ej.: Cursos de extensión"></label><button type="button" class="planning-inline-save" data-save-group>Crear y seleccionar</button><small class="planning-inline-error" data-group-error role="alert"></small></div>'+calendarStatusFields(c)+field('Fecha inicial','start','date',c?.start||s.year+'-01-01','required')+field('Fecha final','end','date',c?.end||s.year+'-12-31','required')+(c?'<p class="planning-form-note">Las asignaciones de actividades se conservan.</p>':'')+'<button type="submit" class="btn btn-primary">Guardar calendario</button>'};
+   return {title:c?'Editar calendario':'Crear calendario',body:calendarOwnerFields(c)+field('Nombre','name','text',c?.name||'','required maxlength="120"')+'<label class="planning-form-field"><span>Grupo</span><select name="group" data-calendar-group>'+options(groups.map(g=>[g,g]),c?.group||'Ingresantes')+'</select></label><button type="button" class="planning-inline-add" data-new-group><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo</button><div class="planning-new-category planning-new-group" data-group-editor hidden><label>Nombre del grupo<input type="text" data-group-name maxlength="70" autocomplete="off" placeholder="Ej.: Cursos de extensión"></label><button type="button" class="planning-inline-save" data-save-group>Crear y seleccionar</button><small class="planning-inline-error" data-group-error role="alert"></small></div>'+calendarStatusFields(c)+field('Fecha inicial','start','date',c?.start||s.year+'-01-01','required')+field('Fecha final','end','date',c?.end||s.year+'-12-31','required')+(c?'<p class="planning-form-note">Las asignaciones de actividades se conservan.</p>':'')+'<button type="submit" class="btn btn-primary">Guardar calendario</button>'};
   }
   if(dialog.kind==='area')return {title:'Agregar área',body:`<p class="planning-form-note">Selecciona la dirección del área.</p>${field('Nombre del área','name','text','','required maxlength="70"')}<label class="planning-form-field"><span>Dirección</span><select name="directionId" required>${options(p.directions.map(x=>[x.id,directionOptionLabel(x)]),s.ownDirectionId)}</select></label><button type="submit" class="btn btn-primary w-100">Agregar área</button>`};
   if(dialog.kind==='category')return {title:'Crear categoría',body:`${field('Nombre de categoría','name','text','','required maxlength="70"')}${field('Color','color','color','#246b9b','required')}<button type="submit" class="btn btn-primary w-100">Guardar categoría</button>`};
@@ -485,14 +507,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(dialog.kind==='detail'||dialog.kind==='source-detail'){
    const a=p.activities.find(x=>x.id===data&&!x.deletedAt);if(!a||(!isAdmin()&&a.audience!=='public'))return {title:'Detalle',body:'<p>Actividad no encontrada.</p>'};
    const areas=[a.responsibleAreaId].map(id=>p.areas.find(x=>x.id===id)?.name||id);
-   return {title:'Detalle de actividad',body:`<h3 class="planning-detail-title">${esc(a.title)}</h3><dl class="planning-detail"><dt>Categoría</dt><dd>${esc(getCats(p)[a.category]?.label||a.category)}</dd><dt>Inicio</dt><dd>${esc(formatDate(a.start))}</dd><dt>Fin</dt><dd>${esc(formatDate(a.end))}</dd>${detailVisibility(s,a)}${isAdmin()?`<dt>Área responsable</dt><dd>${esc(areas.join(', '))}</dd><dt>Áreas colaboradoras</dt><dd>${esc((a.collaboratorAreaIds||[]).map(id=>p.areas.find(x=>x.id===id)?.name||id).join(', ')||'Ninguna')}${onlyCollaborates(a,s.organizationAreaIds)?collaborationBadge:''}</dd>`:''}${detailPeople(s,a,p)}</dl>${detailCalendars(s,groupsFor(a))}${isEditable(a)?(a.calendarIds||[]).filter(id=>p.calendars.some(c=>c.id===id&&!c.deletedAt)).map(id=>`<button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-unlink-calendar="${esc(id)}" data-unlink-activity="${esc(a.id)}">Quitar del calendario ${esc(p.calendars.find(c=>c.id===id).name)}</button>`).join(''):''}${detailParentage(s,a,p)}${detailEditScope(s,p,user(),a)}<div class="planning-form-actions">${importantButton(a,true)}${hasAdminPanels()?`<button type="button" class="btn btn-outline-secondary" data-history="${esc(a.id)}">Ver historial local</button>`:''}${isEditable(a)?`<button type="button" class="btn btn-primary" data-edit-current="${esc(a.id)}">Editar actividad</button>`:''}</div>`};
+   return {title:'Detalle de actividad',body:`<h3 class="planning-detail-title">${esc(a.title)}</h3><dl class="planning-detail"><dt>Categoría</dt><dd>${esc(getCats(p)[a.category]?.label||a.category)}</dd><dt>Inicio</dt><dd>${esc(formatDate(a.start))}</dd><dt>Fin</dt><dd>${esc(formatDate(a.end))}</dd>${detailVisibility(s,a)}${isAdmin()?`<dt>Área responsable</dt><dd>${esc(areas.join(', '))}</dd><dt>Áreas colaboradoras</dt><dd>${esc((a.collaboratorAreaIds||[]).map(id=>p.areas.find(x=>x.id===id)?.name||id).join(', ')||'Ninguna')}${onlyCollaborates(a,s.organizationAreaIds)?collaborationBadge:''}</dd>`:''}${detailPeople(s,a,p)}</dl>${detailCalendars(s,groupsFor(a))}${isAdmin()?(a.calendarIds||[]).filter(id=>p.calendars.some(c=>c.id===id&&!c.deletedAt)&&canAssociateActivity(p,user(),a,p.calendars.find(c=>c.id===id))).map(id=>`<button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-unlink-calendar="${esc(id)}" data-unlink-activity="${esc(a.id)}">Quitar del calendario ${esc(p.calendars.find(c=>c.id===id).name)}</button>`).join(''):''}${detailParentage(s,a,p)}${detailEditScope(s,p,user(),a)}<div class="planning-form-actions">${importantButton(a,true)}${hasAdminPanels()?`<button type="button" class="btn btn-outline-secondary" data-history="${esc(a.id)}">Ver historial local</button>`:''}${isEditable(a)?`<button type="button" class="btn btn-primary" data-edit-current="${esc(a.id)}">Editar actividad</button>`:''}</div>`};
   }
   return {title:'Información',body:'<p>Sin contenido.</p>'};
  }
  function refreshUserDialog(){
   lastAlmanac=null;if(confirmation&&!confirmation.busy)closeConfirmation(false);
   if(!dialog)return;
-  const institution=['calendar','share-calendar','replicate-calendar','area','category','almanac','audience'];
+  const institution=['area','category','almanac'];
+  if(['calendar','audience'].includes(dialog.kind)&&dialog.subject&&!managesCalendar(dialog.subject)){dialog.kind='calendar-detail';dialog.draft=null;}
   if(institution.includes(dialog.kind)&&!isManager()||['history','filter-history'].includes(dialog.kind)&&!hasAdminPanels()||dialog.kind==='activity'&&!dialog.subject&&!isEditable()){
    dialog.closeParent=!!dialog.parent;closeDialog();return;
   }
@@ -644,7 +667,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
     closeDialog();notify('Nombre actualizado. El cambio quedó registrado en Historial.');return;
    }
    else if(kind==='share-calendar'){
-    const next=await service.shareCalendar(subject,data.name);selectSavedCalendar(next.calendars.at(-1).id,next);closeDialog();notify('Calendario creado con las mismas actividades.');return;
+    const next=await service.shareCalendar(subject,data.name,data);selectSavedCalendar(next.calendars.at(-1).id,next);closeDialog();notify('Calendario creado con las mismas actividades.');return;
    }
    else if(kind==='replicate-calendar'){
     const next=await service.replicateCalendar(subject,{...data,excludedActivityIds:[...(dialog.replicaExcluded||[])],copyCategories:!!data.copyCategories,copyPeople:!!data.copyPeople,copyDependencies:!!data.copyDependencies});
@@ -708,6 +731,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    const form=associate.closest('form'),panel=form.querySelector('[data-activity-catalog]'),ids=associate.dataset.conflictAdd?[associate.dataset.conflictAdd]:[...(dialog.catalogSelected||[])],calendarId=associate.dataset.conflictAdd?form.querySelector('[data-conflict-calendar]').value:panel.querySelector('[data-catalog-calendar]').value;
    openConfirmation({title:'Agregar existente',message:'Los cambios en esta actividad se verán en todos los calendarios que la incluyen',label:'Agregar existente',danger:false,run:async()=>{await service.associateActivities(calendarId,ids);closeDialog();notify('Actividades incluidas sin crear copias.');}});return;
   }
+  if(e.target.closest('[data-calendar-info]')){openDialog('calendar-detail',selectedCalendarIds(ui())[0],null,e.target);return;}
   const catalogToggle=e.target.closest('[data-activity-catalog-toggle]');
   if(catalogToggle){setActivityCatalog(catalogToggle.form,true);return;}
   const catalogAction=e.target.closest('[data-catalog-use]');
@@ -750,8 +774,9 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const download=e.target.closest('[data-download-choice]');if(download){downloadCalendar(download.dataset.downloadChoice==='favorites');closeDialog();return;}
   if(e.target.closest('[data-calendar-lock]')&&isAdmin()){const ids=selectedCalendarIds(ui());lockedCalendarId=lockedCalendarId||ids.length!==1?null:ids[0];renderFilterPanel();element.querySelector('[data-calendar-lock]')?.focus({preventScroll:true});return;}
   // Ronda 20: todas las acciones del calendario elegido viven en "⋯" (reemplaza los botones en línea).
-  const calendarMenu=e.target.closest('[data-calendar-menu]');if(calendarMenu&&isManager()){
+  const calendarMenu=e.target.closest('[data-calendar-menu]');if(calendarMenu&&isAdmin()){
    const action=calendarMenu.dataset.calendarMenu,id=selectedCalendarIds(ui())[0],toggle=calendarMenu.closest('.dropdown').querySelector('[data-bs-toggle]');
+   if(!managesCalendar(id))return;
    if(action==='share'){openDialog('share-calendar',id,null,toggle);return;}
    if(action==='replicate'){openDialog('replicate-calendar',id,null,toggle);return;}
    if(action==='history'){openCalendarHistory(id);return;}
@@ -789,7 +814,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(e.target.closest('[data-delete-current]')&&isEditable()&&dialog?.subject)confirmRetirement(dialog.subject);
  };
  function onChange(e){
-  if(e.target.matches('[name="catalogSourceActivity"]')){const selected=dialog.catalogSelected??=new Set();e.target.checked?selected.add(e.target.value):selected.delete(e.target.value);const form=e.target.closest('form');form.querySelector('[data-catalog-use]').disabled=selected.size!==1;form.querySelector('[data-catalog-add]').disabled=!selected.size;return;}
+  if(e.target.matches('[name="catalogSourceActivity"]')){const selected=dialog.catalogSelected??=new Set();e.target.checked?selected.add(e.target.value):selected.delete(e.target.value);const form=e.target.closest('form');syncCatalogActions(form);return;}
   if(e.target.matches('[data-catalog-calendar]')){const form=e.target.closest('form');renderCatalog(form,form.querySelector('[data-catalog-search]').value);return;}
   if(e.target.matches('[data-replica-search]'))return;
   if(e.target.matches('[data-history-calendar-filter],[data-history-operation]')){if(e.target.hasAttribute('data-history-calendar-filter'))historyCalendar=e.target.value||null;else historyOperation=e.target.value||null;const attr=e.target.hasAttribute('data-history-calendar-filter')?'data-history-calendar-filter':'data-history-operation',inDialog=dialog?.kind==='filter-history'&&e.target.form;if(inDialog)renderDialog();else renderHistory();(inDialog?host('modal'):host('history-panel')).querySelector('['+attr+']')?.focus();return;}
@@ -849,7 +874,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(!studio)throw Error('No se pudo cargar el componente de paneles AppStudio.');
   const root=element.querySelector('.planning-root');
   studioBar=createStudioBar({root,studio,role:ui().role,user});studioBar.mount();
-  scopeControls=createScopeControls({root:element,studio,user,isAdministrative:isAdmin,canCreateActivity:isEditable});scopeControls.mount();
+  scopeControls=createScopeControls({root:element,studio,user,isAdministrative:isAdmin,canCreateActivity:isEditable,planning:model});scopeControls.mount();
   if(isStudent())host('student-calendar-filter').innerHTML=studentCalendarControl(ui());
   // Formularios: una pila de offcanvas por lado; cada capa sale del lado del panel que la pidió.
   const dock=side=>studio.root.querySelector(`.as-dock[data-drop-zona="${side}"]`)||root;
@@ -867,7 +892,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   controller=new AbortController();
   element.addEventListener('toggle',event=>{if(event.target.matches('[data-catalog-tree] details')){const icon=event.target.querySelector(':scope > summary .bi-chevron-right,:scope > summary .bi-chevron-down');if(icon)icon.className='bi bi-chevron-'+(event.target.open?'down':'right');}},{capture:true,signal:controller.signal});
   userSelector=createUserSelector({root:element,planning:model,ui,storage:window.localStorage,onSelect:currentUserId=>dispatch({currentUserId}),onError:notify});userSelector.mount();
-  calendarTrash=createCalendarTrash({root:element,planning:model,service,notify,Tooltip:window.bootstrap.Tooltip,canManage:isManager,layersFor:()=>panelSide(studio,'calendario','left')==='right'?rightLayers:leftLayers});calendarTrash.mount();
+  calendarTrash=createCalendarTrash({root:element,planning:model,service,notify,Tooltip:window.bootstrap.Tooltip,canManage:canCreateCalendars,user,layersFor:()=>panelSide(studio,'calendario','left')==='right'?rightLayers:leftLayers});calendarTrash.mount();
   annotationControls=createAnnotationControls({root:element,calendar:()=>host('calendar'),planning:model,ui,service,notify,confirm:openConfirmation,Modal:window.bootstrap.Modal,layersFor:trigger=>triggerSide(trigger)==='left'?leftLayers:rightLayers,onStart:()=>{const preview=host('day-preview');preview.hidden=true;preview.replaceChildren();if(ui().view==='gantt')dispatch({view:'year'});}});annotationControls.mount();
   element.addEventListener('input',e=>{if(e.target.matches('[data-dependency-search]'))refreshDependencyOptions(e.target.form);},{signal:controller.signal});
   element.addEventListener('click',onClick,{signal:controller.signal});element.addEventListener('change',onChange,{signal:controller.signal});element.addEventListener('input',onInput,{signal:controller.signal});
