@@ -41,7 +41,7 @@ import {isAdministrator,visibleCalendars,canViewActivity} from './access.js';
 import {calendarStatus} from './calendarPublication.js';
 import {predecessorIds,validateDependency,successorMoveSummary} from './dependencies.js';
 import {dependencyNavigation} from './dependencyNavigation.js';
-import {activityParentField,filterParentRows,activityDefaults,outsideCalendars,hiddenActivityReason} from './activityFormContext.js';
+import {activityParentField,parentChoiceField,filterParentRows,activityDefaults,outsideCalendars,hiddenActivityReason} from './activityFormContext.js';
 import {selectedNames,nameSelectionPatch} from './nameSelection.js';
 import {mountActivityTiles,destroyActivityTiles,updateActivityTiles,openActivityTile,closeActivityTile,showActivityTileError,activityErrorSection} from './activityTiles.js';
 import {GANTT_MOBILE_MESSAGE} from './ganttAvailability.js';
@@ -461,14 +461,16 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const p=model(),areas=calendarOwnerAreaIds(p,user()),manager=isManager(),locked=!!calendar&&user().rank==='trabajador';
   const selected=calendar?calendar.areaId||'':user().rank==='trabajador'&&areas.length===1?areas[0]:'';
   const entries=[...(manager?[['','Institucional (sin área)']]:[['','Elige un área']]),...p.areas.filter(a=>areas.includes(a.id)).map(a=>[a.id,a.name])];
-  // Ronda 42.3: el calendario padre se quitó de la pantalla por ahora. El servicio aún lo admite;
-  // sin el campo en el formulario, cada calendario conserva el padre que ya tenía (calendarOwnership.js).
-  return `<label class="d-block mb-2">Área dueña<select class="form-select" name="areaId" ${manager?'':'required'} ${locked?'disabled':''}>${options(entries,selected)}</select></label>${locked?`<input type="hidden" name="areaId" value="${esc(selected)}">`:''}`;
+  // R43.4 (reemplaza la R42.3, que lo había quitado): vuelve el calendario padre, con la lista plegable de «Actividad padre».
+  // Como en actividades, para directores (ED) el campo va oculto y conserva el padre al guardar.
+  const descendants=new Set(calendar?[calendar.id]:[]);for(let grew=true;grew;){grew=false;for(const c of p.calendars)if(c.parentId&&descendants.has(c.parentId)&&!descendants.has(c.id)){descendants.add(c.id);grew=true;}}
+  const parents=p.calendars.filter(c=>!c.deletedAt&&!descendants.has(c.id)&&(managesCalendar(c.id)||c.id===calendar?.parentId)).map(c=>({id:c.id,title:c.name,start:c.start,end:c.end})).sort((x,y)=>x.title.localeCompare(y.title,'es'));
+  return `<label class="d-block mb-2">Área dueña<select class="form-select" name="areaId" ${manager?'':'required'} ${locked?'disabled':''}>${options(entries,selected)}</select></label>${locked?`<input type="hidden" name="areaId" value="${esc(selected)}">`:''}${parentChoiceField({noun:'calendario',options:parents,current:parents.find(c=>c.id===calendar?.parentId)||null,hidden:user()?.rank==='director'})}`;
  }
  function formContent(){
   const s=ui(),p=model(),data=dialog?.subject,cat=getCats(p);
   if(dialog.kind==='calendar-detail'){
-   const c=p.calendars.find(c=>c.id===data);return {title:'Detalle del calendario',body:c?`<h3 class="fs-6">${esc(c.name)}</h3><dl><dt>Área</dt><dd>${esc(c.areaId?p.areas.find(a=>a.id===c.areaId)?.name:'Institucional')}</dd><dt>Fechas</dt><dd>${short(c.start)} – ${short(c.end)}</dd><dt>Estado</dt><dd>${esc(calendarStatus(c))}</dd><dt>Autor</dt><dd>${esc(c.authorName||'Fuente Excel 2027 v2')}</dd></dl><p class="small text-body-secondary">${esc(calendarReadOnlyReason(p,user(),c))}</p>`:'Calendario no encontrado.'};
+   const c=p.calendars.find(c=>c.id===data);return {title:'Detalle del calendario',body:c?`<h3 class="fs-6">${esc(c.name)}</h3><dl><dt>Área</dt><dd>${esc(c.areaId?p.areas.find(a=>a.id===c.areaId)?.name:'Institucional')}</dd><dt>Fechas</dt><dd>${short(c.start)} – ${short(c.end)}</dd><dt>Calendario padre</dt><dd>${esc(p.calendars.find(parent=>parent.id===c.parentId)?.name||'Ninguno')}</dd><dt>Estado</dt><dd>${esc(calendarStatus(c))}</dd><dt>Autor</dt><dd>${esc(c.authorName||'Fuente Excel 2027 v2')}</dd></dl><p class="small text-body-secondary">${esc(calendarReadOnlyReason(p,user(),c))}</p>`:'Calendario no encontrado.'};
   }
   if(dialog.kind==='filter-history')return {title:'Historial de actividad',body:historyView(data)};
   if(dialog.kind==='rename'){

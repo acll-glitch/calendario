@@ -7,10 +7,7 @@ const planning={activities:[
  {id:'hija',title:'Matrículas',start:'2027-03-15',end:'2027-03-17',category:'matricula',calendarIds:['reg-2027'],parentId:'padre'},
  {id:'suelta',title:'Pagos',start:'2027-02-22',end:'2027-02-28',category:'pagos',calendarIds:['reg-2027'],parentId:null},
 ],calendars:[{id:'reg-2027',name:'Regulares 2027'}]};
-test('R42.3: el formulario y la ficha del calendario ya no muestran el calendario padre',async()=>{
- const app=await read('src/planning/app.js');
- assert.doesNotMatch(app,/Calendario padre|Sin calendario padre/);
-});
+// R43.4 reemplaza esta parte de la R42.3: el calendario padre vuelve, con la lista de «Actividad padre» (ronda43_1.test.js).
 test('R42.3: para directores el campo Actividad padre se oculta pero sigue en el formulario',()=>{
  const child=activityParentField(planning,planning.activities[1],{hidden:true});
  assert.match(child,/<div class="mb-3" data-parent-field[^>]*\shidden>/);

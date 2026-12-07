@@ -65,3 +65,19 @@ test('Cada entrada marca cerrados los paneles guardados y conserva su ubicación
  assert.equal(after.sizes.right,333);assert.deepEqual(after.docks.right,['g1']);
  saved.set(key,'{dañado');assert.doesNotThrow(()=>vm.runInNewContext(code,{window,document,URLSearchParams}));
 });
+
+// R43.4 · Vuelve el calendario padre (reemplaza la R42.3), con la misma lista que «Actividad padre».
+test('El calendario padre usa la lista plegable con nombre y fechas, y la ficha lo muestra',async()=>{
+ const {parentChoiceField,activityParentField}=await import('../../src/planning/activityFormContext.js');
+ const options=[{id:'ing',title:'Ingresantes 2027',start:'2027-01-04',end:'2027-12-18'},{id:'reg',title:'Regulares 2027',start:'2027-03-01',end:'2027-12-18'}];
+ const html=parentChoiceField({noun:'calendario',options,current:options[1]});
+ assert.match(html,/Calendario padre:<\/span><span class="text-body-secondary text-truncate" data-parent-current>Regulares 2027 · /);
+ assert.match(html,/>Sin calendario padre</);assert.match(html,/placeholder="Buscar calendario padre"/);assert.match(html,/Ningún calendario coincide\./);
+ assert.match(html,/name="parentId"\s+value="reg"[^>]*checked/);assert.doesNotMatch(html,/value="ing"[^>]*checked/);
+ assert.match(parentChoiceField({noun:'calendario',options,hidden:true}),/<div class="mb-3" data-parent-field\s+hidden>/);
+ assert.match(activityParentField({activities:[]},null),/Actividad padre:/,'Actividades sigue igual');
+ const app=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');
+ assert.match(app,/parentChoiceField\(\{noun:'calendario',options:parents,current:[^}]*hidden:user\(\)\?\.rank==='director'\}\)/);
+ assert.match(app,/!descendants\.has\(c\.id\)/,'no ofrece al propio calendario ni a sus descendientes (evita ciclos)');
+ assert.match(app,/<dt>Calendario padre<\/dt>/);
+});
