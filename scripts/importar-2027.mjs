@@ -15,6 +15,8 @@
 // - PES (07/12/2026): las clases son solo los sábados, cada uno pintado aparte. Cada sábado es una
 //   actividad hija de «Dictado de clases 2027-I (sábados)» o «… 2027-II»: un salto de más de 14 días
 //   entre sábados abre el semestre siguiente. El padre lo crea el modelo (sourceActivityParents.js).
+//   Cada sábado se llama «Dictado de clases PES» para no chocar (freno a copias, ronda 41) con el
+//   «Dictado de clases» de los semestres de los otros calendarios.
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {basename} from 'node:path';
@@ -127,7 +129,7 @@ export function importar2027(bytes,file){
    for(const a of activities.filter(a=>a.category==='clases')){
     if(a.start!==a.end||weekday(a.start)!==6)throw Error(`${sheet.name}: clase fuera de sábado (${a.start}–${a.end}).`);
     if(!last||Date.parse(a.start)-Date.parse(last)>14*864e5)semester++;last=a.start;
-    const roman=['I','II','III'][semester-1];a.parent={id:`${meta.id}-clases-${roman}`,title:`Dictado de clases 2027-${roman} (sábados)`};
+    const roman=['I','II','III'][semester-1];a.title='Dictado de clases PES';a.parent={id:`${meta.id}-clases-${roman}`,title:`Dictado de clases 2027-${roman} (sábados)`};
    }
   }
   for(const a of activities)a.id='act-'+createHash('sha256').update([a.calendarId,a.category,a.title,a.start,a.end].join('|')).digest('hex').slice(0,12);

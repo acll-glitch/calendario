@@ -191,39 +191,39 @@ Hoja «PES 2027-1 Y 2027-2» · CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I 
 
 | Desde | Hasta | Categoría | Actividad |
 |---|---|---|---|
-| 24/04/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 08/05/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 15/05/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 22/05/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 29/05/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 05/06/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 12/06/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 19/06/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 26/06/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 03/07/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 10/07/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 17/07/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 24/07/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 31/07/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
+| 24/04/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 08/05/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 15/05/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 22/05/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 29/05/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 05/06/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 12/06/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 19/06/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 26/06/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 03/07/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 10/07/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 17/07/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 24/07/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 31/07/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
 | 05/08/2027 |  | cierre | Consolidado del periodo académico |
-| 07/08/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 14/08/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-I (sábados)» |
-| 04/09/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 11/09/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 18/09/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 25/09/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 02/10/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 09/10/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 16/10/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 23/10/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 30/10/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 06/11/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 13/11/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 20/11/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 27/11/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 04/12/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 11/12/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
-| 18/12/2027 |  | clases | Dictado de clases · hija de «Dictado de clases 2027-II (sábados)» |
+| 07/08/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 14/08/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-I (sábados)» |
+| 04/09/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 11/09/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 18/09/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 25/09/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 02/10/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 09/10/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 16/10/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 23/10/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 30/10/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 06/11/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 13/11/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 20/11/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 27/11/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 04/12/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 11/12/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
+| 18/12/2027 |  | clases | Dictado de clases PES · hija de «Dictado de clases 2027-II (sábados)» |
 
 **Omitido o señalado:**
 

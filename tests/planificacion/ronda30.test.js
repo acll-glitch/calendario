@@ -120,7 +120,7 @@ test('2027 v2: abre 2027 cuando hoy es 2026; usa el año actual cuando contiene 
 test('2027 Tere: PES carga los sábados de clase como hijas de dos padres, uno por semestre',()=>{
  const pes=dataset.calendars.find(c=>c.id==='pes-2027');assert.equal(pes.group,'Titulación');
  const classes=pes.activities.filter(a=>a.category==='clases');assert.equal(classes.length,32);
- assert.ok(classes.every(a=>a.start===a.end&&new Date(a.start+'T00:00:00Z').getUTCDay()===6&&a.parent));
+ assert.ok(classes.every(a=>a.title==='Dictado de clases PES'&&a.start===a.end&&new Date(a.start+'T00:00:00Z').getUTCDay()===6&&a.parent));
  const planning=createReferencePlanning(),parents=planning.activities.filter(a=>a.source.kind==='excel-parent');
  assert.deepEqual(parents.map(a=>[a.title,a.start,a.end,planning.activities.filter(c=>c.parentId===a.id).length]),[
   ['Dictado de clases 2027-I (sábados)','2027-04-24','2027-08-14',16],['Dictado de clases 2027-II (sábados)','2027-09-04','2027-12-18',16]]);
