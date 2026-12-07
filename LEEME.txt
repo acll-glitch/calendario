@@ -142,3 +142,28 @@ Meses muestra las hijas del proceso, sin pintar al padre; el Gantt mantiene
 los tres niveles de la ronda 38. Los filtros no abren capas ni cambian datos.
 Diseño: appstudio.v4.isur-calendario-v3-<página>-<rol>; v2 deja de cargarse.
 Datos: consultas-v13, sin cambio. Tema, menú y usuario se conservan.
+
+RONDA 41: CATALOGO EN ARBOL Y FRENO A COPIAS
+Agregar actividad > Catálogo muestra área > actividad real > hijas por parentId.
+Cada actividad tiene fechas y su propio id; los nombres iguales no forman padres.
+La búsqueda de una hija conserva su padre, aunque la hija sea de otra área.
+El área del usuario empieza abierta; se puede consultar todo lo permitido al rol.
+Elige Calendario actual y luego:
+- Agregar existente: varias selecciones, mismo id, solo asociación. No duplica
+  asociaciones e indica si ya está incluida; avisa que editar afecta a todos los
+  calendarios. La selección se conserva al cambiar la búsqueda.
+- Crear a partir de esta: una selección, nuevo inicio y misma duración; conserva
+  lo reutilizable, crea otro id solo en el calendario actual, sin dependencias
+  ni vínculo con el padre de la referencia. Se mantienen permisos por área.
+Al guardar, nombre normalizado + inicio + fin idénticos bloquean duplicados de
+cualquier área. Los cruces de fechas avisan y permiten confirmar otra actividad;
+sin cruce no hay aviso. Se ofrece asociar la existente cuando es consultable.
+Conflictos ocultos no muestran datos. Los rechazos no guardan cambios parciales.
+Menú del calendario > Nuevo calendario con las mismas actividades: borrador que
+comparte los ids originales, sin aumentar la cantidad de actividades.
+Replicar sigue desplazando fechas para otro año y bloquea duplicados exactos.
+Detalle > Quitar del calendario: solo desvincula. Retirar actividad es distinto.
+Plantillas históricas: se conservan por compatibilidad y como cálculo de borrador;
+el árbol selecciona solo actividades reales, nunca plantillas guardadas.
+Datos: consultas-v13, sin cambios de estructura. No se tocó el almanaque ni el
+motor/arrastre del Gantt. Calendarios por área o dirección sigue pendiente.

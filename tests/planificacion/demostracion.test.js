@@ -74,10 +74,10 @@ test('Duplicados ignoran mayúsculas, tildes y espacios; el aviso no guarda ni m
  assert.equal(saved().history.length,history);
  assert.equal(activityIdentity(payload),activityIdentity({...payload,title:'reunio\u0301n\tacade\u0301mica'}));
  assert.equal(activityIdentity({...payload,title:'Inicio del periodo'}),activityIdentity({...payload,title:'Inicio del tramo'}));
- await service.saveActivity({...payload,end:'2027-03-04'});
+ await service.saveActivity({...payload,end:'2027-03-04'},{allowOverlap:true});
  const second=store.getState().planning.activities.at(-1);
  await assert.rejects(service.saveActivity({...second,end:payload.end}),/mismo nombre y las mismas fechas/);
- await service.moveActivity(second.id,'2027-02-28');
+ await service.moveActivity(second.id,'2027-02-28',{allowOverlap:true});
  await service.saveActivity({...payload,start:'2027-03-08',end:'2027-03-10'});
  const third=store.getState().planning.activities.at(-1);
  await assert.rejects(service.moveActivity(third.id,payload.start),/mismo nombre y las mismas fechas/);

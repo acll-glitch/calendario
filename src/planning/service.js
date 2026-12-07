@@ -4,8 +4,9 @@ import {createAnnotation as makeAnnotation,editAnnotation as changeAnnotation,mo
 import {selectedCalendarIds} from './calendarSelection.js';
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
 import {makeActivityTemplate} from './activityCatalog.js';
-import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey} from './domain.js';
-import {isAdministrator} from './access.js';
+import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey,belongsToCalendar} from './domain.js';
+import {isAdministrator,canViewActivity} from './access.js';
+import {assertActivityConflicts} from './activityConflicts.js';
 import {calendarStatus} from './calendarPublication.js';
 import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
 import {buildCalendarReplica} from './calendarReplication.js';
@@ -111,13 +112,49 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,almanaque:sortHolidays([...current.almanaque.filter(h=>h.id!==key),...(after?[after]:[])]),history:[...current.history,audit(after?'actualización':'retiro','almanac',key,before,after,{entityName:`${year!==null?'Fecha quitada':'Día no laborable quitado'}: ${before.nombre}${year!==null?' · '+year:''}`})]};
    });
   },
+  /** Solo cambia la asociación; no concede edición sobre el contenido. */
+  async associateActivities(calendarId,ids,{remove=false}={}){
+   return transaction(current=>{
+    const calendar=current.calendars.find(c=>c.id===calendarId&&!c.deletedAt);
+    if(!calendar)throw Error('Elige un calendario vigente.');
+    if(!Array.isArray(ids)||!ids.length)throw Error('Marca al menos una actividad.');
+    const chosen=[...new Set(ids)].map(id=>current.activities.find(a=>a.id===id&&!a.deletedAt));
+    if(chosen.some(a=>!a||!canViewActivity(a,current,store.getState().ui.role)))throw Error('Actividad no disponible.');
+    assertEditableActivities(current,actor(),chosen);
+    const updates=new Map(),entries=[];
+    for(const before of chosen){
+     const links=Array.isArray(before.calendarIds)?before.calendarIds:current.calendars.filter(c=>belongsToCalendar(before,c.id,current)).map(c=>c.id);
+     if(remove?!links.includes(calendarId):links.includes(calendarId))continue;
+     const after={...before,calendarIds:remove?links.filter(id=>id!==calendarId):[...links,calendarId]};
+     updates.set(after.id,after);entries.push(audit('actualización','activity',after.id,before,after));
+    }
+    if(!updates.size)return current;
+    return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,...entries]};
+   });
+  },
+  async shareCalendar(sourceId,name){
+   assertInstitution();return transaction(current=>{
+    const source=current.calendars.find(c=>c.id===sourceId&&!c.deletedAt);
+    if(!source)throw Error('Calendario no encontrado.');
+    name=String(name||'').trim();
+    if(!name||name.length>120)throw Error('Indica el nombre del calendario (máximo 120 caracteres).');
+    if(calendarNameConflict(current,name))throw Error('Ya existe un calendario con ese nombre.');
+    const calendar={id:idFactory(),name,group:source.group,type:source.type,start:source.start,end:source.end,status:'borrador',deletedAt:null,created:true,activityIds:[]},entries=[];
+    const activities=current.activities.map(before=>{
+     if(before.deletedAt||!belongsToCalendar(before,sourceId,current))return before;
+     const links=Array.isArray(before.calendarIds)?before.calendarIds:current.calendars.filter(c=>belongsToCalendar(before,c.id,current)).map(c=>c.id);
+     const after={...before,calendarIds:[...new Set([...links,calendar.id])]};calendar.activityIds.push(before.id);entries.push(audit('actualización','activity',before.id,before,after));return after;
+    });
+    return {...current,calendars:[...current.calendars,calendar],activities,history:[...current.history,audit('creación','calendar',calendar.id,null,calendar),...entries]};
+   });
+  },
   async saveActivityTemplate(activityId){
    return transaction(current=>{const t=makeActivityTemplate(current.activities.find(a=>a.id===activityId),idFactory());const templates=current.activityTemplates||[];const signature=x=>JSON.stringify(Object.fromEntries(Object.entries(x).filter(([key])=>key!=='id')));if(templates.some(item=>signature(item)===signature(t)))throw Error('Esta plantilla ya existe.');return {...current,activityTemplates:[...templates,t]};});
   },
   async removeActivityTemplate(id){
    return transaction(current=>({...current,activityTemplates:(current.activityTemplates||[]).filter(t=>t.id!==id)}));
   },
-  async saveActivity(payload,{operation='actualización'}={}){
+  async saveActivity(payload,{operation='actualización',allowOverlap=false}={}){
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
@@ -137,7 +174,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     // Una actividad puede quedar sin categoría.
     const identity=activityIdentity(activity);
     // Las coincidencias importadas se mantienen; una escritura no puede añadir otra.
-    if((!found||activityIdentity(found)!==identity)&&current.activities.some(a=>a.id!==activity.id&&!a.deletedAt&&activityIdentity(a)===identity))throw Error('Ya existe una actividad con el mismo nombre y las mismas fechas.');
+    if(!found||activityIdentity(found)!==identity)assertActivityConflicts(current,activity,{role:store.getState().ui.role,allowOverlap});
     const op=found?operation:'creación';
     return {...current,meta:{...current.meta,nextActivityNumber:found?current.meta.nextActivityNumber:activity.activityNumber+1},activities:found?current.activities.map(a=>a.id===activity.id?activity:a):[...current.activities,activity],history:[...current.history,audit(op,'activity',activity.id,found,activity)]};
    });
@@ -147,15 +184,16 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     const batch=renameActivityNameChanges(current,category,oldTitle,title);
     assertEditableActivities(current,actor(),batch.map(m=>m.before));
     if(!batch.length)return current;
+    for(const {after} of batch)assertActivityConflicts(current,after,{role:store.getState().ui.role});
     const updates=new Map(batch.map(change=>[change.entityId,change.after])),first=batch[0];
     return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,audit('renombrar','activity',first.entityId,first.before,first.after,{entityName:`Renombrar · ${title.trim()} · ${batch.length} ${batch.length===1?'fecha':'fechas'}`,batch:snapshot(batch)})]};
    });
   },
-  async moveActivity(id,newStart){
+  async moveActivity(id,newStart,options={}){
    const found=get()?.activities.find(a=>a.id===id&&!a.deletedAt);if(!found)throw Error('Actividad no encontrada.');
    parseDate(newStart);
    const days=Math.round((parseDate(newStart)-parseDate(found.start))/86400000);
-   return this.saveActivity({...found,start:newStart,end:addDays(found.end,days)},{operation:'reprogramación'});
+   return this.saveActivity({...found,start:newStart,end:addDays(found.end,days)},{...options,operation:'reprogramación'});
   },
   getSuccessorMoves(id){assertEdit();return successorMoves(get(),id);},
   async savePredecessors(id,text){

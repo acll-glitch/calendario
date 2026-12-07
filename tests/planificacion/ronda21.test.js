@@ -66,7 +66,7 @@ test('R21 réplica: inicio del calendario + año, desplazamientos estables y avi
 test('R21 historial: filtros separados con utilidades Bootstrap',()=>{assert.match(historyFilters({calendars:[],history:[]}),/d-flex flex-column gap-2 mb-2/);});
 test('R21 presentación: réplica readonly/alert y una sola regla de tamaño, listas Bootstrap',async()=>{
  const app=await read('src/planning/app.js'),css=await read('assets/css/appstudio-shell.css')+await read('assets/css/planning.css'),catalog=await read('src/planning/activityCatalog.js');
- assert.match(app,/readonly class="form-control bg-body-tertiary"/);assert.match(app,/alert alert-warning py-2 small/);assert.match(app,/preview.outsideCount/);assert.equal((css.match(/[^{}]*\[data-replica-preview\][^{}]*\{/g)||[]).filter(rule=>!rule.includes(':not(')).length,1);assert.match(app,/planning-replica-row list-group-item d-flex/);assert.match(catalog,/planning-catalog-list list-group/);assert.match(catalog,/planning-catalog-toolbar sticky-top/);
+ assert.match(app,/readonly class="form-control bg-body-tertiary"/);assert.match(app,/alert alert-warning py-2 small/);assert.match(app,/preview.outsideCount/);assert.equal((css.match(/[^{}]*\[data-replica-preview\][^{}]*\{/g)||[]).filter(rule=>!rule.includes(':not(')).length,1);assert.match(app,/planning-replica-row list-group-item d-flex/);assert.match(catalog,/list-group gap-1/);assert.match(catalog,/sticky-top bg-body/);
  assert.match(app,/lockedCalendarId=null;dispatch\(appliedTimePatch/);assert.doesNotMatch(app,/yearOverCalendars/);
 });
 test('R21 ejemplo visible: Tesorería incluye matrículas y distingue colaboración de responsabilidad',async()=>{

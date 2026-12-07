@@ -41,11 +41,11 @@ test('Validación de catálogo impide identificadores duplicados y duraciones in
  assert.equal(validateActivityTemplates({}),true);assert.throws(()=>validateActivityTemplates({activityTemplates:[t,t]}),/inválida/);assert.throws(()=>validateActivityTemplates({activityTemplates:[{...t,duration:0}]}),/inválida/);
 });
 
-test('El catálogo muestra nombres únicos existentes; "Usar actividad" va en la barra de acciones (ronda 20)',async()=>{
+test('El catálogo muestra actividades reales; las acciones van en la barra (ronda 41)',async()=>{
  const f=await fixture(),p=f.get(),activities=p.activities.filter(a=>!a.deletedAt).slice(0,2),markup=catalogMarkup({...p,activities});
- assert.equal((markup.match(/type="radio"[^>]*name="catalogSourceActivity"/g)||[]).length,new Set(activities.map(a=>activityNameKey(a.title))).size);
- assert.doesNotMatch(markup,/data-catalog-use/);assert.match(markup,/planning-catalog-toolbar sticky-top/); // ronda 20: "Usar actividad" va en la barra
- assert.doesNotMatch(markup,/data-catalog-save|data-catalog-remove|Añadir desde|<details/);
+ assert.equal((markup.match(/type="checkbox"[^>]*name="catalogSourceActivity"/g)||[]).length,activities.length);
+ assert.doesNotMatch(markup,/data-catalog-use/);assert.match(markup,/sticky-top bg-body/); // ronda 20: "Usar actividad" va en la barra
+ assert.doesNotMatch(markup,/data-catalog-save|data-catalog-remove|Añadir desde/);
  const a=activities[0],before=structuredClone(f.get()),draft=catalogActivityDraft(p,a.id,'2029-06-01',['destino']);
  assert.equal(draft.title,a.title);assert.equal(activityDuration(draft),activityDuration(a));assert.deepEqual(draft.calendarIds,['destino']);assert.equal(draft.id,undefined);assert.equal(draft.predecessorIds,undefined);assert.deepEqual(f.get(),before);
  assert.throws(()=>catalogActivityDraft({...p,activities:[{...a,deletedAt:'2026-01-01'}]},a.id,'2029-06-01'),/no disponible/);

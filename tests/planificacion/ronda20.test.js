@@ -23,16 +23,16 @@ test('Ronda 20: el panel Calendario solo tiene "⋯" con todas las acciones y ya
  for(const page of ['administracion.html','publico.html']){
   const html=await read(page),start=html.indexOf('data-planning-host="calendar-actions"'),block=html.slice(start,html.indexOf('</ul>',start));
   assert.doesNotMatch(html,/data-calendar-year|data-calendar-actions-inline|data-calendar-actions-more|data-edit-calendar|data-retire-calendar/,page);
-  assert.deepEqual([...block.matchAll(/data-calendar-menu="(\w+)"/g)].map(m=>m[1]),['edit','publish','replicate','history','retire'],page);
+  assert.deepEqual([...block.matchAll(/data-calendar-menu="(\w+)"/g)].map(m=>m[1]),['edit','publish','share','replicate','history','retire'],page);
   assert.equal((block.match(/class="btn /g)||[]).length,1,page);
  }
  const app=await read('src/planning/app.js');
  assert.doesNotMatch(app,/fitCalendarActions|calendarActionsObserver|calendarYear/);
 });
 
-test('Ronda 20: el catálogo vuelve solo con la flecha y "Usar actividad" queda en la barra de acciones',async()=>{
+test('Ronda 20: el catálogo vuelve solo con la flecha y las dos acciones del catálogo quedan en la barra',async()=>{
  const app=await read('src/planning/app.js');
- assert.match(app,/data-catalog-use disabled hidden><i class="bi bi-check2" aria-hidden="true"><\/i> Usar actividad<\/button>/);
+ assert.match(app,/data-catalog-use disabled hidden><i class="bi bi-check2" aria-hidden="true"><\/i> Crear a partir de esta<\/button>/);
  assert.doesNotMatch(app,/<\/i> Volver'/);
  assert.match(app,/if\(!closeActivityTile\(form\)&&!closeActivityCatalog\(form\)\)closeDialog\(\);/);
 });

@@ -129,3 +129,15 @@ El formulario ofrece Actividad padre (opcional) con buscador. El detalle enlaza 
 ## Fuera de alcance
 
 No incluye base de datos, inicio de sesión institucional ni permisos reales, sincronización entre equipos, el organigrama oficial ni dependencias automáticas. Para la versión definitiva, la referencia es el modelo de datos consolidado Oracle v3 (16 tablas). Las marcas y notas de ANTCNES_TRAMOS quedan para la ronda 33; esta ronda conserva la marca de inicio de periodo actual.
+
+## Catálogo real y actividades compartidas (ronda 41)
+
+En **Agregar actividad → Catálogo**, el árbol muestra áreas, actividades reales con sus fechas y sus hijas por parentId. Las hijas de otra área permanecen bajo su padre. La búsqueda conserva al padre si coincide una hija; el área del usuario se abre inicialmente. El catálogo ya no reduce nombres iguales a una plantilla: cada fila seleccionable representa un id real y las fechas permiten distinguirlo.
+
+Primero elige el **Calendario actual**. **Agregar existente** admite varias actividades y crea únicamente asociaciones, sin cambiar ids ni fechas. La selección se conserva al buscar. Una actividad ya asociada indica «Esta actividad ya está incluida». Antes de confirmar se explica que los cambios se verán en todos los calendarios que la incluyen. **Crear a partir de esta** requiere una sola selección: reutiliza nombre, duración, categoría, áreas y participantes, pide un nuevo inicio y calcula el fin. Crea otro id solo en el calendario elegido, sin padre ni dependencias de la referencia. Siguen vigentes los permisos por área; ver una actividad ajena en el catálogo no autoriza editarla, asociarla o retirarla.
+
+Al guardar una actividad nueva o cambiar su nombre o fechas se bloquea un nombre normalizado con inicio y fin idénticos a otro registro vigente, aunque cambie el área. El formulario muestra la coincidencia consultable y ofrece Agregar existente. Si las fechas solo se cruzan, avisa y permite **Crear otra de todas formas**; sin cruce no hay aviso. Los conflictos no consultables se informan sin datos. El servicio repite la comprobación antes de persistir; un rechazo no cambia los datos ni el Historial.
+
+Desde el menú del calendario, **Nuevo calendario con las mismas actividades** crea un borrador que comparte sus actividades, sin copiarlas. **Replicar calendario** sigue creando registros con fechas desplazadas para otro año; se bloquea si produce copias exactas y su mensaje sugiere compartir. En el detalle, **Quitar del calendario** elimina solo la asociación; **Retirar actividad** sigue siendo la operación de retiro habitual. Se conservan las filas únicas y la edición compartida de la ronda 36.
+
+Las funciones históricas de plantillas continúan disponibles para compatibilidad de datos y pruebas; no aparecen como registros seleccionables del nuevo árbol. Los borradores de Crear a partir de esta usan esas utilidades para calcular duración y depurar áreas/personas inactivas. No cambia la estructura persistida ni la clave **consultas-v13**. No hay asociación de calendarios a áreas o direcciones: esa decisión sigue pendiente.
