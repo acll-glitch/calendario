@@ -12,7 +12,7 @@ async function fixture(){
  let saved,fail=false;
  const service=createPlanningService({store,repository:{load:async()=>null,save:async value=>{if(fail)throw Error('Sin espacio');saved=structuredClone(value);}}});
  await service.initialize();
- const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',calendarIds:[]});return service.getPlanning().activities.at(-1);};
+ const add=async(title,start,category='clases')=>{await service.saveActivity({title,category,start,end:start,audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',calendarIds:[]},{acceptHolidays:true});return service.getPlanning().activities.at(-1);};
  return {store,service,add,persisted:()=>saved,fail:()=>{fail=true;}};
 }
 

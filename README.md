@@ -170,3 +170,17 @@ La réplica consulta los permisos de edición actuales. Copia y desplaza solo la
 El resultado y la entrada de Replicación del Historial repiten la cantidad copiada y omitida, con el actor habitual. Las exclusiones manuales permanecen disponibles para las actividades propias y se distinguen de las omitidas por permisos. Si no hay actividades editables, o se desmarcan todas, el diálogo indica **No se replicará ninguna actividad** y exige confirmar **Crear calendario vacío**. El servicio también exige esa confirmación: cancelar no guarda calendario, actividades ni historial.
 
 Se mantienen el desplazamiento desde el inicio del calendario original, el área dueña y la autoría de la ronda 42. Los padres no se replican, las copias no llevan parentId, y las dependencias a registros no copiados se omiten como antes. Un choque exacto de una actividad propia rechaza toda la transacción: no se guarda una réplica parcial. No cambian permisos, datos iniciales ni estructura persistida; la clave sigue en **consultas-v14**.
+
+## Almanaque: avisos y reprogramación (ronda 43)
+
+Solo el Administrador general gestiona el almanaque. Feriado admite hasta 31 días; Suspensión y Receso, hasta 366. Se rechazan coincidencias del mismo tipo; tipos distintos pueden cubrir las mismas fechas. El detalle del día, las bandas y los tooltips muestran todas las entradas coincidentes.
+
+**Feriado avisa y permite continuar.** Al agregarlo sobre actividades, se confirma cuántas están afectadas. Al crear, editar o mover una actividad cuyo rango incluye feriados, se muestran sus nombres y fechas y se pide Aceptar o Cancelar. Dictado de clases queda exceptuado del aviso en ambos sentidos.
+
+**Suspensión permite elegir.** El diálogo ofrece Seguir sin cambios o Reprogramar; al elegir lo segundo se marcan inicialmente todas las actividades afectadas. Solo se mueven las seleccionadas. Si una empieza dentro de la suspensión, se traslada completa al día siguiente del fin, conservando su duración. Si empezó antes, conserva el inicio y alarga el fin por los días que perdió dentro de la suspensión.
+
+**Receso exige resolver todas las actividades afectadas:** Reprogramar (predeterminado) o Suspender. Suspender retira la actividad con el mecanismo habitual, sin papelera. Por decisión del usuario, reprogramar ante un receso traslada siempre la actividad completa después del receso, aun si había empezado antes; conserva su duración y evita que el rango siga tocándolo. También se evitan los recesos posteriores. Se usan días corridos, sin partir actividades ni mover sucesoras automáticamente. Los padres calculados no se ofrecen como actividades a mover: sus fechas se recalculan con las hijas.
+
+El servicio bloquea guardar o mover actividades dentro de un receso. La réplica conserva su excepción: puede crear copias en receso, pero el resultado y el Historial enumeran las afectadas para revisión. Los recesos anuales fijos se expanden en los años de los datos; agregar un año de fecha variable resuelve únicamente ese año nuevo. Si una reprogramación automática termina sobre un feriado, también pide confirmación.
+
+El día no laborable, todos los movimientos y los retiros se guardan en una sola transacción. El Historial conserva autor, antes y después y la pausa que causó cada cambio. Un rechazo o una cancelación no guarda cambios parciales. No cambia la estructura persistida ni la clave **isur:planificacion:prueba-v1_3-consultas-v14**.

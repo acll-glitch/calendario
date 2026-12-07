@@ -47,8 +47,8 @@ test('Calendario retirado libera nombre y grupo; sin acciones sobre el retirado;
  assert.equal(service.undoChange,undefined);
 
  assert.equal(service.getPlanning().calendars.filter(c=>c.name===data.name&&!c.deletedAt).length,1);
- await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'unassigned',predecessorIds:[]}),/área responsable/);
- await service.saveActivity({title:'Institucional',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'area',predecessorIds:[]});
+ await assert.rejects(service.saveActivity({title:'Sin asignar',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'unassigned',predecessorIds:[]},{acceptHolidays:true}),/área responsable/);
+ await service.saveActivity({title:'Institucional',start:'2027-02-02',end:'2027-02-02',category:'clases',audience:'internal',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[second.id],responsibilityType:'area',predecessorIds:[]},{acceptHolidays:true});
  const saved=service.getPlanning().activities.at(-1);
  assert.ok(visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:second.id,role:'administrativo'}).some(a=>a.id===saved.id));
  for(const role of ['publico','alumno'])assert.ok(!visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:first.id,role}).some(a=>a.id===saved.id));

@@ -36,7 +36,7 @@ test('Editar y retirar calendario conservan asignaciones y sobreviven a la prepa
  await service.createCalendar({name:'Nuevo',group:'Especiales',type:'academic',start:'2027-01-01',end:'2027-12-31'});
  let p=service.getPlanning(),c=p.calendars.at(-1),a=p.activities.find(a=>a.audience==='public');
  assert.deepEqual(visibleActivities(p,{scope:'calendar',calendarId:c.id}),[]);
- await service.saveActivity({...a,calendarIds:[c.id]});
+ await service.saveActivity({...a,calendarIds:[c.id]},{acceptHolidays:true});
  assert.ok(visibleActivities(service.getPlanning(),{scope:'calendar',calendarId:c.id,role:'administrativo'}).some(x=>x.id===a.id));
  await service.saveCalendar({...c,name:'Editado',group:'Otro grupo',type:'administrative',end:'2027-02-28'});
  const editId=service.getPlanning().history.at(-1).id;

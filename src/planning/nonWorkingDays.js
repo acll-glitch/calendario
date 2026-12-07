@@ -3,9 +3,10 @@ import {holidayDates,holidayRangeLabel} from './holidayRanges.js';
 
 export const holidayTypes=Object.freeze({feriado:'Feriado',suspension:'Suspensión',receso:'Receso'});
 export const holidayRecurrences=Object.freeze({ninguna:'Ninguna',fija:'Anual fija',variable:'Anual variable'});
-export function fixedDates(desde,hasta=desde){
+export const holidayLimit=tipo=>({maxDays:tipo==='feriado'?31:366});
+export function fixedDates(desde,hasta=desde,{tipo='feriado'}={}){
  if(typeof desde!=='string'||!/^\d{2}-\d{2}$/.test(desde)||typeof hasta!=='string'||!/^\d{2}-\d{2}$/.test(hasta))throw Error('Indica un día y un mes válidos.');
- return holidayDates(`2000-${desde}`,`2000-${hasta}`).map(date=>date.slice(5));
+ return holidayDates(`2000-${desde}`,`2000-${hasta}`,holidayLimit(tipo)).map(date=>date.slice(5));
 }
 export function occurrenceRanges(record){
  if(record.fecha)return [{desde:record.fecha,hasta:record.fecha}];
@@ -17,11 +18,11 @@ export function expandHolidays(records=[],from,to){
  for(const record of records){
   const append=fecha=>{if(fecha>=from&&fecha<=to)days.push({fecha,nombre:record.nombre,tipo:record.tipo||'feriado',recordId:record.id||record.fecha});};
   if(record.recurrencia==='fija'){
-   const dates=fixedDates(record.desde,record.hasta);
+   const dates=fixedDates(record.desde,record.hasta,{tipo:record.tipo});
    for(let year=first;year<=last;year++)for(const day of dates){const fecha=`${String(year).padStart(4,'0')}-${day}`;try{parseDate(fecha);}catch{continue;}append(fecha);}
   }else for(const range of occurrenceRanges(record)){
    if(range.hasta<from||range.desde>to)continue;
-   for(const fecha of holidayDates(range.desde,range.hasta))append(fecha);
+   for(const fecha of holidayDates(range.desde,range.hasta,holidayLimit(record.tipo||'feriado')))append(fecha);
   }
  }
  return days.sort((a,b)=>a.fecha.localeCompare(b.fecha));
@@ -36,8 +37,9 @@ export function holidayConflict(records,preferredYear){
  for(const year of relevantYears(records,preferredYear)){
   const dates=new Map();
   for(const day of expandHolidays(records,`${year}-01-01`,`${year}-12-31`)){
-   if(dates.has(day.fecha))return {fecha:day.fecha,occupied:dates.get(day.fecha),incoming:day};
-   dates.set(day.fecha,day);
+   const key=day.tipo+':'+day.fecha;
+   if(dates.has(key))return {fecha:day.fecha,occupied:dates.get(key),incoming:day};
+   dates.set(key,day);
   }
  }
  return null;
@@ -51,13 +53,13 @@ export function validateAlmanac(records=[]){
  const ids=new Set();
  for(const record of records){
   if(!record||typeof record.nombre!=='string'||!record.nombre.trim()||record.nombre.length>120)throw Error('Entrada de almanaque inválida o duplicada.');
-  if(record.fecha){parseDate(record.fecha);if(ids.has(record.fecha))throw Error('Entrada de almanaque inválida o duplicada.');ids.add(record.fecha);continue;}
+  if(record.fecha){parseDate(record.fecha);const key=(record.tipo||'feriado')+':'+record.fecha;if(record.tipo&&!Object.hasOwn(holidayTypes,record.tipo)||ids.has(key))throw Error('Entrada de almanaque inválida o duplicada.');ids.add(key);continue;}
   if(typeof record.id!=='string'||!record.id||ids.has(record.id)||!Object.hasOwn(holidayTypes,record.tipo)||!Object.hasOwn(holidayRecurrences,record.recurrencia))throw Error('Entrada de almanaque inválida o duplicada.');
   ids.add(record.id);
-  if(record.recurrencia==='fija')fixedDates(record.desde,record.hasta);
+  if(record.recurrencia==='fija')fixedDates(record.desde,record.hasta,{tipo:record.tipo});
   else{
    const ranges=occurrenceRanges(record);if(!Array.isArray(ranges)||!ranges.length)throw Error('Falta una fecha del día no laborable.');
-   const years=new Set();for(const range of ranges){holidayDates(range.desde,range.hasta);const year=range.desde.slice(0,4);if(record.recurrencia==='variable'&&years.has(year))throw Error(`Ya hay una fecha cargada para ${year}.`);years.add(year);}
+   const years=new Set();for(const range of ranges){holidayDates(range.desde,range.hasta,holidayLimit(record.tipo||'feriado'));const year=range.desde.slice(0,4);if(record.recurrencia==='variable'&&years.has(year))throw Error(`Ya hay una fecha cargada para ${year}.`);years.add(year);}
   }
  }
  const conflict=holidayConflict(records);if(conflict)throw Error('Entrada de almanaque inválida o duplicada.');

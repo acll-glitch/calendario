@@ -23,7 +23,7 @@ async function fixture(){
 
 test('El historial audita los cinco tipos, conserva instantáneas y se recupera del navegador',async()=>{
  const f=await fixture(),s=f.service;
- await s.saveActivity(payload());
+ await s.saveActivity(payload(),{acceptHolidays:true});
  await s.createPeriod({code:'2028-I',name:'Ensayo tramo',type:'academic',start:'2028-01-01',end:'2028-06-30'});
  await s.createCalendar({group:'Ingresantes',start:'2027-01-01',end:'2027-12-31',name:'Ensayo calendario',type:'academic',activityIds:[f.model().activities.at(-1).id]});
  await s.addArea({name:'Ensayo área',directionId:'direccion-1'});
@@ -39,8 +39,8 @@ test('El historial audita los cinco tipos, conserva instantáneas y se recupera 
 });
 
 test('Historial conserva todos los cambios de cada elemento sin una pila de acciones',async()=>{
- const f=await fixture(),s=f.service;await s.saveActivity(payload());const original=f.model().activities.at(-1);
- await s.saveActivity({...original,title:'Nombre modificado'});await s.addArea({name:'Cambio independiente',directionId:'direccion-1'});
+ const f=await fixture(),s=f.service;await s.saveActivity(payload(),{acceptHolidays:true});const original=f.model().activities.at(-1);
+ await s.saveActivity({...original,title:'Nombre modificado'},{acceptHolidays:true});await s.addArea({name:'Cambio independiente',directionId:'direccion-1'});
  const before=structuredClone(f.model()),entries=s.getHistory(original.id);assert.equal(entries.length,2);assert.ok(entries.every(e=>!Object.hasOwn(e,'undo')));assert.equal(s.undoChange,undefined);assert.deepEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
 });
 
@@ -50,13 +50,13 @@ test('Retirar conserva la actividad y registra antes y despues para consulta',as
 });
 
 test('Registrar otra actividad tras el retiro no modifica el registro retirado ni su constancia',async()=>{
- const f=await fixture();await f.service.saveActivity(payload());const a=f.model().activities.at(-1);await f.service.deleteActivity(a.id);const before=structuredClone(f.model().activities.find(x=>x.id===a.id)),entry=structuredClone(f.model().history.at(-1));
- await f.service.saveActivity(payload());assert.notEqual(f.model().activities.at(-1).id,a.id);assert.deepEqual(f.model().activities.find(x=>x.id===a.id),before);assert.deepEqual(f.model().history.find(e=>e.id===entry.id),entry);assert.deepEqual(await f.repository.load(),f.model());
+ const f=await fixture();await f.service.saveActivity(payload(),{acceptHolidays:true});const a=f.model().activities.at(-1);await f.service.deleteActivity(a.id);const before=structuredClone(f.model().activities.find(x=>x.id===a.id)),entry=structuredClone(f.model().history.at(-1));
+ await f.service.saveActivity(payload(),{acceptHolidays:true});assert.notEqual(f.model().activities.at(-1).id,a.id);assert.deepEqual(f.model().activities.find(x=>x.id===a.id),before);assert.deepEqual(f.model().history.find(e=>e.id===entry.id),entry);assert.deepEqual(await f.repository.load(),f.model());
 });
 
 test('Areas, personas y categorias se conservan en las constancias de actividades retiradas',async()=>{
  const f=await fixture(),s=f.service;await s.addArea({name:'Area dependencia',directionId:'direccion-1'});const area=f.model().areas.at(-1);await s.addCategory({name:'Categoria dependencia',color:'#123456'});const category=f.model().categories.at(-1);
- await s.saveActivity(payload({category:category.id,responsibleAreaId:area.id,responsiblePersonId:'persona-'+area.id+'-A'}));const activity=f.model().activities.at(-1);await s.deleteActivity(activity.id);
+ await s.saveActivity(payload({category:category.id,responsibleAreaId:area.id,responsiblePersonId:'persona-'+area.id+'-A'}),{acceptHolidays:true});const activity=f.model().activities.at(-1);await s.deleteActivity(activity.id);
  assert.ok(f.model().areas.some(a=>a.id===area.id));assert.ok(f.model().categories.some(c=>c.id===category.id));assert.equal(s.getHistory(activity.id)[0].before.responsibleAreaId,area.id);assert.equal(s.undoChange,undefined);
 });
 
@@ -66,11 +66,11 @@ test('Crear periodos y calendarios queda auditado sin modificar las actividades'
 });
 
 test('Un fallo de escritura de actividad conserva estado e historial anteriores',async()=>{
- const f=await fixture();await f.service.saveActivity(payload());const before=f.model(),a=before.activities.at(-1);f.failSave();await assert.rejects(f.service.saveActivity({...a,title:'Cambio fallido'}),/Cuota llena/);assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
+ const f=await fixture();await f.service.saveActivity(payload(),{acceptHolidays:true});const before=f.model(),a=before.activities.at(-1);f.failSave();await assert.rejects(f.service.saveActivity({...a,title:'Cambio fallido'},{acceptHolidays:true}),/Cuota llena/);assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
 });
 
 test('Alumno y público no pueden consultar historial ni crear calendarios sin acciones de historial',async()=>{
- const f=await fixture();await f.service.saveActivity(payload());const change=f.model().history.at(-1).id;
+ const f=await fixture();await f.service.saveActivity(payload(),{acceptHolidays:true});const change=f.model().history.at(-1).id;
  for(const role of ['alumno','publico']){
   f.store.dispatch(planningActions.ui({role}));
   assert.throws(()=>f.service.getHistory(),/de consulta/);
@@ -88,14 +88,14 @@ test('El calendario se crea vacío y consulta sus asignaciones; académico públ
  assert.deepEqual(academic.activityIds,[]);assert.deepEqual(admin.activityIds,[]);
  assert.deepEqual(visibleActivities(f.model(),{scope:'calendar',calendarId:academic.id}),[]);
  await s.publishCalendar(academic.id);
- for(const a of chosen)await s.saveActivity({...a,calendarIds:[...a.calendarIds,academic.id,admin.id]});
+ for(const a of chosen)await s.saveActivity({...a,calendarIds:[...a.calendarIds,academic.id,admin.id]},{acceptHolidays:true});
  for(const role of ['publico','alumno','administrativo']){
   assert.deepEqual(new Set(visibleActivities(f.model(),{scope:'calendar',calendarId:academic.id,role}).map(a=>a.id)),new Set(chosen.filter(a=>role==='administrativo'||a.audience==='public').map(a=>a.id)));
   assert.equal(visibleCalendars(f.model(),role).some(c=>c.id===admin.id),role==='administrativo');
   assert.equal(visibleActivities(f.model(),{scope:'calendar',calendarId:admin.id,role}).length,role==='administrativo'?ids.length:0);
   if(role!=='administrativo')assert.equal(queryRange(f.model(),{scope:'calendar',calendarId:admin.id,role}),null);
  }
- await s.saveActivity(payload({title:'Posterior a la selección'}));
+ await s.saveActivity(payload({title:'Posterior a la selección'}),{acceptHolidays:true});
  assert.ok(!visibleActivities(f.model(),{scope:'calendar',calendarId:academic.id}).some(a=>a.title==='Posterior a la selección'));
  const restored=await f.repository.load();assert.deepEqual(restored.calendars.at(-1),admin);
 });

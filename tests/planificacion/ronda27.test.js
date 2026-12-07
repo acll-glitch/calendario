@@ -35,12 +35,12 @@ test('R27: desactivar deja category null, conserva responsables y no recupera al
  for(const before of members){const a=p.activities.find(x=>x.id===before.id);assert.deepEqual(a,{...before,category:null});}
  const change=p.history.at(-1);assert.equal(change.activityChanges.length,members.length);assert.ok(change.activityChanges.every(x=>x.after.category===null));
  await f.service.setCategoryActive('clases',true);p=f.service.getPlanning();assert.ok(members.every(a=>p.activities.find(x=>x.id===a.id).category===null));
- const form=members[0];await f.service.saveActivity({...p.activities.find(a=>a.id===form.id),title:'Sin categoría R27'});assert.equal(f.service.getPlanning().activities.find(a=>a.id===form.id).category,null);
+ const form=members[0];await f.service.saveActivity({...p.activities.find(a=>a.id===form.id),title:'Sin categoría R27'},{acceptHolidays:true});assert.equal(f.service.getPlanning().activities.find(a=>a.id===form.id).category,null);
  assert.deepEqual(await f.repository.load(),f.service.getPlanning());
 });
 test('R27: Sin clasificar es visual en árbol y filtros, no existe en catálogo ni panel de categorías',async()=>{
  const f=await fixture(),p=f.service.getPlanning();assert.ok(!categoryRecords(p).some(c=>c.id==='sin_clasificar'));assert.doesNotMatch(categoryManagementMarkup(p,{filter:'all'}),/Sin clasificar|no se desactiva/);
- const a=p.activities[0];await f.service.saveActivity({...a,category:null});const next=f.service.getPlanning(),items=[next.activities.find(x=>x.id===a.id)];
+ const a=p.activities[0];await f.service.saveActivity({...a,category:null},{acceptHolidays:true});const next=f.service.getPlanning(),items=[next.activities.find(x=>x.id===a.id)];
  const tree=activityTreeMarkup({activities:items,categories:activityCategories,ui:{},renderOccurrence:a=>a.title});assert.match(tree,/Sin clasificar/);assert.match(tree,/data-category-filter value="sin_clasificar"/);
  const patch=toggleCategoryNames(items,{},'sin_clasificar',true);assert.ok(visibleActivities(next,queryOptions({...f.store.getState().ui,...patch})).some(x=>x.id===a.id));assert.deepEqual(visibleActivities(next,{role:'administrativo',categories:[null]}).map(x=>x.id),[a.id]);
  assert.match(activityTreeMarkup({activities:items,categories:activityCategories,ui:{}}),/Sin clasificar/);
@@ -53,6 +53,6 @@ test('R27: réplicas sin categorías quedan null',()=>{
 });
 test('R27: retirar no expone una vía para reactivar actividades o calendarios',async()=>{
  const f=await fixture(),p=f.service.getPlanning(),a=p.activities[0],c=p.calendars[0];await f.service.deleteActivity(a.id);await f.service.deleteCalendar(c.id);
- await assert.rejects(f.service.saveActivity(a),/retirada/);await assert.rejects(f.service.saveCalendar(c),/no encontrado/);assert.ok(f.service.getPlanning().activities.find(x=>x.id===a.id).deletedAt);assert.ok(f.service.getPlanning().calendars.find(x=>x.id===c.id).deletedAt);
+ await assert.rejects(f.service.saveActivity(a,{acceptHolidays:true}),/retirada/);await assert.rejects(f.service.saveCalendar(c),/no encontrado/);assert.ok(f.service.getPlanning().activities.find(x=>x.id===a.id).deletedAt);assert.ok(f.service.getPlanning().calendars.find(x=>x.id===c.id).deletedAt);
  assert.doesNotMatch(historyContent(f.service.getHistory()),/data-undo|restaur|revert|deshac/iu);
 });

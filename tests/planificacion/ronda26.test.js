@@ -40,10 +40,10 @@ test('R26 dominio y servicio exigen área principal y persona sin asignarlas sil
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});
  const service=createPlanningService({store,repository:{save:async()=>{}}});
  for(const patch of [{responsibleAreaId:''},{responsibleAreaId:null},{responsiblePersonId:''},{responsiblePersonId:null},{responsibleAreaId:'area-institucional'}]){
-  assert.throws(()=>validateActivity({...base,id:'validate',...patch},p));await assert.rejects(service.saveActivity({...base,...patch}));assert.deepEqual(service.getPlanning(),p);
+  assert.throws(()=>validateActivity({...base,id:'validate',...patch},p));await assert.rejects(service.saveActivity({...base,...patch},{acceptHolidays:true}));assert.deepEqual(service.getPlanning(),p);
  }
  const area=p.areas.find(a=>a.id!==base.responsibleAreaId),other=p.people.find(person=>person.areaId===area.id);
- await assert.rejects(service.saveActivity({...base,responsiblePersonId:other.id}),/área responsable/);
+ await assert.rejects(service.saveActivity({...base,responsiblePersonId:other.id},{acceptHolidays:true}),/área responsable/);
 });
 
 test('R26 desactivar una categoría conserva área y responsable; reactivar no recupera asignaciones',async()=>{

@@ -54,7 +54,7 @@ test('Crear tramo conserva fechas de día y un nombre vacío es el primer error 
  assert.equal(saved().periods.at(-1).end,'2028-03-02');
  await assert.rejects(service.createPeriod({code:'2028-II',name:'Invertido',start:'2028-03-02',end:'2028-02-28'}),/fechas ordenadas/);
  await assert.rejects(service.createPeriod({code:'2028-II',name:'Sin días',startMonth:'2028-02',endMonth:'2028-03'}),/Fecha inválida/);
- await assert.rejects(service.saveActivity({title:'   ',category:'inexistente',start:'',end:'',responsibleAreaId:'',collaboratorAreaIds:[]}),/^Error: El nombre de la actividad es obligatorio/);
+ await assert.rejects(service.saveActivity({title:'   ',category:'inexistente',start:'',end:'',responsibleAreaId:'',collaboratorAreaIds:[]},{acceptHolidays:true}),/^Error: El nombre de la actividad es obligatorio/);
  assert.equal(service.extendPeriod,undefined);
 });
 

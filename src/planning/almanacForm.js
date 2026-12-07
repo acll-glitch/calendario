@@ -1,4 +1,4 @@
-export {almanacContent,almanacTilesMarkup,almanacListMarkup,almanacFormContent} from './almanacViews.js';
+export {almanacContent,almanacTilesMarkup,almanacListMarkup,almanacFormContent,almanacImpactMarkup} from './almanacViews.js';
 
 export function syncAlmanacForm(form,{proposeRecurrence=false}={}){
  const type=form?.querySelector('[data-holiday-type]'),recurrence=form?.querySelector('[data-holiday-recurrence]');if(!type||!recurrence)return;

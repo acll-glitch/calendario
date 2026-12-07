@@ -41,7 +41,7 @@ test('La réplica valida intervalo, coincidencias, permisos y persistencia sin c
 test('El historial por calendario incluye relaciones anteriores y posteriores',async()=>{
  const f=await fixture(),p=f.get(),a=p.activities.find(a=>a.calendarIds?.includes(sourceId));
  const other=p.calendars.find(c=>c.id!==sourceId);
- await f.service.saveActivity({...a,calendarIds:[other.id]});
+ await f.service.saveActivity({...a,calendarIds:[other.id]},{acceptHolidays:true});
  assert.equal(f.service.getHistory(null,{calendarId:sourceId}).length,1);assert.equal(f.service.getHistory(null,{calendarId:other.id}).length,1);
  // Ronda 20: se quitó "Año del calendario"; el año se elige en el filtro de tiempo de la barra.
 });
@@ -49,8 +49,8 @@ test('Las dependencias internas de una réplica apuntan a las nuevas actividades
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Ensayo 2030',group:'Regulares',type:'academic',start:'2030-01-01',end:'2030-12-31'});
  const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
- await s.saveActivity({...base,title:'Ensayo origen A',start:'2030-02-01',end:'2030-02-02'});const a=f.get().activities.at(-1);
- await s.saveActivity({...base,title:'Ensayo origen B',start:'2030-02-03',end:'2030-02-04',predecessorIds:[a.id]});
+ await s.saveActivity({...base,title:'Ensayo origen A',start:'2030-02-01',end:'2030-02-02'},{acceptHolidays:true});const a=f.get().activities.at(-1);
+ await s.saveActivity({...base,title:'Ensayo origen B',start:'2030-02-03',end:'2030-02-04',predecessorIds:[a.id]},{acceptHolidays:true});
  const next=await s.replicateCalendar(source.id,{...replicationDefaults(source),copyCategories:false,copyDependencies:true});const c=next.calendars.at(-1),copies=next.activities.filter(a=>a.calendarIds?.includes(c.id));
  assert.equal(copies.length,2);assert.ok(copies.every(a=>a.category===null));assert.deepEqual(copies[1].predecessorIds,[copies[0].id]);assert.notEqual(copies[0].id,a.id);
 });
@@ -59,9 +59,9 @@ test('El intervalo se calcula con las actividades vinculadas, incluso fuera del 
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Origen 2032',group:'Regulares',type:'academic',start:'2032-03-01',end:'2032-03-31'});
  const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]};
- await s.saveActivity({...base,title:'Antes del intervalo',start:'2032-02-28',end:'2032-03-02',calendarIds:[source.id]});
- await s.saveActivity({...base,title:'Después del intervalo',start:'2032-04-02',end:'2032-04-05',calendarIds:[source.id]});
- await s.saveActivity({...base,title:'Ajena en las mismas fechas',start:'2032-03-01',end:'2032-03-02',calendarIds:[]});
+ await s.saveActivity({...base,title:'Antes del intervalo',start:'2032-02-28',end:'2032-03-02',calendarIds:[source.id]},{acceptHolidays:true});
+ await s.saveActivity({...base,title:'Después del intervalo',start:'2032-04-02',end:'2032-04-05',calendarIds:[source.id]},{acceptHolidays:true});
+ await s.saveActivity({...base,title:'Ajena en las mismas fechas',start:'2032-03-01',end:'2032-03-02',calendarIds:[]},{acceptHolidays:true});
  const preview=replicationPreview(f.get(),source.id,{start:'2033-01-01'});
  assert.deepEqual(preview.dates.map(d=>d.activity.title),['Antes del intervalo','Después del intervalo']);
  assert.equal(preview.dates[0].start,'2032-12-30');assert.equal(preview.end,'2033-02-05');
@@ -78,9 +78,9 @@ test('Descartar actividades recalcula el intervalo, copia solo seleccionadas y e
  const f=await fixture(),s=f.service;
  await s.createCalendar({name:'Selección 2030',group:'Regulares',type:'academic',start:'2030-01-01',end:'2030-12-31'});
  const source=f.get().calendars.at(-1),base={category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],calendarIds:[source.id]};
- await s.saveActivity({...base,title:'Primera selección',start:'2030-02-01',end:'2030-02-02'});const a=f.get().activities.at(-1);
- await s.saveActivity({...base,title:'Segunda selección',start:'2030-02-05',end:'2030-02-07',predecessorIds:[a.id]});const b=f.get().activities.at(-1);
- await s.saveActivity({...base,title:'Tercera selección',start:'2030-02-12',end:'2030-02-14'});const c=f.get().activities.at(-1);
+ await s.saveActivity({...base,title:'Primera selección',start:'2030-02-01',end:'2030-02-02'},{acceptHolidays:true});const a=f.get().activities.at(-1);
+ await s.saveActivity({...base,title:'Segunda selección',start:'2030-02-05',end:'2030-02-07',predecessorIds:[a.id]},{acceptHolidays:true});const b=f.get().activities.at(-1);
+ await s.saveActivity({...base,title:'Tercera selección',start:'2030-02-12',end:'2030-02-14'},{acceptHolidays:true});const c=f.get().activities.at(-1);
  const data={name:'Selección 2031',start:'2031-03-01',excludedActivityIds:[a.id,c.id],copyDependencies:true};
  const preview=replicationPreview(f.get(),source.id,data);
  assert.equal(preview.candidatesDates.length,3);assert.equal(preview.dates.length,1);assert.equal(preview.dates[0].activity.id,b.id);assert.equal(preview.end,'2031-04-07');assert.equal(preview.external,1);

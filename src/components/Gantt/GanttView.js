@@ -27,7 +27,7 @@ const selectedPeriodStartMonth=period=>firstMonthByPeriod[period?.split('-').pop
 
 function formatDay(d){return `${d.slice(8,10)} ${monthAbbr[Number(d.slice(5,7))-1].toLowerCase()}`;}
 export function headerLabels(t,days,almanaque=[]){
- const holidays=new Map(expandHolidays(almanaque,t.from,t.to).map(h=>[h.fecha,`${holidayTypes[h.tipo]} · ${h.nombre}`]));
+ const holidays=new Map();for(const h of expandHolidays(almanaque,t.from,t.to))holidays.set(h.fecha,[holidays.get(h.fecha),`${holidayTypes[h.tipo]} · ${h.nombre}`].filter(Boolean).join(' · '));
  const months=[];
  let date=t.from;
  while(date<=t.to){

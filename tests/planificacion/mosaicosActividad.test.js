@@ -22,7 +22,7 @@ test('El calendario tradicional conserva selección accesible y separa el númer
  const element={innerHTML:''},grid=createMonthGrid({element,eventBus:{}});
  grid.render({year:2026,month:3,calendar:null,activities:[],selectedDay:'2026-04-02',almanaque:[{fecha:'2026-04-02',nombre:'Jueves Santo'}]});
  const cell=element.innerHTML.match(/<button[^>]*data-day="2026-04-02"[^>]*>[\s\S]*?<\/button>/)[0];
- assert.match(cell,/selected almanac-day/);assert.match(cell,/aria-pressed="true"/);assert.match(cell,/<span class="calendar-day-number">2<\/span>/);assert.ok(!cell.includes('Jueves Santo'));
+ assert.match(cell,/selected almanac-day/);assert.match(cell,/aria-pressed="true"/);assert.match(cell,/<span class="calendar-day-number">2<\/span>/);assert.match(cell,/title="[^"]*Jueves Santo/);assert.doesNotMatch(cell,/>Jueves Santo</);
 });
 test('El número elegido utiliza azul marino y blanco con contraste superior a 4,5:1',async()=>{
  const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');

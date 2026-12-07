@@ -215,3 +215,27 @@ del calendario origen, área dueña y autoría de ronda 42. Si una actividad pro
 choca exactamente con otra existente se rechaza todo, sin datos parciales.
 Las exclusiones manuales de propias y el filtrado de dependencias se conservan.
 Sin cambio de permisos o persistencia: consultas-v14.
+
+RONDA 43: ALMANAQUE, AVISOS Y REPROGRAMACION
+Solo AD gestiona el almanaque. Feriado: maximo 31 dias. Suspension y Receso:
+maximo 366 dias. Solo se rechazan coincidencias del mismo tipo; pueden coincidir
+un feriado, una suspension y un receso. El detalle, las bandas y los tooltips
+muestran todas las entradas del dia. La lista del panel queda compacta.
+Feriado sobre actividades pide Aceptar/Cancelar. Guardar o mover actividades
+sobre feriados tambien avisa con nombres y fechas. Dictado de clases no avisa.
+Suspension: Seguir sin cambios o Reprogramar; todas las casillas empiezan
+marcadas y solo se mueven las elegidas. Si empieza dentro de la pausa, la
+actividad pasa completa al dia siguiente del fin. Si empezo antes, conserva su
+inicio y alarga el fin por los dias perdidos.
+Receso: cada afectada debe Reprogramarse o Suspenderse (retiro, sin papelera).
+Decision del usuario: ante un receso se mueve completa despues de el, incluso
+si empezo antes, conservando duracion. Se evitan tambien recesos posteriores.
+Dias corridos, sin partir actividades ni mover sucesoras automaticamente.
+Los padres calculados no se listan: se resuelven sus hijas y el padre recalcula.
+El servicio rechaza crear, editar o mover actividades que toquen un receso.
+Excepcion de replica: no bloquea las copias en receso, pero las enumera en el
+resultado y el Historial. Las fechas variables resuelven solo el nuevo año;
+los recesos anuales fijos se expanden en los años con datos.
+La pausa y sus movimientos/retiros se guardan juntos. Historial: autor,
+antes/despues y causa. Si un resultado automatico incluye feriados, pide aviso.
+Cancelar o un error no guarda una parte. Se conserva consultas-v14, sin migrar.

@@ -61,7 +61,7 @@ test('R32: cambiar usuario no audita; los editores actúan dentro de su área y 
  for(const user of listUsers(initial).filter(u=>u.rank!=='consultor')){
   const before=f.get();f.store.dispatch(planningActions.ui({currentUserId:saveCurrentUser(f.storage,f.get(),user.id)}));assert.strictEqual(f.get(),before);
   const allowed=initial.areas.filter(area=>user.rank==='administrador-general'||user.rank==='director'&&area.directionId===user.directionId||area.id===user.areaId).map(area=>area.id);
-  const activity=f.get().activities.find(a=>allowed.includes(a.responsibleAreaId));await f.service.saveActivity({...activity,title:'Actividad '+user.name});
+  const activity=f.get().activities.find(a=>allowed.includes(a.responsibleAreaId));await f.service.saveActivity({...activity,title:'Actividad '+user.name},{acceptHolidays:true});
   const entry=f.get().history.at(-1);assert.equal(entry.actorId,user.id);assert.equal(entry.actorLabel,user.name);assert.ok(historyContent(f.service.getHistory()).includes('por '+user.name));
  }
  assert.equal(f.get().history.length,17);assert.equal(f.store.getState().ui.role,'administrativo');assert.equal(f.get().history[0].actorLabel,'Administrador general');

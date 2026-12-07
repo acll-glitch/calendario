@@ -10,8 +10,8 @@ import {planningInitialState,planningReducer,planningActions} from '../../src/pl
 const fixture=()=>{const p=createReferencePlanning();const [a,b,c]=p.areas;const person=p.people.find(x=>x.areaId===a.id);return {p,a,b,c,activity:{id:'r19',title:'Actividad R19',category:'clases',start:'2027-06-10',end:'2027-06-10',audience:'public',responsibleAreaId:a.id,collaboratorAreaIds:[b.id],responsiblePersonId:person.id,collaboratorPersonIds:[],predecessorIds:[]}};};
 test('R19: servicio exige una responsable y rechaza duplicados, responsable colaboradora y áreas inactivas',async()=>{
  const {p,a,b,activity}=fixture();const store=createStore(planningReducer,{...structuredClone(planningInitialState),planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});const service=createPlanningService({store,repository:{save:async()=>{}}});
- for(const patch of [{responsibleAreaId:''},{responsibleAreaId:[a.id,b.id]},{collaboratorAreaIds:[a.id]},{collaboratorAreaIds:[b.id,b.id]},{collaboratorAreaIds:['no-registrada']}])await assert.rejects(service.saveActivity({...activity,id:undefined,...patch}));
- p.areas.find(x=>x.id===b.id).active=false;store.dispatch(planningActions.replace(p));await assert.rejects(service.saveActivity({...activity,id:undefined}),/activas/);
+ for(const patch of [{responsibleAreaId:''},{responsibleAreaId:[a.id,b.id]},{collaboratorAreaIds:[a.id]},{collaboratorAreaIds:[b.id,b.id]},{collaboratorAreaIds:['no-registrada']}])await assert.rejects(service.saveActivity({...activity,id:undefined,...patch},{acceptHolidays:true}));
+ p.areas.find(x=>x.id===b.id).active=false;store.dispatch(planningActions.replace(p));await assert.rejects(service.saveActivity({...activity,id:undefined},{acceptHolidays:true}),/activas/);
 });
 test('R19: promover área retira colaboración y vacía la persona de otra área sin mutar',()=>{
  const {p,b,activity}=fixture(),copy=structuredClone(activity),promoted=promoteResponsibleArea(activity,b.id,p.people);
@@ -40,7 +40,7 @@ test('R19: editar ambos roles registra nombres en historial y conserva la instan
  const {p,a,b,c,activity}=fixture();activity.activityNumber=p.meta.nextActivityNumber++;activity.responsibilityType='area';p.activities.push(activity);
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),planning:p,ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}});let saved;const service=createPlanningService({store,repository:{save:async next=>{saved=next;}}});
  const person=p.people.find(person=>person.areaId===b.id);
- await service.saveActivity({...activity,responsibleAreaId:b.id,responsiblePersonId:person.id,collaboratorAreaIds:[c.id]});
+ await service.saveActivity({...activity,responsibleAreaId:b.id,responsiblePersonId:person.id,collaboratorAreaIds:[c.id]},{acceptHolidays:true});
  const entry=service.getHistory(activity.id)[0];assert.ok(entry.areaChanges.includes('Área responsable: '+a.name+' → '+b.name));assert.match(entry.areaChanges[1],/Áreas colaboradoras: \+ /);
  assert.deepEqual(entry.before,activity);assert.equal(saved.activities.find(x=>x.id===activity.id).responsibleAreaId,b.id);
 });

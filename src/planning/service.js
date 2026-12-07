@@ -1,3 +1,4 @@
+import {holidayImpact,assertActivityAlmanac,activityRecesses,rescheduleActivity,assertHolidayWarnings,assertNoRecess} from './reschedule.js';
 import {calendarOwnership} from './calendarOwnership.js';
 import {recalculateParentDates,assertManualParentDates,assertParentRetirable} from './activityParents.js';
 import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges,canManageCalendar,canCreateCalendar,canAssociateActivity,calendarOwnerAreaIds,isCalendarAssociationChange} from './permissions.js';
@@ -17,8 +18,8 @@ import {activityCategories} from '../domain/activityCategories.js';
 import {entityName,historyEntry,historyOperationKey,historyMatches} from './history.js';
 import {predecessorIds,successorMoves,resolvePredecessorNumbers} from './dependencies.js';
 import {renameActivityNameChanges} from './activityNames.js';
-import {holidayDates,holidayRangeLabel} from './holidayRanges.js';
-import {holidayTypes,holidayRecurrences,fixedDates,fixedRangeLabel,assertHolidayAvailable,expandHolidays,sortHolidays} from './nonWorkingDays.js';
+import {holidayRangeLabel} from './holidayRanges.js';
+import {holidayTypes,fixedRangeLabel,expandHolidays,sortHolidays} from './nonWorkingDays.js';
 import {currentUser} from './users.js';
 import {calendarNameConflict,calendarRecovery} from './calendarTrash.js';
 const snapshot=a=>a?structuredClone(a):null;
@@ -37,6 +38,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   try{const current=get();if(!current)throw Error('La planificación aún no está lista.');const manual=makeNext(current);assertManualParentDates(current,manual);const proposed=recalculateParentDates(manual);assertPlanningChanges(current,proposed,actor());const next=preparePeopleCatalog(proposed);validatePlanning(next);await repository.save(next);store.dispatch(planningActions.replace(next));return next;}
   finally{busy=false;}
  }
+ function retireActivity(planning,before){assertParentRetirable(planning,before);return {...before,deletedAt:now()};}
  function audit(operation,type,id,before,after,extra={}){
   const actor=currentUser(get(),store.getState().ui.currentUserId);
   const parentName=id=>get().activities.find(a=>a.id===id)?.title||'Ninguna';
@@ -87,21 +89,29 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,annotations:current.annotations.filter(a=>a.id!==id),history:[...current.history,audit('EL','annotation',id,before,null,{entityLabel:annotationTypes[before.type]})]};
    });
   },
-  async addHoliday({id,fecha,desde=fecha,hasta=desde,nombre,tipo='feriado',recurrencia='ninguna',referenceYear}={}){
+  previewHoliday(data){assertInstitution();return holidayImpact(get(),data);},
+  async addHoliday(data={},options={}){
    assertInstitution();return transaction(current=>{
-    if(typeof nombre!=='string'||!nombre.trim()||nombre.trim().length>120)throw Error('Indica el nombre del día no laborable (máximo 120 caracteres).');
-    if(!Object.hasOwn(holidayTypes,tipo)||!Object.hasOwn(holidayRecurrences,recurrencia))throw Error('Selecciona un tipo y una recurrencia válidos.');
-    hasta=hasta||desde;
-    if(recurrencia==='fija')fixedDates(desde,hasta);else holidayDates(desde,hasta);
-    const before=id?current.almanaque.find(h=>h.id===id):null;
-    if(id&&!before)throw Error('Día no laborable no encontrado.');
-    if(before&&(before.recurrencia!=='variable'||recurrencia!=='variable'||before.tipo!==tipo||before.nombre!==nombre.trim()))throw Error('Conserva el tipo, la recurrencia y el nombre para agregar otra fecha.');
-    if(before?.fechas.some(range=>range.desde.slice(0,4)===desde.slice(0,4)))throw Error(`Ya hay una fecha cargada para ${desde.slice(0,4)}.`);
-    const holiday={id:before?.id||idFactory(),nombre:nombre.trim(),tipo,recurrencia,...(recurrencia==='variable'?{fechas:[...(before?.fechas||[]),{desde,hasta}].sort((a,b)=>a.desde.localeCompare(b.desde))}:{desde,hasta})};
-    const entries=[...(current.almanaque||[]).filter(h=>h.id!==holiday.id),holiday];
-    assertHolidayAvailable(entries,referenceYear);
+    const impact=holidayImpact(current,data,idFactory()),{before,holiday,entries,affected}=impact;
+    const {tipo,recurrencia}=holiday,desde=data.desde||data.fecha,hasta=data.hasta||desde;
+    if(affected.length&&tipo==='feriado'&&!options.acceptActivities){const error=Error(`Hay ${affected.length} actividades en estas fechas. Tenlo en cuenta.`);error.code='holiday-activities';throw error;}
+    if(affected.length&&tipo!=='feriado'&&!(tipo==='suspension'&&['skip','reschedule'].includes(options.mode))&&!(tipo==='receso'&&options.decisions)){const error=Error('Revisa las actividades afectadas antes de guardar.');error.code='pause-decisions';error.impact=impact;throw error;}
+    const updates=new Map(),activityEntries=[];
+    const withHoliday={...current,almanaque:entries};
+    for(const before of affected){
+     const decision=tipo==='receso'?options.decisions?.[before.id]:options.mode==='reschedule'&&options.selectedIds?.includes(before.id)?'reschedule':'skip';
+     if(tipo==='receso'&&!['retire','reschedule'].includes(decision))throw Error('Elige Suspender o Reprogramar para todas las actividades del receso.');
+     if(decision==='skip')continue;
+     const after=decision==='retire'?retireActivity(current,before):rescheduleActivity(before,impact.ranges,withHoliday,tipo);
+     updates.set(before.id,after);
+     activityEntries.push(audit(decision==='retire'?'retiro':'reprogramación','activity',before.id,before,after,{summary:(decision==='retire'?'Suspendida':'Reprogramada')+' por '+holidayTypes[tipo]+' «'+holiday.nombre+'» · '+impact.ranges.filter(p=>before.start<=p.end&&before.end>=p.start).map(p=>holidayRangeLabel(p.start,p.end)).join('; ')}));
+    }
+    const activities=current.activities.map(a=>updates.get(a.id)||a),proposed={...withHoliday,activities};
+    for(const after of updates.values())if(!after.deletedAt){assertActivityAlmanac(proposed,after,{acceptHolidays:true});assertActivityConflicts(proposed,after,{allowOverlap:true});}
+
+    assertHolidayWarnings(proposed,[...updates.values()].filter(a=>!a.deletedAt),options.acceptHolidays);
     const dates=recurrencia==='fija'?`${fixedRangeLabel(desde,hasta)} · cada año`:holidayRangeLabel(desde,hasta);
-    return {...current,almanaque:sortHolidays(entries),history:[...current.history,audit(before?'actualización':'creación','almanac',holiday.id,before,holiday,{entityName:`${before?'Fecha agregada':holidayTypes[tipo]+' agregado'}: ${holiday.nombre} · ${dates}`})]};
+    return {...current,activities,almanaque:sortHolidays(entries),history:[...current.history,...activityEntries,audit(before?'actualización':'creación','almanac',holiday.id,before,holiday,{entityName:`${before?'Fecha agregada':holidayTypes[tipo]+' agregado'}: ${holiday.nombre} · ${dates}`})]};
    });
   },
   async removeHoliday(id,{year=null}={}){
@@ -158,7 +168,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async removeActivityTemplate(id){
    return transaction(current=>({...current,activityTemplates:(current.activityTemplates||[]).filter(t=>t.id!==id)}));
   },
-  async saveActivity(payload,{operation='actualización',allowOverlap=false}={}){
+  async saveActivity(payload,{operation='actualización',allowOverlap=false,acceptHolidays=false}={}){
    return transaction(current=>{
     if(typeof payload.title!=='string'||!payload.title.trim())throw Error('El nombre de la actividad es obligatorio (máximo 120 caracteres).');
     const found=payload.id?current.activities.find(a=>a.id===payload.id):null;
@@ -177,9 +187,11 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     // R22 reemplaza el guardado opcional: toda escritura de actividad exige persona responsable.
     validatePeopleSelection(activity,current,{required:true});
     // Una actividad puede quedar sin categoría.
+    assertNoRecess(current,activity);
     const identity=activityIdentity(activity);
     // Las coincidencias importadas se mantienen; una escritura no puede añadir otra.
     if(!found||activityIdentity(found)!==identity)assertActivityConflicts(current,activity,{role:store.getState().ui.role,allowOverlap});
+    assertActivityAlmanac(current,activity,{acceptHolidays});
     const op=found?operation:'creación';
     return {...current,meta:{...current.meta,nextActivityNumber:found?current.meta.nextActivityNumber:activity.activityNumber+1},activities:found?current.activities.map(a=>a.id===activity.id?activity:a):[...current.activities,activity],history:[...current.history,audit(op,'activity',activity.id,found,activity)]};
    });
@@ -227,9 +239,12 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,audit(unlink?'desvincular':'vincular','activity',first.entityId,first.before,first.after,{entityName:`${label} · ${batch.length} ${batch.length===1?'actividad':'actividades'}`,batch})]};
    });
   },
-  async moveSuccessors(id){
+  async moveSuccessors(id,{acceptHolidays=false}={}){
    return transaction(current=>{
     const moves=successorMoves(current,id);if(!moves.length)return current;
+    assertEditableActivities(current,actor(),moves.flatMap(m=>[m.before,m.after]));
+    for(const move of moves)assertActivityAlmanac(current,move.after,{acceptHolidays:true});
+    assertHolidayWarnings(current,moves.map(m=>m.after),acceptHolidays);
     const updates=new Map(moves.map(m=>[m.after.id,m.after]));
     const first=moves[0];
     const entry=audit('mover sucesoras','activity',first.after.id,first.before,first.after,{entityName:`Mover sucesoras · ${moves.length} actividades`,batch:moves.map(m=>({entityId:m.after.id,before:snapshot(m.before),after:snapshot(m.after)}))});
@@ -239,8 +254,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async deleteActivity(id){
    return transaction(current=>{
     const found=current.activities.find(a=>a.id===id&&!a.deletedAt);if(!found)throw Error('Actividad no encontrada.');
-    assertParentRetirable(current,found);
-    const updated={...found,deletedAt:now()};
+    const updated=retireActivity(current,found);
     return {...current,activities:current.activities.map(a=>a.id===id?updated:a),history:[...current.history,audit('retiro','activity',id,found,updated)]};
    });
   },
@@ -282,8 +296,10 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     const ownership=calendarOwnership(current,actor(),data);
     const replica=buildCalendarReplica(current,sourceId,data,idFactory,actor()),{calendar,activities,source}=replica;
     Object.assign(calendar,ownership,{authorId:actor().id,authorName:actor().name,createdAt:now()});
+    const recessCopies=activities.filter(a=>activityRecesses(current,a).length);
+    const recessWarning=recessCopies.length?' · '+recessCopies.length+' actividades en receso: '+recessCopies.map(a=>a.title).join(', '):'';
     const operationId=idFactory();
-    const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name,entityName:calendar.name+' · '+replicationResult(replica)}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
+    const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name,entityName:calendar.name+' · '+replicationResult(replica)+recessWarning}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
     return {...current,calendars:[...current.calendars,calendar],activities:[...current.activities,...activities],meta:{...current.meta,nextActivityNumber:replica.nextActivityNumber},history:[...current.history,...entries]};
    });
   },

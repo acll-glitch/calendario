@@ -17,35 +17,35 @@ async function fixture(){
 }
 const activity=(title,patch={})=>({title,start:'2027-06-01',end:'2027-06-03',category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],...patch});
 test('Dependencias rechazan auto referencia, destinos desconocidos y ciclos sin modificar datos',async()=>{
- const f=await fixture();await f.service.saveActivity(activity('A'));const a=f.model().activities.at(-1);
- await f.service.saveActivity(activity('B',{predecessorIds:[a.id]}));const b=f.model().activities.at(-1);
- await f.service.saveActivity(activity('C',{predecessorIds:[b.id]}));const c=f.model().activities.at(-1),before=f.model();
- await assert.rejects(f.service.saveActivity({...a,predecessorIds:[a.id]}),/sí misma/);
- await assert.rejects(f.service.saveActivity({...a,predecessorIds:['inexistente']}),/predecesora válida/);
- await assert.rejects(f.service.saveActivity({...a,predecessorIds:[c.id]}),/ciclo/);
+ const f=await fixture();await f.service.saveActivity(activity('A'),{acceptHolidays:true});const a=f.model().activities.at(-1);
+ await f.service.saveActivity(activity('B',{predecessorIds:[a.id]}),{acceptHolidays:true});const b=f.model().activities.at(-1);
+ await f.service.saveActivity(activity('C',{predecessorIds:[b.id]}),{acceptHolidays:true});const c=f.model().activities.at(-1),before=f.model();
+ await assert.rejects(f.service.saveActivity({...a,predecessorIds:[a.id]},{acceptHolidays:true}),/sí misma/);
+ await assert.rejects(f.service.saveActivity({...a,predecessorIds:['inexistente']},{acceptHolidays:true}),/predecesora válida/);
+ await assert.rejects(f.service.saveActivity({...a,predecessorIds:[c.id]},{acceptHolidays:true}),/ciclo/);
  assert.strictEqual(f.model(),before);assert.deepEqual(f.saved(),before);
  const corrupt=structuredClone(before);corrupt.activities.find(x=>x.id===a.id).predecessorIds=[c.id];
  assert.throws(()=>validatePlanning(corrupt),/ciclo/);
 });
 test('Cambiar dependencia conserva fechas, audita sin alterar otras actividades; no se reprograma por conflicto',async()=>{
- const f=await fixture();await f.service.saveActivity(activity('Primera',{start:'2027-08-01',end:'2027-08-20'}));const a=f.model().activities.at(-1);
- await f.service.saveActivity(activity('Segunda'));const b=f.model().activities.at(-1);
- await f.service.saveActivity({...b,predecessorIds:[a.id]});const change=f.model().history.at(-1);
+ const f=await fixture();await f.service.saveActivity(activity('Primera',{start:'2027-08-01',end:'2027-08-20'}),{acceptHolidays:true});const a=f.model().activities.at(-1);
+ await f.service.saveActivity(activity('Segunda'),{acceptHolidays:true});const b=f.model().activities.at(-1);
+ await f.service.saveActivity({...b,predecessorIds:[a.id]},{acceptHolidays:true});const change=f.model().history.at(-1);
  assert.deepEqual(change.changes.predecessorIds,{from:[],to:[a.id]});
  assert.equal(f.model().activities.find(x=>x.id===b.id).start,b.start);
  assert.equal(dependencyWarning(f.model().activities.find(x=>x.id===b.id),a),'Empieza antes de que termine Primera');
  assert.deepEqual(f.saved(),f.model());
  assert.deepEqual(change.before,b);assert.deepEqual(change.after,f.model().activities.find(x=>x.id===b.id));
  assert.equal(f.model().history.at(-1).operation,'actualización');
- for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.saveActivity({...b,predecessorIds:[a.id]}),/consulta/);}
+ for(const role of ['alumno','publico']){f.store.dispatch(planningActions.ui({role}));await assert.rejects(f.service.saveActivity({...b,predecessorIds:[a.id]},{acceptHolidays:true}),/consulta/);}
 });
 test('Retirar predecesora no rompe los datos y su constancia conserva las dependencias',async()=>{
- const f=await fixture();await f.service.saveActivity(activity('Primera'));const a=f.model().activities.at(-1),creation=f.model().history.at(-1).id;
- await f.service.saveActivity(activity('Segunda',{predecessorIds:[a.id]}));const b=f.model().activities.at(-1);
+ const f=await fixture();await f.service.saveActivity(activity('Primera'),{acceptHolidays:true});const a=f.model().activities.at(-1),creation=f.model().history.at(-1).id;
+ await f.service.saveActivity(activity('Segunda',{predecessorIds:[a.id]}),{acceptHolidays:true});const b=f.model().activities.at(-1);
  assert.equal(f.service.undoChange,undefined);assert.ok(f.model().activities.some(x=>x.id===b.id));
  await f.service.deleteActivity(a.id);validatePlanning(f.model());
- await f.service.saveActivity({...b,title:'Segunda editada'});validatePlanning(f.model());
- await assert.rejects(f.service.saveActivity(activity('Tercera',{predecessorIds:[a.id]})),/retirada/);
+ await f.service.saveActivity({...b,title:'Segunda editada'},{acceptHolidays:true});validatePlanning(f.model());
+ await assert.rejects(f.service.saveActivity(activity('Tercera',{predecessorIds:[a.id]}),{acceptHolidays:true}),/retirada/);
 });
 test('Mes seleccionado y Todos los meses usan el rango actual, incluso al cruzar de año',()=>{
  const p=createReferencePlanning(),base={...structuredClone(planningInitialState.ui),role:'administrativo',view:'gantt',ganttScale:'month'};

@@ -23,7 +23,7 @@ test('La URL reconoce solo los roles de prueba y por defecto usa público',()=>{
 
 test('Ambas páginas consultan y escriben según rol; público y alumno excluyen internas',async()=>{
  const {store,service}=await fixture();
- await service.saveActivity({...payload,title:'Actividad interna',audience:'internal'});
+ await service.saveActivity({...payload,title:'Actividad interna',audience:'internal'},{acceptHolidays:true});
  const model=store.getState().planning;
  for(const page of ['admin','public'])for(const role of ['administrativo','alumno','publico','desconocido']){
   store.dispatch(planningActions.ui({page,role}));
@@ -33,8 +33,8 @@ test('Ambas páginas consultan y escriben según rol; público y alumno excluyen
   if(role!=='administrativo'){
    const before=store.getState().planning;
    const id=model.activities.at(-1).id;
-   await assert.rejects(service.saveActivity(payload),/de consulta/);
-   await assert.rejects(service.moveActivity(id,'2027-03-05'),/de consulta/);
+   await assert.rejects(service.saveActivity(payload,{acceptHolidays:true}),/de consulta/);
+   await assert.rejects(service.moveActivity(id,'2027-03-05',{acceptHolidays:true}),/de consulta/);
    await assert.rejects(service.deleteActivity(id),/de consulta/);
    await assert.rejects(service.addCategory({name:'Restringida',color:'#123456'}),/de consulta/);
    assert.strictEqual(store.getState().planning,before);
@@ -48,7 +48,7 @@ test('Los tramos académicos y administrativos consultan cruces inclusivos sin v
  const {store,service}=await fixture();
  await service.createPeriod({code:'2027-ACA',name:'Académico',type:'academic',start:'2027-03-01',end:'2027-04-30'});
  await service.createPeriod({code:'2027-ADM',name:'Administrativo',type:'administrative',start:'2027-04-01',end:'2027-05-31'});
- await service.saveActivity({...payload,start:'2027-04-30',end:'2027-05-02',periodId:'no-existe'});
+ await service.saveActivity({...payload,start:'2027-04-30',end:'2027-05-02',periodId:'no-existe'},{acceptHolidays:true});
  const model=store.getState().planning,activity=model.activities.at(-1);
  assert.equal(activity.periodId,undefined);
  const selected=model.periods.filter(p=>['2027-ACA','2027-ADM'].includes(p.code));
@@ -69,28 +69,28 @@ test('El cruce incluye el último día bisiesto y excluye el día siguiente',()=
 
 test('Duplicados ignoran mayúsculas, tildes y espacios; el aviso no guarda ni modifica el historial',async()=>{
  const {store,service,saved}=await fixture();
- await service.saveActivity(payload);
+ await service.saveActivity(payload,{acceptHolidays:true});
  const before=store.getState().planning,history=before.history.length;
- await assert.rejects(service.saveActivity({...payload,title:'  REUNION   ACADEMICA  ',category:'matricula',audience:'internal'}),/mismo nombre y las mismas fechas/);
+ await assert.rejects(service.saveActivity({...payload,title:'  REUNION   ACADEMICA  ',category:'matricula',audience:'internal'},{acceptHolidays:true}),/mismo nombre y las mismas fechas/);
  assert.strictEqual(store.getState().planning,before);
  assert.equal(saved().history.length,history);
  assert.equal(activityIdentity(payload),activityIdentity({...payload,title:'reunio\u0301n\tacade\u0301mica'}));
  assert.equal(activityIdentity({...payload,title:'Inicio del periodo'}),activityIdentity({...payload,title:'Inicio del tramo'}));
- await service.saveActivity({...payload,end:'2027-03-04'},{allowOverlap:true});
+ await service.saveActivity({...payload,end:'2027-03-04'},{acceptHolidays:true,allowOverlap:true});
  const second=store.getState().planning.activities.at(-1);
- await assert.rejects(service.saveActivity({...second,end:payload.end}),/mismo nombre y las mismas fechas/);
- await service.moveActivity(second.id,'2027-02-28',{allowOverlap:true});
- await service.saveActivity({...payload,start:'2027-03-08',end:'2027-03-10'});
+ await assert.rejects(service.saveActivity({...second,end:payload.end},{acceptHolidays:true}),/mismo nombre y las mismas fechas/);
+ await service.moveActivity(second.id,'2027-02-28',{acceptHolidays:true,allowOverlap:true});
+ await service.saveActivity({...payload,start:'2027-03-08',end:'2027-03-10'},{acceptHolidays:true});
  const third=store.getState().planning.activities.at(-1);
- await assert.rejects(service.moveActivity(third.id,payload.start),/mismo nombre y las mismas fechas/);
+ await assert.rejects(service.moveActivity(third.id,payload.start,{acceptHolidays:true}),/mismo nombre y las mismas fechas/);
 });
 
 test('Se puede guardar la propia actividad y volver a registrar una retirada',async()=>{
- const {store,service}=await fixture();await service.saveActivity(payload);
+ const {store,service}=await fixture();await service.saveActivity(payload,{acceptHolidays:true});
  const activity=store.getState().planning.activities.at(-1);
- await service.saveActivity({...activity,title:'REUNIÓN ACADÉMICA'});
+ await service.saveActivity({...activity,title:'REUNIÓN ACADÉMICA'},{acceptHolidays:true});
  await service.deleteActivity(activity.id);
- await service.saveActivity(payload);
+ await service.saveActivity(payload,{acceptHolidays:true});
  assert.equal(store.getState().planning.activities.filter(a=>a.title===payload.title&&!a.deletedAt).length,1);
 });
 
@@ -98,16 +98,16 @@ test('Las referencias consolidadas se pueden editar, pero no se puede registrar 
  const {store,service}=await fixture();
  const activity=store.getState().planning.activities.find(a=>a.title==='Matrículas');
  const {id,...copy}=activity;
- await assert.rejects(service.saveActivity(copy),/mismo nombre y las mismas fechas/);
- await service.saveActivity({...activity,audience:'internal'});
+ await assert.rejects(service.saveActivity(copy,{acceptHolidays:true}),/mismo nombre y las mismas fechas/);
+ await service.saveActivity({...activity,audience:'internal'},{acceptHolidays:true});
  assert.equal(store.getState().planning.activities.length,74);
 });
 
 test('Cada escritura admite categoría opcional y exige fechas válidas sin hora',async()=>{
  const {service}=await fixture();
- for(const category of ['',[],['clases','pago'],'inexistente'])await assert.rejects(service.saveActivity({...payload,category}),/categoría/);
- for(const dates of [{start:'2027-02-30'},{start:'2027-03-01T08:00:00'},{end:'2027-02-28'}])await assert.rejects(service.saveActivity({...payload,...dates}),/Fecha inválida|fecha final/);
- await assert.doesNotReject(service.saveActivity({...payload,category:null})); // R27: la categoria es opcional.
+ for(const category of ['',[],['clases','pago'],'inexistente'])await assert.rejects(service.saveActivity({...payload,category},{acceptHolidays:true}),/categoría/);
+ for(const dates of [{start:'2027-02-30'},{start:'2027-03-01T08:00:00'},{end:'2027-02-28'}])await assert.rejects(service.saveActivity({...payload,...dates},{acceptHolidays:true}),/Fecha inválida|fecha final/);
+ await assert.doesNotReject(service.saveActivity({...payload,category:null},{acceptHolidays:true})); // R27: la categoria es opcional.
 });
 
 test('La presentación dice tramo sin alterar los títulos de origen ni colores de categorías',()=>{
@@ -118,7 +118,7 @@ test('La presentación dice tramo sin alterar los títulos de origen ni colores 
 });
 
 test('El adaptador del Gantt sigue mostrando actividades nuevas una vez y respeta los roles',async()=>{
- const {store,service}=await fixture();await service.saveActivity({...payload,audience:'internal'});
+ const {store,service}=await fixture();await service.saveActivity({...payload,audience:'internal'},{acceptHolidays:true});
  store.dispatch(planningActions.ui({year:2027,view:'gantt'}));
  const projection=projectGanttState(store.getState());
  assert.equal(projection.calendars.flatMap(c=>c.activities).filter(a=>a.title===payload.title).length,1);

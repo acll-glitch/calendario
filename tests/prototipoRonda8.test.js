@@ -81,8 +81,8 @@ async function fixture(){
 test('Guardar desde el formulario exige responsable, persiste personas y autor sin cambiar las demas actividades',async()=>{
  const f=await fixture(),p=f.planning(),area=p.areas[0],responsible=p.people.find(person=>person.areaId===area.id),collaborator=p.people.find(person=>person.areaId!==area.id),calendar=p.calendars[0];
  const draft={title:'Actividad con personas R8',category:'clases',start:'2027-06-15',end:'2027-06-15',audience:'public',responsibilityType:'area',responsibleAreaId:area.id,collaboratorAreaIds:[],calendarIds:[calendar.id]};
- const before=f.db.get('r8-test');await assert.rejects(f.service.saveActivity(draft,{requireResponsible:true}),/Elige un responsable/);assert.equal(f.db.get('r8-test'),before);assert.equal(f.planning(),p);
- await f.service.saveActivity({...draft,responsiblePersonId:responsible.id,collaboratorPersonIds:[collaborator.id]},{requireResponsible:true});
+ const before=f.db.get('r8-test');await assert.rejects(f.service.saveActivity(draft,{acceptHolidays:true,requireResponsible:true}),/Elige un responsable/);assert.equal(f.db.get('r8-test'),before);assert.equal(f.planning(),p);
+ await f.service.saveActivity({...draft,responsiblePersonId:responsible.id,collaboratorPersonIds:[collaborator.id]},{acceptHolidays:true,requireResponsible:true});
  const saved=f.planning().activities.at(-1),entry=f.service.getHistory()[0];assert.equal(saved.responsiblePersonId,responsible.id);assert.deepEqual(saved.collaboratorPersonIds,[collaborator.id]);assert.equal(entry.actorLabel,'Administrador general');assert.deepEqual(entry.calendarNames,[calendar.name]);assert.ok(entry.changes.responsiblePersonId);
  assert.deepEqual(f.planning().activities.slice(0,-1),p.activities);assert.equal(JSON.parse(f.db.get('r8-test')).activities.at(-1).responsiblePersonId,responsible.id);
  await f.service.refresh();assert.equal(f.planning().activities.at(-1).responsiblePersonId,responsible.id);
@@ -91,7 +91,7 @@ test('Guardar desde el formulario exige responsable, persiste personas y autor s
 
 test('R22: editar/reprogramar una actividad importada conserva su responsable asignado',async()=>{
  const f=await fixture(),old=f.planning().activities.find(a=>a.category!=='sin_clasificar');
- await f.service.saveActivity({...old,title:'Edición R22'});
+ await f.service.saveActivity({...old,title:'Edición R22'},{acceptHolidays:true});
  assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,old.responsiblePersonId);
- await f.service.moveActivity(old.id,old.start);assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,old.responsiblePersonId);
+ await f.service.moveActivity(old.id,old.start,{acceptHolidays:true});assert.equal(f.planning().activities.find(a=>a.id===old.id).responsiblePersonId,old.responsiblePersonId);
 });

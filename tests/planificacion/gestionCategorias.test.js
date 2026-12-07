@@ -27,8 +27,8 @@ test('Desactivar categorías base y personalizadas reclasifica actividades, pers
 test('Categorías inactivas no se asignan a actividades nuevas ni a existentes',async()=>{
  const f=await fixture(),s=f.service,a=f.get().activities.find(a=>a.category==='clases'&&!a.deletedAt);
  await s.setCategoryActive('clases',false);
- await assert.rejects(s.saveActivity({...a,id:undefined,title:'Nueva actividad de ensayo'}),/inactiva/);
- await assert.rejects(s.saveActivity({...a,title:'Actividad existente editada'}),/inactiva/);await s.saveActivity({...f.get().activities.find(x=>x.id===a.id),title:'Actividad existente editada'});assert.equal(f.get().activities.find(x=>x.id===a.id).category,null);
+ await assert.rejects(s.saveActivity({...a,id:undefined,title:'Nueva actividad de ensayo'},{acceptHolidays:true}),/inactiva/);
+ await assert.rejects(s.saveActivity({...a,title:'Actividad existente editada'},{acceptHolidays:true}),/inactiva/);await s.saveActivity({...f.get().activities.find(x=>x.id===a.id),title:'Actividad existente editada'},{acceptHolidays:true});assert.equal(f.get().activities.find(x=>x.id===a.id).category,null);
  assert.equal(catalogActivityDraft(f.get(),a.id,'2030-01-01').category,null);
  const source=f.get().calendars.find(c=>a.calendarIds.includes(c.id)),replica=buildCalendarReplica(f.get(),source.id,{...replicationDefaults(source,f.get()),name:'Ensayo de categorías 2035',start:'2035-01-01',copyCategories:true},(()=>{let n=0;return()=>`rep-${++n}`;})());
  assert.ok(replica.activities.length);assert.ok(replica.activities.every(x=>x.category!=='clases'));
@@ -46,6 +46,6 @@ test('Reactivar no reasigna; historial por calendario y actividad; las constanci
  assert.ok(s.getHistory(null,{calendarId:a.calendarIds[0]}).some(e=>e.id===entry.id));
  await s.setCategoryActive('clases',true);assert.equal(f.get().activities.find(x=>x.id===a.id).category,null);
 
- await s.saveActivity({...f.get().activities.find(x=>x.id===a.id),title:'Cambio posterior de prueba'});
+ await s.saveActivity({...f.get().activities.find(x=>x.id===a.id),title:'Cambio posterior de prueba'},{acceptHolidays:true});
  assert.equal(s.undoChange,undefined);assert.ok(s.getHistory().some(e=>e.id===entry.id));
 });

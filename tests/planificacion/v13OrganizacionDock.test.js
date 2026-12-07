@@ -52,10 +52,10 @@ test('La clasificación provisional es idempotente y respeta áreas editadas man
 test('Nuevas actividades exigen un área registrada',async()=>{
  const {store,service}=await fixture();const p=store.getState().planning,period=p.periods[0];
  const base={title:'Actividad de prueba',category:'matricula',periodId:period.id,start:'2027-03-15',end:'2027-03-15',audience:'internal'};
- await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
- await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]}),/área responsable/i);
- await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',responsiblePersonId:'persona-'+'demo-registro-academico'+'-A',collaboratorAreaIds:[]});
- await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]});
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]},{acceptHolidays:true}),/área responsable/i);
+ await assert.rejects(service.saveActivity({...base,responsibilityType:'institutional',responsibleAreaId:'',responsiblePersonId:'persona-'+''+'-A',collaboratorAreaIds:[]},{acceptHolidays:true}),/área responsable/i);
+ await service.saveActivity({...base,responsibilityType:'area',responsibleAreaId:'demo-registro-academico',responsiblePersonId:'persona-'+'demo-registro-academico'+'-A',collaboratorAreaIds:[]},{acceptHolidays:true});
+ await service.saveActivity({...base,title:'Junta general de prueba',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[]},{acceptHolidays:true});
  assert.ok(store.getState().planning.activities.some(a=>a.title==='Actividad de prueba'&&involvedAreaIds(a)[0]==='demo-registro-academico'));
  assert.ok(store.getState().planning.activities.some(a=>a.title==='Junta general de prueba'&&involvedAreaIds(a).includes('demo-docencia')));
 });

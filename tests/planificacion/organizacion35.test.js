@@ -68,5 +68,5 @@ test('v10 comienza limpio y elimina versiones previas; los nuevos cambios sobrev
  const store=createStore(planningReducer,{...structuredClone(planningInitialState),ui:{...structuredClone(planningInitialState.ui),role:'administrativo'}}),repository=createLocalPlanningRepository({storage}),service=createPlanningService({store,repository});
  await service.initialize();assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v14');assert.deepEqual(service.getPlanning().history,[]);assert.deepEqual(service.getPlanning(),planning);
  assert.deepEqual([...db.keys()].sort(),['otro-sistema',PLANNING_STORAGE_KEY,...preferences].sort());for(const key of preferences)assert.equal(db.get(key),'conservar');
- await service.addHoliday({fecha:'2027-06-08',nombre:'Feriado nuevo'});const saved=structuredClone(service.getPlanning());assert.deepEqual(await repository.load(),saved);assert.equal(saved.history.length,1);
+ await service.addHoliday({fecha:'2027-06-08',nombre:'Feriado nuevo'},{acceptActivities:true,mode:'skip'});const saved=structuredClone(service.getPlanning());assert.deepEqual(await repository.load(),saved);assert.equal(saved.history.length,1);
 });

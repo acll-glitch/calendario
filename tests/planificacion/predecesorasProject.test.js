@@ -18,13 +18,13 @@ async function fixture(){
  return {store,service,repository,model:()=>service.getPlanning(),fail:()=>{fail=true;}};
 }
 const payload=(title,patch={})=>({title,start:'2027-06-01',end:'2027-06-03',category:'clases',audience:'public',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],responsibilityType:'area',...patch});
-async function add(f,title,patch){await f.service.saveActivity(payload(title,patch));return f.model().activities.at(-1);}
+async function add(f,title,patch){await f.service.saveActivity(payload(title,patch),{acceptHolidays:true});return f.model().activities.at(-1);}
 
 test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al retirar',async()=>{
  const f=await fixture(),ordered=[...f.model().activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id));
  assert.deepEqual(ordered.map(a=>a.activityNumber),Array.from({length:ordered.length},(_,i)=>i+1));
  const a=await add(f,'Id nuevo');
- await f.service.saveActivity({...a,activityNumber:2,start:'2025-01-01',end:'2025-01-03'});
+ await f.service.saveActivity({...a,activityNumber:2,start:'2025-01-01',end:'2025-01-03'},{acceptHolidays:true});
  assert.equal(f.model().activities.find(x=>x.id===a.id).activityNumber,a.activityNumber);
  await f.service.deleteActivity(a.id);
  const b=await add(f,'Después de retirar');assert.equal(b.activityNumber,a.activityNumber+1);
@@ -37,11 +37,11 @@ test('Id inicial por fecha y nombre; es fijo, persiste y no se reutiliza al reti
 
 test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y quitar se audita',async()=>{
  const f=await fixture(),a=await add(f,'Primera',{category:'admision'}),b=await add(f,'Segunda',{category:'admision'}),c=await add(f,'Con dos');
- await f.service.saveActivity({...c,predecessorIds:[a.id,b.id]});const linked=f.model().activities.find(x=>x.id===c.id),addition=f.model().history.at(-1);
+ await f.service.saveActivity({...c,predecessorIds:[a.id,b.id]},{acceptHolidays:true});const linked=f.model().activities.find(x=>x.id===c.id),addition=f.model().history.at(-1);
  assert.deepEqual(addition.changes.predecessorIds,{from:[],to:[a.id,b.id]});
  const state=projectGanttState({planning:f.model(),ui:{...f.store.getState().ui,categoryFilters:['clases']}}),row=state.calendars[0].activities.find(x=>x.id===c.id);
  assert.equal(row.predecessorNumbers,`${a.activityNumber};${b.activityNumber}`);assert.match(row.predecessorNames,/Primera/);assert.match(row.predecessorNames,/Segunda/);
- await f.service.saveActivity({...linked,predecessorIds:[b.id]});const removal=f.model().history.at(-1);
+ await f.service.saveActivity({...linked,predecessorIds:[b.id]},{acceptHolidays:true});const removal=f.model().history.at(-1);
  assert.deepEqual(removal.changes.predecessorIds,{from:[a.id,b.id],to:[b.id]});
  assert.deepEqual(removal.before,linked);
  assert.deepEqual(addition.before,c);
@@ -50,10 +50,10 @@ test('Varias predecesoras se proyectan con Id y nombres aun filtradas; agregar y
 test('Rechaza ciclos en cualquier rama, autorreferencias y repetidas de forma atómica',async()=>{
  const f=await fixture(),a=await add(f,'A'),b=await add(f,'B'),c=await add(f,'C',{predecessorIds:[a.id,b.id]}),d=await add(f,'D',{predecessorIds:[c.id]});
  const before=f.model();
- await assert.rejects(f.service.saveActivity({...b,predecessorIds:[a.id,d.id]}),/ciclo/);
- await assert.rejects(f.service.saveActivity({...c,predecessorIds:[a.id,c.id]}),/sí misma/);
- await assert.rejects(f.service.saveActivity({...c,predecessorIds:[a.id,a.id]}),/repitas/);
- await assert.rejects(f.service.saveActivity({...c,predecessorIds:'invalid'}),/predecesora válida/);
+ await assert.rejects(f.service.saveActivity({...b,predecessorIds:[a.id,d.id]},{acceptHolidays:true}),/ciclo/);
+ await assert.rejects(f.service.saveActivity({...c,predecessorIds:[a.id,c.id]},{acceptHolidays:true}),/sí misma/);
+ await assert.rejects(f.service.saveActivity({...c,predecessorIds:[a.id,a.id]},{acceptHolidays:true}),/repitas/);
+ await assert.rejects(f.service.saveActivity({...c,predecessorIds:'invalid'},{acceptHolidays:true}),/predecesora válida/);
  assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
 });
 
@@ -74,7 +74,7 @@ test('Previsualiza sin mover; propaga usando la predecesora más tardía y audit
   ['Sucesora','2027-06-21','2027-06-23'],['Hito sucesor','2027-06-24','2027-06-24'],['Final','2027-06-25','2027-06-28']
  ]);
  assert.deepEqual(f.model(),before); // Dejar como está no escribe ni reprograma.
- await f.service.moveSuccessors(f.a.id);const change=f.model().history.at(-1);
+ await f.service.moveSuccessors(f.a.id,{acceptHolidays:true});const change=f.model().history.at(-1);
  assert.equal(f.model().history.length,before.history.length+1);assert.equal(change.batch.length,3);
  assert.equal(f.service.getHistory(f.e.id)[0].id,change.id);
  for(const {after} of moves)assert.deepEqual(f.model().activities.find(a=>a.id===after.id),after);
@@ -84,13 +84,13 @@ test('Previsualiza sin mover; propaga usando la predecesora más tardía y audit
 });
 
 test('Mover sucesoras exige permiso, falla sin mutaciones si no persiste y respeta cambios posteriores en el historial',async()=>{
- const f=await chainFixture();await f.service.moveSuccessors(f.a.id);const change=f.model().history.at(-1),moved=f.model().activities.find(a=>a.id===f.e.id);
- await f.service.saveActivity({...moved,title:'Final editado'});const edit=f.model().history.at(-1);
+ const f=await chainFixture();await f.service.moveSuccessors(f.a.id,{acceptHolidays:true});const change=f.model().history.at(-1),moved=f.model().activities.find(a=>a.id===f.e.id);
+ await f.service.saveActivity({...moved,title:'Final editado'},{acceptHolidays:true});const edit=f.model().history.at(-1);
  assert.equal(f.service.undoChange,undefined);
  assert.ok(f.model().history.some(e=>e.id===edit.id));
- f.store.dispatch(planningActions.ui({role:'publico'}));await assert.rejects(f.service.moveSuccessors(f.a.id),/consulta/);
- f.store.dispatch(planningActions.ui({role:'administrativo'}));await f.service.saveActivity({...f.a,end:'2027-08-01'});const before=f.model();f.fail();
- await assert.rejects(f.service.moveSuccessors(f.a.id),/Cuota/);assert.strictEqual(f.model(),before);
+ f.store.dispatch(planningActions.ui({role:'publico'}));await assert.rejects(f.service.moveSuccessors(f.a.id,{acceptHolidays:true}),/consulta/);
+ f.store.dispatch(planningActions.ui({role:'administrativo'}));await f.service.saveActivity({...f.a,end:'2027-08-01'},{acceptHolidays:true});const before=f.model();f.fail();
+ await assert.rejects(f.service.moveSuccessors(f.a.id,{acceptHolidays:true}),/Cuota/);assert.strictEqual(f.model(),before);
 });
 
 test('También programa la actividad que acaba de recibir predecesoras y la advertencia del mismo día',()=>{

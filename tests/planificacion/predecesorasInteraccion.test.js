@@ -16,7 +16,7 @@ async function fixture(){
  await service.initialize();return {store,service,model:()=>service.getPlanning(),saved:()=>saved,fail:()=>{fail=true;}};
 }
 async function add(f,title,start,end=start,predecessorIds=[]){
- await f.service.saveActivity({title,start,end,category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],predecessorIds});return f.model().activities.at(-1);
+ await f.service.saveActivity({title,start,end,category:'clases',audience:'public',responsibilityType:'area',responsibleAreaId:'demo-docencia',responsiblePersonId:'persona-'+'demo-docencia'+'-A',collaboratorAreaIds:[],predecessorIds},{acceptHolidays:true});return f.model().activities.at(-1);
 }
 
 test('Mismo día es ámbar, antes es rojo y después no avisa; retiradas no avisan',()=>{
@@ -71,7 +71,7 @@ test('Editar celda valida Id, propia actividad y ciclos, conserva datos y audita
  assert.deepEqual(entry.before,c);assert.equal(f.service.undoChange,undefined);
  // Una celda no exige recategorizar una referencia importada por clasificar.
  const imported=await add(f,'Por clasificar asignada','2027-06-07');
- await f.service.saveActivity({...imported,category:null});
+ await f.service.saveActivity({...imported,category:null},{acceptHolidays:true});
  await f.service.savePredecessors(imported.id,String(a.activityNumber));assert.equal(f.model().activities.find(a=>a.id===imported.id).category,null);
 });
 

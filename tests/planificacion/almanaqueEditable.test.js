@@ -27,7 +27,7 @@ async function fixture({role='administrativo',shared,ui={}}={}){
 
 test('Agregar y quitar fechas no modifica actividades, fuentes ni tramos; historial usa un Id estable',async()=>{
  const f=await fixture(),before=structuredClone(f.model());
- await f.service.addHoliday({fecha,nombre:`  ${nombre}  `});const entry=f.model().history.at(-1);
+ await f.service.addHoliday({fecha,nombre:`  ${nombre}  `},{acceptActivities:true,mode:'skip'});const entry=f.model().history.at(-1);
  const record=f.model().almanaque.find(h=>h.desde===fecha);assert.deepEqual(record,{id:entry.entityId,nombre,tipo:'feriado',recurrencia:'ninguna',desde:fecha,hasta:fecha});assert.equal(entry.entityType,'almanac');assert.ok(entry.entityName.includes(nombre));
  assert.equal(entry.before,null);assert.deepEqual(entry.after,record);
  assert.deepEqual(f.model().activities,before.activities);assert.deepEqual(f.model().periods,before.periods);assert.deepEqual(f.model().meta,before.meta);
@@ -39,34 +39,34 @@ test('Agregar y quitar fechas no modifica actividades, fuentes ni tramos; histor
 
 test('Fechas y nombres son obligatorios, no se duplican fechas y el nombre admite hasta 120 caracteres',async()=>{
  const f=await fixture(),before=f.model();
- for(const data of [{nombre},{fecha:'2027-02-29',nombre},{fecha:'2027-06-31',nombre},{fecha:'02/06/2027',nombre},{fecha},{fecha,nombre:''},{fecha,nombre:'   '},{fecha,nombre:'a'.repeat(121)},{fecha,nombre:123},{fecha:'2027-01-01',nombre:'Otro nombre'}])await assert.rejects(f.service.addHoliday(data));
+ for(const data of [{nombre},{fecha:'2027-02-29',nombre},{fecha:'2027-06-31',nombre},{fecha:'02/06/2027',nombre},{fecha},{fecha,nombre:''},{fecha,nombre:'   '},{fecha,nombre:'a'.repeat(121)},{fecha,nombre:123},{fecha:'2027-01-01',nombre:'Otro nombre'}])await assert.rejects(f.service.addHoliday(data,{acceptActivities:true,mode:'skip'}));
  await assert.rejects(f.service.removeHoliday(fecha),/no encontrada/);assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
- await f.service.addHoliday({fecha,nombre:'á'.repeat(120)});assert.equal(f.model().almanaque.find(h=>h.desde===fecha).nombre.length,120);
- await assert.rejects(f.service.addHoliday({fecha,nombre:'Otra'}),/ya está/);
+ await f.service.addHoliday({fecha,nombre:'á'.repeat(120)},{acceptActivities:true,mode:'skip'});assert.equal(f.model().almanaque.find(h=>h.desde===fecha).nombre.length,120);
+ await assert.rejects(f.service.addHoliday({fecha,nombre:'Otra'},{acceptActivities:true,mode:'skip'}),/ya está/);
 });
 
 test('Agregar y quitar almanaque persiste y registra estados anteriores sin acciones de recuperacion',async()=>{
- const f=await fixture();await f.service.addHoliday({fecha,nombre});const entry=f.model().history.at(-1),record=f.model().almanaque.find(h=>h.nombre===nombre);await f.service.removeHoliday(record.id);assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);assert.deepEqual(f.model().history.at(-1).before,record);assert.ok(f.model().history.some(h=>h.id===entry.id));assert.deepEqual((await f.repository.load()).almanaque,f.model().almanaque);assert.deepEqual((await fixture({shared:f.db})).model(),f.model());
+ const f=await fixture();await f.service.addHoliday({fecha,nombre},{acceptActivities:true,mode:'skip'});const entry=f.model().history.at(-1),record=f.model().almanaque.find(h=>h.nombre===nombre);await f.service.removeHoliday(record.id);assert.equal(f.model().almanaque.some(h=>h.id===record.id),false);assert.deepEqual(f.model().history.at(-1).before,record);assert.ok(f.model().history.some(h=>h.id===entry.id));assert.deepEqual((await f.repository.load()).almanaque,f.model().almanaque);assert.deepEqual((await fixture({shared:f.db})).model(),f.model());
 });
 
 test('Una fecha quitada se puede agregar con otro nombre conservando ambas constancias',async()=>{
- const f=await fixture(),original=f.model().almanaque.find(h=>h.recurrencia==='ninguna');await f.service.removeHoliday(original.id);const entry=structuredClone(f.model().history.at(-1));await f.service.addHoliday({fecha:original.desde,nombre:'Nombre nuevo'});assert.deepEqual(f.model().history.find(e=>e.id===entry.id),entry);assert.ok(f.model().almanaque.some(h=>h.nombre==='Nombre nuevo'));assert.equal(f.service.undoChange,undefined);
+ const f=await fixture(),original=f.model().almanaque.find(h=>h.recurrencia==='ninguna');await f.service.removeHoliday(original.id);const entry=structuredClone(f.model().history.at(-1));await f.service.addHoliday({fecha:original.desde,nombre:'Nombre nuevo'},{acceptActivities:true,mode:'skip'});assert.deepEqual(f.model().history.find(e=>e.id===entry.id),entry);assert.ok(f.model().almanaque.some(h=>h.nombre==='Nombre nuevo'));assert.equal(f.service.undoChange,undefined);
 });
 
 test('Una escritura fallida no cambia el almanaque, el historial ni la copia guardada',async()=>{
  for(const operation of ['add','remove']){
   const f=await fixture();const before=f.model();f.fail();
-  const request=operation==='add'?f.service.addHoliday({fecha,nombre}):f.service.removeHoliday(before.almanaque[0].id);
+  const request=operation==='add'?f.service.addHoliday({fecha,nombre},{acceptActivities:true,mode:'skip'}):f.service.removeHoliday(before.almanaque[0].id);
   await assert.rejects(request,/Cuota llena/);assert.strictEqual(f.model(),before);assert.deepEqual(await f.repository.load(),before);
  }
 });
 
 test('Público y alumno leen el almanaque actualizado pero no pueden agregar, quitar sin acciones de historial',async()=>{
  const admin=await fixture(),readers=await Promise.all(['publico','alumno'].map(role=>fixture({role,shared:admin.db})));
- await admin.service.addHoliday({fecha,nombre});const id=admin.model().history.at(-1).id;
+ await admin.service.addHoliday({fecha,nombre},{acceptActivities:true,mode:'skip'});const id=admin.model().history.at(-1).id;
  for(const reader of readers){
   await reader.service.refresh();assert.deepEqual(reader.model().almanaque,admin.model().almanaque);
-  await assert.rejects(reader.service.addHoliday({fecha:'2027-06-03',nombre}),/consulta/);await assert.rejects(reader.service.removeHoliday(fecha),/consulta/);assert.equal(reader.service.undoChange,undefined);
+  await assert.rejects(reader.service.addHoliday({fecha:'2027-06-03',nombre},{acceptActivities:true,mode:'skip'}),/consulta/);await assert.rejects(reader.service.removeHoliday(fecha),/consulta/);assert.equal(reader.service.undoChange,undefined);
  }
  await admin.service.removeHoliday('2027-01-01');
  const reopened=await fixture({role:'publico',shared:admin.db});assert.equal(expandHolidays(reopened.model().almanaque,'2027-01-01','2027-01-01').length,0);assert.equal(expandHolidays(reopened.model().almanaque,fecha,fecha).length,1);
@@ -78,7 +78,7 @@ test('Actualizar desde un almacenamiento inválido conserva la consulta y los da
 });
 
 test('Calendario y Gantt muestran y retiran el feriado sin crear barras de actividad',async()=>{
- const f=await fixture(),before=f.model().activities.length;await f.service.addHoliday({fecha,nombre});
+ const f=await fixture(),before=f.model().activities.length;await f.service.addHoliday({fecha,nombre},{acceptActivities:true,mode:'skip'});
  for(const role of ['administrativo','alumno','publico']){
   const ui={...f.store.getState().ui,role,view:'gantt',ganttScale:'month',visibleMonth:'2027-06'};
   const projection=projectGanttState({planning:f.model(),ui}),timeline=fitGanttTimeline(getGanttTimeline(projection.ui,projection.calendars[0].activities),1000,500);
