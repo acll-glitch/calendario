@@ -5,6 +5,8 @@ export const predecessorIds=activity=>activity?.predecessorIds??(activity?.prede
 export function validateDependency(activity,planning){
  const ids=predecessorIds(activity);
  if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'||!planning.activities.some(a=>a.id===id)))throw Error('Selecciona una actividad predecesora válida.');
+ const accepted=activity.acceptedOverlapIds===undefined?[]:activity.acceptedOverlapIds;
+ if(!Array.isArray(accepted)||new Set(accepted).size!==accepted.length||accepted.some(id=>!ids.includes(id)))throw Error('Los cruces aceptados deben ser un subconjunto de las predecesoras.');
  if(new Set(ids).size!==ids.length)throw Error('No repitas una predecesora.');
  if(ids.includes(activity.id))throw Error('Una actividad no puede depender de sí misma.');
  const previous=planning.activities.find(a=>a.id===activity.id);
@@ -20,7 +22,7 @@ export function validateDependency(activity,planning){
  visit(activity.id);
 }
 export function dependencyNotice(activity,predecessor){
- if(!predecessor||predecessor.deletedAt||activity.start>predecessor.end)return null;
+ if(!predecessor||predecessor.deletedAt||activity.start>predecessor.end||(activity.acceptedOverlapIds||[]).includes(predecessor.id))return null;
  const conflict=activity.start<predecessor.end;
  return {activityId:activity.id,predecessorId:predecessor.id,level:conflict?'conflict':'warning',message:conflict?`Empieza antes de que termine ${predecessor.title}`:`Empieza el mismo día en que termina ${predecessor.title}`};
 }
@@ -53,7 +55,7 @@ export function successorMoves(planning,rootId){
   const original=byId.get(id);done.add(id);
   for(const parent of predecessorIds(original))visit(parent);
   if(!affected.has(id))return;
-  const parents=predecessorIds(original).map(p=>byId.get(p)).filter(Boolean);
+  const parents=predecessorIds(original).filter(id=>!(original.acceptedOverlapIds||[]).includes(id)).map(p=>byId.get(p)).filter(Boolean);
   const latest=parents.reduce((last,p)=>p.end>last?p.end:last,'');
   if(latest&&original.start<=latest){
    const start=addDays(latest,1),duration=Math.round((parseDate(original.end)-parseDate(original.start))/86400000);

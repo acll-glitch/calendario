@@ -34,8 +34,8 @@ test('Proyecta todos los avisos, prevalece rojo en una fila mixta y el resumen n
  assert.deepEqual(row.dependencyNotices.map(n=>n.level),['warning','conflict']);assert.equal(row.dependencyLevel,'conflict');
  const controls=createDependencyControls({store:{getState:()=>projected}});
  assert.match(controls.toolbar(),/2 avisos de dependencias/);
- assert.match(controls.cell(row),new RegExp(`data-predecessor-modal-open[^>]*>${a.activityNumber}</button>`));
- assert.equal((controls.cell(row).match(/data-predecessor-modal-open/g)||[]).length,2);
+ assert.equal(controls.cell,undefined); // R45: las predecesoras se editan solo en el formulario.
+ assert.doesNotMatch(controls.toolbar(),/data-predecessor-cell|data-predecessor-modal-open/);
  await f.service.savePredecessors(c.id,'');projected=projectGanttState(f.store.getState());assert.doesNotMatch(controls.toolbar(),/data-dependency-notices/);
  f.store.dispatch(planningActions.ui({role:'alumno'}));projected=projectGanttState(f.store.getState());assert.equal(controls.toolbar(),'');assert.deepEqual(projected.ui.dependencyCatalog,[]);
 });

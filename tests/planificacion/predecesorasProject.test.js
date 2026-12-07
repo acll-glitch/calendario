@@ -141,7 +141,7 @@ test('Ruteo entre filas con obstáculos variables y ramificaciones conserva libr
  }
 });
 
-test('SVG conserva los vínculos y los une antes del hito con una única flecha, debajo de las barras',async()=>{
+test('R45: SVG conserva cada vínculo al hito con su propia zona de clic, sin ampliar el lienzo',async()=>{
  const rect=(left,top,width,height)=>({left,right:left+width,top,bottom:top+height,height,width});
  const rows=[['a',rect(200,19,100,15),rect(0,0,600,53)],['b',rect(80,73,13,13),rect(0,53,600,53)],['c',rect(40,126,13,13),rect(0,106,600,53)]];
  let html='';const canvas={querySelector:()=>null,getBoundingClientRect:()=>rect(0,0,600,159),scrollWidth:600,scrollHeight:159,querySelectorAll:()=>rows.map(([id,bar,row])=>({dataset:{ganttKey:id},getBoundingClientRect:()=>row,querySelector:()=>({getBoundingClientRect:()=>bar})})),insertAdjacentHTML:(_,text)=>{html=text;}};
@@ -150,15 +150,14 @@ test('SVG conserva los vínculos y los une antes del hito con una única flecha,
   {id:'b',title:'Hito',start:'2027-06-10',end:'2027-06-10',predecessorIds:['a','c']},
   {id:'c',title:'Temprana',start:'2027-06-01',end:'2027-06-01',predecessorIds:[]}
  ]);
- assert.equal((html.match(/data-dependent="b"/g)||[]).length,3);
- assert.equal((html.match(/data-predecessor="/g)||[]).length,2);
- assert.equal((html.match(/marker-end=/g)||[]).length,1);
- assert.match(html,/gantt-dependency-merge dependency-conflict/);
- assert.match(html,/d="M 64 79\.5 H 78"/);
- assert.equal((html.match(/gantt-dependency dependency-conflict/g)||[]).length,1);
+ assert.equal((html.match(/data-dependency-edge/g)||[]).length,2);
+ assert.equal((html.match(/marker-end=/g)||[]).length,2);
+ assert.equal((html.match(/class="gantt-dependency-hit"/g)||[]).length,2);
+ assert.doesNotMatch(html,/gantt-dependency-merge/);
+ assert.match(html,/gantt-edge-pending/);
  assert.match(html,/<title>Empieza antes de que termine Tardía<\/title>/);
- assert.match(html,/H 78" marker-end/);
+ assert.match(html,/width="600"/);
  const css=await readFile(new URL('../../assets/css/planning.css',import.meta.url),'utf8');
- assert.match(css,/\.gantt-dependencies\{[^}]*z-index:2/);assert.match(css,/\.project-gantt \.isur-gantt-diamond\{[^}]*z-index:3/);
+ assert.match(css,/\.planning-root \.gantt-dependencies\{[^}]*z-index:4/);assert.match(css,/\.project-gantt \.isur-gantt-diamond\{[^}]*z-index:3/);
  assert.match(css,/stroke-width:1\.5/);
 });

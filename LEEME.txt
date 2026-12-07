@@ -5,7 +5,7 @@ grupo Titulacion), 25 feriados y 3 tramos. Se unen en 94 actividades, mas 2
 padres de PES (Dictado de clases 2027-I y 2027-II, sabados): 96 en total,
 30 compartidas y 17 internas. Sin los procesos de demostracion «Matricula
 periodo 1 y 2». Clave de datos vigente: isur:planificacion:prueba-v1_3-consultas-v15
-(todos empiezan de cero). Lo que sigue sobre 2027 v2, las 74 actividades y la
+(cambio de base de la ronda 44; la ronda 45 conserva los datos guardados). Lo que sigue sobre 2027 v2, las 74 actividades y la
 clave v14 es historia anterior.
 
 ISUR - Calendario institucional - Prototipo AppStudio
@@ -132,7 +132,7 @@ La ronda 36 unio las referencias; la ronda 42 usa consultas-v14, sin migrar v13.
 
 Gantt (ronda 35): una sola barra de herramientas, escala Año / Mes / Semana,
 filas agrupadas por categoría y plegadas al abrir (Expandir todo / Contraer
-todo), tabla sin Id y con «Pred.», fechas cortas y nombre en la barra.
+todo), tabla N.º / Actividad / Días (alternable a Inicio/Fin), nombre en la barra.
 
 RONDA 39: FILTROS Y LISTADO
 A la izquierda: Calendarios, Categorías y Organización (solo administración).
@@ -249,3 +249,25 @@ los recesos anuales fijos se expanden en los años con datos.
 La pausa y sus movimientos/retiros se guardan juntos. Historial: autor,
 antes/despues y causa. Si un resultado automatico incluye feriados, pide aviso.
 Cancelar o un error no guarda una parte. Se conserva consultas-v14, sin migrar.
+
+
+RONDA 45: GANTT, DECIDIR VINCULOS Y PREFERENCIAS
+Flecha pendiente: color de aviso; al pasar el mouse o con Tab, Dejar así y Mover
+para quien edita la sucesora. Dejar así guarda acceptedOverlapIds y la dibuja
+punteada; desvincular limpia esa decisión. Mover desplaza sucesora y cadena con
+los permisos y validaciones existentes. Los cambios quedan en el Historial.
+Clic/Enter en la flecha selecciona la relación y sus dos actividades en Gantt
+y listado. Desvincular usa esa relación. Escape/clic afuera no cambian fechas.
+Consulta no tiene botones ni selección editable. No cambian los permisos.
+Se retira la columna Pred. y su editor; se usa el mosaico Predecesoras del
+formulario. Se conservan Vincular, Desvincular, casillas y Avisos de dependencias.
+Tabla: N.º / Actividad / Días. Clic en Días alterna a Inicio/Fin y vuelve.
+Opciones: ancho de columnas, alto de filas, ocultar nombres/flechas, Restablecer.
+Se guardan por navegador, junto con el modo de tabla, en
+isur:calendario:gantt-opciones-v1. Año/Mes/Semana no cambian.
+La clave de DATOS sigue consultas-v15; no se reinician los datos guardados.
+Un clic en una barra abre nombre, fechas, duración y Ver detalle. Escape cierra
+por capas, también en pantalla completa. Más aire y letra basada en el tema.
+Scroll y paneo con requestAnimationFrame, sin reconstruir filas/flechas al mover.
+No se añade Frappe ni paquetes. Los nombres exteriores se recortan al límite
+temporal para no crear espacio sin cuadrícula; tooltip y detalle los completan.

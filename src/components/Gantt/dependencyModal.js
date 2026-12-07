@@ -22,11 +22,11 @@ export function dependencyCandidates(catalog,id,selected=[],query=''){
 export const dependencyNoticeSummary=count=>`${count} ${count===1?'aviso':'avisos'} de dependencias`;
 
 export function createDependencyModal({catalog,eventBus,actions}){
- let overlay=null,trigger=null,previousOverflow='',app=null,previousInert=false,busy=false,draft=[],current=null,keyboard=null;
+ let overlay=null,trigger=null,previousOverflow='',app=null,previousInert=false,busy=false,keyboard=null;
  function close(restore=true){
   if(!overlay)return;
   keyboard?.abort();overlay.remove();overlay=null;document.body.style.overflow=previousOverflow;if(app)app.inert=previousInert;
-  if(restore&&trigger?.isConnected)trigger.focus();current=null;
+  if(restore&&trigger?.isConnected)trigger.focus();
  }
  function shell(title,body){
   close(false);trigger=document.activeElement;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
@@ -43,8 +43,6 @@ export function createDependencyModal({catalog,eventBus,actions}){
    e.stopPropagation();if(busy)return;
    if(e.target.closest('[data-modal-cancel]')){close();return;}
    const go=e.target.closest('[data-modal-go]');if(go){const id=go.dataset.modalGo;close(false);eventBus.emit('gantt:go-to-activity',{id});return;}
-   const remove=e.target.closest('[data-modal-remove]');if(remove){draft=draft.filter(id=>id!==remove.dataset.modalRemove);renderLists();overlay.querySelector('[data-modal-search]').focus();return;}
-   const add=e.target.closest('[data-modal-add]');if(add){draft.push(add.dataset.modalAdd);renderLists();overlay.querySelector('[data-modal-search]').focus();}
   });
   overlay.addEventListener('keydown',e=>{
    e.stopPropagation();
@@ -56,29 +54,7 @@ export function createDependencyModal({catalog,eventBus,actions}){
    }
   });
  }
- function renderLists(){
-  if(!overlay||!current)return;
-  const items=catalog(),byId=new Map([...items,...(current.predecessors||[])].map(a=>[a.id,a]));
-  overlay.querySelector('[data-modal-current]').innerHTML=draft.map(id=>byId.get(id)).filter(Boolean).map(a=>`<div class="gantt-modal-item"><span>${esc(dependencyLabel(a))}${a.deletedAt?' (retirada)':''}</span><button type="button" data-modal-go="${esc(a.id)}" ${a.deletedAt?'disabled':''}>Ir</button><button type="button" data-modal-remove="${esc(a.id)}">Quitar</button></div>`).join('')||'<p>Sin predecesoras.</p>';
-  const q=overlay.querySelector('[data-modal-search]').value;
-  overlay.querySelector('[data-modal-results]').innerHTML=dependencyCandidates(items,current.id,draft,q).map(a=>`<div class="gantt-modal-item"><span>${esc(dependencyLabel(a))}</span><button type="button" data-modal-add="${esc(a.id)}">Agregar</button></div>`).join('')||'<p>Sin coincidencias.</p>';
- }
  return {
-  open(activity){
-   shell(`Predecesoras de ${activity.title}`,`<form data-predecessor-modal="${esc(activity.id)}"><h3>Predecesoras actuales</h3><div data-modal-current></div><label class="gantt-modal-search">Buscar por nombre, Id o fecha<input type="search" data-modal-search aria-label="Buscar por nombre, Id o fecha" autocomplete="off"></label><div class="gantt-modal-results" data-modal-results></div><div role="alert" data-modal-error hidden></div><div class="gantt-modal-actions"><button type="submit">Guardar</button></div></form>`);
-   current=activity;draft=[...predecessorIds(activity)];renderLists();
-   overlay.querySelector('[data-modal-search]').addEventListener('input',renderLists);
-   overlay.querySelector('form').addEventListener('submit',async e=>{
-    e.preventDefault();if(busy)return;busy=true;
-    const error=overlay.querySelector('[data-modal-error]');error.hidden=true;
-    const numbers=draft.map(id=>catalog().find(a=>a.id===id)?.activityNumber).join(';');
-    const controls=[...overlay.querySelectorAll('input,button')].filter(b=>!b.disabled);controls.forEach(b=>b.disabled=true);
-    try{await actions.savePredecessors(activity.id,numbers);close(false);}
-    catch(err){if(overlay){error.textContent=err.message;error.hidden=false;}}
-    finally{busy=false;controls.filter(b=>b.isConnected).forEach(b=>b.disabled=false);}
-   });
-   overlay.querySelector('[data-modal-search]').focus();
-  },
   notices(activities){
    const notices=activities.flatMap(a=>(a.dependencyNotices||[]).map(n=>({a,...n})));
    shell('Avisos de dependencias',`${notices.map(n=>`<button type="button" class="gantt-dependency-link dependency-${n.level}" data-modal-go="${esc(n.activityId)}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${esc(n.a.activityNumber)} · ${esc(n.a.title)}<small>${esc(n.message)}</small></button>`).join('')}<div class="gantt-modal-actions"><button type="button" data-modal-cancel>Cerrar</button></div>`);

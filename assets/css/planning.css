@@ -692,3 +692,52 @@ body:has(.planning-root) .offcanvas-backdrop.show{opacity:1}
 /* R38: Bootstrap no ofrece el grosor de un resumen temporal; 6 px centrados
    distinguen el padre de la barra normal de 14 px sin cambiar filas ni columnas. */
 .planning-root .project-gantt [data-gantt-parent-summary]{top:15px;height:6px;opacity:.65}
+
+/* R45: Bootstrap no modela la geometría de una tabla temporal con columnas fijas.
+   Las medidas tipográficas y alturas parten del tamaño/line-height del tema. */
+.planning-root .project-gantt{--gantt-row-height:calc(var(--bs-body-font-size) * 3.5);--gantt-header-height:calc(var(--bs-body-font-size) * 5);--gantt-month-height:calc(var(--bs-body-font-size) * 2)}
+.planning-root .project-gantt[data-gantt-row-height="1"]{--gantt-row-height:calc(var(--bs-body-font-size) * 3)}
+.planning-root .project-gantt[data-gantt-row-height="3"]{--gantt-row-height:calc(var(--bs-body-font-size) * 4.5)}
+.planning-root .project-gantt .isur-gantt-cells{grid-template-columns:36px minmax(66px,1fr) 48px;gap:.375rem;min-height:var(--gantt-row-height);padding:.375rem;font-size:calc(var(--bs-body-font-size) * .8125);line-height:var(--bs-body-line-height);width:calc(var(--isur-task-width) - 2px)}
+.planning-root .project-gantt[data-gantt-table-mode="dates"] .isur-gantt-cells{grid-template-columns:36px minmax(66px,1fr) var(--gantt-date-width,52px) var(--gantt-date-width,52px)}
+.planning-root .project-gantt .isur-gantt-cells .btn{font:inherit;white-space:nowrap}
+.planning-root .project-gantt .isur-gantt-row,.planning-root .project-gantt .isur-gantt-track{min-height:var(--gantt-row-height);background-color:var(--bs-body-bg)}
+.planning-root .project-gantt .isur-gantt-name strong{font:inherit;color:var(--bs-body-color)}
+.planning-root .project-gantt .isur-gantt-name small{font-size:calc(var(--bs-body-font-size) * .75);line-height:var(--bs-body-line-height);margin-top:.25rem;color:var(--bs-secondary-color)}
+.planning-root .project-gantt .isur-gantt-date,.planning-root .project-gantt .isur-gantt-num{font-size:calc(var(--bs-body-font-size) * .75);color:var(--bs-secondary-color);line-height:var(--bs-body-line-height)}
+.planning-root .project-gantt .isur-gantt-row:hover .isur-gantt-task,.planning-root .project-gantt .isur-gantt-row:hover .isur-gantt-track{background-color:var(--bs-tertiary-bg)}
+/* Dos filas reales de cabecera: impedir que un mes parcial invada los días. */
+.planning-root .project-gantt .isur-gantt-header,.planning-root .project-gantt .isur-gantt-head-track,.planning-root .project-gantt .isur-gantt-labels .isur-gantt-cells{height:var(--gantt-header-height)}
+.planning-root .project-gantt .isur-gantt-month{height:var(--gantt-month-height);padding:.375rem;font-size:calc(var(--bs-body-font-size) * .75);line-height:var(--bs-body-line-height);white-space:nowrap;text-overflow:ellipsis}
+.planning-root .project-gantt .isur-gantt-tick,.planning-root .project-gantt .gantt-holiday-header{top:var(--gantt-month-height);height:calc(var(--gantt-header-height) - var(--gantt-month-height))}
+.planning-root .project-gantt .gantt-almanac-layer{top:var(--gantt-header-height)}
+/* Las barras conservan sus posiciones calculadas; se centran en la altura elegida. */
+.planning-root .project-gantt .isur-gantt-bar{top:calc(var(--gantt-row-height) / 2 - .625rem);height:1.25rem;border-radius:var(--bs-border-radius)}
+.planning-root .project-gantt .isur-gantt-diamond{top:calc(var(--gantt-row-height) / 2 - .28125rem)}
+.planning-root .project-gantt [data-gantt-parent-summary]{top:calc(var(--gantt-row-height) / 2 - .1875rem);height:.375rem}
+.planning-root .project-gantt [data-gantt-bar-label="inside"]{font-size:calc(var(--bs-body-font-size) * .75);line-height:1.25rem}
+.planning-root .project-gantt [data-gantt-bar-label="outside"]{font-size:calc(var(--bs-body-font-size) * .75);color:var(--bs-body-color)}
+/* Sombras de días basadas en el tema, sin una paleta fija para modo oscuro. */
+.planning-root .gantt-all-days .isur-gantt-track::before{background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--day-width) * 5),var(--bs-tertiary-bg) calc(var(--day-width) * 5),var(--bs-tertiary-bg) calc(var(--day-width) * 7));opacity:.65}
+/* El SVG no amplía el lienzo. Hit target ancho sin modificar el trazo visible. */
+.planning-root .gantt-dependencies{overflow:hidden;z-index:4}
+.gantt-dependency-hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke}
+.planning-root .gantt-dependency{stroke:var(--bs-secondary-color);pointer-events:none}
+.planning-root .gantt-dependency.dependency-warning{stroke:var(--bs-warning)}
+.gantt-edge-accepted .gantt-dependency{stroke-dasharray:5 4}
+[data-dependency-edge]:hover .gantt-dependency,[data-dependency-edge]:focus-within .gantt-dependency,.gantt-edge-selected .gantt-dependency{stroke-width:3}
+.gantt-edge-actions{visibility:hidden;pointer-events:none}
+[data-dependency-edge]:hover .gantt-edge-actions,[data-dependency-edge]:focus-within .gantt-edge-actions,.gantt-edge-selected .gantt-edge-actions{visibility:visible;pointer-events:auto}
+[data-dependency-edge][data-actions-dismissed] .gantt-edge-actions{visibility:hidden;pointer-events:none}
+.gantt-edge-selected .gantt-dependency{filter:drop-shadow(0 0 2px var(--bs-primary))}
+.planning-root .project-gantt .gantt-edge-activity .isur-gantt-task,.planning-root .project-gantt .gantt-edge-activity .isur-gantt-track{background-color:var(--bs-primary-bg-subtle)}
+/* Opciones y popup se anclan al componente, incluso dentro de pantalla completa. */
+[data-gantt-options] .dropdown-menu{z-index:30}
+.gantt-popup{position:absolute;top:calc(var(--bs-body-font-size) * 3);right:.5rem;z-index:40;max-width:min(24rem,calc(100% - 1rem));font-size:var(--bs-body-font-size)}
+[data-gantt-hide-names="true"] [data-gantt-bar-label],[data-gantt-hide-arrows="true"] .gantt-dependencies{display:none!important}
+/* Los nombres exteriores se recortan en el límite temporal (tooltip y popup completos),
+   para que su texto no amplíe el scroll más allá de la cuadrícula y del almanaque. */
+.planning-root .project-gantt .isur-gantt-track{overflow:clip}
+
+/* Los conteos de categorías usan la misma escala legible que la segunda línea. */
+.planning-root .project-gantt [data-gantt-group] small{font-size:calc(var(--bs-body-font-size) * .75);line-height:var(--bs-body-line-height)}

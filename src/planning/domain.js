@@ -183,6 +183,6 @@ export function initialYear(planning,currentYear=new Date().getFullYear()){
  return years.has(currentYear)?currentYear:years.size?Math.min(...years):currentYear;
 }
 export function changeSet(before,after){
- const keys=['parentId','title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','responsiblePersonId','collaboratorPersonIds'];
+ const keys=['parentId','title','category','start','end','audience','responsibleAreaId','collaboratorAreaIds','responsibilityType','calendarIds','predecessorIds','acceptedOverlapIds','responsiblePersonId','collaboratorPersonIds'];
  return Object.fromEntries(keys.filter(k=>JSON.stringify(before?.[k])!==JSON.stringify(after?.[k])).map(k=>[k,{from:before?.[k]??null,to:after?.[k]??null}]));
 }

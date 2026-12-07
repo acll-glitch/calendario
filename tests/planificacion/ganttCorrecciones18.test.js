@@ -11,13 +11,14 @@ import {GANTT_MOBILE_MESSAGE} from '../../src/planning/ganttAvailability.js';
 function panFixture(){
  const pane=new EventTarget(),view=new EventTarget(),captures=new Set(),classes=new Set();let moves=0,ends=0;
  Object.assign(pane,{scrollLeft:200,scrollTop:300,closest:()=>null,classList:{add:n=>classes.add(n),remove:n=>classes.delete(n)},setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)});
+ let pending=null;view.requestAnimationFrame=fn=>{pending=fn;return 1;};view.cancelAnimationFrame=()=>pending=null;
  const pan=createPointerPan(pane,{view,onMove:()=>moves++,onEnd:()=>ends++});
  function send(type,patch={}){const e=new Event(type);for(const [key,value] of Object.entries({pointerId:7,button:0,buttons:1,clientX:100,clientY:100,...patch}))Object.defineProperty(e,key,{value});pane.dispatchEvent(e);}
- return {pane,view,pan,send,captures,classes,moves:()=>moves,ends:()=>ends};
+ return {pane,view,pan,send,flush:()=>{const fn=pending;pending=null;fn?.();},captures,classes,moves:()=>moves,ends:()=>ends};
 }
 for(const reason of ['pointerup','pointercancel','lostpointercapture','blur'])test(`La mano captura el puntero y se libera con ${reason}`,()=>{
  const f=panFixture();f.send('pointerdown');assert.ok(f.captures.has(7));assert.ok(f.classes.has('grabbing'));
- f.send('pointermove',{clientX:80,clientY:60});assert.equal(f.pane.scrollLeft,220);assert.equal(f.pane.scrollTop,340);
+ f.send('pointermove',{clientX:80,clientY:60});assert.equal(f.pane.scrollLeft,200);f.flush();assert.equal(f.pane.scrollLeft,220);assert.equal(f.pane.scrollTop,340);
  reason==='blur'?f.view.dispatchEvent(new Event('blur')):f.send(reason,{buttons:0});
  const end=[f.pane.scrollLeft,f.pane.scrollTop];f.send('pointermove',{buttons:0,clientX:20,clientY:20});
  assert.deepEqual([f.pane.scrollLeft,f.pane.scrollTop],end);assert.equal(f.pan.isActive(),false);assert.equal(f.classes.has('grabbing'),false);assert.equal(f.captures.size,0);assert.equal(f.ends(),1);f.pan.destroy();
@@ -31,7 +32,7 @@ test('La mano nunca mueve sin el botón pulsado y no termina por eventos de otro
 test('Encabezados de Año tienen exactamente el ancho de sus días, sin huecos y con abreviaturas completas',()=>{
  const t=fitGanttTimeline(getGanttTimeline({planningRange:{from:'2024-01-01',to:'2024-12-31'},ganttScale:'year'},[]),1000,500);
  const html=headerLabels(t,t.days).months;
- const headers=[...html.matchAll(/data-gantt-month-start="([^"]+)"[^>]*left:([\d.]+)px;width:([\d.]+)px;[^>]*>([^<]+)</g)];
+ const headers=[...html.matchAll(/data-gantt-month-start="([^"]+)"[^>]*left:([\d.]+)px;width:([\d.]+)px[^>]*>([^<]+)</g)];
  assert.equal(headers.length,12);let end=0;
  for(const h of headers){assert.ok(Math.abs(Number(h[2])-end)<1e-8);end+=Number(h[3]);assert.match(h[4],/^(Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)/);assert.doesNotMatch(h[4],/…/);}
  assert.equal(Number(headers[0][3]),31*t.px);assert.equal(Number(headers[1][3]),29*t.px);assert.equal(Number(headers[3][3]),30*t.px);assert.ok(Math.abs(end-366*t.px)<1e-8);

@@ -16,7 +16,7 @@ import {planningActions} from './state.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {entityName,historyEntry,historyOperationKey,historyMatches} from './history.js';
-import {predecessorIds,successorMoves,resolvePredecessorNumbers} from './dependencies.js';
+import {predecessorIds,dependencyNotice,successorMoves,resolvePredecessorNumbers} from './dependencies.js';
 import {renameActivityNameChanges} from './activityNames.js';
 import {holidayRangeLabel} from './holidayRanges.js';
 import {holidayTypes,fixedRangeLabel,expandHolidays,sortHolidays} from './nonWorkingDays.js';
@@ -176,6 +176,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(payload.id&&!found)throw Error('La actividad que intentas editar no existe.');
     const links=Object.hasOwn(payload,'predecessorIds')||Object.hasOwn(payload,'predecessorId')?predecessorIds(payload):predecessorIds(found);
     const activity={...found,...payload,category:payload.category===undefined?found?.category??null:payload.category,id:found?.id||idFactory(),activityNumber:found?.activityNumber||current.meta.nextActivityNumber,predecessorIds:Array.isArray(links)?[...links]:links,collaboratorAreaIds:Object.hasOwn(payload,'collaboratorAreaIds')?payload.collaboratorAreaIds:found?.collaboratorAreaIds||[],deletedAt:null};
+    if(found&&Array.isArray(links)&&Array.isArray(activity.acceptedOverlapIds)){const removed=predecessorIds(found).filter(id=>!links.includes(id));activity.acceptedOverlapIds=activity.acceptedOverlapIds.filter(id=>!removed.includes(id)||!(found.acceptedOverlapIds||[]).includes(id));}
     delete activity.predecessorId;delete activity.areaIds;
     // Los vínculos antiguos se conservan únicamente en los registros de referencia;
     // no se crean ni se guardan asociaciones al registrar o modificar actividades.
@@ -216,7 +217,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   async savePredecessors(id,text){
    return transaction(current=>{
     const before=current.activities.find(a=>a.id===id&&!a.deletedAt);if(!before)throw Error('Actividad no encontrada.');
-    const after={...before,predecessorIds:resolvePredecessorNumbers(text,current,predecessorIds(before))};validateActivity(after,current);
+    const after={...before,predecessorIds:resolvePredecessorNumbers(text,current,predecessorIds(before))};if(before.acceptedOverlapIds)after.acceptedOverlapIds=before.acceptedOverlapIds.filter(id=>after.predecessorIds.includes(id));validateActivity(after,current);
     if(JSON.stringify(predecessorIds(before))===JSON.stringify(after.predecessorIds))return current;
     return {...current,activities:current.activities.map(a=>a.id===id?after:a),history:[...current.history,audit('actualización','activity',id,before,after)]};
    });
@@ -232,11 +233,29 @@ export function createPlanningService({store,repository,seed=createReferencePlan
      const before=selected[i],parents=predecessorIds(before);
      const links=unlink?parents.filter(id=>!selectedIds.has(id)):i?[...new Set([...parents,selected[i-1].id])]:parents;
      if(JSON.stringify(links)===JSON.stringify(parents))continue;
-     const after={...before,predecessorIds:links};updates.set(after.id,after);batch.push({entityId:after.id,before:snapshot(before),after:snapshot(after)});
+     const after={...before,predecessorIds:links};if(before.acceptedOverlapIds)after.acceptedOverlapIds=before.acceptedOverlapIds.filter(id=>links.includes(id));updates.set(after.id,after);batch.push({entityId:after.id,before:snapshot(before),after:snapshot(after)});
     }
     if(!batch.length)return current;
     const first=batch[0],label=unlink?'Desvincular':'Vincular';
     return {...current,activities:current.activities.map(a=>updates.get(a.id)||a),history:[...current.history,audit(unlink?'desvincular':'vincular','activity',first.entityId,first.before,first.after,{entityName:`${label} · ${batch.length} ${batch.length===1?'actividad':'actividades'}`,batch})]};
+   });
+  },
+  async acceptDependencyOverlap(id,predecessorId){
+   return transaction(current=>{
+    const before=current.activities.find(a=>a.id===id&&!a.deletedAt),parent=current.activities.find(a=>a.id===predecessorId&&!a.deletedAt);
+    if(!before||!predecessorIds(before).includes(predecessorId)||!dependencyNotice(before,parent))throw Error('Este vínculo no tiene un cruce pendiente.');
+    assertEditableActivities(current,actor(),[before]);
+    const after={...before,acceptedOverlapIds:[...(before.acceptedOverlapIds||[]),predecessorId]};
+    return {...current,activities:current.activities.map(a=>a.id===id?after:a),history:[...current.history,audit('actualización','activity',id,before,after,{summary:'Dejar así: cruce aceptado con '+parent.title})]};
+   });
+  },
+  async unlinkDependency(id,predecessorId){
+   return transaction(current=>{
+    const before=current.activities.find(a=>a.id===id&&!a.deletedAt);if(!before||!predecessorIds(before).includes(predecessorId))throw Error('Vínculo no encontrado.');
+    assertEditableActivities(current,actor(),[before]);
+    const after={...before,predecessorIds:predecessorIds(before).filter(p=>p!==predecessorId)};
+    if(before.acceptedOverlapIds)after.acceptedOverlapIds=before.acceptedOverlapIds.filter(p=>p!==predecessorId);
+    return {...current,activities:current.activities.map(a=>a.id===id?after:a),history:[...current.history,audit('desvincular','activity',id,before,after)]};
    });
   },
   async moveSuccessors(id,{acceptHolidays=false}={}){

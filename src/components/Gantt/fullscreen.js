@@ -2,7 +2,7 @@
 export function createGanttFullscreen(element,{onChange=()=>{},onExit=()=>{}}={}){
  let shell=null,placeholder=null,overflow='';
  function fit(){if(shell){shell.style.width=`${window.innerWidth}px`;shell.style.height=`${window.innerHeight}px`;}}
- const nested=()=>document.querySelector('.gantt-dependency-modal,.planning-modal:not([hidden]),.planning-confirmation:not([hidden])');
+ const nested=()=>document.querySelector('.gantt-dependency-modal,.planning-modal:not([hidden]),.planning-confirmation:not([hidden]),[data-gantt-popup],[data-gantt-options][open]');
  function exit({render=true,focus=true}={}){
   if(!shell)return;
   placeholder.replaceWith(element);shell.remove();shell=null;placeholder=null;

@@ -23,7 +23,7 @@ test('R35: tres escalas y alias de Mes, con selector y navegación de mes',()=>{
 
 test('R35: contador de marcadas oculto a cero y controles conservan los permisos existentes',()=>{const f=fixture();assert.match(f.controls.toolbar(),/data-marked-count hidden>0 marcadas/);assert.doesNotMatch(f.controls.number({...f.activities[0],editable:false},0),/type="checkbox"/);assert.match(f.controls.number(f.activities[0],0),/type="checkbox"/);const readonly=createDependencyControls({store:{getState:()=>({ui:{...ui,canEditActivities:false},calendars:[{activities:f.activities}]})}});assert.equal(readonly.toolbar(),'');});
 
-test('R35: tabla N.º, Actividad, Inicio, Fin y Pred.; sin columna Id',()=>{const html=ganttTableHeader(true);assert.match(html,/N.º/);assert.match(html,/>Actividad</);assert.match(html,/>Inicio</);assert.match(html,/>Fin</);assert.match(html,/title="Predecesoras" aria-label="Predecesoras">Pred\.</);assert.doesNotMatch(html,/>Id<|isur-gantt-id/);});
+test('R45 reemplaza la tabla R35: N.º, Actividad y Días, fechas opcionales; sin Id ni Pred.',()=>{const html=ganttTableHeader(true);assert.match(html,/N.º/);assert.match(html,/>Actividad</);assert.match(html,/>Días</);const dates=ganttTableHeader(true,'dates');assert.match(dates,/>Inicio</);assert.match(dates,/>Fin</);assert.doesNotMatch(html+dates,/Pred\.|>Id<|isur-gantt-id/);});
 
 test('R35: fechas cortas sin cruce y con cruce de año, sin puntos suspensivos',()=>{assert.equal(shortGanttDate('2027-01-06',range),'06/01');const cross={from:'2027-10-01',to:'2028-03-31'};assert.equal(shortGanttDate('2027-10-06',cross),'06/10/27');assert.equal(shortGanttDate('2028-01-06',cross),'06/01/28');});
 

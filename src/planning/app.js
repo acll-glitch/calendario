@@ -304,12 +304,13 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   monthLayout?.observe([...calendar.querySelectorAll('section.month-card')]);
  }
  function occurrenceRow(a,withCalendars=false,favoritesOnly=false){
+  const related=ui().ganttDependency&&[ui().ganttDependency.predecessorId,ui().ganttDependency.dependentId].includes(a.id);
   const c=getCats(model())[a.category]||{label:'Categoría',color:'#607080'},status=activityStatus(a,listToday);
   const calendars=groupsFor(a);
   const dates=short(a.start)+(a.end===a.start?'':' – '+short(a.end));
   const description=`${a.title} · ${dates}${withCalendars?` · ${calendars.join(', ')||'Sin calendario'}`:''} · ${status.label}${a.audience==='internal'?' · Administrativa':''}`;
-  const row=`<button type="button" class="planning-list-row" data-open-activity="${esc(a.id)}" title="${esc(description)}" aria-label="${esc(`Ver actividad ${description}`)}"><span class="planning-color" style="background:${esc(c.color)}"></span>${occurrenceCopyMarkup({title:a.title,relationship:activityRelationshipSummary(model(),a,ui().role),dates,status,administrative:a.audience==='internal',collaborates:isAdmin()&&onlyCollaborates(a,store.getState().ui.organizationAreaIds)})}</button>`;
-  return `<div class="planning-list-item ${highlightIds().includes(a.id)?'planning-highlighted':''}" style="--planning-activity-color:${esc(c.color)}">${row}<div class="planning-date-actions">${favoritesOnly||withCalendars?'':highlightButton(a)}${importantButton(a)}${isEditable(a)?secondaryRowAction({attribute:'data-edit-current',id:a.id,label:'Editar actividad',icon:'pencil'}):''}</div></div>`;
+  const row=`<button type="button" class="planning-list-row ${related?'bg-primary-subtle':''}" data-open-activity="${esc(a.id)}" title="${esc(description)}" aria-label="${esc(`Ver actividad ${description}`)}"><span class="planning-color" style="background:${esc(c.color)}"></span>${occurrenceCopyMarkup({title:a.title,relationship:activityRelationshipSummary(model(),a,ui().role),dates,status,administrative:a.audience==='internal',collaborates:isAdmin()&&onlyCollaborates(a,store.getState().ui.organizationAreaIds)})}</button>`;
+  return `<div class="planning-list-item ${highlightIds().includes(a.id)?'planning-highlighted':''} ${related?'border border-primary rounded':''}" style="--planning-activity-color:${esc(c.color)}">${row}<div class="planning-date-actions">${favoritesOnly||withCalendars?'':highlightButton(a)}${importantButton(a)}${isEditable(a)?secondaryRowAction({attribute:'data-edit-current',id:a.id,label:'Editar actividad',icon:'pencil'}):''}</div></div>`;
  }
  function renderList(){
   listToday=todayInLima();
@@ -1011,8 +1012,15 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const gql=host('gantt'),ganttStore=createGanttStoreAdapter(store);
   ganttElement=gql;
   gantt=createGanttView({element:gql,store:ganttStore,eventBus,dependencyActions:{
-   async savePredecessors(id,text){const before=model();const next=await service.savePredecessors(id,text);if(next!==before)offerSuccessorMoves(id);},
-   async linkActivities(ids,{unlink}){const before=model();const next=await service.linkActivities(ids,{unlink});if(next!==before&&!unlink)offerSuccessorMoves(ids);}
+   async linkActivities(ids,options){await service.linkActivities(ids,options);},
+   async unlinkDependency(id,predecessorId){await service.unlinkDependency(id,predecessorId);},
+   async acceptDependencyOverlap(id,predecessorId){await service.acceptDependencyOverlap(id,predecessorId);},
+   async moveSuccessors(id){
+    try{await service.moveSuccessors(id);}
+    catch(error){if(error.code!=='activity-holidays')throw error;
+     openConfirmation({title:'Feriados en el rango',message:error.message,label:'Aceptar',danger:false,run:async()=>{await service.moveSuccessors(id,{acceptHolidays:true});}});
+    }
+   }
   }});gantt.mount();
   eventBus.on('gantt:go-to-activity',({id})=>{if(isAdmin())dispatch(dependencyNavigation(model(),ui(),id,++jumpSequence));});
   eventBus.on('gantt:fullscreen-closed',({overflow})=>{if(dialog)previousBodyOverflow=overflow;});

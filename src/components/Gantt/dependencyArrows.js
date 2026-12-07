@@ -48,36 +48,36 @@ export function dependencyPath(from,to,options){
  const points=dependencyRoute(from,to,options);
  return points.map((p,i)=>!i?`M ${p.x} ${p.y}`:p.y===points[i-1].y?`H ${p.x}`:`V ${p.y}`).join(' ');
 }
-export function drawDependencyArrows(element,activities){
+
+/** Una relación por id de predecesora/sucesora: nunca se fusionan las zonas de clic. */
+export function dependencyEdgeMarkup(activity,predecessor,d,{interactive=false,x=0,y=0}={}){
+ const notice=dependencyNotice(activity,predecessor),accepted=(activity.acceptedOverlapIds||[]).includes(predecessor.id)&&activity.start<=predecessor.end;
+ const editable=interactive&&activity.editable!==false,attrs=`data-predecessor="${esc(predecessor.id)}" data-dependent="${esc(activity.id)}"`,label=notice?.message||`${predecessor.title} → ${activity.title}`;
+ return `<g data-dependency-edge ${attrs} ${editable?'data-dependency-control tabindex="0" role="button"':''} aria-label="${esc(label)}" class="${accepted?'gantt-edge-accepted ':''}${notice?'gantt-edge-pending':''}"><title>${esc(label)}</title><path class="gantt-dependency-hit" d="${d}"/><path class="gantt-dependency${notice?' dependency-warning':''}" ${attrs} d="${d}" marker-end="url(#gantt-arrow-${notice?'amber':'neutral'})"/>${notice&&editable?`<foreignObject class="gantt-edge-actions" x="${x}" y="${y}" width="100" height="36"><div xmlns="http://www.w3.org/1999/xhtml" class="d-flex ps-3"><div class="btn-group btn-group-sm bg-body shadow rounded"><button type="button" class="btn btn-outline-secondary" data-edge-decision="accept" aria-label="Dejar así" title="Dejar así"><i class="bi bi-border-style" aria-hidden="true"></i></button><button type="button" class="btn btn-outline-secondary" data-edge-decision="move" aria-label="Mover" title="Mover"><i class="bi bi-hand-index" aria-hidden="true"></i></button></div></div></foreignObject>`:''}</g>`;
+}
+export function drawDependencyArrows(element,activities,{interactive=false}={}){
  const canvas=element.querySelector('.isur-gantt-canvas');if(!canvas)return;
  canvas.querySelector('.gantt-dependencies')?.remove();
  const bounds=canvas.getBoundingClientRect(),bars=new Map();
  for(const row of canvas.querySelectorAll('[data-gantt-key]')){
   const bar=row.querySelector('.isur-gantt-bar,.isur-gantt-diamond');if(!bar)continue;
   const rect=bar.getBoundingClientRect(),rowRect=row.getBoundingClientRect(),id=row.dataset.ganttKey;
-  bars.set(id,{left:rect.left-bounds.left,right:rect.right-bounds.left,top:rect.top-bounds.top,bottom:rect.bottom-bounds.top,row:{top:rowRect.top-bounds.top,bottom:rowRect.bottom-bounds.top},start:{x:rect.left-bounds.left,y:rect.top-bounds.top+rect.height/2},end:{x:rect.right-bounds.left,y:rect.top-bounds.top+rect.height/2}});
+  bars.set(id,{left:rect.left-bounds.left,right:rect.right-bounds.left,top:rect.top-bounds.top,bottom:rect.bottom-bounds.top,row:{top:rowRect.top-bounds.top,bottom:rowRect.bottom-bounds.top}});
  }
- const used=[],obstacles=[...bars.values()],paths=[];
- const byId=new Map(activities.map(a=>[a.id,a]));
+ const used=[],obstacles=[...bars.values()],paths=[],byId=new Map(activities.map(a=>[a.id,a]));
  const edges=activities.flatMap(a=>predecessorIds(a).filter(id=>bars.has(a.id)&&bars.has(id)&&byId.has(id)).map(id=>({a,id})));
  for(const edge of edges){
-  const {a,id}=edge,incoming=edges.filter(e=>e.a.id===a.id),outgoing=edges.filter(e=>e.id===id);
+  const {a,id}=edge,incoming=edges.filter(e=>e.a.id===a.id),outgoing=edges.filter(e=>e.id===id),source=bars.get(id),target=bars.get(a.id);
   const sourceLane=outgoing.indexOf(edge),targetLane=incoming.indexOf(edge);
-  const predecessor=byId.get(id),notice=dependencyNotice(a,predecessor),source=bars.get(id),target=bars.get(a.id);
-  const merge=a.start===a.end&&incoming.length>1;
   const from=dependencyPort(source,'end',sourceLane,outgoing.length),to=dependencyPort(target,'start',targetLane,incoming.length);
-  if(merge)to.x-=14;
   const route=dependencyRoute(from,to,{obstacles,used,sourceRow:source.row,targetRow:target.row,sourceLane,targetLane});used.push(route);
-  if(merge)route.push({x:target.left-16,y:target.start.y});
   const d=route.map((p,i)=>!i?`M ${p.x} ${p.y}`:p.y===route[i-1].y?`H ${p.x}`:`V ${p.y}`).join(' ');
-  paths.push(`<path class="gantt-dependency${notice?` dependency-${notice.level}`:''}" data-predecessor="${esc(id)}" data-dependent="${esc(a.id)}" d="${d}" ${merge?'':`marker-end="url(#gantt-arrow-${notice?.level==='conflict'?'red':notice?'amber':'neutral'})"`}><title>${esc(notice?.message||`${a.title} · Predecesora: ${predecessor.title}`)}</title></path>`);
-  if(merge&&targetLane===incoming.length-1){
-   const notices=incoming.map(e=>dependencyNotice(a,byId.get(e.id))).filter(Boolean),conflict=notices.some(n=>n.level==='conflict'),level=conflict?'conflict':notices.length?'warning':'';
-   const stem=[{x:target.left-16,y:target.start.y},{x:target.left-2,y:target.start.y}];used.push(stem);
-   paths.push(`<path class="gantt-dependency gantt-dependency-merge${level?` dependency-${level}`:''}" data-predecessors="${esc(JSON.stringify(incoming.map(e=>e.id)))}" data-dependent="${esc(a.id)}" d="M ${stem[0].x} ${stem[0].y} H ${stem[1].x}" marker-end="url(#gantt-arrow-${conflict?'red':level?'amber':'neutral'})"><title>${esc(notices.map(n=>n.message).join('\n')||`Predecesoras de ${a.title}`)}</title></path>`);
-  }
+  const width=bounds.width||canvas.scrollWidth;
+  let remaining=route.slice(1).reduce((n,p,i)=>n+Math.abs(p.x-route[i].x)+Math.abs(p.y-route[i].y),0)/2,anchor=route[0];
+  for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],length=Math.abs(b.x-a.x)+Math.abs(b.y-a.y);if(remaining<=length){anchor={x:a.x+(b.x-a.x)*remaining/(length||1),y:a.y+(b.y-a.y)*remaining/(length||1)};break;}remaining-=length;}
+  paths.push(dependencyEdgeMarkup(a,byId.get(id),d,{interactive,x:Math.max(0,Math.min(width-100,anchor.x)),y:Math.max(0,anchor.y-18)}));
  }
- const extent=Math.max(canvas.scrollWidth,...used.flat().map(p=>p.x+8));
- if(paths.length)canvas.insertAdjacentHTML('beforeend',`<svg class="gantt-dependencies" width="${extent}" height="${canvas.scrollHeight}" aria-label="Predecesoras de actividades"><defs>${[['neutral','#344054'],['red','#b42318'],['amber','#E0A030']].map(([id,color])=>`<marker id="gantt-arrow-${id}" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 6 3 L 0 6 Z" fill="${color}"/></marker>`).join('')}</defs>${paths.join('')}</svg>`);
+ // El SVG no puede ampliar el área desplazable y dejar un tramo sin cuadrícula.
+ if(paths.length)canvas.insertAdjacentHTML('beforeend',`<svg class="gantt-dependencies" width="${bounds.width||canvas.scrollWidth}" height="${canvas.scrollHeight}" aria-label="Predecesoras de actividades"><defs>${[['neutral','var(--bs-secondary-color)'],['amber','var(--bs-warning)']].map(([id,color])=>`<marker id="gantt-arrow-${id}" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 6 3 L 0 6 Z" fill="${color}"/></marker>`).join('')}</defs>${paths.join('')}</svg>`);
  setDependencyHighlight(element,element.dependencyHighlight);
 }
