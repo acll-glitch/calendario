@@ -3,3 +3,6 @@
 test-*.log
 node_modules/
 RONDA*_RESULTADO.txt
+
+# Configuración local de Visual Studio
+.vs/
