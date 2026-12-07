@@ -188,8 +188,8 @@ si mezclan otro campo o afectan calendarios ajenos se rechaza todo.
 Calendario padre opcional: solo uno que se administra, con validación de ciclos
 y referencias. Solo AD cuelga hijos de institucionales. Es independiente del
 parentesco de actividades y de los grupos del panel Calendarios.
-Replicar no concede permiso para crear actividades de áreas ajenas: si hay
-alguna, el lote se rechaza. Compartir crea asociaciones, sin copiar registros.
+Replicar no concede permiso para crear actividades de áreas ajenas: se omiten
+con aviso previo y sin asociarlas al destino. Compartir conserva los registros.
 Se muestra área o Institucional y el motivo de solo lectura. Las capas mantienen
 su lado y los controles reaccionan al selector de usuario.
 Datos: areaId, parentId, autor/fecha de creación y constancia de autorización del
@@ -199,3 +199,19 @@ conserva preferencias de paneles, tema, menú y usuario.
 Historial usa códigos existentes y muestra autor y cambio de área dueña.
 Alumno/público: solo calendarios públicos publicados, sin importar el área.
 No se modifican Oracle, documentos, almanaque ni motor/arrastre del Gantt.
+
+RONDA 42.1: REPLICAR SOLO ACTIVIDADES PROPIAS
+Se replican y desplazan únicamente las actividades que el usuario puede editar.
+AD conserva todas las candidatas. Las actividades ajenas se omiten; tampoco se
+asocian al calendario nuevo. El diagnóstico enumera exactamente sus nombres y
+áreas e indica que se usará Agregar existente cuando sus áreas creen las nuevas.
+La lista es plegable y empieza cerrada cuando supera ocho omitidas.
+El resultado y el Historial repiten la cantidad replicada y omitida, con el
+mismo código de Replicación y el usuario que realizó la operación.
+Si no se replica ninguna, hay aviso expreso y confirmación de Crear calendario
+vacío. El servicio exige la confirmación; cancelar no guarda nada.
+Siguen vigentes: no copiar padres ni parentId, fechas desplazadas desde el inicio
+del calendario origen, área dueña y autoría de ronda 42. Si una actividad propia
+choca exactamente con otra existente se rechaza todo, sin datos parciales.
+Las exclusiones manuales de propias y el filtrado de dependencias se conservan.
+Sin cambio de permisos o persistencia: consultas-v14.

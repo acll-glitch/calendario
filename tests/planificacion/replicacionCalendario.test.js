@@ -71,7 +71,7 @@ test('El intervalo se calcula con las actividades vinculadas, incluso fuera del 
 
 test('Replicar un calendario vacío produce un calendario de un día',async()=>{
  const f=await fixture();await f.service.createCalendar({name:'Vacío 2030',group:'Regulares',type:'academic',start:'2030-01-01',end:'2030-12-31'});
- const source=f.get().calendars.at(-1),next=await f.service.replicateCalendar(source.id,{name:'Vacío 2031',start:'2031-02-03'});assert.equal(next.calendars.at(-1).end,'2031-02-03');assert.deepEqual(next.calendars.at(-1).activityIds,[]);
+ const source=f.get().calendars.at(-1),next=await f.service.replicateCalendar(source.id,{name:'Vacío 2031',start:'2031-02-03',confirmEmpty:true});assert.equal(next.calendars.at(-1).end,'2031-02-03');assert.deepEqual(next.calendars.at(-1).activityIds,[]);
 });
 
 test('Descartar actividades recalcula el intervalo, copia solo seleccionadas y elimina dependencias a descartadas',async()=>{
@@ -92,7 +92,7 @@ test('Las actividades excluidas no bloquean la réplica por duplicidad y se pued
  const f=await fixture(),source=f.get().calendars.find(c=>c.id===sourceId),preview=replicationPreview(f.get(),sourceId,replicationDefaults(source));
  const data={name:'Admisión sin actividades',start:preview.dates[0].activity.start,excludedActivityIds:preview.dates.map(d=>d.activity.id)};
  const empty=replicationPreview(f.get(),sourceId,data);assert.equal(empty.dates.length,0);assert.equal(empty.conflicts.length,0);assert.equal(empty.end,data.start);
- const next=await f.service.replicateCalendar(sourceId,data);assert.deepEqual(next.calendars.at(-1).activityIds,[]);assert.equal(next.calendars.at(-1).end,data.start);
+ const next=await f.service.replicateCalendar(sourceId,{...data,confirmEmpty:true});assert.deepEqual(next.calendars.at(-1).activityIds,[]);assert.equal(next.calendars.at(-1).end,data.start);
 });
 
 test('Buscar actividades ignora mayúsculas y tildes sin cambiar su selección',()=>{

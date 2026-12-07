@@ -10,7 +10,7 @@ import {isAdministrator,canViewActivity} from './access.js';
 import {assertActivityConflicts} from './activityConflicts.js';
 import {calendarStatus} from './calendarPublication.js';
 import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
-import {buildCalendarReplica} from './calendarReplication.js';
+import {buildCalendarReplica,replicationResult} from './calendarReplication.js';
 import {planningActions} from './state.js';
 import {parseDate,addDays} from '../utils/dates.js';
 import {activityCategories} from '../domain/activityCategories.js';
@@ -279,10 +279,11 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   /** Una transacción: calendario, actividades nuevas y sus registros de auditoría. */
   async replicateCalendar(sourceId,data){
    assertEdit();if(!canCreateCalendar(get(),actor()))throw Error('No puedes crear calendarios.');return transaction(current=>{
-    const replica=buildCalendarReplica(current,sourceId,data,idFactory),{calendar,activities,source}=replica;
-    Object.assign(calendar,calendarOwnership(current,actor(),data),{authorId:actor().id,authorName:actor().name,createdAt:now()});
+    const ownership=calendarOwnership(current,actor(),data);
+    const replica=buildCalendarReplica(current,sourceId,data,idFactory,actor()),{calendar,activities,source}=replica;
+    Object.assign(calendar,ownership,{authorId:actor().id,authorName:actor().name,createdAt:now()});
     const operationId=idFactory();
-    const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
+    const entries=[audit('replicación','calendar',calendar.id,null,calendar,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name,entityName:calendar.name+' · '+replicationResult(replica)}),...activities.map(a=>audit('creación','activity',a.id,null,a,{operationId,sourceCalendarId:source.id,sourceCalendarName:source.name}))];
     return {...current,calendars:[...current.calendars,calendar],activities:[...current.activities,...activities],meta:{...current.meta,nextActivityNumber:replica.nextActivityNumber},history:[...current.history,...entries]};
    });
   },
