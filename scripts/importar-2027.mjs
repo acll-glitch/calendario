@@ -1,4 +1,6 @@
-// Importa el Excel «Calendario Academico 2027 v2» a datos limpios, sin inventar nada.
+// Importa el Excel del calendario 2027 a datos limpios, sin inventar nada.
+// Fuente vigente desde el 07/12/2026: «Calendario Academico 2027.xls Aprobado Tere.xls.xlsx»
+// (reemplaza a «Calendario Academico 2027 v2.xlsx»; agrega la hoja de PES).
 // Uso: node scripts/importar-2027.mjs "<ruta del xlsx>" [--check]
 //   Escribe src/data/calendario-2027.json y revision-2027.md (con --check solo muestra el resumen).
 //
@@ -10,6 +12,9 @@
 // - Los feriados van al almanaque, no a las actividades.
 // - Los días seguidos de una misma actividad forman un rango; se saltan fines de semana sin pintar y feriados.
 // - No se completa nada: lo que falta (bienvenida, pagos de abril, cuotas) lo agrega la institución.
+// - PES (07/12/2026): las clases son solo los sábados, cada uno pintado aparte. Cada sábado es una
+//   actividad hija de «Dictado de clases 2027-I (sábados)» o «… 2027-II»: un salto de más de 14 días
+//   entre sábados abre el semestre siguiente. El padre lo crea el modelo (sourceActivityParents.js).
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {basename} from 'node:path';
@@ -20,6 +25,7 @@ const SHEETS={
  'ING MARZO':{id:'ing-marzo-2027',name:'Ingresantes marzo 2027',group:'Ingresantes'},
  '27-I ABRIL':{id:'ing-abril-2027',name:'Ingresantes abril 2027',group:'Ingresantes'},
  '2027-II ING AGOSTO':{id:'ing-agosto-2027',name:'Ingresantes agosto 2027',group:'Ingresantes'},
+ 'PES 2027-1 Y 2027-2':{id:'pes-2027',name:'PES 2027',group:'Titulación',saturdayClasses:true},
  '27-3 OCTUBRE':{id:'ing-octubre-2027',name:'Ingresantes octubre 2027 (2027-III)',group:'Ingresantes'},
 };
 // Categoría por etiqueta de la leyenda; en la sección de recuperación cambian de nombre.
@@ -116,9 +122,18 @@ export function importar2027(bytes,file){
    }
   }
   activities.sort((x,y)=>x.start.localeCompare(y.start)||x.title.localeCompare(y.title));
+  if(meta.saturdayClasses){
+   let semester=0,last=null;
+   for(const a of activities.filter(a=>a.category==='clases')){
+    if(a.start!==a.end||weekday(a.start)!==6)throw Error(`${sheet.name}: clase fuera de sábado (${a.start}–${a.end}).`);
+    if(!last||Date.parse(a.start)-Date.parse(last)>14*864e5)semester++;last=a.start;
+    const roman=['I','II','III'][semester-1];a.parent={id:`${meta.id}-clases-${roman}`,title:`Dictado de clases 2027-${roman} (sábados)`};
+   }
+  }
   for(const a of activities)a.id='act-'+createHash('sha256').update([a.calendarId,a.category,a.title,a.start,a.end].join('|')).digest('hex').slice(0,12);
   const months=blocks.map(b=>b.ym).sort();
-  calendars.push({...meta,sheet:sheet.name,sheetTitle:title,start:months[0]+'-01',end:addDays(addDays(months.at(-1)+'-01',32).slice(0,7)+'-01',-1),activities});
+  const {saturdayClasses,...calendarMeta}=meta;
+  calendars.push({...calendarMeta,sheet:sheet.name,sheetTitle:title,start:months[0]+'-01',end:addDays(addDays(months.at(-1)+'-01',32).slice(0,7)+'-01',-1),activities});
   report.push({sheet:sheet.name,calendar:meta.name,title,months:[months[0],months.at(-1)],inferredMonths:blocks.filter(b=>b.inferred).map(b=>`${b.a}=«${b.text}» → ${b.ym}`),
    activities:activities.length,holidays:holidays.size,legend:[...legend.values()].map(l=>l.title),
    paintedWithoutUse:[...legend.values()].filter(l=>!days.some(d=>d.title===l.title)).map(l=>l.title),
@@ -139,7 +154,7 @@ export function revisionMarkdown(data){
   const r=data.report.find(x=>x.sheet===c.sheet);
   out.push(`## ${c.name}`,'',`Hoja «${c.sheet}» · ${c.sheetTitle} · ${fmt(c.start)} a ${fmt(c.end)}`,'');
   out.push('| Desde | Hasta | Categoría | Actividad |','|---|---|---|---|');
-  for(const a of c.activities)out.push(`| ${fmt(a.start)} | ${a.start===a.end?'':fmt(a.end)} | ${a.category} | ${a.title} |`);
+  for(const a of c.activities)out.push(`| ${fmt(a.start)} | ${a.start===a.end?'':fmt(a.end)} | ${a.category} | ${a.title}${a.parent?` · hija de «${a.parent.title}»`:''} |`);
   out.push('','**Omitido o señalado:**','');
   if(r.inferredMonths.length)out.push(`- Mes deducido: ${r.inferredMonths.join('; ')}.`);
   if(r.paintedWithoutUse.length)out.push(`- En la leyenda, pero sin ningún día pintado: ${r.paintedWithoutUse.join(', ')}.`);

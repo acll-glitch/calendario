@@ -12,11 +12,11 @@ import {createStore} from '../../src/core/createStore.js';
 import {planningInitialState,planningReducer} from '../../src/planning/state.js';
 
 
-test('2027 v2 carga todos los registros limpios y todas sus áreas',()=>{
+test('2027 Tere carga todos los registros limpios y todas sus áreas',()=>{
  const sources=createSourceCalendars(),before=structuredClone(sources),p=createReferencePlanning(sources);
  const raw=sources.flatMap(c=>c.activities),excluded=raw.filter(a=>a.category!=='feriado'&&!referenceArea(a)),holidays=raw.filter(a=>a.category==='feriado');
- assert.equal(excluded.length,0);assert.equal(holidays.length,0);assert.equal(p.activities.length,74);
- assert.equal(p.activities.reduce((n,a)=>n+a.source.origins.length,0),raw.length);assert.equal(p.meta.excelRecordCount,103);
+ assert.equal(excluded.length,0);assert.equal(holidays.length,0);assert.equal(p.activities.length,96);
+ assert.equal(p.activities.reduce((n,a)=>n+a.source.origins.length,0),raw.length);assert.equal(p.meta.excelRecordCount,135);
  for(const c of sources)for(const a of c.activities){const found=p.activities.filter(x=>x.source.origins.some(o=>o.calendarId===c.id&&o.originalActivityId===a.id));assert.equal(found.length,a.category!=='feriado'&&referenceArea(a)?1:0);if(found.length){assert.equal(found[0].start,a.start);assert.equal(found[0].end,a.end);}}
  assert.ok(p.activities.every(a=>a.responsibleAreaId&&a.responsiblePersonId));assert.deepEqual(sources,before);assert.deepEqual(p.history,[]);
  assert.ok(!p.activities.some(a=>a.category==='sin_clasificar'));validatePlanning(p);

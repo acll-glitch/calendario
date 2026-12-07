@@ -14,16 +14,17 @@ const memory=entries=>{
  return {db,storage:{get length(){return db.size;},key:i=>[...db.keys()][i]??null,getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)}};
 };
 
-test('2027 v2: carga el JSON exacto, cinco calendarios, 103 actividades y 25 feriados',()=>{
+// 07/12/2026: la fuente pasa a «2027 Aprobado Tere» (reemplaza a «2027 v2»): agrega PES y une los pagos de REG.
+test('2027 Tere: carga el JSON exacto, seis calendarios, 135 registros y 25 feriados',()=>{
  const calendars=createSourceCalendars(),almanac=createSourceAlmanac();
  assert.deepEqual(calendars,dataset.calendars);assert.deepEqual(almanac,dataset.almanac);
  assert.deepEqual(excelSources,[dataset.source]);assert.deepEqual(sourceAudit(),dataset.report);
- assert.equal(dataset.source.file,'Calendario Academico 2027 v2.xlsx');assert.match(dataset.source.sha256,/^[a-f0-9]{64}$/);
+ assert.equal(dataset.source.file,'Calendario Academico 2027.xls Aprobado Tere.xls.xlsx');assert.match(dataset.source.sha256,/^[a-f0-9]{64}$/);
  assert.deepEqual(calendars.map(c=>[c.name,c.activities.length]),[
-  ['Regulares 2027',32],['Ingresantes marzo 2027',31],['Ingresantes abril 2027',15],['Ingresantes agosto 2027',12],['Ingresantes octubre 2027 (2027-III)',13]
+  ['Regulares 2027',31],['Ingresantes marzo 2027',31],['Ingresantes abril 2027',15],['Ingresantes agosto 2027',12],['Ingresantes octubre 2027 (2027-III)',13],['PES 2027',33]
  ]);
  const activities=calendars.flatMap(c=>c.activities);
- assert.equal(activities.length,103);assert.equal(new Set(activities.map(a=>a.id)).size,103);
+ assert.equal(activities.length,135);assert.equal(new Set(activities.map(a=>a.id)).size,135);
  assert.equal(almanac.length,25);assert.equal(new Set(almanac.map(h=>h.date)).size,25);
  assert.deepEqual(new Set(activities.map(a=>a.category)),new Set(['clases','matricula','modificatoria','pago','registro','evaluacion','bienvenida','admision','cierre']));
  for(const c of calendars)for(const a of c.activities){assert.equal(a.calendarId,c.id);assert.equal(a.sheet,c.sheet);assert.ok(a.cells.length);assert.ok(a.start<=a.end);}
@@ -31,21 +32,21 @@ test('2027 v2: carga el JSON exacto, cinco calendarios, 103 actividades y 25 fer
  assert.deepEqual(createSourceCalendars(),dataset.calendars);assert.deepEqual(createSourceAlmanac(),dataset.almanac);
 });
 
-test('2027 v2: no completa bienvenida, pagos sin fecha ni notas; conserva el informe de omisiones',()=>{
+test('2027 Tere: no completa bienvenida ni pagos sin fecha; los pagos de REG van en un solo rango; conserva el informe',()=>{
  const regular=dataset.calendars.find(c=>c.id==='reg-2027'),april=dataset.calendars.find(c=>c.id==='ing-abril-2027');
  assert.ok(!regular.activities.some(a=>a.category==='bienvenida'));
  assert.deepEqual(april.activities.filter(a=>a.category==='pago').map(a=>[a.start,a.end]),[['2027-08-17','2027-08-20']]);
  assert.ok(!april.activities.some(a=>a.category==='pago'&&a.start.startsWith('2027-04')));
  assert.ok(!dataset.calendars.flatMap(c=>c.activities).some(a=>/cuota/i.test(a.title)));
  const omitted=dataset.report.find(r=>r.sheet===regular.sheet);
- assert.equal(omitted.unknown['#5f497a'].length,4);assert.ok(omitted.white>0);assert.ok(omitted.emptyPayments.length>0);assert.ok(omitted.letters.length>0);
- for(const a of regular.activities)for(const cell of a.cells)assert.ok(!['B9','K7','K9','T7'].includes(cell));
- const markdown=revisionMarkdown(dataset);assert.match(markdown,/103|32/);assert.match(markdown,/25 feriados distintos/);assert.match(markdown,/#5f497a/);
+ assert.deepEqual(omitted.unknown,{});assert.ok(omitted.white>0);assert.ok(omitted.emptyPayments.length>0);assert.ok(omitted.letters.length>0);
+ assert.deepEqual(regular.activities.filter(a=>a.category==='pago'&&a.start<'2027-04-01').map(a=>[a.start,a.end]),[['2027-02-22','2027-03-12']]);
+ const markdown=revisionMarkdown(dataset);assert.match(markdown,/PES 2027/);assert.match(markdown,/25 feriados distintos/);assert.doesNotMatch(markdown,/#5f497a/);
 });
 
-test('2027 v2: une registros compatibles; mantiene todos sus orígenes, fechas, celdas y títulos',()=>{
+test('2027 Tere: une registros compatibles; mantiene todos sus orígenes, fechas, celdas y títulos',()=>{
  const source=createSourceCalendars(),before=structuredClone(source),planning=createReferencePlanning(source);
- assert.deepEqual(source,before);assert.equal(planning.activities.length,74);assert.equal(planning.calendars.length,5);
+ assert.deepEqual(source,before);assert.equal(planning.activities.length,96);assert.equal(planning.calendars.length,6);
  for(const c of source){
   const calendar=planning.calendars.find(item=>item.id===c.id);
   assert.equal(calendar.name,c.name);assert.equal(calendar.group,c.group);assert.equal(calendar.start,c.start);assert.equal(calendar.end,c.end);assert.equal(calendar.status,'publicado');assert.equal(calendar.type,'academic');
@@ -61,16 +62,16 @@ test('2027 v2: une registros compatibles; mantiene todos sus orígenes, fechas, 
  assert.ok(Object.keys(planning.meta).every(key=>!key.endsWith('Version')));validatePlanning(planning);
 });
 
-test('2027 v2: tres tramos exactos, 27 internas y almanaque limitado a las fechas de origen',()=>{
+test('2027 Tere: tres tramos exactos, 17 internas y almanaque limitado a las fechas de origen',()=>{
  const planning=createReferencePlanning();
  assert.deepEqual(planning.periods.map(p=>[p.code,p.start,p.end]),[
   ['2027-I','2027-03-23','2027-08-05'],['2027-II','2027-09-01','2028-01-14'],['2027-III','2027-10-26','2028-03-03']
  ]);
- assert.equal(planning.activities.filter(a=>a.audience==='internal').length,27);
+ assert.equal(planning.activities.filter(a=>a.audience==='internal').length,17);
  for(const a of planning.activities.filter(a=>a.source.kind==='excel-reference'))assert.equal(a.audience,['registro','cierre'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico']){
   const result=visibleActivities(planning,{scope:'dates',from:'2027-01-01',to:'2028-04-30',role});
-  assert.equal(result.length,47);assert.ok(result.every(a=>a.audience==='public'));
+  assert.equal(result.length,79);assert.ok(result.every(a=>a.audience==='public'));
  }
  const holidays=expandHolidays(planning.almanaque,'2027-01-01','2028-04-30');
  assert.equal(holidays.length,25);assert.deepEqual(holidays.map(h=>[h.fecha,h.nombre]),dataset.almanac.map(h=>[h.date,h.title]));
@@ -96,7 +97,7 @@ test('v10: descarta todas las claves de datos anteriores y conserva paneles, tem
  const {db,storage}=memory([...old.map(k=>[k,'datos inválidos']),...keep.map(k=>[k,'conservar'])]);
  const repository=createLocalPlanningRepository({storage});assert.equal(await repository.load(),null);
  assert.deepEqual([...db.keys()],keep);assert.deepEqual(loadImportantActivities(storage),[]);
- assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v14');
+ assert.equal(PLANNING_STORAGE_KEY,'isur:planificacion:prueba-v1_3-consultas-v15');
  const model=createReferencePlanning();model.activities[0].title='Edición v9';model.history.push({id:'historial-v9'});
  await repository.save(model);saveImportantActivities(storage,[model.activities[1].id]);discardLegacyPlanning(storage);
  assert.deepEqual(await repository.load(),model);assert.deepEqual(loadImportantActivities(storage),[model.activities[1].id]);assert.ok(db.has(IMPORTANT_STORAGE_KEY));
@@ -114,4 +115,15 @@ test('2027 v2: abre 2027 cuando hoy es 2026; usa el año actual cuando contiene 
   assert.ok(visibleActivities(planning,{year:state.ui.year,role}).length>0);
  }
  assert.equal(initialYear({activities:[]},2026),2026);
+});
+
+test('2027 Tere: PES carga los sábados de clase como hijas de dos padres, uno por semestre',()=>{
+ const pes=dataset.calendars.find(c=>c.id==='pes-2027');assert.equal(pes.group,'Titulación');
+ const classes=pes.activities.filter(a=>a.category==='clases');assert.equal(classes.length,32);
+ assert.ok(classes.every(a=>a.start===a.end&&new Date(a.start+'T00:00:00Z').getUTCDay()===6&&a.parent));
+ const planning=createReferencePlanning(),parents=planning.activities.filter(a=>a.source.kind==='excel-parent');
+ assert.deepEqual(parents.map(a=>[a.title,a.start,a.end,planning.activities.filter(c=>c.parentId===a.id).length]),[
+  ['Dictado de clases 2027-I (sábados)','2027-04-24','2027-08-14',16],['Dictado de clases 2027-II (sábados)','2027-09-04','2027-12-18',16]]);
+ assert.ok(parents.every(a=>a.calendarIds.join()==='pes-2027'&&a.audience==='public'));
+ assert.ok(!planning.activities.some(a=>/Matrícula periodo/.test(a.title)),'sin los procesos ficticios de demostración');
 });

@@ -2,6 +2,8 @@
 
 Este prototipo sirve para **revisar el funcionamiento** del calendario institucional. Corre en el navegador, sin servidor de datos. No es el sistema definitivo: los roles, las áreas y las personas son de demostración, y todo se guarda en el navegador de cada equipo.
 
+> **07/12/2026 · Datos «2027 Aprobado Tere» (reemplaza a «2027 v2» y a los procesos de demostración).** Fuente: `Calendario Academico 2027.xls Aprobado Tere.xls.xlsx` (en `prototipo/Documentos`): 6 hojas visibles, 135 registros, 25 feriados. Se unen en 94 actividades y se agregan 2 padres de PES: **96 actividades**, 30 compartidas y 17 internas. La hoja nueva **PES 2027** (grupo Titulación) trae las clases solo los sábados: cada sábado es hija de «Dictado de clases 2027-I (sábados)» o «… 2027-II». Los pagos de Regulares quedan en un solo rango (22/02–12/03). Los procesos ficticios «Matrícula periodo 1 y 2» salieron de los datos (siguen solo como escenario de pruebas en `tests/fixtures/demoActivityParents.js`). Clave de datos vigente: **isur:planificacion:prueba-v1_3-consultas-v15**; todos los navegadores empiezan de cero. Lo que sigue sobre «2027 v2», las 74 actividades, los dos procesos de matrícula y la clave v14 es historia anterior.
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.
@@ -36,8 +38,8 @@ La base empieza con el historial vacío, sin favoritas, resaltados, marcas de in
 Para regenerar los datos:
 
 ```
-node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx"
-node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx" --check
+node scripts/importar-2027.mjs "..\Documentos\Calendario Academico 2027.xls Aprobado Tere.xls.xlsx"
+node scripts/importar-2027.mjs "..\Documentos\Calendario Academico 2027.xls Aprobado Tere.xls.xlsx" --check
 ```
 
 El primer comando escribe `src/data/calendario-2027.json` y `revision-2027.md`; el segundo solo muestra el resumen. También se puede usar `npm run importar-2027 -- "ruta al Excel" [--check]`. El importador usa `scripts/read-xlsx.mjs` y mantiene las reglas de limpieza de la fuente original en `Institucional_Isur/importador/scripts/importar-2027.mjs`.

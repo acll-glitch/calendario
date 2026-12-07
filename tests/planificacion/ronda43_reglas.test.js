@@ -1,7 +1,8 @@
 ﻿import test from 'node:test';import assert from 'node:assert/strict';
+import {demoReferencePlanning} from '../fixtures/demoActivityParents.js';const createReferencePlanning=demoReferencePlanning; // 07/12: los padres ficticios viven solo en las pruebas
 import {pushActivity,holidayImpact,assertActivityAlmanac,avoidRecesses,rescheduleActivity} from '../../src/planning/reschedule.js';
 import {validateAlmanac,expandHolidays,holidayConflict} from '../../src/planning/nonWorkingDays.js';
-import {createReferencePlanning} from '../../src/planning/domain.js';import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
+import {createReferencePlanning as baseReferencePlanning} from '../../src/planning/domain.js';import {renderMonthBands} from '../../src/components/Calendar/renderMonthBands.js';
 const pause={start:'2027-06-10',end:'2027-06-14'},activity=(start,end)=>({id:'a',title:'Actividad',start,end});
 for(const [name,start,end,expectedStart,expectedEnd] of [
  ['dentro','2027-06-11','2027-06-12','2027-06-15','2027-06-16'],

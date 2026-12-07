@@ -1,6 +1,6 @@
 import {validateCalendarOwnership} from './calendarOwnership.js';
 import {validateActivityParents} from './activityParents.js';
-import {addDemoActivityParents} from './demoActivityParents.js';
+import {addSourceActivityParents} from './sourceActivityParents.js';
 import {mergeActivities} from './activityMerge.js';
 import {validateAnnotations} from './annotations.js';
 import {prepareDemoPeople} from './demoPeople.js';
@@ -115,7 +115,7 @@ export function createReferencePlanning(sourceCalendars=createSourceCalendars(),
  const merged=mergeActivities(assigned.activities);
  const numbers=new Map([...merged.activities].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
  const prepared=prepareDemoPeople(preparePeopleCatalog({...assigned,activities:merged.activities.map(a=>({...a,activityNumber:numbers.get(a.id)})),meta:{...assigned.meta,initialActivityCount:merged.activities.length,mergedActivityCount:merged.activities.length,excelRecordCount:merged.recordCount,nextActivityNumber:merged.activities.length+1,mergeConflicts:merged.conflicts,mergeAreaConflicts:merged.areaConflicts}}));
- const complete=addDemoActivityParents(prepared);
+ const complete=addSourceActivityParents(prepared,sourceCalendars);
  validatePlanning(complete);return complete;
 }
 /** Los tramos consultan cruces inclusivos de fechas; los vínculos heredados no intervienen. */

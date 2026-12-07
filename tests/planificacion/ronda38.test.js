@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import {demoReferencePlanning} from '../fixtures/demoActivityParents.js';const createReferencePlanning=demoReferencePlanning; // 07/12: los padres ficticios viven solo en las pruebas
 import {ganttCategoryGroups,createGanttGroupState} from '../../src/components/Gantt/ganttPresentation.js';
 import {ganttRowsMarkup} from '../../src/components/Gantt/ganttRows.js';
 import {projectGanttState,createGanttStoreAdapter} from '../../src/planning/ganttAdapter.js';
-import {createReferencePlanning} from '../../src/planning/domain.js';
+import {createReferencePlanning as baseReferencePlanning} from '../../src/planning/domain.js';
 import {planningInitialState,planningReducer,planningActions} from '../../src/planning/state.js';
 import {activeChildren} from '../../src/planning/activityParents.js';
 import {createDependencyControls} from '../../src/components/Gantt/dependencyControls.js';
@@ -37,11 +38,11 @@ test('R38: una hija visible por nombre/categoría añade su padre sin traer herm
  const p=createReferencePlanning(),state=project(p,{activityNameFilters:['promocion de carreras']}),f=fixture(state.calendars[0].activities);assert.equal(state.calendars[0].activities.length,4);assert.equal(f.groups.length,1);assert.equal(f.groups[0].id,'matricula');assert.ok(f.groups[0].entries.every(e=>e.children.length===1));assert.equal(f.groups[0].count,4);
 });
 test('R38: sin padre consultable la hija va suelta en su categoría',()=>{
- const p=createReferencePlanning(),state=project(p,{role:'alumno'}),activities=state.calendars[0].activities,child=activities.find(a=>a.parentId),f=fixture(activities),entry=f.groups.flatMap(g=>g.entries).find(e=>e.activity.id===child.id);assert.ok(!activities.some(a=>a.id===child.parentId));assert.equal(entry.isParent,false);assert.equal(f.groups.find(g=>g.entries.includes(entry)).id,child.category);f.groupState.expandAll(f.groups);assert.doesNotMatch(f.render().html,/data-gantt-parent-toggle|data-gantt-child-of/);
+ const p=createReferencePlanning(),state=project(p,{role:'alumno'}),activities=state.calendars[0].activities,child=activities.find(a=>a.parentId&&!activities.some(x=>x.id===a.parentId)),f=fixture(activities),entry=f.groups.flatMap(g=>g.entries).find(e=>e.activity.id===child.id);assert.ok(!activities.some(a=>a.id===child.parentId));assert.equal(entry.isParent,false);assert.equal(f.groups.find(g=>g.entries.includes(entry)).id,child.category);f.groupState.expandAll(f.groups);const html=f.render().html;assert.doesNotMatch(html,new RegExp(`data-gantt-child-of="${child.parentId}"|data-gantt-parent-toggle="${child.parentId}"`));
 });
 test('R38: padre no recibido no se inventa; huérfana conserva categoría',()=>{const f=fixture([task('h','admision',{parentId:'ausente'})]);assert.equal(f.groups[0].id,'admision');assert.equal(f.groups[0].entries[0].isParent,false);});
-test('R38: todas las 65 filas de 2027 una sola vez, categorías cuentan padres e hijas',()=>{
- const activities=project().calendars[0].activities,f=fixture(activities);assert.equal(f.groups.reduce((n,g)=>n+g.count,0),65);f.groupState.expandAll(f.groups);const r=f.render(),keys=[...r.html.matchAll(/data-gantt-key="([^"]+)"/g)].map(m=>m[1]);assert.equal(keys.length,65);assert.equal(new Set(keys).size,65);assert.equal(r.visibleActivities.length,65);assert.equal(r.visibleActivities.filter(a=>a.title==='Promoción de carreras').length,2);
+test('R38: todas las 97 filas de 2027 una sola vez, categorías cuentan padres e hijas',()=>{
+ const activities=project().calendars[0].activities,f=fixture(activities);assert.equal(f.groups.reduce((n,g)=>n+g.count,0),97);f.groupState.expandAll(f.groups);const r=f.render(),keys=[...r.html.matchAll(/data-gantt-key="([^"]+)"/g)].map(m=>m[1]);assert.equal(keys.length,97);assert.equal(new Set(keys).size,97);assert.equal(r.visibleActivities.length,97);assert.equal(r.visibleActivities.filter(a=>a.title==='Promoción de carreras').length,2);
 });
 test('R38: duplicar entrada recibida no duplica una fila ni muta los datos',()=>{const a=task('p'),b=task('h','admision',{parentId:'p'}),input=[a,b,a,b],before=structuredClone(input),f=fixture(input);f.groupState.expandAll(f.groups);assert.equal(f.render().visibleActivities.length,2);assert.deepEqual(input,before);});
 test('R38: texto escapado en título, expansión y tooltip del padre',()=>{

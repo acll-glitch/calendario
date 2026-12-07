@@ -1,3 +1,13 @@
+DATOS VIGENTES (07/12/2026)
+Fuente: "Calendario Academico 2027.xls Aprobado Tere.xls.xlsx" (carpeta prototipo/Documentos),
+que reemplaza a 2027 v2: 135 registros en 6 calendarios (se agrega PES 2027,
+grupo Titulacion), 25 feriados y 3 tramos. Se unen en 94 actividades, mas 2
+padres de PES (Dictado de clases 2027-I y 2027-II, sabados): 96 en total,
+30 compartidas y 17 internas. Sin los procesos de demostracion «Matricula
+periodo 1 y 2». Clave de datos vigente: isur:planificacion:prueba-v1_3-consultas-v15
+(todos empiezan de cero). Lo que sigue sobre 2027 v2, las 74 actividades y la
+clave v14 es historia anterior.
+
 ISUR - Calendario institucional - Prototipo AppStudio
 
 COMO ABRIRLO
@@ -27,7 +37,7 @@ Las areas, personas y roles son de DEMOSTRACION: no hay inicio de sesion,
 base de datos ni autenticacion institucional. Se valida el alcance de los usuarios de prueba. Todo se guarda en el navegador de cada equipo.
 
 REGENERAR LOS DATOS (desde la carpeta del prototipo)
-node scripts/importar-2027.mjs "..\..\Institucional_Isur\fuentes\Calendario Academico 2027 v2.xlsx"
+node scripts/importar-2027.mjs "..\Documentos\Calendario Academico 2027.xls Aprobado Tere.xls.xlsx"
 Agregar --check al final para revisar sin escribir.
 Salida: src/data/calendario-2027.json y revision-2027.md (fuera de src).
 Solo se importa lo fechado; no se completan notas, bienvenidas, pagos ni cuotas.

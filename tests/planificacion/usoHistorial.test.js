@@ -62,7 +62,7 @@ test('Areas, personas y categorias se conservan en las constancias de actividade
 
 test('Crear periodos y calendarios queda auditado sin modificar las actividades',async()=>{
  const f=await fixture(),activities=structuredClone(f.model().activities);await f.service.createPeriod({code:'2028-I',name:'Temporal',start:'2028-01-01',end:'2028-03-01'});await f.service.createCalendar({group:'Ingresantes',name:'Temporal',type:'academic',start:'2027-01-01',end:'2027-12-31'});
- assert.equal(f.model().periods.length,4);assert.equal(f.model().calendars.length,6);assert.deepEqual(f.model().activities,activities);assert.deepEqual(f.service.getHistory().map(e=>e.entityType),['calendar','period']);
+ assert.equal(f.model().periods.length,4);assert.equal(f.model().calendars.length,7);assert.deepEqual(f.model().activities,activities);assert.deepEqual(f.service.getHistory().map(e=>e.entityType),['calendar','period']);
 });
 
 test('Un fallo de escritura de actividad conserva estado e historial anteriores',async()=>{

@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "source": {
-    "file": "Calendario Academico 2027 v2.xlsx",
-    "sha256": "343d49950dce270bb20740050243f7babac5dc0ba18aa0da74c495c7bc70e4dd",
+    "file": "Calendario Academico 2027.xls Aprobado Tere.xls.xlsx",
+    "sha256": "aa1db43b437e08faf595dac801447b923269bf09575b9160318c0e6dde3896ee",
     "visibleSheets": [
       "2027 REG Marzo y Agosto",
       "ING MARZO",
       "27-I ABRIL",
       "2027-II ING AGOSTO",
-      "27-3 OCTUBRE"
+      "27-3 OCTUBRE",
+      "PES 2027-1 Y 2027-2"
     ],
     "hiddenSheets": [
       "2024 REG 18 semanas",
@@ -63,7 +64,7 @@
           "title": "Pagos",
           "category": "pago",
           "start": "2027-02-22",
-          "end": "2027-02-28",
+          "end": "2027-03-12",
           "cells": [
             "K10",
             "L10",
@@ -71,18 +72,8 @@
             "N10",
             "O10",
             "P10",
-            "Q10"
-          ],
-          "sheet": "2027 REG Marzo y Agosto",
-          "id": "act-df5b3701b23a"
-        },
-        {
-          "calendarId": "reg-2027",
-          "title": "Pagos",
-          "category": "pago",
-          "start": "2027-03-02",
-          "end": "2027-03-12",
-          "cells": [
+            "Q10",
+            "T7",
             "U7",
             "V7",
             "W7",
@@ -95,7 +86,7 @@
             "X8"
           ],
           "sheet": "2027 REG Marzo y Agosto",
-          "id": "act-a3ed5a3a392e"
+          "id": "act-249f39430c60"
         },
         {
           "calendarId": "reg-2027",
@@ -2032,6 +2023,541 @@
           "id": "act-2ef1d07feb03"
         }
       ]
+    },
+    {
+      "id": "pes-2027",
+      "name": "PES 2027",
+      "group": "Titulación",
+      "sheet": "PES 2027-1 Y 2027-2",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "start": "2027-01-01",
+      "end": "2028-04-30",
+      "activities": [
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-04-24",
+          "end": "2027-04-24",
+          "cells": [
+            "AH9"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-0b0c057aa271"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-08",
+          "end": "2027-05-08",
+          "cells": [
+            "G15"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-fa967cb34739"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-15",
+          "end": "2027-05-15",
+          "cells": [
+            "G16"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-0f991f262feb"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-22",
+          "end": "2027-05-22",
+          "cells": [
+            "G17"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-9539c2f9d721"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-05-29",
+          "end": "2027-05-29",
+          "cells": [
+            "G18"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-ce894e9b6f73"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-05",
+          "end": "2027-06-05",
+          "cells": [
+            "P14"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-cef70b5bd856"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-12",
+          "end": "2027-06-12",
+          "cells": [
+            "P15"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-0fa7377d3a50"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-19",
+          "end": "2027-06-19",
+          "cells": [
+            "P16"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-c603b13ac754"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-06-26",
+          "end": "2027-06-26",
+          "cells": [
+            "P17"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-571c80fd8e62"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-03",
+          "end": "2027-07-03",
+          "cells": [
+            "Y14"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-1352c0fa1e37"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-10",
+          "end": "2027-07-10",
+          "cells": [
+            "Y15"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-bcd9f3b950e9"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-17",
+          "end": "2027-07-17",
+          "cells": [
+            "Y16"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-dc544b6d026c"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-24",
+          "end": "2027-07-24",
+          "cells": [
+            "Y17"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-186510abfd48"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-07-31",
+          "end": "2027-07-31",
+          "cells": [
+            "Y18"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-2d61ff1f3656"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-08-05",
+          "end": "2027-08-05",
+          "cells": [
+            "AF15"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "id": "act-69ad640cb96d"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-08-07",
+          "end": "2027-08-07",
+          "cells": [
+            "AH15"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-fb0501059d31"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-08-14",
+          "end": "2027-08-14",
+          "cells": [
+            "AH16"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-I",
+            "title": "Dictado de clases 2027-I (sábados)"
+          },
+          "id": "act-b6ae41b2ea2b"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-04",
+          "end": "2027-09-04",
+          "cells": [
+            "G22"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-5fc103f09e7a"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-11",
+          "end": "2027-09-11",
+          "cells": [
+            "G23"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-292744b05640"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-18",
+          "end": "2027-09-18",
+          "cells": [
+            "G24"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-578db494b304"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-09-25",
+          "end": "2027-09-25",
+          "cells": [
+            "G25"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-654bf12c18ee"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-02",
+          "end": "2027-10-02",
+          "cells": [
+            "P22"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-5d112afa7d1e"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-09",
+          "end": "2027-10-09",
+          "cells": [
+            "P23"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-3b6781d3548f"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-16",
+          "end": "2027-10-16",
+          "cells": [
+            "P24"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-dfd078efd7ca"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-23",
+          "end": "2027-10-23",
+          "cells": [
+            "P25"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-76ff982510c4"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-10-30",
+          "end": "2027-10-30",
+          "cells": [
+            "P26"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-b1e533f2a13d"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-06",
+          "end": "2027-11-06",
+          "cells": [
+            "Y22"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-00b75bbd787a"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-13",
+          "end": "2027-11-13",
+          "cells": [
+            "Y23"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-de6ff4b389cd"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-20",
+          "end": "2027-11-20",
+          "cells": [
+            "Y24"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-49b784cdb1e3"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-11-27",
+          "end": "2027-11-27",
+          "cells": [
+            "Y25"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-7cb9601778ae"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-12-04",
+          "end": "2027-12-04",
+          "cells": [
+            "AH22"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-a1a942d24690"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-12-11",
+          "end": "2027-12-11",
+          "cells": [
+            "AH23"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-2bbf9699243c"
+        },
+        {
+          "calendarId": "pes-2027",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-12-18",
+          "end": "2027-12-18",
+          "cells": [
+            "AH24"
+          ],
+          "sheet": "PES 2027-1 Y 2027-2",
+          "parent": {
+            "id": "pes-2027-clases-II",
+            "title": "Dictado de clases 2027-II (sábados)"
+          },
+          "id": "act-3d0411e40b23"
+        }
+      ]
     }
   ],
   "almanac": [
@@ -2041,7 +2567,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2050,7 +2577,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2059,7 +2587,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2068,7 +2597,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2077,7 +2607,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2087,7 +2618,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2097,7 +2629,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2107,7 +2640,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2117,7 +2651,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2127,7 +2662,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2137,7 +2673,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2147,7 +2684,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2157,7 +2695,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2167,7 +2706,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-abril-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2176,7 +2716,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2186,7 +2727,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2196,7 +2738,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2206,7 +2749,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2216,7 +2760,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2226,7 +2771,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2236,7 +2782,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2246,7 +2793,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2256,7 +2804,8 @@
         "reg-2027",
         "ing-marzo-2027",
         "ing-agosto-2027",
-        "ing-octubre-2027"
+        "ing-octubre-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2265,7 +2814,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     },
     {
@@ -2274,7 +2824,8 @@
       "calendars": [
         "reg-2027",
         "ing-marzo-2027",
-        "ing-agosto-2027"
+        "ing-agosto-2027",
+        "pes-2027"
       ]
     }
   ],
@@ -2288,7 +2839,7 @@
         "2028-04"
       ],
       "inferredMonths": [],
-      "activities": 32,
+      "activities": 31,
       "holidays": 25,
       "legend": [
         "Pagos",
@@ -2310,14 +2861,7 @@
         "Vencimiento de cuotas"
       ],
       "white": 29,
-      "unknown": {
-        "#5f497a": [
-          "2027-01-18 (B9)",
-          "2027-02-01 (K7)",
-          "2027-02-15 (K9)",
-          "2027-03-01 (T7)"
-        ]
-      },
+      "unknown": {},
       "letters": [
         "S7=P",
         "S8=P",
@@ -2559,6 +3103,68 @@
         "2027-III Cuota 3",
         "2027-III Cuota 4",
         "2027-III Cuota 5"
+      ]
+    },
+    {
+      "sheet": "PES 2027-1 Y 2027-2",
+      "calendar": "PES 2027",
+      "title": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2027-I y 2027-II",
+      "months": [
+        "2027-01",
+        "2028-04"
+      ],
+      "inferredMonths": [],
+      "activities": 33,
+      "holidays": 25,
+      "legend": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Dictado de clases",
+        "Vencimiento de cuotas",
+        "Feriado",
+        "Registro de permanentes",
+        "Consolidado del periodo académico",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "paintedWithoutUse": [
+        "Pagos",
+        "Cierre del proceso de admisión",
+        "Matrículas",
+        "Revisión de grupos a cerrar",
+        "Modificatoria de matrícula",
+        "Bienvenida a alumnos",
+        "Vencimiento de cuotas",
+        "Registro de permanentes",
+        "Matrícula de recuperación",
+        "Exámenes de recuperación"
+      ],
+      "white": 8,
+      "unknown": {},
+      "letters": [
+        "AB17=P",
+        "AB18=M",
+        "S30=P",
+        "S31=P",
+        "S32=M"
+      ],
+      "emptyPayments": [
+        "2027-I Matrícula",
+        "2027-I Cuota 1",
+        "2027-I Cuota 2",
+        "2027-I Cuota 3",
+        "2027-I Cuota 4",
+        "2027-I Cuota 5",
+        "2027-II Matrícula",
+        "2027-II Cuota 1",
+        "2027-II Cuota 2",
+        "2027-II Cuota 3",
+        "2027-II Cuota 4",
+        "2027-II Cuota 5"
       ]
     }
   ]

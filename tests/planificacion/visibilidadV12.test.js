@@ -10,9 +10,9 @@ import {panelVisibilityOnlyChange} from '../../src/planning/layout.js';
 
 test('los registros de 2027 se muestran sin duplicar sus identificadores',()=>{
  const p=createReferencePlanning(),raw=visibleActivities(p,{role:'administrativo',scope:'year',year:2027});
- assert.equal(p.activities.length,74);
- assert.equal(raw.length,65);
- assert.equal(new Set(p.activities.map(a=>a.id)).size,74);
+ assert.equal(p.activities.length,96);
+ assert.equal(raw.length,87);
+ assert.equal(new Set(p.activities.map(a=>a.id)).size,96);
 });
 
 test('el calendario de planificación limita las bandas visibles a dos y conserva indicadores por día',()=>{

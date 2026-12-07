@@ -32,14 +32,14 @@ test('La consulta de un tramo usa sus días inclusivos y no los extremos de sus 
 });
 
 test('R36 sesiones compartidas conservan todos sus calendarios de origen',()=>{
- const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,13);
+ const model=createReferencePlanning(),classes=model.activities.filter(a=>a.category==='clases');assert.equal(classes.length,47);
  assert.ok(classes.some(a=>activityGroups(a).length>1));assert.ok(classes.every(a=>a.source.origins.every(o=>a.calendarIds.includes(o.calendarId))));
 });
 
 test('Cierre, Registro y procesos de demostración son internos; alumno y público no las consultan',()=>{
  const model=createReferencePlanning();
- assert.equal(model.activities.length,74);
- assert.equal(model.activities.filter(a=>a.audience==='internal').length,27);
+ assert.equal(model.activities.length,96);
+ assert.equal(model.activities.filter(a=>a.audience==='internal').length,17);
  for(const a of model.activities.filter(a=>a.source.kind==='excel-reference'))assert.equal(a.audience,['cierre','registro'].includes(a.category)?'internal':'public');
  for(const role of ['alumno','publico'])assert.ok(visibleActivities(model,{role}).every(a=>!['cierre','registro'].includes(a.category)));
  assert.ok(visibleActivities(model,{role:'administrativo'}).some(a=>a.category==='cierre'));

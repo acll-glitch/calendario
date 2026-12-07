@@ -1,5 +1,7 @@
-import {activityNameKey} from './domain.js';
-import {recalculateParentDates} from './activityParents.js';
+// Copia para pruebas (07/12/2026): los procesos ficticios «Matrícula periodo 1 y 2» salieron de los datos
+// del prototipo, pero las pruebas de padres (R37 en adelante) siguen usándolos como escenario.
+import {activityNameKey,createReferencePlanning} from '../../src/planning/domain.js';
+import {recalculateParentDates} from '../../src/planning/activityParents.js';
 
 /** Procesos ficticios de demostración; no proceden del Excel institucional. */
 export function addDemoActivityParents(planning){
@@ -33,3 +35,4 @@ export function addDemoActivityParents(planning){
  const numbers=new Map([...all].sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'es')||a.id.localeCompare(b.id)).map((a,i)=>[a.id,i+1]));
  return recalculateParentDates({...planning,activities:all.map(a=>({...a,activityNumber:numbers.get(a.id)})),meta:{...planning.meta,mergedActivityCount:planning.meta.initialActivityCount,initialActivityCount:planning.activities.length+created.length,nextActivityNumber:number,demoActivityCount:created.length}});
 }
+export const demoReferencePlanning=(...args)=>addDemoActivityParents(createReferencePlanning(...args));
