@@ -6,6 +6,8 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **10/12/2026 · Ronda 46: calendario principal.** «Calendario padre» y «Actividad padre» pasan a llamarse **«Calendario principal»** y **«Actividad principal»** (reemplaza los nombres de las rondas 37 y 43.4). Los directores también ven el campo en ambos formularios (reemplaza la ocultación de la ronda 42.3). En la lista de Calendarios cada hijo va justo debajo de su principal, indentado. Mientras un principal está en borrador, el público y el alumno no ven a sus hijos ni sus actividades, aunque estén publicados; un principal retirado no oculta a sus hijos. Sin cambio de clave de datos (consultas-v15).
 
+> **10/12/2026 · Ronda 46.1: selector de usuario de prueba oculto.** Para las pruebas de Registro y la sustentación, administración entra siempre como **Administrador general** y no muestra el selector de usuario. Para volver a probar permisos por área, agregar `&usuarios=1` a la dirección: `administracion.html?rol=administrativo&usuarios=1`.
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.
