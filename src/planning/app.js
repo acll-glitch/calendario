@@ -333,7 +333,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(isAdmin()&&!filterBase().length)host('activity-list').innerHTML='<p class="planning-empty">No hay actividades para estos filtros. Ajusta la selección o crea una con ＋ Actividad.</p>';
  }
  function renderCategoryFilters(){
-  host('category-filters').innerHTML=activityTreeMarkup({activities:filterBase(),categories:getCats(model()),ui:ui(),collapsed:treeSearchClosed,search:processSearch});
+  host('category-filters').innerHTML=activityTreeMarkup({activities:filterBase(),categories:getCats(model()),ui:ui(),collapsed:treeSearchClosed,search:processSearch,processes:false});
   syncIndeterminate();
  }
  function render(){if(!model())return;studioBar?.refresh();scopeControls?.refresh();userSelector?.render();calendarTrash?.refresh();annotationControls?.refresh();for(const id of Object.keys(activityCategories))if(id.startsWith('custom-')&&!model().categories.some(c=>c.id===id))delete activityCategories[id];for(const category of model().categories.filter(c=>c.id.startsWith('custom-')))activityCategories[category.id]={label:visibleVocabulary(category.label),color:category.color,priority:3};renderTop();renderSidebar();renderMonths();renderList();renderCategoryFilters();renderAlmanac();renderCategories();renderCollisions();}

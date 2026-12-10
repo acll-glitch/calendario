@@ -30,3 +30,13 @@ test('R46.3: crear calendario ofrece agregar las actividades existentes, complet
  assert.match(app,/a\.start>=c\.start&&a\.end<=c\.end&&canAssociateActivity\(p,user\(\),a,c\)/);
  assert.equal((app.match(/if\(!subject&&withExisting\)await addExistingActivities\(id\)/g)||[]).length,2,'también al publicar desde el formulario');
 });
+
+// R46.5 · El panel Categorías muestra solo categorías, sin el nivel de procesos (actividades principales).
+test('R46.5: la app pide el árbol sin procesos y la categoría no se despliega',async()=>{
+ const {readFile}=await import('node:fs/promises');const {activityTreeMarkup}=await import('../../src/planning/activityTree.js');
+ const app=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');assert.match(app,/search:processSearch,processes:false\}\)/);
+ const activities=[{id:'p',title:'Proceso',category:'clases',start:'2027-01-01',end:'2027-01-02'},{id:'h',title:'Hija',category:'clases',parentId:'p',start:'2027-01-01',end:'2027-01-01'}];
+ const html=activityTreeMarkup({activities,categories:{},processes:false});
+ assert.doesNotMatch(html,/data-parent-filter|data-tree-toggle/);assert.match(html,/data-category-filter/);
+ assert.match(activityTreeMarkup({activities,categories:{}}),/data-parent-filter value="p"/,'la función conserva el nivel si se pide');
+});

@@ -40,8 +40,10 @@ export function toggleTreeParent(activities,ui,id,checked,universe=activities){
 const arrowSpace='<span class="btn btn-sm btn-link p-0 invisible flex-shrink-0" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>';
 const parentIndent=()=>arrowSpace+'<span class="d-flex align-items-center gap-2 invisible flex-shrink-0" aria-hidden="true"><input class="form-check-input m-0 flex-shrink-0" type="checkbox" disabled tabindex="-1"><svg class="flex-shrink-0" width="10" height="10"></svg></span>';
 const selectionAttrs=state=>`${state.checked?'checked':''} ${state.indeterminate?'data-indeterminate aria-checked="mixed"':''}`;
-export function activityTreeMarkup({activities,categories,ui={},collapsed=new Set(),search=''}){
- const groups=activityTreeGroups(activities,categories,search);
+// R46.5 (10/12/2026): la app pide processes:false: el panel muestra solo categorías, sin el nivel de procesos
+// (actividades principales), que confundía. La función conserva ese nivel para quien lo pida.
+export function activityTreeMarkup({activities,categories,ui={},collapsed=new Set(),search='',processes=true}){
+ const groups=activityTreeGroups(activities,categories,search).map(group=>processes?group:{...group,parents:[]});
  if(!groups.length)return '<p class="text-body-secondary small">No hay categorías o procesos con esta búsqueda.</p>';
  return `<ul class="list-unstyled mb-0" data-category-tree aria-label="Categorías y procesos">${groups.map((group,index)=>{
   const key=`category:${group.id}`,id=`category-processes-${index}`,open=!collapsed.has(key),state=treeSelection(activities,ui,group.activities);
