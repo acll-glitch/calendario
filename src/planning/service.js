@@ -42,7 +42,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
  function audit(operation,type,id,before,after,extra={}){
   const actor=currentUser(get(),store.getState().ui.currentUserId);
   const parentName=id=>get().activities.find(a=>a.id===id)?.title||'Ninguna';
-  const parentChange=type==='activity'&&(before?.parentId||null)!==(after?.parentId||null)?`Actividad padre: ${parentName(before?.parentId)} → ${parentName(after?.parentId)}`:null;
+  const parentChange=type==='activity'&&(before?.parentId||null)!==(after?.parentId||null)?`Actividad principal: ${parentName(before?.parentId)} → ${parentName(after?.parentId)}`:null;
   const areaLabel=id=>get().areas.find(a=>a.id===id)?.name||'Institucional';
   const calendarAreaChange=type==='calendar'&&before&&after&&(before.areaId||null)!==(after.areaId||null)?'Área dueña: '+areaLabel(before.areaId)+' → '+areaLabel(after.areaId):null;
   return {...(calendarAreaChange?{calendarAreaChange}:{}),...(parentChange?{parentChange}:{}),id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};

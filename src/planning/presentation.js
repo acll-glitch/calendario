@@ -32,7 +32,7 @@ function visibleOrigins(activity,{planning=null,role='administrativo'}={}){
  const hidden=new Set((planning?.periods||[]).filter(p=>p.type==='administrative').map(p=>p.sourceCalendarId).filter(Boolean));
  return (activity.source?.origins||[]).filter(origin=>role==='administrativo'||!hidden.has(origin.calendarId));
 }
-export const activityGroups=(activity,context)=>context?.planning&&Array.isArray(activity.calendarIds)?context.planning.calendars.filter(c=>activity.calendarIds.includes(c.id)&&canViewCalendar(c,context.role)).map(c=>c.name):[...new Set(visibleOrigins(activity,context).map(origin=>calendarLabel(origin.calendarId,origin.calendarTitle)).filter(Boolean))];
+export const activityGroups=(activity,context)=>context?.planning&&Array.isArray(activity.calendarIds)?context.planning.calendars.filter(c=>activity.calendarIds.includes(c.id)&&canViewCalendar(c,context.role,context.planning)).map(c=>c.name):[...new Set(visibleOrigins(activity,context).map(origin=>calendarLabel(origin.calendarId,origin.calendarTitle)).filter(Boolean))];
 
 export function activityProvenance(activity,context){
  const origins=visibleOrigins(activity,context);

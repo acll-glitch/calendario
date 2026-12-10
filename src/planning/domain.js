@@ -133,7 +133,7 @@ export function queryRange(planning,{scope='year',year=initialYear(planning),per
  if(scope==='year')return {start:`${year}-01-01`,end:`${year}-12-31`};
  if(scope==='period'){const p=planning.periods.find(p=>p.id===periodId);return canViewPeriod(p,role)?periodDateRange(p):null;}
  if(scope==='calendar'){
-  const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
+  const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role,planning))||[];
   return calendars.length?{start:calendars.reduce((v,c)=>c.start<v?c.start:v,calendars[0].start),end:calendars.reduce((v,c)=>c.end>v?c.end:v,calendars[0].end)}:null;
  }
  if(scope==='dates'){try{parseDate(from);parseDate(to);return from<=to?{start:from,end:to}:null;}catch{return null;}}
@@ -151,7 +151,7 @@ export const queryOptions=ui=>({scope:ui.timeScope==='period'?'period':timeQuery
 export function visibleActivities(planning,{scope='year',year=initialYear(planning),periodId=null,calendarId=null,calendarIds=calendarId?[calendarId]:[],from='',to='',directionId='all',areaId='all',areaIds=[],categories=[],activityNames=[],activityIds=[],activityNamesRestricted=false,audience='both',role='publico',viewScope='all',importantIds=[],onlyFavorites=false,month=null}={}){
  const names=new Set(activityNameKeys(activityNames));
  const range=queryRange(planning,{scope,year,periodId,calendarIds,from,to,role,importantIds});
- const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role))||[];
+ const calendars=planning.calendars?.filter(c=>calendarIds.includes(c.id)&&canViewCalendar(c,role,planning))||[];
  return planning.activities.filter(a=>canViewActivity(a,planning,role))
   .filter(a=>range&&overlaps(a.start,a.end,range.start,range.end))
   .filter(a=>!calendarIds.length||calendars.some(c=>c.start<=range.end&&c.end>=range.start&&belongsToCalendar(a,c.id,planning)&&overlaps(a.start,a.end,c.start>range.start?c.start:range.start,c.end<range.end?c.end:range.end)))

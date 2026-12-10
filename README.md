@@ -4,6 +4,8 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **07/12/2026 · Datos «2027 Aprobado Tere» (reemplaza a «2027 v2» y a los procesos de demostración).** Fuente: `Calendario Academico 2027.xls Aprobado Tere.xls.xlsx` (en `prototipo/Documentos`): 6 hojas visibles, 135 registros, 25 feriados. Se unen en 94 actividades y se agregan 2 padres de PES: **96 actividades**, 30 compartidas y 17 internas. La hoja nueva **PES 2027** (grupo Titulación) trae las clases solo los sábados: cada sábado es hija de «Dictado de clases 2027-I (sábados)» o «… 2027-II». Los pagos de Regulares quedan en un solo rango (22/02–12/03). Los procesos ficticios «Matrícula periodo 1 y 2» salieron de los datos (siguen solo como escenario de pruebas en `tests/fixtures/demoActivityParents.js`). Clave de datos vigente: **isur:planificacion:prueba-v1_3-consultas-v15**; el cambio de base se realizó en la ronda 44. La ronda 45 conserva esa clave y los datos ya guardados. Lo que sigue sobre «2027 v2», las 74 actividades, los dos procesos de matrícula y la clave v14 es historia anterior.
 
+> **10/12/2026 · Ronda 46: calendario principal.** «Calendario padre» y «Actividad padre» pasan a llamarse **«Calendario principal»** y **«Actividad principal»** (reemplaza los nombres de las rondas 37 y 43.4). Los directores también ven el campo en ambos formularios (reemplaza la ocultación de la ronda 42.3). En la lista de Calendarios cada hijo va justo debajo de su principal, indentado. Mientras un principal está en borrador, el público y el alumno no ven a sus hijos ni sus actividades, aunque estén publicados; un principal retirado no oculta a sus hijos. Sin cambio de clave de datos (consultas-v15).
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.

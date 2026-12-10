@@ -13,7 +13,7 @@ test('R42.4: lista con «Sin actividad padre» primero y una fila por posible pa
  const html=activityParentField(planning,null);
  assert.doesNotMatch(html,/<select|<option/);
  const list=rows(html);
- assert.equal(list[0].body.includes('Sin actividad padre'),true);
+ assert.equal(list[0].body.includes('Sin actividad principal'),true);
  assert.match(list[0].body,/value=""[^>]*checked/,'una actividad nueva empieza sin padre');
  assert.deepEqual(list.slice(1).map(r=>r.name),['Dictado de clases','Dictado de clases','Matrícula periodo 1','Pagos'],'las hijas no se ofrecen como padre');
  assert.ok(list.every(r=>/type="radio"[^>]*name="parentId"/.test(r.body)),'una sola elección por formulario');

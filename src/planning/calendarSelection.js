@@ -6,9 +6,17 @@ export function selectedCalendars(planning,ui){
  const ids=selectedCalendarIds(ui);
  return visibleCalendars(planning,ui.role).filter(c=>ids.includes(c.id));
 }
+// R46 (10/12/2026): cada hijo va justo debajo de su calendario principal, en el grupo del principal,
+// con depth para indentarlo. Un hijo cuyo principal no se ve (retirado u oculto) queda suelto en su grupo.
 export function calendarGroups(planning,role){
- const order=Object.keys(calendarCatalog),calendars=visibleCalendars(planning,role);
- return [...new Set(['Ingresantes','Regulares','Titulación',...calendars.map(c=>c.group)])].filter(Boolean).map(name=>({name,calendars:calendars.filter(c=>c.group===name).sort((a,b)=>(order.indexOf(a.sourceCalendarId)+1||100)-(order.indexOf(b.sourceCalendarId)+1||100))})).filter(g=>g.calendars.length);
+ const order=Object.keys(calendarCatalog),calendars=visibleCalendars(planning,role),ids=new Set(calendars.map(c=>c.id)),depth=new Map();
+ const rank=c=>order.indexOf(c.sourceCalendarId)+1||100,sort=list=>list.sort((a,b)=>rank(a)-rank(b));
+ const tree=(c,level,seen)=>{if(seen.has(c.id))return [];seen.add(c.id);depth.set(c.id,level);return [c,...sort(calendars.filter(x=>x.parentId===c.id)).flatMap(child=>tree(child,level+1,seen))];};
+ const roots=calendars.filter(c=>!c.parentId||!ids.has(c.parentId)),seen=new Set();
+ // Un ciclo en datos dañados no tiene raíz: esos calendarios se muestran sueltos para no perderlos.
+ const reached=new Set();const mark=c=>{if(reached.has(c.id))return;reached.add(c.id);calendars.filter(x=>x.parentId===c.id).forEach(mark);};roots.forEach(mark);
+ roots.push(...calendars.filter(c=>!reached.has(c.id)));
+ return [...new Set(['Ingresantes','Regulares','Titulación',...roots.map(c=>c.group)])].filter(Boolean).map(name=>({name,depth,calendars:sort(roots.filter(c=>c.group===name)).flatMap(c=>tree(c,0,seen))})).filter(g=>g.calendars.length);
 }
 export function calendarGroupSelection(calendars,ids){
  const count=calendars.filter(c=>ids.includes(c.id)).length;

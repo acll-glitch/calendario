@@ -16,7 +16,8 @@ test('R42.3: para directores el campo Actividad padre se oculta pero sigue en el
  const parent=activityParentField(planning,planning.activities[0],{hidden:true});
  assert.match(parent,/data-calculated-parent/,'las fechas del padre deben seguir bloqueadas');
 });
-test('R42.3: los demás usuarios siguen viendo el campo Actividad padre',async()=>{
+// R46 (10/12/2026) reemplaza la parte de directores de la R42.3: ahora todos, también los directores, ven el campo.
+test('R46: todos los usuarios, también los directores, ven el campo Actividad principal',async()=>{
  assert.doesNotMatch(activityParentField(planning,planning.activities[2]),/data-parent-field[^>]*\shidden>/);
- assert.match(await read('src/planning/app.js'),/activityParentField\(p,a\|\|proposed,\{hidden:user\(\)\?\.rank==='director'\}\)/);
+ const app=await read('src/planning/app.js');assert.match(app,/activityParentField\(p,a\|\|proposed\)/);assert.doesNotMatch(app,/hidden:user\(\)\?\.rank==='director'/);
 });
