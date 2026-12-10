@@ -8,6 +8,10 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **10/12/2026 · Ronda 46.4: el selector de usuario de prueba vuelve a mostrarse** (reemplaza la 46.1, que lo ocultaba). Para ocultarlo y entrar como Administrador general: `administracion.html?rol=administrativo&usuarios=0`.
 
+> **10/12/2026 · Datos 2026 para probar (ronda 46.6).** `datos-prueba/isur-calendario-2026-y-2027.json` trae 2027 (Tere) y 2026 (`Calendario Academico 2026 con Octubre v1.1 - 7may2026.xlsx`): 14 calendarios, 248 actividades. Se carga desde **Paneles ▸ Importar datos (.json)** y reemplaza solo los datos de ese navegador; la clave sigue en v15 y nadie más pierde nada. PES 2026 y PES 2026 GOT van separados; sus sábados son actividades normales. Se omiten la «Hoja1» y las fechas de enero de 2026 (2025-II). Regenerar: `node scripts/importar-2026.mjs "..\Documentos\Calendario Academico 2026 con Octubre v1.1 - 7may2026.xlsx"` y `node scripts/armar-datos-2026-y-2027.mjs`. Detalle en `datos-prueba/revision-2026.md`.
+
+> **10/12/2026 · Ronda 46.5:** el panel Categorías muestra solo categorías, sin el nivel de procesos.
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.

@@ -10,7 +10,7 @@ export function prepareDemoAssignments(planning){
  const activities=planning.activities.map(activity=>{
   if(activity.responsibleAreaId||activity.source?.kind!=='excel-reference'||touched.has(activity.id))return activity;
   const area=referenceArea(activity);
-  return area&&planning.areas.some(a=>a.id===area)?{...activity,responsibleAreaId:area,collaboratorAreaIds:referenceCollaborators(activity).filter(id=>planning.areas.some(a=>a.id===id))}:activity;
+  return area&&planning.areas.some(a=>a.id===area)?{...activity,responsibleAreaId:area,collaboratorAreaIds:referenceCollaborators(activity).filter(id=>id!==area&&planning.areas.some(a=>a.id===id))/* R46.6: «Pagos y matrículas» (2026) ya es de Tesorería */}:activity;
  });
  return activities.every((a,i)=>a===planning.activities[i])?planning:{...planning,activities};
 }

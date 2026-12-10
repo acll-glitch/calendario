@@ -1,0 +1,4457 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "file": "Calendario Academico 2026 con Octubre v1.1 - 7may2026.xlsx",
+    "sheets": 18,
+    "importedAt": "2026-12-10"
+  },
+  "calendars": [
+    {
+      "id": "adm-2026",
+      "name": "Admisión 2026",
+      "group": "Admisión",
+      "sheet": "Admisión 2026",
+      "sheetTitle": "CALENDARIO DE PROCESO DE ADMISIÓN PREGRADO 2026",
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "activities": [
+        {
+          "calendarId": "adm-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-02-07",
+          "end": "2026-02-07",
+          "cells": [
+            "P7"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-97e65fd2717f"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-03-14",
+          "end": "2026-03-14",
+          "cells": [
+            "Y8"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-c0d5d7dd7471"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-03-23",
+          "end": "2026-03-23",
+          "cells": [
+            "T10"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-3fe0d1105727"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Inicio del periodo",
+          "category": "clases",
+          "start": "2026-03-24",
+          "end": "2026-03-24",
+          "cells": [
+            "U10"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-812ca330562f"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-04-11",
+          "end": "2026-04-11",
+          "cells": [
+            "AH7"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-422524cf11cf"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-04-20",
+          "end": "2026-04-20",
+          "cells": [
+            "AC9"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-49af6fb287e6"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Inicio del periodo",
+          "category": "clases",
+          "start": "2026-04-21",
+          "end": "2026-04-21",
+          "cells": [
+            "AD9"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-83d93799179f"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-08-22",
+          "end": "2026-08-22",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-44d277ede507"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Matrícula de ingresantes",
+          "category": "matricula",
+          "start": "2026-08-24",
+          "end": "2026-08-29",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-e4be947fa479"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-08-31",
+          "end": "2026-08-31",
+          "cells": [
+            "AC14"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-205cea137ecb"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Inicio del periodo",
+          "category": "clases",
+          "start": "2026-09-01",
+          "end": "2026-09-01",
+          "cells": [
+            "C22"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-b5180825f67a"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-10-17",
+          "end": "2026-10-17",
+          "cells": [
+            "P24"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-8ed973a81417"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Matrícula de ingresantes",
+          "category": "matricula",
+          "start": "2026-10-19",
+          "end": "2026-10-24",
+          "cells": [
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-c85e2aac835c"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-10-26",
+          "end": "2026-10-26",
+          "cells": [
+            "K26"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-4c61be88e9b5"
+        },
+        {
+          "calendarId": "adm-2026",
+          "title": "Inicio del periodo",
+          "category": "clases",
+          "start": "2026-10-27",
+          "end": "2026-10-27",
+          "cells": [
+            "L26"
+          ],
+          "sheet": "Admisión 2026",
+          "id": "act-a590a56d3187"
+        }
+      ]
+    },
+    {
+      "id": "reg-2026",
+      "name": "Regulares 2026",
+      "group": "Regulares",
+      "sheet": "2026 REG Marzo y Agosto",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026-I y 2026-II",
+      "start": "2026-01-01",
+      "end": "2027-04-30",
+      "activities": [
+        {
+          "calendarId": "reg-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-02-23",
+          "end": "2026-03-14",
+          "cells": [
+            "K10",
+            "L10",
+            "M10",
+            "N10",
+            "O10",
+            "P10",
+            "T7",
+            "U7",
+            "V7",
+            "W7",
+            "X7",
+            "Y7",
+            "T8",
+            "U8",
+            "V8",
+            "W8",
+            "X8",
+            "Y8"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-0d669a60469e"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-03-16",
+          "end": "2026-03-18",
+          "cells": [
+            "T9",
+            "U9",
+            "V9"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-91ebf6d02c5b"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Modificatoria de matrícula",
+          "category": "modificatoria",
+          "start": "2026-03-19",
+          "end": "2026-03-21",
+          "cells": [
+            "W9",
+            "X9",
+            "Y9"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-ad81cf5a6f99"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-03-23",
+          "end": "2026-03-23",
+          "cells": [
+            "T10"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-eaa3568ce39e"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-03-24",
+          "end": "2026-04-14",
+          "cells": [
+            "U10",
+            "V10",
+            "W10",
+            "X10",
+            "Y10",
+            "T6",
+            "U6",
+            "AE6",
+            "AH6",
+            "AC7",
+            "AD7",
+            "AE7",
+            "AF7",
+            "AG7",
+            "AH7",
+            "AC8",
+            "AD8"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-8c1e1ae403b0"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-04-15",
+          "end": "2026-04-15",
+          "cells": [
+            "AE8"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-1d7e41287d9c"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-04-16",
+          "end": "2026-04-27",
+          "cells": [
+            "AF8",
+            "AG8",
+            "AH8",
+            "AC9",
+            "AD9",
+            "AE9",
+            "AF9",
+            "AG9",
+            "AH9",
+            "AC10"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-3172d159a954"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-04-28",
+          "end": "2026-05-04",
+          "cells": [
+            "AD10",
+            "AE10",
+            "AF10",
+            "G14",
+            "B15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-684e010e7b68"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-05-05",
+          "end": "2026-05-12",
+          "cells": [
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "B16",
+            "C16"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-c32b4191bd7d"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-05-13",
+          "end": "2026-05-13",
+          "cells": [
+            "D16"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-198fa10357b9"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-05-14",
+          "end": "2026-06-01",
+          "cells": [
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "K14"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-3f3f45939e95"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-06-02",
+          "end": "2026-06-08",
+          "cells": [
+            "L14",
+            "M14",
+            "N14",
+            "O14",
+            "P14",
+            "K15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-41b82be0d0d6"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-09",
+          "end": "2026-06-09",
+          "cells": [
+            "L15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-c4f4f06e5e64"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-06-10",
+          "end": "2026-06-10",
+          "cells": [
+            "M15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-79c147615a67"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-11",
+          "end": "2026-06-30",
+          "cells": [
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "L18"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-87635025048b"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-07-01",
+          "end": "2026-07-01",
+          "cells": [
+            "V14"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-171bc4acadca"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-07-02",
+          "end": "2026-07-06",
+          "cells": [
+            "W14",
+            "X14",
+            "Y14",
+            "T15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-f8a476e917c7"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-07-07",
+          "end": "2026-07-13",
+          "cells": [
+            "U15",
+            "V15",
+            "W15",
+            "X15",
+            "Y15",
+            "T16"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-189b1e980a19"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-07-20",
+          "end": "2026-07-21",
+          "cells": [
+            "T17",
+            "U17"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-c487da19da13"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2026-07-30",
+          "end": "2026-08-03",
+          "cells": [
+            "W18",
+            "X18",
+            "AC15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-83bccd1ef8e8"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-04",
+          "end": "2026-08-04",
+          "cells": [
+            "AD15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-613433bf11de"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2026-08-05",
+          "end": "2026-08-05",
+          "cells": [
+            "AE15"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-87c221ea01be"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-07",
+          "end": "2026-08-21",
+          "cells": [
+            "AG15",
+            "AH15",
+            "AC16",
+            "AD16",
+            "AE16",
+            "AF16",
+            "AG16",
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-bafa9c3932b0"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-08-22",
+          "end": "2026-08-22",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-9800b079a182"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-08-24",
+          "end": "2026-08-26",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-8b8319c6e162"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Revisión de grupos a cerrar",
+          "category": "matricula",
+          "start": "2026-08-27",
+          "end": "2026-08-27",
+          "cells": [
+            "AF18"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-2ddf86ed0a63"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Modificatoria de matrícula",
+          "category": "modificatoria",
+          "start": "2026-08-28",
+          "end": "2026-08-29",
+          "cells": [
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-c76f2d8e061c"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-08-31",
+          "end": "2026-08-31",
+          "cells": [
+            "AC14"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-54b4b44f5923"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-01",
+          "end": "2026-09-15",
+          "cells": [
+            "C22",
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "B23",
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-b33718c7d44e"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-09-16",
+          "end": "2026-09-16",
+          "cells": [
+            "D24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-6fc762b229f6"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-17",
+          "end": "2026-10-05",
+          "cells": [
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25",
+            "E25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "D26",
+            "N22",
+            "O22",
+            "P22",
+            "K23"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-1b458d87dc55"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-10-06",
+          "end": "2026-10-12",
+          "cells": [
+            "L23",
+            "M23",
+            "O23",
+            "P23",
+            "K24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-be8da1f91f93"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-13",
+          "end": "2026-10-13",
+          "cells": [
+            "L24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-1488c5da436b"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-10-14",
+          "end": "2026-10-14",
+          "cells": [
+            "M24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-854ffd5bbc95"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-15",
+          "end": "2026-11-09",
+          "cells": [
+            "N24",
+            "O24",
+            "P24",
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "T23",
+            "U23",
+            "V23",
+            "W23",
+            "X23",
+            "Y23",
+            "T24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-18cf86cf2a00"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-10",
+          "end": "2026-11-10",
+          "cells": [
+            "U24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-e85d14f5835b"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-11-11",
+          "end": "2026-11-11",
+          "cells": [
+            "V24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-095b329bc1eb"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-12",
+          "end": "2026-11-16",
+          "cells": [
+            "W24",
+            "X24",
+            "Y24",
+            "T25"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-e2d7080a1b92"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-11-17",
+          "end": "2026-11-30",
+          "cells": [
+            "U25",
+            "V25",
+            "W25",
+            "X25",
+            "Y25",
+            "T26",
+            "U26",
+            "V26",
+            "W26",
+            "X26",
+            "Y26",
+            "T22"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-de8e73a5b603"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-12-01",
+          "end": "2026-12-01",
+          "cells": [
+            "AD22"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-c008746dee2c"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-12-02",
+          "end": "2026-12-14",
+          "cells": [
+            "AE22",
+            "AF22",
+            "AG22",
+            "AH22",
+            "AC23",
+            "AF23",
+            "AG23",
+            "AH23",
+            "AC24"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-325c4acab7cd"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-12-15",
+          "end": "2026-12-21",
+          "cells": [
+            "AD24",
+            "AE24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-0e11eae41be4"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-12-28",
+          "end": "2026-12-29",
+          "cells": [
+            "AC26",
+            "AD26"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-f76cd21bca10"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D31",
+            "E31",
+            "F31"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-077e8fc4ee66"
+        },
+        {
+          "calendarId": "reg-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F32"
+          ],
+          "sheet": "2026 REG Marzo y Agosto",
+          "id": "act-46c0574d2f21"
+        }
+      ]
+    },
+    {
+      "id": "ing-marzo-2026",
+      "name": "Ingresantes marzo 2026",
+      "group": "Ingresantes",
+      "sheet": "2026-I ING Marzo",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026",
+      "start": "2026-01-01",
+      "end": "2027-04-30",
+      "activities": [
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-02-23",
+          "end": "2026-03-13",
+          "cells": [
+            "K11",
+            "L11",
+            "M11",
+            "N11",
+            "O11",
+            "P11",
+            "T8",
+            "U8",
+            "V8",
+            "W8",
+            "X8",
+            "Y8",
+            "T9",
+            "U9",
+            "V9",
+            "W9",
+            "X9"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-392f37f92336"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-03-14",
+          "end": "2026-03-14",
+          "cells": [
+            "Y9"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-ba51e32264af"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-03-16",
+          "end": "2026-03-21",
+          "cells": [
+            "T10",
+            "U10",
+            "V10",
+            "W10",
+            "X10",
+            "Y10"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-378dfa5cc5bf"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-03-23",
+          "end": "2026-03-23",
+          "cells": [
+            "T11"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-d8e9f8b2c63e"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-03-24",
+          "end": "2026-04-14",
+          "cells": [
+            "U11",
+            "V11",
+            "W11",
+            "X11",
+            "Y11",
+            "T7",
+            "U7",
+            "AE7",
+            "AH7",
+            "AC8",
+            "AD8",
+            "AE8",
+            "AF8",
+            "AG8",
+            "AH8",
+            "AC9",
+            "AD9"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-4e3479a388b5"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-04-15",
+          "end": "2026-04-15",
+          "cells": [
+            "AE9"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-0425cb59382a"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-04-16",
+          "end": "2026-04-27",
+          "cells": [
+            "AF9",
+            "AG9",
+            "AH9",
+            "AC10",
+            "AD10",
+            "AE10",
+            "AF10",
+            "AG10",
+            "AH10",
+            "AC11"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-7787613587cf"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-04-28",
+          "end": "2026-05-04",
+          "cells": [
+            "AD11",
+            "AE11",
+            "AF11",
+            "G15",
+            "B16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-cf75a571ace3"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-05-05",
+          "end": "2026-05-12",
+          "cells": [
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-585d83db1533"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-05-13",
+          "end": "2026-05-13",
+          "cells": [
+            "D17"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-af94c8e0ad4d"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-05-14",
+          "end": "2026-06-01",
+          "cells": [
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "B19",
+            "C19",
+            "D19",
+            "E19",
+            "F19",
+            "G19",
+            "K15"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-44734d92e0ee"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-06-02",
+          "end": "2026-06-08",
+          "cells": [
+            "L15",
+            "M15",
+            "N15",
+            "O15",
+            "P15",
+            "K16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-02e19150fb21"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-09",
+          "end": "2026-06-09",
+          "cells": [
+            "L16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-f7407f4fb827"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-06-10",
+          "end": "2026-06-10",
+          "cells": [
+            "M16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-025a8dbb0970"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-11",
+          "end": "2026-06-30",
+          "cells": [
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "K18",
+            "L18",
+            "M18",
+            "N18",
+            "O18",
+            "P18",
+            "L19"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-584445df711f"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-07-01",
+          "end": "2026-07-01",
+          "cells": [
+            "V15"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-8a3cbc52e3df"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-07-02",
+          "end": "2026-07-06",
+          "cells": [
+            "W15",
+            "X15",
+            "Y15",
+            "T16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-1adc6d7f9774"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-07-07",
+          "end": "2026-07-13",
+          "cells": [
+            "U16",
+            "V16",
+            "W16",
+            "X16",
+            "Y16",
+            "T17"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-e5100a9ebd33"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-07-20",
+          "end": "2026-07-21",
+          "cells": [
+            "T18",
+            "U18"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-d6c3928f5c4b"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2026-07-30",
+          "end": "2026-08-03",
+          "cells": [
+            "W19",
+            "X19",
+            "AC16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-dc5aad54567d"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2026-08-05",
+          "end": "2026-08-05",
+          "cells": [
+            "AE16"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-b01d558b44b6"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-10",
+          "end": "2026-08-21",
+          "cells": [
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17",
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-1e40e80e11ce"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-08-22",
+          "end": "2026-08-22",
+          "cells": [
+            "AH18"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-8f1663c4c980"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-08-24",
+          "end": "2026-08-29",
+          "cells": [
+            "AC19",
+            "AD19",
+            "AE19",
+            "AF19",
+            "AG19",
+            "AH19"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-d47a0f146216"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-08-31",
+          "end": "2026-08-31",
+          "cells": [
+            "AC15"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-fb7f24a40ce5"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-01",
+          "end": "2026-09-15",
+          "cells": [
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-c88eb4b74c5a"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-09-16",
+          "end": "2026-09-16",
+          "cells": [
+            "D25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-fa30adb7f72d"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-17",
+          "end": "2026-10-05",
+          "cells": [
+            "E25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "E26",
+            "F26",
+            "G26",
+            "B27",
+            "C27",
+            "D27",
+            "N23",
+            "O23",
+            "P23",
+            "K24"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-42a24c95e386"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-10-06",
+          "end": "2026-10-12",
+          "cells": [
+            "L24",
+            "M24",
+            "O24",
+            "P24",
+            "K25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-07b8639ba922"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-13",
+          "end": "2026-10-13",
+          "cells": [
+            "L25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-75b6f9207175"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-10-14",
+          "end": "2026-10-14",
+          "cells": [
+            "M25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-f54f191eb6df"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-15",
+          "end": "2026-11-09",
+          "cells": [
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "K27",
+            "L27",
+            "M27",
+            "N27",
+            "O27",
+            "P27",
+            "T24",
+            "U24",
+            "V24",
+            "W24",
+            "X24",
+            "Y24",
+            "T25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-fcbf8f73f454"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-10",
+          "end": "2026-11-10",
+          "cells": [
+            "U25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-497fe5b2b1c6"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-11-11",
+          "end": "2026-11-11",
+          "cells": [
+            "V25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-0281845b0487"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-12",
+          "end": "2026-11-16",
+          "cells": [
+            "W25",
+            "X25",
+            "Y25",
+            "T26"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-4c7ec834fd9a"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-11-17",
+          "end": "2026-11-30",
+          "cells": [
+            "U26",
+            "V26",
+            "W26",
+            "X26",
+            "Y26",
+            "T27",
+            "U27",
+            "V27",
+            "W27",
+            "X27",
+            "Y27",
+            "T23"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-12a6f0c46c00"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-12-01",
+          "end": "2026-12-01",
+          "cells": [
+            "AD23"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-d3b9d419564e"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-12-02",
+          "end": "2026-12-14",
+          "cells": [
+            "AE23",
+            "AF23",
+            "AG23",
+            "AH23",
+            "AC24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-5a698d5b5911"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-12-15",
+          "end": "2026-12-21",
+          "cells": [
+            "AD25",
+            "AE25",
+            "AF25",
+            "AG25",
+            "AH25",
+            "AC26"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-1f1ecb1f64c8"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-12-28",
+          "end": "2026-12-29",
+          "cells": [
+            "AC27",
+            "AD27"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-891ed7876d14"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D32",
+            "E32",
+            "F32"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-bb432d3f8551"
+        },
+        {
+          "calendarId": "ing-marzo-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F33"
+          ],
+          "sheet": "2026-I ING Marzo",
+          "id": "act-924ad02c8335"
+        }
+      ]
+    },
+    {
+      "id": "ing-abril-2026",
+      "name": "Ingresantes abril 2026",
+      "group": "Ingresantes",
+      "sheet": "2026-I ING Abril",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026",
+      "start": "2026-01-01",
+      "end": "2027-04-30",
+      "activities": [
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-04-11",
+          "end": "2026-04-11",
+          "cells": [
+            "AH8"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-b904a65c0a0a"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-04-13",
+          "end": "2026-04-18",
+          "cells": [
+            "AC9",
+            "AD9",
+            "AE9",
+            "AF9",
+            "AG9",
+            "AH9"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-e8207e05c094"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-04-20",
+          "end": "2026-04-20",
+          "cells": [
+            "AC10"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-dce3abda7656"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-04-21",
+          "end": "2026-05-05",
+          "cells": [
+            "AD10",
+            "AE10",
+            "AF10",
+            "AG10",
+            "AH10",
+            "AC11",
+            "AD11",
+            "AE11",
+            "AF11",
+            "G15",
+            "B16",
+            "C16"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-5aac6b920ac7"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-05-06",
+          "end": "2026-05-06",
+          "cells": [
+            "D16"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-73ef58a49aad"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-05-07",
+          "end": "2026-05-23",
+          "cells": [
+            "E16",
+            "F16",
+            "G16",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-b3eaee071221"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-05-25",
+          "end": "2026-05-30",
+          "cells": [
+            "B19",
+            "C19",
+            "D19",
+            "E19",
+            "F19",
+            "G19"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-5a74b609aeae"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-01",
+          "end": "2026-06-02",
+          "cells": [
+            "K15",
+            "L15"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-616662ef6a90"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-06-03",
+          "end": "2026-06-03",
+          "cells": [
+            "M15"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-0d638a285bd4"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-06-04",
+          "end": "2026-06-27",
+          "cells": [
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17",
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "K18",
+            "L18",
+            "M18",
+            "N18",
+            "O18",
+            "P18"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-fc234f3a190e"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-06-30",
+          "end": "2026-06-30",
+          "cells": [
+            "L19"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-44a0bf00b13c"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-07-01",
+          "end": "2026-07-04",
+          "cells": [
+            "V15",
+            "W15",
+            "X15",
+            "Y15"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-6a6bea2dc70e"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-07-06",
+          "end": "2026-07-18",
+          "cells": [
+            "T16",
+            "U16",
+            "V16",
+            "W16",
+            "X16",
+            "Y16",
+            "T17",
+            "U17",
+            "V17",
+            "W17",
+            "X17",
+            "Y17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-6f92af551a31"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-07-20",
+          "end": "2026-07-20",
+          "cells": [
+            "T18"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-7f5ca6ac70f9"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-07-21",
+          "end": "2026-08-01",
+          "cells": [
+            "U18",
+            "V18",
+            "X18",
+            "Y18",
+            "T19",
+            "W19",
+            "X19",
+            "AH15"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-68904b9e8b51"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-08-03",
+          "end": "2026-08-08",
+          "cells": [
+            "AC16",
+            "AD16",
+            "AE16",
+            "AG16",
+            "AH16"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-a5cbd038ded7"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-10",
+          "end": "2026-08-10",
+          "cells": [
+            "AC17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-49dc68df39bc"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-08-11",
+          "end": "2026-08-11",
+          "cells": [
+            "AD17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-6df9c0da5921"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2026-08-12",
+          "end": "2026-08-13",
+          "cells": [
+            "AE17",
+            "AF17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-62920cf246e9"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-14",
+          "end": "2026-08-14",
+          "cells": [
+            "AG17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-b9c960da240c"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2026-08-15",
+          "end": "2026-08-15",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-857bf4e98afe"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-17",
+          "end": "2026-08-21",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-ba027837864e"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-08-22",
+          "end": "2026-08-22",
+          "cells": [
+            "AH18"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-9b1815a1a11d"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-08-24",
+          "end": "2026-08-29",
+          "cells": [
+            "AC19",
+            "AD19",
+            "AE19",
+            "AF19",
+            "AG19",
+            "AH19"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-f7155b074a04"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-08-31",
+          "end": "2026-08-31",
+          "cells": [
+            "AC15"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-173c70098fae"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-01",
+          "end": "2026-09-15",
+          "cells": [
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-7daa9130052e"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-09-16",
+          "end": "2026-09-16",
+          "cells": [
+            "D25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-a90442022ac7"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-17",
+          "end": "2026-10-05",
+          "cells": [
+            "E25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "E26",
+            "F26",
+            "G26",
+            "B27",
+            "C27",
+            "D27",
+            "N23",
+            "O23",
+            "P23",
+            "K24"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-60e249beb73f"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-10-06",
+          "end": "2026-10-12",
+          "cells": [
+            "L24",
+            "M24",
+            "O24",
+            "P24",
+            "K25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-4a0235cb6f1b"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-13",
+          "end": "2026-10-13",
+          "cells": [
+            "L25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-f809c57e1deb"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-10-14",
+          "end": "2026-10-14",
+          "cells": [
+            "M25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-59fe041604a5"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-15",
+          "end": "2026-11-09",
+          "cells": [
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "K27",
+            "L27",
+            "M27",
+            "N27",
+            "O27",
+            "P27",
+            "T24",
+            "U24",
+            "V24",
+            "W24",
+            "X24",
+            "Y24",
+            "T25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-a143d73deecb"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-10",
+          "end": "2026-11-10",
+          "cells": [
+            "U25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-486ebe8e36a7"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-11-11",
+          "end": "2026-11-11",
+          "cells": [
+            "V25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-9a418a335bfa"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-12",
+          "end": "2026-11-16",
+          "cells": [
+            "W25",
+            "X25",
+            "Y25",
+            "T26"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-a8f2804dd927"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-11-17",
+          "end": "2026-11-30",
+          "cells": [
+            "U26",
+            "V26",
+            "W26",
+            "X26",
+            "Y26",
+            "T27",
+            "U27",
+            "V27",
+            "W27",
+            "X27",
+            "Y27",
+            "T23"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-547c2685cba4"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-12-01",
+          "end": "2026-12-01",
+          "cells": [
+            "AD23"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-5e47e08e9df9"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-12-02",
+          "end": "2026-12-14",
+          "cells": [
+            "AE23",
+            "AF23",
+            "AG23",
+            "AH23",
+            "AC24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-cc8c9e8cbfc2"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-12-15",
+          "end": "2026-12-21",
+          "cells": [
+            "AD25",
+            "AE25",
+            "AF25",
+            "AG25",
+            "AH25",
+            "AC26"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-93cabfc381bc"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-12-28",
+          "end": "2026-12-29",
+          "cells": [
+            "AC27",
+            "AD27"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-35f966764e4d"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D32",
+            "E32",
+            "F32"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-39c6eeac0ec1"
+        },
+        {
+          "calendarId": "ing-abril-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F33"
+          ],
+          "sheet": "2026-I ING Abril",
+          "id": "act-89f381ed6580"
+        }
+      ]
+    },
+    {
+      "id": "ing-agosto-2026",
+      "name": "Ingresantes agosto 2026",
+      "group": "Ingresantes",
+      "sheet": "2026-II ING Agosto",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026-II",
+      "start": "2026-01-01",
+      "end": "2027-04-30",
+      "activities": [
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-08-10",
+          "end": "2026-08-21",
+          "cells": [
+            "AC16",
+            "AD16",
+            "AE16",
+            "AF16",
+            "AG16",
+            "AC17",
+            "AD17",
+            "AE17",
+            "AF17",
+            "AG17"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-7b5c476fc997"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-08-22",
+          "end": "2026-08-22",
+          "cells": [
+            "AH17"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-23ad8352fa04"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Matrículas",
+          "category": "matricula",
+          "start": "2026-08-24",
+          "end": "2026-08-29",
+          "cells": [
+            "AC18",
+            "AD18",
+            "AE18",
+            "AF18",
+            "AG18",
+            "AH18"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-8075097ef99c"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-08-31",
+          "end": "2026-08-31",
+          "cells": [
+            "AC14"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-3b78042c0fe7"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-01",
+          "end": "2026-09-15",
+          "cells": [
+            "C22",
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "B23",
+            "C23",
+            "D23",
+            "E23",
+            "F23",
+            "G23",
+            "B24",
+            "C24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-767a4aeed4b0"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-09-16",
+          "end": "2026-09-16",
+          "cells": [
+            "D24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-46df299eaf7c"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-09-17",
+          "end": "2026-10-05",
+          "cells": [
+            "E24",
+            "F24",
+            "G24",
+            "B25",
+            "C25",
+            "E25",
+            "F25",
+            "G25",
+            "B26",
+            "C26",
+            "D26",
+            "N22",
+            "O22",
+            "P22",
+            "K23"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-1ac3858c5cba"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-10-06",
+          "end": "2026-10-12",
+          "cells": [
+            "L23",
+            "M23",
+            "O23",
+            "P23",
+            "K24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-65baa76775f6"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-13",
+          "end": "2026-10-13",
+          "cells": [
+            "L24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-6c4461ad8182"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-10-14",
+          "end": "2026-10-14",
+          "cells": [
+            "M24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-8dafc9eba43c"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-15",
+          "end": "2026-11-09",
+          "cells": [
+            "N24",
+            "O24",
+            "P24",
+            "K25",
+            "L25",
+            "M25",
+            "N25",
+            "O25",
+            "P25",
+            "K26",
+            "L26",
+            "M26",
+            "N26",
+            "O26",
+            "P26",
+            "T23",
+            "U23",
+            "V23",
+            "W23",
+            "X23",
+            "Y23",
+            "T24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-d23328afca41"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-10",
+          "end": "2026-11-10",
+          "cells": [
+            "U24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-dfbd509c23d4"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-11-11",
+          "end": "2026-11-11",
+          "cells": [
+            "V24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-8068c98b9e4f"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-11-12",
+          "end": "2026-11-16",
+          "cells": [
+            "W24",
+            "X24",
+            "Y24",
+            "T25"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-6377823e3460"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-11-17",
+          "end": "2026-11-30",
+          "cells": [
+            "U25",
+            "V25",
+            "W25",
+            "X25",
+            "Y25",
+            "T26",
+            "U26",
+            "V26",
+            "W26",
+            "X26",
+            "Y26",
+            "T22"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-add22738f456"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-12-01",
+          "end": "2026-12-01",
+          "cells": [
+            "AD22"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-a80692310543"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-12-02",
+          "end": "2026-12-14",
+          "cells": [
+            "AE22",
+            "AF22",
+            "AG22",
+            "AH22",
+            "AC23",
+            "AF23",
+            "AG23",
+            "AH23",
+            "AC24"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-ec9462e00f69"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-12-15",
+          "end": "2026-12-21",
+          "cells": [
+            "AD24",
+            "AE24",
+            "AF24",
+            "AG24",
+            "AH24",
+            "AC25"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-591be69b5835"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2026-12-28",
+          "end": "2026-12-29",
+          "cells": [
+            "AC26",
+            "AD26"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-786b126c0c96"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-01-06",
+          "end": "2027-01-08",
+          "cells": [
+            "D31",
+            "E31",
+            "F31"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-3fe2d08af44e"
+        },
+        {
+          "calendarId": "ing-agosto-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "cells": [
+            "F32"
+          ],
+          "sheet": "2026-II ING Agosto",
+          "id": "act-bf29afe35616"
+        }
+      ]
+    },
+    {
+      "id": "ing-octubre-2026",
+      "name": "Ingresantes octubre 2026 (2026-III)",
+      "group": "Ingresantes",
+      "sheet": "2026-III ING Octubre",
+      "sheetTitle": "CALENDARIO PERIODOS ACADÉMICOS PREGRADO 2026",
+      "start": "2026-10-01",
+      "end": "2027-03-31",
+      "activities": [
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Pagos",
+          "category": "pago",
+          "start": "2026-10-12",
+          "end": "2026-10-16",
+          "cells": [
+            "B9",
+            "C9",
+            "D9",
+            "E9",
+            "F9"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-01216b904301"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Cierre del proceso de admisión",
+          "category": "admision",
+          "start": "2026-10-17",
+          "end": "2026-10-17",
+          "cells": [
+            "G9"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-618e83b8f35c"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Pagos y matrículas",
+          "category": "matricula",
+          "start": "2026-10-19",
+          "end": "2026-10-24",
+          "cells": [
+            "B10",
+            "C10",
+            "D10",
+            "E10",
+            "F10",
+            "G10"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-ee1a2915ab4a"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Bienvenida a alumnos",
+          "category": "bienvenida",
+          "start": "2026-10-26",
+          "end": "2026-10-26",
+          "cells": [
+            "B11"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-d5f12ef0e6e6"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-10-27",
+          "end": "2026-11-10",
+          "cells": [
+            "C11",
+            "D11",
+            "E11",
+            "F11",
+            "G11",
+            "K8",
+            "L8",
+            "M8",
+            "N8",
+            "O8",
+            "P8",
+            "K9",
+            "L9"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-3f8a573dd845"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-11-11",
+          "end": "2026-11-11",
+          "cells": [
+            "M9"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-e204e8fd87df"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-11-12",
+          "end": "2026-11-30",
+          "cells": [
+            "N9",
+            "O9",
+            "P9",
+            "K10",
+            "L10",
+            "M10",
+            "N10",
+            "O10",
+            "P10",
+            "K11",
+            "L11",
+            "M11",
+            "N11",
+            "O11",
+            "P11",
+            "K7"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-2ed2e7ad6d7a"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2026-12-01",
+          "end": "2026-12-07",
+          "cells": [
+            "U7",
+            "V7",
+            "W7",
+            "X7",
+            "Y7",
+            "T8"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-451b85a18bdf"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2026-12-10",
+          "end": "2026-12-10",
+          "cells": [
+            "W8"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-1e4253d2597e"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2026-12-11",
+          "end": "2026-12-23",
+          "cells": [
+            "X8",
+            "Y8",
+            "T9",
+            "U9",
+            "V9",
+            "W9",
+            "X9",
+            "Y9",
+            "T10",
+            "U10",
+            "V10"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-346bd12105f1"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-01-04",
+          "end": "2027-01-11",
+          "cells": [
+            "B16",
+            "C16",
+            "D16",
+            "E16",
+            "F16",
+            "G16",
+            "B17"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-555b0e64c6de"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-01-12",
+          "end": "2027-01-12",
+          "cells": [
+            "C17"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-1c8967ee7b4b"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2027-01-13",
+          "end": "2027-01-13",
+          "cells": [
+            "D17"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-0ee68b9daf6c"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-01-14",
+          "end": "2027-01-18",
+          "cells": [
+            "E17",
+            "F17",
+            "G17",
+            "B18"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-b93cbd0384b6"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-01-19",
+          "end": "2027-02-02",
+          "cells": [
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "B19",
+            "C19",
+            "D19",
+            "E19",
+            "F19",
+            "G19",
+            "K15",
+            "L15"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-5a0cae8beb01"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Vencimiento de cuotas",
+          "category": "pago",
+          "start": "2027-02-03",
+          "end": "2027-02-03",
+          "cells": [
+            "M15"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-8a9f6fc6d502"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Dictado de clases",
+          "category": "clases",
+          "start": "2027-02-04",
+          "end": "2027-02-15",
+          "cells": [
+            "N15",
+            "O15",
+            "P15",
+            "K16",
+            "L16",
+            "M16",
+            "N16",
+            "O16",
+            "P16",
+            "K17"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-302cab0d2674"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Registro de permanentes",
+          "category": "registro",
+          "start": "2027-02-16",
+          "end": "2027-02-22",
+          "cells": [
+            "L17",
+            "M17",
+            "N17",
+            "O17",
+            "P17",
+            "K18"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-9ddfd8487761"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Matrícula de recuperación",
+          "category": "matricula",
+          "start": "2027-02-24",
+          "end": "2027-02-24",
+          "cells": [
+            "M18"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-edc18fb68f75"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Exámenes de recuperación",
+          "category": "evaluacion",
+          "start": "2027-02-26",
+          "end": "2027-02-26",
+          "cells": [
+            "O18"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-dc1cc4ae7092"
+        },
+        {
+          "calendarId": "ing-octubre-2026",
+          "title": "Consolidado del periodo académico",
+          "category": "cierre",
+          "start": "2027-03-06",
+          "end": "2027-03-06",
+          "cells": [
+            "Y15"
+          ],
+          "sheet": "2026-III ING Octubre",
+          "id": "act-e76d1d63371c"
+        }
+      ]
+    },
+    {
+      "id": "pes-2026",
+      "name": "PES 2026",
+      "group": "Titulación",
+      "sheet": "PES 2026-II",
+      "sheetTitle": "CALENDARIO PES 2026-II",
+      "start": "2026-04-01",
+      "end": "2027-01-31",
+      "activities": [
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-09-03",
+          "end": "2026-09-03",
+          "cells": [
+            "E6"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-f2d53c007d49"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-05",
+          "end": "2026-09-05",
+          "cells": [
+            "G6"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-41bf68444e81"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-12",
+          "end": "2026-09-12",
+          "cells": [
+            "G7"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-5e8c64d60ab4"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-19",
+          "end": "2026-09-19",
+          "cells": [
+            "G8"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-f83daefd497a"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-26",
+          "end": "2026-09-26",
+          "cells": [
+            "G9"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-316370ea090e"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-10-01",
+          "end": "2026-10-01",
+          "cells": [
+            "N6"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-d868cb3f5285"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-03",
+          "end": "2026-10-03",
+          "cells": [
+            "P6"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-06a45f1cb2dd"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-10",
+          "end": "2026-10-10",
+          "cells": [
+            "P7"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-abab30907782"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-17",
+          "end": "2026-10-17",
+          "cells": [
+            "P8"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-35be646efc97"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-10-20",
+          "end": "2026-10-20",
+          "cells": [
+            "L9"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-f803592d8029"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-24",
+          "end": "2026-10-24",
+          "cells": [
+            "P9"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-e61bc48f4b9f"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "cells": [
+            "P10"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-1c20f5aa973e"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-11-07",
+          "end": "2026-11-07",
+          "cells": [
+            "Y7"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-0d39cbba0492"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-11-14",
+          "end": "2026-11-14",
+          "cells": [
+            "Y8"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-aad1b4ec43f1"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-11-18",
+          "end": "2026-11-18",
+          "cells": [
+            "V9"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-38344507c4ed"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-11-21",
+          "end": "2026-11-21",
+          "cells": [
+            "Y9"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-fdf55c518dc7"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-11-28",
+          "end": "2026-11-28",
+          "cells": [
+            "Y10"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-093dfe9c3612"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-12-05",
+          "end": "2026-12-05",
+          "cells": [
+            "G14"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-579dcd559833"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-12-10",
+          "end": "2026-12-10",
+          "cells": [
+            "E15"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-1b44a2b98668"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-12-12",
+          "end": "2026-12-12",
+          "cells": [
+            "G15"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-5a8a8d056c01"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-12-19",
+          "end": "2026-12-19",
+          "cells": [
+            "G16"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-12e4e2b945d5"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago del Examen de Suficiencia Profesional",
+          "category": "pago",
+          "start": "2027-01-05",
+          "end": "2027-01-06",
+          "cells": [
+            "L15",
+            "M15"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-4c36af0a0d8c"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Evaluación escrita ESP",
+          "category": "evaluacion",
+          "start": "2027-01-09",
+          "end": "2027-01-09",
+          "cells": [
+            "P15"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-b200193be690"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Evaluación práctica o demostrativa ESP",
+          "category": "evaluacion",
+          "start": "2027-01-14",
+          "end": "2027-01-16",
+          "cells": [
+            "N16",
+            "O16",
+            "P16"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-73781f2b4378"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-04-23",
+          "end": "2026-04-23",
+          "cells": [
+            "E10"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-ce9d0c653fcd"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-04-25",
+          "end": "2026-04-25",
+          "cells": [
+            "G10"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d741d2af9a6f"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-02",
+          "end": "2026-05-02",
+          "cells": [
+            "P7"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-40d64b2e39dc"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-09",
+          "end": "2026-05-09",
+          "cells": [
+            "P8"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-abc4f7bca4f0"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-05-12",
+          "end": "2026-05-12",
+          "cells": [
+            "L9"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-c7e3d3904620"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-16",
+          "end": "2026-05-16",
+          "cells": [
+            "P9"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d4f5c9e700ec"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-23",
+          "end": "2026-05-23",
+          "cells": [
+            "P10"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-f84a333fccfb"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-30",
+          "end": "2026-05-30",
+          "cells": [
+            "P11"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-ef0f8347e122"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-06-02",
+          "end": "2026-06-02",
+          "cells": [
+            "U7"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-e2cd85279a08"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-06",
+          "end": "2026-06-06",
+          "cells": [
+            "Y7"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-2dc50a9b8991"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-13",
+          "end": "2026-06-13",
+          "cells": [
+            "Y8"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-6ec5a7f1a0a8"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-20",
+          "end": "2026-06-20",
+          "cells": [
+            "Y9"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-01534071a68b"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-06-23",
+          "end": "2026-06-23",
+          "cells": [
+            "U10"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-e53e7d5aeb5f"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-27",
+          "end": "2026-06-27",
+          "cells": [
+            "Y10"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-7526ba047eef"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-07-04",
+          "end": "2026-07-04",
+          "cells": [
+            "G15"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-dff4bfda01d5"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-07-11",
+          "end": "2026-07-11",
+          "cells": [
+            "G16"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-5a3972aa7bba"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-07-14",
+          "end": "2026-07-14",
+          "cells": [
+            "C17"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-55fc95dc657d"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-07-18",
+          "end": "2026-07-18",
+          "cells": [
+            "G17"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-02826fb16732"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-07-25",
+          "end": "2026-07-25",
+          "cells": [
+            "G18"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d633ad9d952e"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-08-01",
+          "end": "2026-08-01",
+          "cells": [
+            "P15"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d276ec1fcb37"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Pago del Examen de Suficiencia Profesional",
+          "category": "pago",
+          "start": "2026-08-04",
+          "end": "2026-08-05",
+          "cells": [
+            "L16",
+            "M16"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-1778f7a02ad3"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Evaluación escrita ESP",
+          "category": "evaluacion",
+          "start": "2026-08-08",
+          "end": "2026-08-08",
+          "cells": [
+            "P16"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-58c8ed9ac742"
+        },
+        {
+          "calendarId": "pes-2026",
+          "title": "Evaluación práctica o demostrativa ESP",
+          "category": "evaluacion",
+          "start": "2026-08-11",
+          "end": "2026-08-13",
+          "cells": [
+            "L17",
+            "M17",
+            "N17"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-6c084c3428bc"
+        }
+      ]
+    },
+    {
+      "id": "pes-got-2026",
+      "name": "PES 2026 GOT",
+      "group": "Titulación",
+      "sheet": "PES 2026-II",
+      "sheetTitle": "CALENDARIO PES 2026-II",
+      "start": "2026-04-01",
+      "end": "2026-11-30",
+      "activities": [
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-09-03",
+          "end": "2026-09-03",
+          "cells": [
+            "E25"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-22fdfef2821a"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-05",
+          "end": "2026-09-05",
+          "cells": [
+            "G25"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-ac2f67d6afc5"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-12",
+          "end": "2026-09-12",
+          "cells": [
+            "G26"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-b7e45f38471b"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-19",
+          "end": "2026-09-19",
+          "cells": [
+            "G27"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-cea3d3a18c1c"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-09-26",
+          "end": "2026-09-26",
+          "cells": [
+            "G28"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-9144c47f2c5e"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-10-01",
+          "end": "2026-10-01",
+          "cells": [
+            "N25"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-cfe6cbad55f2"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-03",
+          "end": "2026-10-03",
+          "cells": [
+            "P25"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-6cf96411667c"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-10",
+          "end": "2026-10-10",
+          "cells": [
+            "P26"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-9d62c55353bc"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-17",
+          "end": "2026-10-17",
+          "cells": [
+            "P27"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-dcb5a64064f5"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-10-20",
+          "end": "2026-10-20",
+          "cells": [
+            "L28"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-d26048d3bd07"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-24",
+          "end": "2026-10-24",
+          "cells": [
+            "P28"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-3e6dd0e1835b"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "cells": [
+            "P29"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-83f07415df8a"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-11-07",
+          "end": "2026-11-07",
+          "cells": [
+            "Y26"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-717649db5984"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago del Examen de Suficiencia Profesional",
+          "category": "pago",
+          "start": "2026-11-17",
+          "end": "2026-11-18",
+          "cells": [
+            "U28",
+            "V28"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-6acabee5354f"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Evaluación escrita ESP",
+          "category": "evaluacion",
+          "start": "2026-11-21",
+          "end": "2026-11-21",
+          "cells": [
+            "Y28"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-ae80e73ac904"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Evaluación práctica o demostrativa ESP",
+          "category": "evaluacion",
+          "start": "2026-11-26",
+          "end": "2026-11-27",
+          "cells": [
+            "W29",
+            "X29"
+          ],
+          "sheet": "PES 2026-II",
+          "id": "act-fe001d4ba907"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-04-23",
+          "end": "2026-04-23",
+          "cells": [
+            "E40"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-92fa31002291"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-04-25",
+          "end": "2026-04-25",
+          "cells": [
+            "G40"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-6b8005663b7d"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-02",
+          "end": "2026-05-02",
+          "cells": [
+            "P37"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-742ba8074beb"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-09",
+          "end": "2026-05-09",
+          "cells": [
+            "P38"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-186326136a82"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-16",
+          "end": "2026-05-16",
+          "cells": [
+            "P39"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-eb10ed73c3dc"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-05-19",
+          "end": "2026-05-19",
+          "cells": [
+            "L40"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-bf8187e5b191"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-23",
+          "end": "2026-05-23",
+          "cells": [
+            "P40"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-a3568563ac5f"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-05-30",
+          "end": "2026-05-30",
+          "cells": [
+            "P41"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-1993922e61db"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-06",
+          "end": "2026-06-06",
+          "cells": [
+            "Y37"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-0b19ced27152"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-13",
+          "end": "2026-06-13",
+          "cells": [
+            "Y38"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-b73b3089dc3a"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago de cuotas del PES",
+          "category": "pago",
+          "start": "2026-06-16",
+          "end": "2026-06-16",
+          "cells": [
+            "U39"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-dfb000a167a3"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-20",
+          "end": "2026-06-20",
+          "cells": [
+            "Y39"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d970827f5c1e"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Dictado de clases PES",
+          "category": "clases",
+          "start": "2026-06-27",
+          "end": "2026-06-27",
+          "cells": [
+            "Y40"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-3d7d615663d2"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Pago del Examen de Suficiencia Profesional",
+          "category": "pago",
+          "start": "2026-07-01",
+          "end": "2026-07-02",
+          "cells": [
+            "D45",
+            "E45"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-d96e035b9782"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Evaluación escrita ESP",
+          "category": "evaluacion",
+          "start": "2026-07-04",
+          "end": "2026-07-04",
+          "cells": [
+            "G45"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-4c8af9467417"
+        },
+        {
+          "calendarId": "pes-got-2026",
+          "title": "Evaluación práctica o demostrativa ESP",
+          "category": "evaluacion",
+          "start": "2026-07-08",
+          "end": "2026-07-09",
+          "cells": [
+            "D46",
+            "E46"
+          ],
+          "sheet": "PES 2026-I",
+          "id": "act-bb727fdd9fb5"
+        }
+      ]
+    }
+  ],
+  "almanac": [
+    {
+      "date": "2026-01-01",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-04-02",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-04-03",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-04-04",
+      "title": "Feriado",
+      "calendars": [
+        "ing-abril-2026"
+      ]
+    },
+    {
+      "date": "2026-05-01",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-06-07",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-06-29",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-07-23",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-07-28",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-07-29",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-08-06",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-08-15",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-08-30",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "pes-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-09-23",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-11-01",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "pes-got-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Feriado",
+      "calendars": [
+        "adm-2026",
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Feriado",
+      "calendars": [
+        "reg-2026",
+        "ing-agosto-2026",
+        "pes-2026",
+        "ing-octubre-2026",
+        "ing-abril-2026",
+        "ing-marzo-2026"
+      ]
+    },
+    {
+      "date": "2027-03-25",
+      "title": "Feriado",
+      "calendars": [
+        "ing-octubre-2026"
+      ]
+    },
+    {
+      "date": "2027-03-26",
+      "title": "Feriado",
+      "calendars": [
+        "ing-octubre-2026"
+      ]
+    },
+    {
+      "date": "2027-03-27",
+      "title": "Feriado",
+      "calendars": [
+        "ing-octubre-2026"
+      ]
+    }
+  ],
+  "report": [
+    {
+      "sheet": "Admisión 2026",
+      "calendar": "Admisión 2026",
+      "activities": 15,
+      "holidays": 19,
+      "earlyOmitted": 0,
+      "ignored": {
+        "#ffffff": 3
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "2026 REG Marzo y Agosto",
+      "calendar": "Regulares 2026",
+      "activities": 45,
+      "holidays": 21,
+      "earlyOmitted": 3,
+      "ignored": {
+        "#33cc33": 3,
+        "#ffffff": 22
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "2026-II ING Agosto",
+      "calendar": "Ingresantes agosto 2026",
+      "activities": 21,
+      "holidays": 21,
+      "earlyOmitted": 1,
+      "ignored": {
+        "#ffffff": 7
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "PES 2026-II",
+      "calendar": "PES 2026",
+      "activities": 24,
+      "holidays": 8,
+      "earlyOmitted": 0,
+      "ignored": {
+        "#ffffff": 2
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "PES 2026-II",
+      "calendar": "PES 2026 GOT",
+      "activities": 16,
+      "holidays": 2,
+      "earlyOmitted": 0,
+      "ignored": {
+        "#ffffff": 2
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "2026-III ING Octubre",
+      "calendar": "Ingresantes octubre 2026 (2026-III)",
+      "activities": 21,
+      "holidays": 11,
+      "earlyOmitted": 0,
+      "ignored": {
+        "#ffffff": 6
+      },
+      "inferredMonths": [
+        "B5=«Octubre» → 2026-10"
+      ]
+    },
+    {
+      "sheet": "2026-I ING Abril",
+      "calendar": "Ingresantes abril 2026",
+      "activities": 42,
+      "holidays": 21,
+      "earlyOmitted": 3,
+      "ignored": {
+        "#33cc33": 3,
+        "#ffffff": 13
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "PES 2026-I",
+      "calendar": "PES 2026",
+      "activities": 23,
+      "holidays": 11,
+      "earlyOmitted": 0,
+      "ignored": {},
+      "inferredMonths": []
+    },
+    {
+      "sheet": "PES 2026-I",
+      "calendar": "PES 2026 GOT",
+      "activities": 16,
+      "holidays": 8,
+      "earlyOmitted": 0,
+      "ignored": {},
+      "inferredMonths": []
+    },
+    {
+      "sheet": "2026-I ING Marzo",
+      "calendar": "Ingresantes marzo 2026",
+      "activities": 42,
+      "holidays": 21,
+      "earlyOmitted": 3,
+      "ignored": {
+        "#33cc33": 3,
+        "#ffffff": 13
+      },
+      "inferredMonths": []
+    },
+    {
+      "sheet": "Hoja1",
+      "skipped": "borrador sin año con dos cursos complementarios; no es un calendario"
+    }
+  ]
+}

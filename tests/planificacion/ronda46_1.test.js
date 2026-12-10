@@ -40,3 +40,15 @@ test('R46.5: la app pide el árbol sin procesos y la categoría no se despliega'
  assert.doesNotMatch(html,/data-parent-filter|data-tree-toggle/);assert.match(html,/data-category-filter/);
  assert.match(activityTreeMarkup({activities,categories:{}}),/data-parent-filter value="p"/,'la función conserva el nivel si se pide');
 });
+
+// R46.6 · Datos 2026 para «Importar datos»: se validan como en el navegador; PES sin principal ni hijas.
+test('R46.6: el archivo 2026 y 2027 se importa, trae 14 calendarios y PES 2026 sin actividades principales',async()=>{
+ const {readFile}=await import('node:fs/promises');const {readImport}=await import('../../src/planning/dataTransfer.js');
+ const text=await readFile(new URL('../../datos-prueba/isur-calendario-2026-y-2027.json',import.meta.url),'utf8'),data=readImport(text),p=data.planificacion??data.planning??data;
+ const plan=p.calendars?p:JSON.parse(text).planificacion;
+ assert.equal(plan.calendars.length,14);
+ for(const id of ['adm-2026','reg-2026','ing-marzo-2026','ing-abril-2026','ing-agosto-2026','ing-octubre-2026','pes-2026','pes-got-2026'])assert.ok(plan.calendars.some(c=>c.id===id),id);
+ const pes=plan.activities.filter(a=>a.calendarIds.includes('pes-2026')&&a.title==='Dictado de clases PES');
+ assert.ok(pes.length>=30);assert.ok(pes.every(a=>!a.parentId&&new Date(a.start+'T00:00:00Z').getUTCDay()===6));
+ assert.ok(!plan.activities.some(a=>a.calendarIds.some(id=>id.endsWith('-2026'))&&a.end<'2026-02-01'),'sin fechas de 2025-II');
+});
