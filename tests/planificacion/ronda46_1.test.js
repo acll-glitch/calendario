@@ -103,3 +103,14 @@ test('R46.10: agregar existente confirma en una línea y el combo dice «Calenda
  assert.doesNotMatch(app,/Los cambios en esta actividad se verán en todos los calendarios/);
  assert.match(cat,/>Calendario<select/);assert.doesNotMatch(cat,/Calendario actual/);
 });
+
+// R46.11 · Con calendario elegido se ocultan las actividades que ya están en él; sin calendario aparecen todas.
+test('R46.11: el catálogo oculta lo que ya está en el calendario elegido',async()=>{
+ const {catalogMarkup}=await import('../../src/planning/activityCatalog.js');
+ const p=createReferencePlanning(),count=html=>(html.match(/name="catalogSourceActivity"/g)||[]).length;
+ const all=count(catalogMarkup(p,{})),inReg=p.activities.filter(a=>!a.deletedAt&&a.calendarIds.includes('reg-2027')).length;
+ const reg=catalogMarkup(p,{calendarId:'reg-2027'});
+ assert.equal(all,p.activities.filter(a=>!a.deletedAt).length);
+ assert.equal(count(reg),all-inReg);
+ for(const a of p.activities.filter(a=>a.calendarIds.includes('reg-2027')))assert.doesNotMatch(reg,new RegExp('value="'+a.id+'"'));
+});

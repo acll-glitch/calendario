@@ -17,7 +17,7 @@ import {createGanttView} from '../components/Gantt/GanttView.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {formatDate} from '../utils/dates.js';
 import {escapeHtml} from '../utils/dom.js';
-import {visibleActivities,monthsBetween,queryOptions,queryRange,activityNameKey} from './domain.js';
+import {visibleActivities,monthsBetween,queryOptions,queryRange,activityNameKey,belongsToCalendar} from './domain.js';
 import {planningActions} from './state.js';
 import {createGanttStoreAdapter} from './ganttAdapter.js';
 import {directionOptionLabel,visibleVocabulary,activityGroups} from './presentation.js';
@@ -456,6 +456,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
  function renderCatalog(form,query=''){
   const panel=form.querySelector('[data-activity-catalog]'),calendarId=panel.querySelector('[data-catalog-calendar]')?.value||'',selected=dialog.catalogSelected??=new Set();
   panel.innerHTML=catalogMarkup(model(),{canUse:isEditable,canAdd:a=>canAssociateActivity(model(),user(),a,model().calendars.find(c=>c.id===calendarId)),role:ui().role,areaId:user().areaId,calendarId,search:query});
+  // R46.11: lo que ya está en el calendario elegido se oculta y deja de estar marcado.
+  if(calendarId)for(const id of [...selected]){const a=model().activities.find(x=>x.id===id);if(a&&belongsToCalendar(a,calendarId,model()))selected.delete(id);}
   for(const input of panel.querySelectorAll('[name="catalogSourceActivity"]'))input.checked=selected.has(input.value);
   form.querySelector('[data-catalog-use]').disabled=selected.size!==1||![...selected].every(id=>isEditable(model().activities.find(a=>a.id===id)));form.querySelector('[data-catalog-add]').disabled=!selected.size||![...selected].every(id=>canAssociateActivity(model(),user(),model().activities.find(a=>a.id===id),model().calendars.find(c=>c.id===form.querySelector('[data-catalog-calendar]').value)));
  }
