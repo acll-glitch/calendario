@@ -1,6 +1,6 @@
 # Casos de uso UML · Calendario Institucional ISUR
 
-**Sustentación: 10/12/2026.** Revisión del código en **ff66662** (46.4). Los diagramas describen lo implementado, no todas las aspiraciones del Word. **Solo documentación; datos y clave consultas-v15 intactos.**
+**Sustentación: 10/12/2026.** Partida **ff66662** (46.4); revisión actualizada a **a78fa0c** (46.9), incorporado mientras se preparaba esta entrega. Los diagramas describen lo implementado, no todas las aspiraciones del Word. **Solo documentación; datos y clave consultas-v15 intactos.**
 
 ## Matriz de actores × casos
 
@@ -28,6 +28,7 @@ Se presenta transpuesta para poder leerla: casos en filas y actores en columnas.
 | [CAL-08 · Replicar calendario](#cal-08) | — | — | — | ✔ | ✔ | ✔ | ✔ |
 | [CAL-09 · Asignar calendario principal](#cal-09) | — | — | — | ✔ | ✔ | ✔ | ✔ |
 | [CAL-10 · Agregar actividades por fechas](#cal-10) | — | — | — | ✔ | ✔ | ✔ | ✔ |
+| [CAL-12 · Limpiar papelera](#cal-12) | — | — | — | ✔ | ✔ | ✔ | ✔ |
 | [CAL-11 · Compartir actividades](#cal-11) | — | — | — | ✔ | ✔ | ✔ | ✔ |
 | [ACT-01 · Crear actividad](#act-01) | — | — | — | ✔ | ✔ | ✔ | ✔ |
 | [ACT-02 · Editar actividad](#act-02) | — | — | — | ✔ | ✔ | ✔ | ✔ |
@@ -90,13 +91,13 @@ Archivos XML mxGraph sin comprimir. Abrir en **app.diagrams.net → Archivo → 
 | Archivo | Página / diagrama | Casos |
 |---|---|---:|
 | [00-general.drawio](00-general.drawio) | General | 10 |
-| [01-calendarios.drawio](01-calendarios.drawio) | Calendarios | 11 |
+| [01-calendarios.drawio](01-calendarios.drawio) | Calendarios | 12 |
 | [02-actividades.drawio](02-actividades.drawio) | Registro y asociaciones | 8 |
 | [02-actividades.drawio](02-actividades.drawio) | Vínculos y anotaciones | 10 |
 | [03-configuracion.drawio](03-configuracion.drawio) | Configuración e historial | 11 |
 | [04-consulta.drawio](04-consulta.drawio) | Consulta | 12 |
 
-Hay **60 casos únicos con ficha**, de los cuales 10 son objetivos generales de resumen. Hay **62 elipses** entre las seis páginas: ACT-11 y CON-05 se repiten en Configuración para mostrar la unión y FILTROS sin inventar otros casos. Ninguna página supera 12 elipses. Los actores del diagrama general fijan la jerarquía común; no todos se repiten en cada página temática.
+Hay **61 casos únicos con ficha**, de los cuales 10 son objetivos generales de resumen. Hay **63 elipses** entre las seis páginas: ACT-11 y CON-05 se repiten en Configuración para mostrar la unión y FILTROS sin inventar otros casos. Ninguna página supera 12 elipses. Los actores del diagrama general fijan la jerarquía común; no todos se repiten en cada página temática.
 
 ## Diferencias verificadas frente al Word
 
@@ -114,14 +115,18 @@ Referencia de solo lectura: **ISUR_Especificacion_Requerimientos_29148_Revision_
 | D08 | RF-20 solo menciona estado/tipo del calendario asociado. | R46 comprueba también sus principales: borrador/administrativo oculta a sus hijos. Un principal retirado detiene esa comprobación, sin ocultarlos automáticamente. | [access.js](../../src/planning/access.js). |
 | D09 | RF-22 describe TODOS estrictamente sin edición. | La consulta general/perspectiva no impone ese bloqueo global: isEditable delega en service.canEdit y el alcance de área. Ver todas las áreas no autoriza editar ajenas, pero tampoco quita el permiso propio. | [app.js](../../src/planning/app.js) isEditable, [service.js](../../src/planning/service.js) canEdit, [permissions.js](../../src/planning/permissions.js). |
 | D10 | RF-26 dice gestionar direcciones, áreas y personas. | Se consulta el catálogo de direcciones/áreas/personas y se registra un área bajo una dirección existente. No hay CRUD web de direcciones/personas; no se dibuja una función inexistente. | [organization.js](../../src/planning/organization.js), [organizationSelection.js](../../src/planning/organizationSelection.js), [service.js](../../src/planning/service.js) addArea. |
-| D11 | Contexto: Excel 2027 v2, cinco calendarios; RF-05 requiere área/responsable confirmados. | La base vigente proviene del Excel Aprobado Tere y añade PES; se preparan asignaciones/personas de demostración sin un flujo de confirmación institucional. La unión va por nombre+fechas+área y compatibilidad, antes de asignar personas demo. | [domain.js](../../src/planning/domain.js), [activityMerge.js](../../src/planning/activityMerge.js), [demoAssignments.js](../../src/planning/demoAssignments.js), [README.md](../../README.md). |
+| D11 | Contexto: Excel 2027 v2, cinco calendarios; RF-05 requiere área/responsable confirmados. | La base 2027 proviene del Excel Aprobado Tere y añade PES. R46.8 incorpora además los ocho calendarios 2026 a los datos locales una sola vez, sin reinicio ni cambio de v15; se preparan asignaciones/personas de demostración sin un flujo de confirmación institucional. La unión va por nombre+fechas+área y compatibilidad, antes de asignar personas demo. | [domain.js](../../src/planning/domain.js), [activityMerge.js](../../src/planning/activityMerge.js), [demoAssignments.js](../../src/planning/demoAssignments.js), [data2026.js](../../src/planning/data2026.js), [README.md](../../README.md). |
 | D12 | RT-02/03 plantean integración con usuarios y Oracle 11g. | El prototipo usa roles/usuarios simulados y almacenamiento local consultas-v15; no se documentan autenticación institucional ni persistencia Oracle como casos implementados. | [users.js](../../src/planning/users.js), [repository.js](../../src/planning/repository.js), [storageKeys.js](../../src/planning/storageKeys.js). |
+
+| D13 | RF-18 describe categorías con actividades padre debajo. | R46.5 pide processes:false al árbol: el panel FILTROS muestra solo categorías; no lista principales ni hijas. Los procesos continúan en detalle, listado y Gantt. | [activityTree.js](../../src/planning/activityTree.js), [app.js](../../src/planning/app.js). |
+
+| D14 | RF-24 describe recuperar calendarios desde Papelera. | R46.9 añade Limpiar papelera: confirma, marca purgedAt en retirados administrables y deja historial EL; esos calendarios ya no se recuperan. Las actividades se conservan. | [calendarTrash.js](../../src/planning/calendarTrash.js), [service.js](../../src/planning/service.js). |
 
 ### Precisiones respecto del pedido y límites
 
-- El contexto cita R46.1 (selector oculto salvo usuarios=1), pero HEAD es **46.4**, que lo muestra normalmente; **usuarios=0** lo oculta. Se verifica en [userSelection.js](../../src/planning/userSelection.js). **Es una herramienta de prueba y NO un caso de uso**, visible u oculta. No se modificó.
+- El contexto cita R46.1 (selector oculto salvo usuarios=1), pero desde **46.4** se muestra normalmente; **usuarios=0** lo oculta. Se verifica en [userSelection.js](../../src/planning/userSelection.js). **Es una herramienta de prueba y NO un caso de uso**, visible u oculta. No se modificó.
 - **Importar Excel** se incluye porque fue solicitado, pero se rotula como preparación técnica. No hay carga de .xlsx por interfaz ni autenticación de AD en el script. No se agrega un actor de producción ficticio: AD figura como responsable de coordinar esa preparación, con marca técnica en matriz/diagramas. La unión automática ocurre en createReferencePlanning después del JSON, no como botón de fusión manual.
-- **FILTROS** tiene Calendarios, Categorías y, en administración, Organización. **Gestionar categorías** es otro panel, solo modificable por AD. Los diagramas diferencian consultar de configurar.
+- **FILTROS** tiene Calendarios, Categorías y, en administración, Organización. **Gestionar categorías** es otro panel, solo modificable por AD. Desde R46.5, Categorías muestra solo categorías, sin procesos. Los diagramas diferencian consultar de configurar.
 - **Resaltar** no es exclusivo del alumno: también está en el listado general para los otros roles; **favoritas e ICS sí son exclusivos del Alumno**. El detalle público tampoco muestra exactamente los mismos campos que el de alumno.
 - **Anotaciones**: no se dibujan en Gantt ni llegan a público/alumno. Solo el autor edita. ED puede mover marcas de su dirección; AD no mueve una ajena solo por rango. Existe además la excepción de eliminación por área si el autor dejó esa dirección; ver AN-05.
 - **Agregar existentes por fechas** exige contención completa; no basta tocar un día del calendario. Crear calendario y luego asociar son llamadas sucesivas. No se promete una transacción conjunta ni fusión silenciosa.
@@ -148,7 +153,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Regla de permiso:** EA administra calendarios de sus áreas; ED los de áreas de su dirección; AD todos. Sin área es institucional y solo AD. Administrar el calendario no concede edición de actividades ajenas.
 
-**Reglas y alcance:** Detalle: CAL-01 a CAL-11. No existen calendarios de dirección.
+**Reglas y alcance:** Detalle: CAL-01 a CAL-12. No existen calendarios de dirección.
 
 **Evidencia:** [permissions.js](../../src/planning/permissions.js), [access.js](../../src/planning/access.js), [app.js](../../src/planning/app.js).
 
@@ -276,7 +281,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Reglas y alcance:** Detalle CFG-05 y ACT-11. El importador no se ejecutó en esta ronda.
 
-**Evidencia:** [permissions.js](../../src/planning/permissions.js), [access.js](../../src/planning/access.js), [app.js](../../src/planning/app.js), [importar-2027.mjs](../../scripts/importar-2027.mjs).
+**Evidencia:** [permissions.js](../../src/planning/permissions.js), [access.js](../../src/planning/access.js), [app.js](../../src/planning/app.js), [importar-2027.mjs](../../scripts/importar-2027.mjs), [importar-2026.mjs](../../scripts/importar-2026.mjs).
 
 <a id="g08"></a>
 ### G08 · Consultar historial
@@ -463,7 +468,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Regla de permiso:** EA administra calendarios de sus áreas; ED los de áreas de su dirección; AD todos. Sin área es institucional y solo AD. Administrar el calendario no concede edición de actividades ajenas.
 
-**Reglas y alcance:** Un principal retirado NO oculta por sí mismo a sus calendarios hijos; access.js detiene allí la cadena. No confundir con borrador. No hay borrado definitivo.
+**Reglas y alcance:** Un principal retirado NO oculta por sí mismo a sus calendarios hijos; access.js detiene allí la cadena. No confundir con borrador. La limpieza posterior de Papelera impide recuperarlo; ver CAL-12.
 
 **Evidencia:** [permissions.js](../../src/planning/permissions.js), [calendarOwnership.js](../../src/planning/calendarOwnership.js), [service.js](../../src/planning/service.js), [app.js](../../src/planning/app.js).
 
@@ -472,7 +477,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Actores:** Trabajador de área (EA); Director (ED); Administrador general (AD).
 
-**Precondición:** Retirado administrable visible en papelera.
+**Precondición:** Retirado administrable visible en papelera, sin purgedAt.
 
 **Flujo principal:**
 
@@ -548,6 +553,27 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 **Regla de permiso:** Puede asociar o desasociar quien administra el calendario O quien puede editar la actividad. Solo se modifica calendarIds, sin conceder edición del contenido.
 
 **Reglas y alcance:** Regla exacta: a.start >= c.start y a.end <= c.end. Un cruce parcial no basta. Guardar calendario y asociar son llamadas sucesivas, no una transacción conjunta.
+
+**Evidencia:** [permissions.js](../../src/planning/permissions.js), [calendarOwnership.js](../../src/planning/calendarOwnership.js), [service.js](../../src/planning/service.js), [app.js](../../src/planning/app.js).
+
+<a id="cal-12"></a>
+### CAL-12 · Limpiar papelera
+
+**Actores:** Trabajador de área (EA); Director (ED); Administrador general (AD).
+
+**Precondición:** Papelera con calendarios retirados administrables y no limpiados.
+
+**Flujo principal:**
+
+1. Abrir Papelera y elegir Limpiar papelera.
+2. Leer «Confirme su acción» y que no se podrán recuperar.
+3. Confirmar y comprobar la desaparición de los retirados autorizados.
+
+**Postcondición:** Calendarios marcados con purgedAt; historial EL por cada uno, sin recuperación.
+
+**Regla de permiso:** EA administra calendarios de sus áreas; ED los de áreas de su dirección; AD todos. Sin área es institucional y solo AD. Administrar el calendario no concede edición de actividades ajenas.
+
+**Reglas y alcance:** R46.9 conserva registros para la trazabilidad, pero los excluye de Papelera/Recuperar. No elimina las actividades ni amplía el alcance.
 
 **Evidencia:** [permissions.js](../../src/planning/permissions.js), [calendarOwnership.js](../../src/planning/calendarOwnership.js), [service.js](../../src/planning/service.js), [app.js](../../src/planning/app.js).
 
@@ -801,7 +827,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Reglas y alcance:** Automático en createReferencePlanning, no una fusión manual de datos guardados. No une fechas distintas, áreas distintas ni registros incompatibles; asigna personas demo después.
 
-**Evidencia:** [activityMerge.js](../../src/planning/activityMerge.js), [domain.js](../../src/planning/domain.js), [importar-2027.mjs](../../scripts/importar-2027.mjs).
+**Evidencia:** [activityMerge.js](../../src/planning/activityMerge.js), [domain.js](../../src/planning/domain.js), [importar-2027.mjs](../../scripts/importar-2027.mjs), [importar-2026.mjs](../../scripts/importar-2026.mjs).
 
 <a id="act-12"></a>
 ### ACT-12 · Crear a partir de otra
@@ -1043,7 +1069,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Flujo principal:**
 
-1. Ejecutar scripts/importar-2027.mjs con ruta, opcionalmente --check.
+1. Ejecutar scripts/importar-2027.mjs o importar-2026.mjs según el año, con la ruta y opcionalmente --check.
 2. Revisar hojas visibles, registros fechados y omisiones.
 3. Preparar base desde JSON y ejecutar ACT-11 automáticamente.
 
@@ -1053,7 +1079,7 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Reglas y alcance:** El script genera JSON; la unión sucede al construir la semilla en domain.js. Importar datos (.json) de prueba es una utilidad distinta; no hay botón para subir Excel.
 
-**Evidencia:** [domain.js](../../src/planning/domain.js), [activityMerge.js](../../src/planning/activityMerge.js), [importar-2027.mjs](../../scripts/importar-2027.mjs).
+**Evidencia:** [domain.js](../../src/planning/domain.js), [activityMerge.js](../../src/planning/activityMerge.js), [importar-2027.mjs](../../scripts/importar-2027.mjs), [importar-2026.mjs](../../scripts/importar-2026.mjs).
 
 <a id="cfg-06"></a>
 ### CFG-06 · Gestionar categorías
@@ -1232,15 +1258,15 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 **Flujo principal:**
 
-1. Buscar categorías o procesos.
-2. Marcar categorías y principales visibles.
-3. Consultar proceso e hijas en las vistas autorizadas.
+1. Buscar categorías.
+2. Marcar una o varias categorías visibles.
+3. Consultar las actividades de esas categorías en las vistas autorizadas.
 
 **Postcondición:** Selección múltiple aplicada, con estado parcial.
 
 **Regla de permiso:** CO/EA/ED/AD en página administrativa consultan también internos y borradores. Público/Alumno: actividad pública vigente asociada a un calendario público publicado y visible por su cadena de principales.
 
-**Reglas y alcance:** El segundo nivel solo muestra principales, no hijas ni sueltas. No aparecen principales administrativas al Público/Alumno. No confundir categoría con actividad principal ni con Gestionar categorías.
+**Reglas y alcance:** Desde R46.5 el panel muestra solo categorías, sin principales, hijas ni sueltas. El filtro no amplía la visibilidad de actividades. No confundir categoría con actividad principal ni con Gestionar categorías.
 
 **Evidencia:** [access.js](../../src/planning/access.js), [domain.js](../../src/planning/domain.js), [app.js](../../src/planning/app.js).
 
@@ -1393,4 +1419,4 @@ Los Gxx resumen paquetes; las fichas detalladas explican cada operación. Todos 
 
 ## Verificación de la entrega
 
-Se comprobaron XML bien formado, identificadores de celdas únicos, extremos de relaciones válidos, contención de elipses en paquetes/límite de sistema y correspondencia entre las 60 fichas y los casos de los diagramas. El informe RONDA47_RESULTADO.txt registra las comprobaciones y los límites de la revisión visual. La apertura real en app.diagrams.net quedó pendiente por ERR_NAME_NOT_RESOLVED (DNS); la previsualización local es aproximada y no sustituye ese render. No se ejecutó el importador ni se cambiaron src/, tests/, datos o la clave v15.
+Se comprobaron XML bien formado, identificadores de celdas únicos, extremos de relaciones válidos, contención de elipses en paquetes/límite de sistema y correspondencia entre las 61 fichas y los casos de los diagramas. El informe RONDA47_RESULTADO.txt registra las comprobaciones y los límites de la revisión visual. La apertura real en app.diagrams.net quedó pendiente por ERR_NAME_NOT_RESOLVED (DNS); la previsualización local es aproximada y no sustituye ese render. No se ejecutó el importador ni se modificaron por esta entrega src/, tests/, datos o la clave v15. Las rondas 46.5–46.9 se incorporaron externamente durante el trabajo; esta documentación las recoge.
