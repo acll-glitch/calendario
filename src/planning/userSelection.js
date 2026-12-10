@@ -2,10 +2,9 @@ import {escapeHtml as esc} from '../utils/dom.js';
 import {listUsers,currentUser,userArea,userDirection,DEFAULT_USER_ID} from './users.js';
 
 export const CURRENT_USER_KEY='isur:calendario:usuario-actual';
-// R46.1 (10/12/2026): para las pruebas de Registro y la sustentación, el selector de usuario de prueba
-// queda oculto y todos entran como Administrador general. Se activa con ?usuarios=1 en la dirección.
-// Sin navegador (pruebas de node) se comporta como antes.
-export const testUsersEnabled=(search=globalThis.location?.search)=>search===undefined||new URLSearchParams(search).get('usuarios')==='1';
+// R46.4 (10/12/2026): el selector de usuario de prueba vuelve a mostrarse siempre, a pedido del usuario.
+// Reemplaza R46.1 (oculto salvo ?usuarios=1). Queda ?usuarios=0 para ocultarlo y entrar como Administrador general.
+export const testUsersEnabled=(search=globalThis.location?.search)=>search===undefined||new URLSearchParams(search).get('usuarios')!=='0';
 export function loadCurrentUser(storage,planning,search){
  if(!testUsersEnabled(search))return DEFAULT_USER_ID;
  try{return currentUser(planning,storage.getItem(CURRENT_USER_KEY)).id;}catch{return DEFAULT_USER_ID;}

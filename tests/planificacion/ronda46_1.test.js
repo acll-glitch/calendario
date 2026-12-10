@@ -4,13 +4,13 @@ import {createReferencePlanning} from '../../src/planning/domain.js';
 import {loadCurrentUser,testUsersEnabled,CURRENT_USER_KEY} from '../../src/planning/userSelection.js';
 import {DEFAULT_USER_ID} from '../../src/planning/users.js';
 
-// R46.1 (10/12/2026) · Selector de usuario de prueba oculto salvo con ?usuarios=1.
-test('R46.1: sin ?usuarios=1 todos entran como Administrador general, aunque haya otro guardado',()=>{
+// R46.4 (10/12/2026) · El selector vuelve a mostrarse siempre; ?usuarios=0 lo oculta (reemplaza R46.1).
+test('R46.4: el selector se muestra por defecto y ?usuarios=0 entra como Administrador general',()=>{
  const p=createReferencePlanning(),storage={getItem:k=>k===CURRENT_USER_KEY?'director-academico':null};
- assert.equal(testUsersEnabled('?rol=administrativo'),false);
- assert.equal(loadCurrentUser(storage,p,'?rol=administrativo'),DEFAULT_USER_ID);
- assert.equal(testUsersEnabled('?rol=administrativo&usuarios=1'),true);
- assert.equal(loadCurrentUser(storage,p,'?rol=administrativo&usuarios=1'),'director-academico');
+ assert.equal(testUsersEnabled('?rol=administrativo'),true);
+ assert.equal(loadCurrentUser(storage,p,'?rol=administrativo'),'director-academico');
+ assert.equal(testUsersEnabled('?rol=administrativo&usuarios=0'),false);
+ assert.equal(loadCurrentUser(storage,p,'?rol=administrativo&usuarios=0'),DEFAULT_USER_ID);
 });
 
 // R46.2 · Retirar quita del calendario; Eliminar (amarillo, a la izquierda) borra; ambos piden «Confirme su acción».
