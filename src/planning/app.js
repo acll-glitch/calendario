@@ -790,7 +790,9 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const associate=e.target.closest('[data-catalog-add],[data-conflict-add]');
   if(associate){
    const form=associate.closest('form'),panel=form.querySelector('[data-activity-catalog]'),ids=associate.dataset.conflictAdd?[associate.dataset.conflictAdd]:[...(dialog.catalogSelected||[])],calendarId=associate.dataset.conflictAdd?form.querySelector('[data-conflict-calendar]').value:panel.querySelector('[data-catalog-calendar]').value;
-   openConfirmation({title:'Agregar existente',message:'Los cambios en esta actividad se verán en todos los calendarios que la incluyen',label:'Agregar existente',danger:false,run:async()=>{await service.associateActivities(calendarId,ids);closeDialog();notify('Actividades incluidas sin crear copias.');}});return;
+   // R46.10 (10/12/2026): confirmación corta, sin hablar de cambios: solo qué se agrega y dónde.
+   const target=model().calendars.find(c=>c.id===calendarId)?.name||'el calendario';
+   openConfirmation({title:'Confirme su acción',message:`Se ${ids.length===1?'agregará 1 actividad':`agregarán ${ids.length} actividades`} a ${target}.`,label:'Confirmar',danger:false,run:async()=>{await service.associateActivities(calendarId,ids);closeDialog();notify('Actividades incluidas sin crear copias.');}});return;
   }
   if(e.target.closest('[data-calendar-info]')){openDialog('calendar-detail',selectedCalendarIds(ui())[0],null,e.target);return;}
   const catalogToggle=e.target.closest('[data-activity-catalog-toggle]');

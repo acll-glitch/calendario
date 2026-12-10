@@ -95,3 +95,11 @@ test('R46.9: limpiar papelera elimina definitivamente solo lo retirado que el us
  assert.match(view,/title:'Confirme su acción',message:`Esto elimina definitivamente/);assert.match(view,/label:'Limpiar papelera'/);
  assert.match(service,/targets=current\.calendars\.filter\(c=>c\.deletedAt&&!c\.purgedAt&&canManageCalendar\(current,user,c\)\)/);
 });
+
+// R46.10 · Catálogo: confirmación corta con «Confirmar» y el combo se llama «Calendario».
+test('R46.10: agregar existente confirma en una línea y el combo dice «Calendario»',async()=>{
+ const {readFile}=await import('node:fs/promises');const app=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8'),cat=await readFile(new URL('../../src/planning/activityCatalog.js',import.meta.url),'utf8');
+ assert.match(app,/title:'Confirme su acción',message:`Se \$\{ids\.length===1\?'agregará 1 actividad':`agregarán \$\{ids\.length\} actividades`\} a \$\{target\}\.`,label:'Confirmar',danger:false/);
+ assert.doesNotMatch(app,/Los cambios en esta actividad se verán en todos los calendarios/);
+ assert.match(cat,/>Calendario<select/);assert.doesNotMatch(cat,/Calendario actual/);
+});
