@@ -242,7 +242,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   host('gantt-choice').setAttribute('aria-disabled',String(isAdmin()&&!!s.compactPanels));
   if(s.ganttMobileNotice!==lastMobileNotice){lastMobileNotice=s.ganttMobileNotice;if(isAdmin()&&lastMobileNotice)notify(GANTT_MOBILE_MESSAGE);}
   const selectedCalendar=calendars.length===1?calendars[0]:null;
-  host('calendar-owner').textContent=selectedCalendar&&isAdmin()?(selectedCalendar.areaId?'Área: '+(p.areas.find(a=>a.id===selectedCalendar.areaId)?.name||''):'Institucional')+(managesCalendar(selectedCalendar.id)?'':' · '+calendarReadOnlyReason(p,user(),selectedCalendar)):'';
+  host('calendar-owner').textContent=selectedCalendar&&isAdmin()?(selectedCalendar.areaId?p.areas.find(a=>a.id===selectedCalendar.areaId)?.name||'':'Institucional'):'';
   element.querySelector('[data-calendar-info]').hidden=!selectedCalendar||!isAdmin();
   // Para roles de consulta studioMarkup quita los controles del panel Calendarios: el menú puede no existir.
   const calendarActions=host('calendar-actions');if(calendarActions)calendarActions.hidden=!(calendars.length===1&&managesCalendar(calendars[0].id));
