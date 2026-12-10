@@ -12,3 +12,11 @@ test('R46.1: sin ?usuarios=1 todos entran como Administrador general, aunque hay
  assert.equal(testUsersEnabled('?rol=administrativo&usuarios=1'),true);
  assert.equal(loadCurrentUser(storage,p,'?rol=administrativo&usuarios=1'),'director-academico');
 });
+
+// R46.2 · Una actividad de varios calendarios ofrece «Quitar de …» en el formulario y «Retirar» avisa que es de todos.
+test('R46.2: el formulario ofrece «Quitar de …» por calendario y «Retirar de todos» avisa',async()=>{
+ const {readFile}=await import('node:fs/promises');const app=await readFile(new URL('../../src/planning/app.js',import.meta.url),'utf8');
+ assert.match(app,/removableCalendars\(a\)\.length>1\?removableCalendars\(a\)\.map\(c=>`<button type="button" class="btn btn-outline-secondary" data-unlink-calendar=/);
+ assert.match(app,/Retirarla la quita de todos\. Para quitarla de uno solo, usa «Quitar de …»/);
+ const icons=await readFile(new URL('../../src/planning/iconControls.js',import.meta.url),'utf8');assert.match(icons,/label:'Retirar de todos los calendarios'/);
+});

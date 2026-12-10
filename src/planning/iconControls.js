@@ -35,6 +35,7 @@ export function iconDescriptor(button){
  if(button.matches('[data-important]'))return {icon:active?'star-fill':'star',label:active?'Quitar de favoritas':'Marcar como favorita'};
  if(button.matches('[data-highlight]'))return {icon:'highlighter',label:button.getAttribute('aria-label')||'Resaltar',tooltip:active?'Quitar resaltado':'Resaltar'};
  if(button.matches('[data-gantt-fullscreen]'))return {icon:active?'fullscreen-exit':'fullscreen',label:active?'Salir de pantalla completa':'Pantalla completa'};
+ if(button.matches('[data-delete-current]')&&button.textContent.trim()==='Retirar de todos')return {icon:'trash',label:'Retirar de todos los calendarios'};
  if(button.matches('[data-modal-cancel]')&&(button.textContent.trim()==='Cerrar'||button.getAttribute('aria-label')==='Cerrar'))return {icon:'x-lg',label:'Cerrar'};
  const rule=rules.find(([selector])=>button.matches(selector));return rule?{icon:rule[1],label:rule[2]}:null;
 }
