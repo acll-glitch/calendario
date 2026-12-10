@@ -12,7 +12,7 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **10/12/2026 · Ronda 46.5:** el panel Categorías muestra solo categorías, sin el nivel de procesos.
 
-> **10/12/2026 · Ronda 46.7: 2026 en el prototipo con `&datos=2026`.** `administracion.html?rol=administrativo&datos=2026` (o `publico.html?datos=2026`) arranca con 2026 y 2027 (14 calendarios) en un espacio propio del navegador; sin el parámetro todo sigue igual y ningún modo borra al otro. Reemplaza la necesidad de importar el archivo de `datos-prueba` (que sigue disponible).
+> **10/12/2026 · Ronda 46.8: 2026 visible para todos, sin parámetro ni reinicio.** Al abrir el prototipo se agregan una vez los 8 calendarios 2026 (Admisión, Regulares, Ingresantes marzo/abril/agosto/octubre, PES 2026 y PES 2026 GOT) a los datos de cada navegador: lo ya probado se conserva y la clave sigue en v15 (`src/planning/data2026.js`). Las actividades compartidas con 2027 (06–08/01 y 15/01/2027) no se duplican. Reemplaza el `?datos=2026` de la ronda 46.7. El arranque y las pruebas automáticas siguen con 2027; los flujos de Playwright esperan 6 calendarios y hay que actualizarlos.
 
 ## Cómo abrirlo
 

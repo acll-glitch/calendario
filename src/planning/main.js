@@ -10,6 +10,8 @@ import {visibleVocabulary} from './presentation.js';
 import {roleFromSearch} from './access.js';
 import {loadImportantActivities,favoriteActivities} from './studentTools.js';
 import {loadCurrentUser} from './userSelection.js';
+import {addData2026,withData2026} from './data2026.js';
+import {createReferencePlanning} from './domain.js';
 discardLegacyPlanning(window.localStorage);
 const page=document.body.dataset.pageMode==='public'?'public':'admin';
 const store=createStore(planningReducer,planningInitialState);
@@ -20,7 +22,8 @@ responsiveDock.mount();
 window.addEventListener('pagehide',e=>{if(!e.persisted)responsiveDock.destroy();});
 const eventBus=createEventBus();
 const repository=createLocalPlanningRepository({storage:window.localStorage,includeAnnotations:page==='admin'&&store.getState().ui.role==='administrativo'});
-const service=createPlanningService({store,repository});
+// R46.8: los calendarios 2026 se agregan a los datos de cada navegador (y a los nuevos), una sola vez.
+const service=createPlanningService({store,repository:withData2026(repository),seed:()=>addData2026(createReferencePlanning())});
 const container=document.querySelector('#app');
 service.initialize().then(()=>{store.dispatch(planningActions.ui({currentUserId:loadCurrentUser(window.localStorage,store.getState().planning)}));if(store.getState().ui.role==='alumno')store.dispatch(planningActions.ui({onlyFavorites:favoriteActivities(store.getState().planning,store.getState().ui.importantActivityIds).length>0}));const studio=window.AppStudio?.instancia(container.querySelector('[data-as="app-studio"]'));const app=createPlanningApp({element:container,store,eventBus,service,studio});app.mount();const iconControls=createIconControls({root:document.body,Tooltip:window.bootstrap.Tooltip});iconControls.mount();
  const sync=event=>{if(event.storageArea===window.localStorage&&event.key===PLANNING_STORAGE_KEY&&event.newValue)void service.refresh().catch(()=>{/* Una carga inválida conserva la consulta abierta. */});};

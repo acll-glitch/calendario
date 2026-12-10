@@ -53,12 +53,31 @@ test('R46.6: el archivo 2026 y 2027 se importa, trae 14 calendarios y PES 2026 s
  assert.ok(!plan.activities.some(a=>a.calendarIds.some(id=>id.endsWith('-2026'))&&a.end<'2026-02-01'),'sin fechas de 2025-II');
 });
 
-// R46.7 · ?datos=2026 usa su propio espacio; limpiar versiones viejas no borra el del otro modo.
-test('R46.7: limpiar claves antiguas conserva las de los dos modos y borra las viejas',async()=>{
+// R46.8 · 2026 se agrega una vez a los datos de cada navegador, sin borrar nada (reemplaza ?datos=2026 de la 46.7).
+test('R46.8: agrega 8 calendarios 2026 sin duplicar lo compartido con 2027 y es idempotente',async()=>{
+ const {addData2026}=await import('../../src/planning/data2026.js');
+ const base=createReferencePlanning(),next=addData2026(base);
+ assert.equal(base.calendars.length,6,'el arranque sigue siendo 2027');
+ assert.equal(next.calendars.length,14);assert.equal(next.activities.length,248,'igual que el archivo de datos-prueba');
+ assert.equal(addData2026(next),next,'una sola vez');
+ const exams=next.activities.filter(a=>a.title==='Exámenes de recuperación'&&a.start==='2027-01-06');
+ assert.equal(exams.length,1);assert.ok(exams[0].calendarIds.includes('reg-2027')&&exams[0].calendarIds.includes('reg-2026'));
+ const numbers=next.activities.map(a=>a.activityNumber);assert.equal(new Set(numbers).size,numbers.length,'números sin repetir');
+ assert.equal(next.meta.nextActivityNumber,Math.max(...numbers)+1);
+});
+test('R46.8: conserva lo que el navegador ya cambió y no revive actividades retiradas',async()=>{
+ const {addData2026}=await import('../../src/planning/data2026.js');
+ const base=createReferencePlanning(),edited=base.activities.find(a=>a.title==='Matrículas'),retired=base.activities.find(a=>a.id==='act-27cfa390c9ff');
+ const mine={...base,activities:base.activities.map(a=>a.id===edited.id?{...a,title:'Matrículas (editada por Registro)'}:a.id===retired.id?{...a,deletedAt:'2026-12-10T10:00:00.000Z'}:a)};
+ const next=addData2026(mine);
+ assert.equal(next.activities.find(a=>a.id===edited.id).title,'Matrículas (editada por Registro)');
+ const r=next.activities.find(a=>a.id===retired.id);assert.ok(r.deletedAt);assert.ok(!r.calendarIds.includes('reg-2026'));
+});
+test('R46.8: limpiar claves antiguas conserva la vigente y descarta el espacio :con-2026',async()=>{
  const {discardLegacyPlanning}=await import('../../src/planning/repository.js');
- const base='isur:planificacion:prueba-v1_3-consultas-v15',store=new Map([[base,'a'],[base+':alumno-importantes','b'],[base+':con-2026','c'],[base+':con-2026:alumno-importantes','d'],['isur:planificacion:prueba-v1_3-consultas-v14','viejo']]);
- const storage={get length(){return store.size;},key:i=>[...store.keys()][i]??null,removeItem:k=>store.delete(k)};
- discardLegacyPlanning(storage);
- assert.deepEqual([...store.keys()].sort(),[base,base+':alumno-importantes',base+':con-2026',base+':con-2026:alumno-importantes'].sort());
- const {createSourceCalendars}=await import('../../src/data/calendarData.js');assert.equal(createSourceCalendars().length,6,'sin el parámetro, solo 2027');
+ const base='isur:planificacion:prueba-v1_3-consultas-v15',store=new Map([[base,'a'],[base+':alumno-importantes','b'],[base+':con-2026','c'],['isur:planificacion:prueba-v1_3-consultas-v14','viejo']]);
+ discardLegacyPlanning({get length(){return store.size;},key:i=>[...store.keys()][i]??null,removeItem:k=>store.delete(k)});
+ assert.deepEqual([...store.keys()].sort(),[base,base+':alumno-importantes'].sort());
+ const main=await (await import('node:fs/promises')).readFile(new URL('../../src/planning/main.js',import.meta.url),'utf8');
+ assert.match(main,/repository:withData2026\(repository\),seed:\(\)=>addData2026\(createReferencePlanning\(\)\)/);
 });
