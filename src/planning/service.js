@@ -350,6 +350,16 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     return {...current,calendars:current.calendars.map(c=>c.id===id?after:c),history:[...current.history,audit('retiro','calendar',id,found,after)]};
    });
   },
+  // R46.9 (10/12/2026): «Limpiar papelera» elimina definitivamente los calendarios retirados que el usuario administra.
+  // Quedan marcados (purgedAt) para que el Historial los siga nombrando; no se recuperan y liberan su nombre.
+  async emptyCalendarTrash(){
+   assertEdit();return transaction(current=>{
+    const user=actor(),at=now(),targets=current.calendars.filter(c=>c.deletedAt&&!c.purgedAt&&canManageCalendar(current,user,c));
+    if(!targets.length)throw Error('La papelera está vacía.');
+    const ids=new Set(targets.map(c=>c.id)),after=new Map(targets.map(c=>[c.id,{...c,purgedAt:at}]));
+    return {...current,calendars:current.calendars.map(c=>after.get(c.id)||c),history:[...current.history,...targets.map(c=>audit('EL','calendar',c.id,c,after.get(c.id)))]};
+   });
+  },
   async recoverCalendar(id,name){
    assertCalendar(id);return transaction(current=>{
     const {before,after}=calendarRecovery(current,id,name);

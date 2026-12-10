@@ -81,3 +81,17 @@ test('R46.8: limpiar claves antiguas conserva la vigente y descarta el espacio :
  const main=await (await import('node:fs/promises')).readFile(new URL('../../src/planning/main.js',import.meta.url),'utf8');
  assert.match(main,/repository:withData2026\(repository\),seed:\(\)=>addData2026\(createReferencePlanning\(\)\)/);
 });
+
+// R46.9 · «Limpiar papelera» con confirmación; ícono de papelera con reciclaje.
+test('R46.9: limpiar papelera elimina definitivamente solo lo retirado que el usuario administra',async()=>{
+ const {retiredCalendars,calendarRecovery}=await import('../../src/planning/calendarTrash.js');
+ const {trashButtonMarkup}=await import('../../src/planning/calendarTrashView.js');
+ assert.match(trashButtonMarkup(0),/bi-trash3"><\/i><i class="bi bi-recycle/);assert.match(trashButtonMarkup(2),/bi-trash3-fill/);
+ const p=createReferencePlanning(),retired={...p,calendars:p.calendars.map(c=>c.id==='reg-2027'?{...c,deletedAt:'2026-12-10T10:00:00.000Z'}:c)};
+ assert.equal(retiredCalendars(retired).length,1);
+ const purged={...retired,calendars:retired.calendars.map(c=>c.id==='reg-2027'?{...c,purgedAt:'2026-12-10T11:00:00.000Z'}:c)};
+ assert.equal(retiredCalendars(purged).length,0);assert.throws(()=>calendarRecovery(purged,'reg-2027'),/no encontrado/);
+ const {readFile}=await import('node:fs/promises');const view=await readFile(new URL('../../src/planning/calendarTrashView.js',import.meta.url),'utf8'),service=await readFile(new URL('../../src/planning/service.js',import.meta.url),'utf8');
+ assert.match(view,/title:'Confirme su acción',message:`Esto elimina definitivamente/);assert.match(view,/label:'Limpiar papelera'/);
+ assert.match(service,/targets=current\.calendars\.filter\(c=>c\.deletedAt&&!c\.purgedAt&&canManageCalendar\(current,user,c\)\)/);
+});
