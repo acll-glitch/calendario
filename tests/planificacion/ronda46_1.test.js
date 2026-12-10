@@ -114,3 +114,6 @@ test('R46.11: el catálogo oculta lo que ya está en el calendario elegido',asyn
  assert.equal(count(reg),all-inReg);
  for(const a of p.activities.filter(a=>a.calendarIds.includes('reg-2027')))assert.doesNotMatch(reg,new RegExp('value="'+a.id+'"'));
 });
+
+// R46.12 (10/12/2026): el detalle de la actividad ya no muestra el Id.
+test('R46.12: el detalle de la actividad no muestra el Id',async()=>{const {readFileSync}=await import('node:fs');const app=readFileSync(new URL('../../src/planning/app.js',import.meta.url),'utf8');assert.doesNotMatch(app,/<dt>Id<\/dt>/);});

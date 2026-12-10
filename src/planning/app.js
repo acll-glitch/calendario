@@ -601,7 +601,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(isAdmin()&&['detail','source-detail'].includes(dialog.kind)){
    const a=model().activities.find(a=>a.id===dialog.subject),parents=predecessorIds(a).map(id=>model().activities.find(p=>p.id===id&&!p.deletedAt)).filter(Boolean),following=model().activities.filter(p=>predecessorIds(p).includes(a?.id)&&!p.deletedAt);
    const label=p=>`<button type="button" class="planning-dependency-link" data-detail="${esc(p.id)}">${esc(p.activityNumber)} · ${esc(p.title)} · ${esc(short(p.start))}${p.end===p.start?'':' – '+esc(short(p.end))}</button>`;
-   modal.querySelector('.planning-detail')?.insertAdjacentHTML('beforeend',`<dt>Id</dt><dd>${esc(a?.activityNumber)}</dd><dt>Predecesoras:</dt><dd>${parents.map(label).join('<br>')||'Ninguna'}</dd><dt>Sucesoras:</dt><dd>${following.map(label).join('<br>')||'Ninguna'}</dd>`);
+   modal.querySelector('.planning-detail')?.insertAdjacentHTML('beforeend',`<dt>Predecesoras:</dt><dd>${parents.map(label).join('<br>')||'Ninguna'}</dd><dt>Sucesoras:</dt><dd>${following.map(label).join('<br>')||'Ninguna'}</dd>`);
   }
   releaseFormPickers();const pickerForm=modal.querySelector('form');if(pickerForm)formPickers.set(pickerForm,attachFormDatePickers(pickerForm,{Datepicker:window.Datepicker,DateRangePicker:pickerForm.dataset.templateDuration?null:window.DateRangePicker,isHoliday}));
   syncActivityFields(modal.querySelector('form'));
