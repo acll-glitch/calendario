@@ -8,7 +8,7 @@ import {prepareDemoAssignments} from './demoAssignments.js';
 import {validateActivityTemplates} from './activityCatalog.js';
 import {involvedAreaIds} from '../domain/involvedAreas.js';
 /** Modelo funcional de demostración. Sin dependencias de navegador, Store ni datos institucionales. */
-import {createSourceCalendars,createSourceAlmanac,excelSources} from '../data/calendarData.js';
+import {createSourceCalendars,createSourceAlmanac,excelSources,sourceFileOf} from '../data/calendarData.js';
 import {activityCategories} from '../domain/activityCategories.js';
 import {parseDate} from '../utils/dates.js';
 import {monthAfter,monthCount} from '../domain/periodDefinitions.js';
@@ -97,7 +97,7 @@ export function validatePlanning(planning){
 export function createReferencePlanning(sourceCalendars=createSourceCalendars(),almanac=createSourceAlmanac()){
  const periods=defaultPeriods();
  const activities=sourceCalendars.flatMap(calendar=>calendar.activities.map(original=>{
-  const origin={file:excelSources[0].file,sheet:original.sheet,cells:[...original.cells],calendarId:calendar.id,calendarTitle:calendar.name,originalActivityId:original.id,originalTitle:original.title,category:original.category,start:original.start,end:original.end};
+  const origin={file:sourceFileOf(calendar.id),sheet:original.sheet,cells:[...original.cells],calendarId:calendar.id,calendarTitle:calendar.name,originalActivityId:original.id,originalTitle:original.title,category:original.category,start:original.start,end:original.end};
   return {
    id:original.id,title:original.title,category:original.category,start:original.start,end:original.end,
    calendarIds:[calendar.id],audience:['registro','cierre'].includes(original.category)?'internal':'public',

@@ -52,3 +52,13 @@ test('R46.6: el archivo 2026 y 2027 se importa, trae 14 calendarios y PES 2026 s
  assert.ok(pes.length>=30);assert.ok(pes.every(a=>!a.parentId&&new Date(a.start+'T00:00:00Z').getUTCDay()===6));
  assert.ok(!plan.activities.some(a=>a.calendarIds.some(id=>id.endsWith('-2026'))&&a.end<'2026-02-01'),'sin fechas de 2025-II');
 });
+
+// R46.7 · ?datos=2026 usa su propio espacio; limpiar versiones viejas no borra el del otro modo.
+test('R46.7: limpiar claves antiguas conserva las de los dos modos y borra las viejas',async()=>{
+ const {discardLegacyPlanning}=await import('../../src/planning/repository.js');
+ const base='isur:planificacion:prueba-v1_3-consultas-v15',store=new Map([[base,'a'],[base+':alumno-importantes','b'],[base+':con-2026','c'],[base+':con-2026:alumno-importantes','d'],['isur:planificacion:prueba-v1_3-consultas-v14','viejo']]);
+ const storage={get length(){return store.size;},key:i=>[...store.keys()][i]??null,removeItem:k=>store.delete(k)};
+ discardLegacyPlanning(storage);
+ assert.deepEqual([...store.keys()].sort(),[base,base+':alumno-importantes',base+':con-2026',base+':con-2026:alumno-importantes'].sort());
+ const {createSourceCalendars}=await import('../../src/data/calendarData.js');assert.equal(createSourceCalendars().length,6,'sin el parámetro, solo 2027');
+});

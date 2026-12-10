@@ -12,6 +12,8 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **10/12/2026 · Ronda 46.5:** el panel Categorías muestra solo categorías, sin el nivel de procesos.
 
+> **10/12/2026 · Ronda 46.7: 2026 en el prototipo con `&datos=2026`.** `administracion.html?rol=administrativo&datos=2026` (o `publico.html?datos=2026`) arranca con 2026 y 2027 (14 calendarios) en un espacio propio del navegador; sin el parámetro todo sigue igual y ningún modo borra al otro. Reemplaza la necesidad de importar el archivo de `datos-prueba` (que sigue disponible).
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.
