@@ -1,4 +1,4 @@
-import {holidayImpact,assertActivityAlmanac,activityRecesses,rescheduleActivity,assertHolidayWarnings,assertNoRecess} from './reschedule.js';
+import {holidayUpdateImpact,holidayImpact,assertActivityAlmanac,activityRecesses,rescheduleActivity,assertHolidayWarnings,assertNoRecess} from './reschedule.js';
 import {calendarOwnership} from './calendarOwnership.js';
 import {recalculateParentDates,assertManualParentDates,assertParentRetirable} from './activityParents.js';
 import {canEditActivity,editableAreaIds,canManageInstitution,canViewAdminPanels,assertEditableActivities,assertPlanningChanges,canManageCalendar,canCreateCalendar,canAssociateActivity,calendarOwnerAreaIds,isCalendarAssociationChange} from './permissions.js';
@@ -47,6 +47,30 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   const calendarAreaChange=type==='calendar'&&before&&after&&(before.areaId||null)!==(after.areaId||null)?'Área dueña: '+areaLabel(before.areaId)+' → '+areaLabel(after.areaId):null;
   return {...(calendarAreaChange?{calendarAreaChange}:{}),...(parentChange?{parentChange}:{}),id:idFactory(),...(type==='activity'?{activityId:id}:{}),entityType:type,entityId:id,entityName:entityName(after||before),operation,at:now(),actorId:actor.id,actorLabel:actor.name,changes:type==='activity'?changeSet(before,after):{},before:snapshot(before),after:snapshot(after),...extra};
  }
+ async function saveHoliday(data={},options={},editingId=null){
+   assertInstitution();return transaction(current=>{
+    const impact=editingId?holidayUpdateImpact(current,editingId,data,options.year):holidayImpact(current,data,idFactory());const {before,holiday,entries,affected}=impact;
+    const {tipo,recurrencia}=holiday,desde=data.desde||data.fecha,hasta=data.hasta||desde;
+    if(affected.length&&tipo==='feriado'&&!options.acceptActivities){const error=Error(`Hay ${affected.length} actividades en estas fechas. Tenlo en cuenta.`);error.code='holiday-activities';throw error;}
+    if(affected.length&&tipo!=='feriado'&&!(tipo==='suspension'&&['skip','reschedule'].includes(options.mode))&&!(tipo==='receso'&&options.decisions)){const error=Error('Revisa las actividades afectadas antes de guardar.');error.code='pause-decisions';error.impact=impact;throw error;}
+    const updates=new Map(),activityEntries=[];
+    const withHoliday={...current,almanaque:entries};
+    for(const before of affected){
+     const decision=tipo==='receso'?options.decisions?.[before.id]:options.mode==='reschedule'&&options.selectedIds?.includes(before.id)?'reschedule':'skip';
+     if(tipo==='receso'&&!['retire','reschedule'].includes(decision))throw Error('Elige Suspender o Reprogramar para todas las actividades del receso.');
+     if(decision==='skip')continue;
+     const after=decision==='retire'?retireActivity(current,before):rescheduleActivity(before,impact.ranges,withHoliday,tipo);
+     updates.set(before.id,after);
+     activityEntries.push(audit(decision==='retire'?'retiro':'reprogramación','activity',before.id,before,after,{summary:(decision==='retire'?'Suspendida':'Reprogramada')+' por '+holidayTypes[tipo]+' «'+holiday.nombre+'» · '+impact.ranges.filter(p=>before.start<=p.end&&before.end>=p.start).map(p=>holidayRangeLabel(p.start,p.end)).join('; ')}));
+    }
+    const activities=current.activities.map(a=>updates.get(a.id)||a),proposed={...withHoliday,activities};
+    for(const after of updates.values())if(!after.deletedAt){assertActivityAlmanac(proposed,after,{acceptHolidays:true});assertActivityConflicts(proposed,after,{allowOverlap:true});}
+
+    assertHolidayWarnings(proposed,[...updates.values()].filter(a=>!a.deletedAt),options.acceptHolidays);
+    const dates=recurrencia==='fija'?`${fixedRangeLabel(desde,hasta)} · cada año`:holidayRangeLabel(desde,hasta);
+    return {...current,activities,almanaque:sortHolidays(entries),history:[...current.history,...activityEntries,audit(editingId?'ED':before?'actualización':'creación','almanac',holiday.id,before,holiday,{entityName:`${editingId?holidayTypes[tipo]:before?'Fecha agregada':holidayTypes[tipo]+' agregado'}: ${holiday.nombre} · ${dates}`})]};
+   });
+ }
  return {
   async initialize(){
    try{const loaded=await repository.load();const model=loaded||seed();validatePlanning(model);if(model!==loaded)await repository.save(model);store.dispatch(planningActions.hydrate(model));return model;}
@@ -90,30 +114,8 @@ export function createPlanningService({store,repository,seed=createReferencePlan
    });
   },
   previewHoliday(data){assertInstitution();return holidayImpact(get(),data);},
-  async addHoliday(data={},options={}){
-   assertInstitution();return transaction(current=>{
-    const impact=holidayImpact(current,data,idFactory()),{before,holiday,entries,affected}=impact;
-    const {tipo,recurrencia}=holiday,desde=data.desde||data.fecha,hasta=data.hasta||desde;
-    if(affected.length&&tipo==='feriado'&&!options.acceptActivities){const error=Error(`Hay ${affected.length} actividades en estas fechas. Tenlo en cuenta.`);error.code='holiday-activities';throw error;}
-    if(affected.length&&tipo!=='feriado'&&!(tipo==='suspension'&&['skip','reschedule'].includes(options.mode))&&!(tipo==='receso'&&options.decisions)){const error=Error('Revisa las actividades afectadas antes de guardar.');error.code='pause-decisions';error.impact=impact;throw error;}
-    const updates=new Map(),activityEntries=[];
-    const withHoliday={...current,almanaque:entries};
-    for(const before of affected){
-     const decision=tipo==='receso'?options.decisions?.[before.id]:options.mode==='reschedule'&&options.selectedIds?.includes(before.id)?'reschedule':'skip';
-     if(tipo==='receso'&&!['retire','reschedule'].includes(decision))throw Error('Elige Suspender o Reprogramar para todas las actividades del receso.');
-     if(decision==='skip')continue;
-     const after=decision==='retire'?retireActivity(current,before):rescheduleActivity(before,impact.ranges,withHoliday,tipo);
-     updates.set(before.id,after);
-     activityEntries.push(audit(decision==='retire'?'retiro':'reprogramación','activity',before.id,before,after,{summary:(decision==='retire'?'Suspendida':'Reprogramada')+' por '+holidayTypes[tipo]+' «'+holiday.nombre+'» · '+impact.ranges.filter(p=>before.start<=p.end&&before.end>=p.start).map(p=>holidayRangeLabel(p.start,p.end)).join('; ')}));
-    }
-    const activities=current.activities.map(a=>updates.get(a.id)||a),proposed={...withHoliday,activities};
-    for(const after of updates.values())if(!after.deletedAt){assertActivityAlmanac(proposed,after,{acceptHolidays:true});assertActivityConflicts(proposed,after,{allowOverlap:true});}
-
-    assertHolidayWarnings(proposed,[...updates.values()].filter(a=>!a.deletedAt),options.acceptHolidays);
-    const dates=recurrencia==='fija'?`${fixedRangeLabel(desde,hasta)} · cada año`:holidayRangeLabel(desde,hasta);
-    return {...current,activities,almanaque:sortHolidays(entries),history:[...current.history,...activityEntries,audit(before?'actualización':'creación','almanac',holiday.id,before,holiday,{entityName:`${before?'Fecha agregada':holidayTypes[tipo]+' agregado'}: ${holiday.nombre} · ${dates}`})]};
-   });
-  },
+  async addHoliday(data={},options={}){return saveHoliday(data,options);},
+  async updateHoliday(id,data={},options={}){assertInstitution();if(!id)throw Error('Día no laborable no encontrado.');return saveHoliday(data,options,id);},
   async removeHoliday(id,{year=null}={}){
    assertInstitution();return transaction(current=>{
     const key=/^\d{4}-\d{2}-\d{2}$/.test(id)?expandHolidays(current.almanaque,id,id)[0]?.recordId:id;

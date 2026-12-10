@@ -553,7 +553,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    return {title:`Detalle del día · ${formatDate(day)}`,body:almanac+controls+(items.length?items.map(a=>`<button type="button" class="planning-day-item" data-detail="${esc(a.id)}">${esc(a.title)} <small>${groupsFor(a).length?`Calendarios: ${esc(groupsFor(a).join(', '))}`:''}</small></button>`).join(''):'<p>Sin actividades visibles en esta fecha.</p>')};
   }
   if(dialog.kind==='almanac-impact')return {title:'Actividades afectadas · '+holidayTypes[dialog.draft.impact.holiday.tipo],body:almanacImpactMarkup(dialog.draft.impact)};
-  if(dialog.kind==='almanac'){const type=dialog.draft?.tipo||'feriado';return {title:holidayTypes[type],body:almanacFormContent(p.almanaque,{type,editingId:dialog.draft?.holidayId})};}
+  if(dialog.kind==='almanac'){const type=dialog.draft?.tipo||'feriado';return {title:dialog.draft?.updateId?'Modificar día no laborable':holidayTypes[type],body:almanacFormContent(p.almanaque,{type,editingId:dialog.draft?.holidayId,updateId:dialog.draft?.updateId,year:dialog.draft?.year??ui().year})};}
   if(dialog.kind==='detail'||dialog.kind==='source-detail'){
    const a=p.activities.find(x=>x.id===data&&!x.deletedAt);if(!a||(!isAdmin()&&a.audience!=='public'))return {title:'Detalle',body:'<p>Actividad no encontrada.</p>'};
    const areas=[a.responsibleAreaId].map(id=>p.areas.find(x=>x.id===id)?.name||id);
@@ -686,6 +686,9 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   if(form.querySelector('[data-calculated-parent]'))for(const input of form.querySelectorAll('[name="start"],[name="end"],[data-date-for="start"],[data-date-for="end"],[data-single-date]'))input.disabled=true;
   updateActivityTiles(form,model());
  }
+ function saveAlmanac(payload,options={},updateId=null){
+  return updateId?service.updateHoliday(updateId,payload,{...options,year:payload.editYear}):service.addHoliday(payload,options);
+ }
  async function submitForm(form,allowOutside=false,allowOverlap=false,confirmEmpty=false,acceptHolidays=false){
   if(dialog.kind==='filter-history')return;
   syncActivityFields(form);
@@ -747,13 +750,14 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    }
    else if(kind==='almanac-impact'){
     const payload=dialog.draft.payload,impact=dialog.draft.impact,fd=new FormData(form),options=impact.holiday.tipo==='receso'?{decisions:Object.fromEntries(impact.affected.map(a=>[a.id,fd.get('pauseDecision-'+a.id)]))}:{mode:data.pauseMode,selectedIds:fd.getAll('pauseSelected')};
-    await service.addHoliday(payload,{...options,acceptHolidays});dialog.parent.saved=true;dialog.closeParent=true;closeDialog();renderAlmanac();notify('Día no laborable y decisiones guardados.');return;
+    await saveAlmanac(payload,{...options,acceptHolidays},dialog.draft.updateId);dialog.parent.saved=true;dialog.closeParent=true;closeDialog();renderAlmanac();notify('Día no laborable y decisiones guardados.');return;
    }
    else if(kind==='almanac'){
-    const previousIds=new Set(model().almanaque.map(h=>h.id)),payload=readAlmanacForm(form),next=await service.addHoliday({...payload,referenceYear:ui().year}),entry=next.almanaque.find(h=>payload.id?h.id===payload.id:!previousIds.has(h.id));
-    dialog.saved=true;closeDialog();renderAlmanac();
+    const previousIds=new Set(model().almanaque.map(h=>h.id)),payload=readAlmanacForm(form),next=await saveAlmanac({...payload,referenceYear:ui().year},{},dialog.draft?.updateId),entry=next.almanaque.find(h=>payload.id?h.id===payload.id:!previousIds.has(h.id));
+    const updating=!!dialog.draft?.updateId;dialog.saved=true;closeDialog();renderAlmanac();
     [...host('almanac-panel').querySelectorAll('[data-holiday-record]')].find(row=>row.dataset.holidayRecord===entry?.id)?.scrollIntoView({block:'nearest'});
-    notify('Día no laborable agregado al almanaque. El cambio quedará registrado en Historial.');return;
+    if(!updating)notify('Día no laborable agregado al almanaque. El cambio quedará registrado en Historial.');
+    return;
    }
    else if(kind==='area'){
     const ids=new Set(model().areas.map(area=>area.id)),next=await service.addArea(data),created=next.areas.find(area=>!ids.has(area.id));
@@ -762,10 +766,10 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
    else if(kind==='category')await service.addCategory(data);
    closeDialog();notify('Datos guardados en este navegador.');
   }catch(err){if(err.code==='activity-holidays'){
-   openConfirmation({title:'Feriados en el rango',message:err.message,label:'Aceptar',danger:false,run:async()=>{closeConfirmation(false);await submitForm(form,allowOutside,allowOverlap,confirmEmpty,true);}});
+   openConfirmation({title:dialog.draft?.updateId?'Confirme su acción':'Feriados en el rango',message:err.message,label:'Aceptar',danger:false,run:async()=>{closeConfirmation(false);await submitForm(form,allowOutside,allowOverlap,confirmEmpty,true);}});
   }else if(kind==='almanac'&&err.code==='holiday-activities'){
-   openConfirmation({title:'Feriado sobre actividades',message:err.message,label:'Aceptar',danger:false,run:async()=>{closeConfirmation(false);const payload=readAlmanacForm(form);await service.addHoliday({...payload,referenceYear:ui().year},{acceptActivities:true});dialog.saved=true;closeDialog();renderAlmanac();notify('Día no laborable guardado.');}});
-  }else if(kind==='almanac'&&err.code==='pause-decisions'){openDialog('almanac-impact',null,{payload:{...readAlmanacForm(form),referenceYear:ui().year},impact:err.impact},save);
+   openConfirmation({title:dialog.draft?.updateId?'Confirme su acción':'Feriado sobre actividades',message:err.message,label:'Aceptar',danger:false,run:async()=>{closeConfirmation(false);const payload=readAlmanacForm(form);await saveAlmanac({...payload,referenceYear:ui().year},{acceptActivities:true},dialog.draft?.updateId);dialog.saved=true;closeDialog();renderAlmanac();notify('Día no laborable guardado.');}});
+  }else if(kind==='almanac'&&err.code==='pause-decisions'){openDialog('almanac-impact',null,{payload:{...readAlmanacForm(form),referenceYear:ui().year},impact:err.impact,updateId:dialog.draft?.updateId},save);
   }else if(kind==='activity'&&err.conflicts){
    const entries=err.conflicts.activities;
    error.innerHTML=`<p>${esc(err.message)}</p>${entries.map(a=>`<div class="mb-2"><span>Ya existe «${esc(a.title)}» del ${esc(short(a.start))} al ${esc(short(a.end))} (${esc(a.area)}).</span><button type="button" class="btn btn-sm btn-outline-primary ms-2" data-conflict-add="${esc(a.id)}">Agregar existente</button></div>`).join('')}${err.conflicts.hidden?'<p>Hay un conflicto con otra actividad no disponible para consulta.</p>':''}<label class="d-block">Calendario<select class="form-select form-select-sm" data-conflict-calendar>${visibleCalendars(model(),ui().role).map(c=>`<option value="${esc(c.id)}" ${new FormData(form).getAll('calendarIds')[0]===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>${err.code==='overlap'?`<button type="button" class="btn btn-sm btn-warning mt-2" data-conflict-proceed>${subject?'Guardar de todas formas':'Crear otra de todas formas'}</button>`:''}`;error.hidden=false;
@@ -832,6 +836,7 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   const tile=e.target.closest('[data-activity-tile]');if(tile){openActivityTile(tile.form,tile.getAttribute('aria-expanded')==='true'?null:tile.dataset.activityTile);return;}
   const almanacAdd=e.target.closest('[data-almanac-add]');if(almanacAdd){openAlmanacTiles(almanacAdd);return;}
   const holidayTile=e.target.closest('[data-holiday-type-tile]');if(holidayTile&&isManager()){openDialog('almanac',null,{tipo:holidayTile.dataset.holidayTypeTile},holidayTile);return;}
+  const editHoliday=e.target.closest('[data-edit-holiday]');if(editHoliday&&isManager()){openDialog('almanac',null,{updateId:editHoliday.dataset.editHoliday},editHoliday);return;}
   const removeHolidayYear=e.target.closest('[data-remove-holiday-year]');if(removeHolidayYear){confirmRemoveHoliday(removeHolidayYear.dataset.holidayId,removeHolidayYear.dataset.removeHolidayYear);return;}
   const removeHoliday=e.target.closest('[data-remove-holiday]');if(removeHoliday){confirmRemoveHoliday(removeHoliday.dataset.removeHoliday);return;}
   const addHolidayYear=e.target.closest('[data-holiday-add-year]');if(addHolidayYear&&isManager()){const holiday=model().almanaque.find(item=>item.id===addHolidayYear.dataset.holidayAddYear);openDialog('almanac',null,{holidayId:holiday.id,tipo:holiday.tipo},addHolidayYear);return;}
@@ -896,7 +901,8 @@ export function createPlanningApp({element,store,eventBus,service,studio}){
   }
 
   if(e.target.matches('[data-filter-all]')){const kind=e.target.dataset.filterAll,key=kind==='calendars'?'calendarIds':'organizationAreaIds',ids=kind==='calendars'?selectedCalendarIds(ui()):ui().organizationAreaIds||[];{const next=selectVisible(ids,visibleFilterIds(kind),e.target.checked);dispatch({[key]:next,...(kind==='calendars'&&next.length?{dateFrom:'',dateTo:''}:{})});}element.querySelector('[data-filter-all="'+kind+'"]').focus({preventScroll:true});return;}
-  if(e.target.matches('[data-holiday-type],[data-holiday-recurrence]')){syncAlmanacForm(e.target.form,{proposeRecurrence:e.target.matches('[data-holiday-type]')});return;}
+  if(e.target.matches('[data-holiday-edit-year]')){const form=e.target.form,record=model().almanaque.find(h=>h.id===dialog.draft.updateId),range=record.fechas.find(r=>r.desde.slice(0,4)===e.target.value);for(const name of ['desde','hasta']){form.elements[name].value=range[name];form.elements[name+'Mes'].value=range[name].slice(5,7);form.elements[name+'Dia'].value=range[name].slice(8);}formPickers.get(form)?.refresh();return;}
+  if(e.target.matches('[data-holiday-type],[data-holiday-recurrence]')){syncAlmanacForm(e.target.form,{proposeRecurrence:e.target.matches('[data-holiday-type]')&&!dialog?.draft?.updateId});return;}
   if(e.target.matches('[data-only-favorites]')){dispatch({onlyFavorites:e.target.checked,visibleMonth:'all'});host('student-calendar-filter').querySelector('[data-only-favorites]').focus({preventScroll:true});return;}
   if(e.target.matches('[data-calendar-choice],[data-calendar-filter-group]')){
    let ids=selectedCalendarIds(ui());const input=e.target,group=input.dataset.calendarFilterGroup;

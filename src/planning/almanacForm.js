@@ -13,5 +13,5 @@ export function readAlmanacForm(form){
   const monthDay=(name,optional=false)=>{const month=value(name+'Mes'),day=value(name+'Dia');if(!month&&!day&&optional)return '';if(!month||!day)throw Error(`Indica el día y el mes de ${name==='desde'?'Desde':'Hasta'}.`);return `${month}-${day}`;};
   desde=monthDay('desde');hasta=monthDay('hasta',true)||desde;
  }else{desde=value('desde');hasta=value('hasta')||desde;}
- return {id:form.querySelector('[data-almanac-id]')?.value,tipo:value('tipo'),recurrencia,nombre:value('nombre'),desde,hasta};
+ return {...(form.querySelector('[data-holiday-edit-year]')?{editYear:form.querySelector('[data-holiday-edit-year]').value}:{}),id:form.querySelector('[data-almanac-id]')?.value,tipo:value('tipo'),recurrencia,nombre:value('nombre'),desde,hasta};
 }

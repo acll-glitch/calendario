@@ -1,6 +1,6 @@
 ﻿import {addDays,parseDate,formatDate} from '../utils/dates.js';
 import {hasChildren} from './activityParents.js';
-import {expandHolidays,holidayTypes,holidayLimit,fixedDates,assertHolidayAvailable,sortHolidays} from './nonWorkingDays.js';
+import {expandHolidays,holidayTypes,holidayLimit,fixedDates,assertHolidayAvailable,sortHolidays,validateAlmanac} from './nonWorkingDays.js';
 import {holidayDates,groupHolidays} from './holidayRanges.js';
 import {isClassDictation} from '../domain/collisions.js';
 const intersects=(a,p)=>a.start<=p.end&&a.end>=p.start;
@@ -53,6 +53,31 @@ export function holidayImpact(planning,{id,fecha,desde=fecha,hasta=desde,nombre,
  const ranges=groupHolidays(expandHolidays([added],rangeFrom.slice(0,4)+'-01-01',rangeTo.slice(0,4)+'-12-31'));
  const affected=active.filter(a=>ranges.some(p=>intersects(a,p))&&!(tipo==='feriado'&&isClassDictation(a)));
  return {before,holiday,entries,ranges,affected};
+}
+
+/** Editar reemplaza una ocurrencia; solo los días incorporados producen efectos. */
+export function holidayUpdateImpact(planning,id,data,year){
+ const before=planning.almanaque.find(h=>h.id===id);
+ if(!before)throw Error('Día no laborable no encontrado.');
+ const base={...planning,almanaque:planning.almanaque.filter(h=>h.id!==id)};
+ const impact=holidayImpact(base,{...data,id:undefined},id);
+ if(before.recurrencia==='variable'&&impact.holiday.recurrencia==='variable'){
+  const selected=String(year??data.desde?.slice(0,4));
+  if(!before.fechas.some(r=>r.desde.slice(0,4)===selected))throw Error('Fecha del año no encontrada.');
+  impact.holiday={...impact.holiday,fechas:[...before.fechas.filter(r=>r.desde.slice(0,4)!==selected),...impact.holiday.fechas].sort((a,b)=>a.desde.localeCompare(b.desde))};
+ }
+ impact.holiday={...before,...impact.holiday};
+ if(impact.holiday.recurrencia==='variable'){delete impact.holiday.desde;delete impact.holiday.hasta;}else delete impact.holiday.fechas;
+ delete impact.holiday.fecha;
+ impact.entries=sortHolidays([...base.almanaque,impact.holiday]);
+ validateAlmanac(impact.entries);
+ const days=impact.ranges.flatMap(r=>r.dates.map(fecha=>({fecha,nombre:impact.holiday.nombre,tipo:impact.holiday.tipo})));
+ if(days.length){
+  const old=new Set(expandHolidays([before],days[0].fecha,days.at(-1).fecha).map(d=>d.fecha));
+  impact.ranges=groupHolidays(days.filter(d=>!old.has(d.fecha)));
+  impact.affected=impact.affected.filter(a=>impact.ranges.some(p=>intersects(a,p)));
+ }
+ return {...impact,before};
 }
 
 /** Decisión del usuario: un receso mueve completa la actividad, incluso si empezó antes. */

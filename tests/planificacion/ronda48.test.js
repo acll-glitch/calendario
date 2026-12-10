@@ -66,12 +66,13 @@ test('R48: un hijo no consultable no provoca caret en la página pública ni del
   assert.doesNotMatch(html,/data-calendar-children-toggle="principal"|value="child"|value="grand"/);
  }
 });
-test('R48: SVG de papelera de 1em, estados estables, badge y marcado inicial idéntico',()=>{
+test('R50: reciclaje Bootstrap ampliado, estados estables, badge y marcado inicial idéntico',()=>{
  for(const [full,state] of [[false,'vacio'],[true,'lleno']]){
   const icon=trashIconMarkup(full);
-  assert.match(icon,/width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"/);
+  assert.match(icon,/aria-hidden="true"/);
+  assert.match(icon,/bi bi-recycle position-absolute top-50 start-50 translate-middle fs-4 lh-1/);
   assert.ok(icon.includes(`data-trash-state="${state}"`));
-  assert.doesNotMatch(icon,/position-absolute|start-100|style=/);
+  assert.doesNotMatch(icon,/start-100|bi-trash3|<svg|style=/);
  }
  const admin=read('administracion.html');
  assert.ok(admin.includes(trashIconMarkup(false)));

@@ -3,11 +3,8 @@ import {escapeHtml as esc} from '../utils/dom.js';
 import {retiredCalendars,calendarNameConflict} from './calendarTrash.js';
 import {planningSeenBy} from './access.js';
 
-// R48: SVG propio autorizado; papelera y reciclaje caben en 16×16, a 1em y currentColor.
-const recyclingPath="M7.5 6.7a.6.6 0 0 1 1 0l1 1.7.6-.4-.3 1.6-1.6-.5.6-.3L8 7.4l-.7 1.2-.8-.4zm3 2.6 1 1.7a.6.6 0 0 1-.5.9H9.1v.7l-1.2-1.1 1.2-1.1v.7h1.5l-.9-1.4zm-3 3H5a.6.6 0 0 1-.5-.9l1-1.6-.6-.4 1.6-.4.4 1.6-.6-.3-.8 1.3h2z";
-const emptyTrashPath="M3 5h10l-.75 9a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1z M4.1 6l.67 8h6.46l.67-8z";
-const fullTrashPath="M3 5h10l-.75 9a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1z";
-export const trashIconMarkup=(full=false)=>`<svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-trash-state="${full?'lleno':'vacio'}"><path fill-rule="evenodd" d="M6 1h4a1 1 0 0 1 1 1v1h2v1H3V3h2V2a1 1 0 0 1 1-1zm0 2h4V2H6z"/><path fill-rule="evenodd" d="${full?fullTrashPath+' '+recyclingPath:emptyTrashPath}"/>${full?'':`<path d="${recyclingPath}"/>`}</svg>`;
+// R50: el símbolo centrado crece sin alterar la altura de línea ni el tamaño del botón.
+export const trashIconMarkup=(full=false)=>`<span class="d-inline-block position-relative" aria-hidden="true" data-trash-state="${full?'lleno':'vacio'}"><i class="bi bi-recycle invisible"></i><i class="bi bi-recycle position-absolute top-50 start-50 translate-middle fs-4 lh-1"></i></span>`;
 export function trashButtonMarkup(count){
  return `${trashIconMarkup(!!count)}${count?`<span class="badge bg-danger rounded-pill ms-1">${count}</span>`:''}`;
 }
