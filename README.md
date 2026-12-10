@@ -14,6 +14,12 @@ Este prototipo sirve para **revisar el funcionamiento** del calendario instituci
 
 > **10/12/2026 · Ronda 46.8: 2026 visible para todos, sin parámetro ni reinicio.** Al abrir el prototipo se agregan una vez los 8 calendarios 2026 (Admisión, Regulares, Ingresantes marzo/abril/agosto/octubre, PES 2026 y PES 2026 GOT) a los datos de cada navegador: lo ya probado se conserva y la clave sigue en v15 (`src/planning/data2026.js`). Las actividades compartidas con 2027 (06–08/01 y 15/01/2027) no se duplican. Reemplaza el `?datos=2026` de la ronda 46.7. El arranque y las pruebas automáticas siguen con 2027; los flujos de Playwright esperan 6 calendarios y hay que actualizarlos.
 
+> **10/12/2026 · Ronda 46.9–46.11:** «Limpiar papelera» con confirmación e ícono de papelera con reciclaje; en el catálogo, confirmación corta «Confirmar» y combo «Calendario» que oculta las actividades que ya están en el calendario elegido.
+
+> **10/12/2026 · Ronda 48 (Codex):** caret en los calendarios principales con hijos, ícono SVG de papelera dentro del botón y sin la nota al editar un calendario.
+
+> **10/12/2026 · Ronda 49: borradores privados.** Un calendario en borrador lo ven y administran solo su autor y el Administrador general; uno institucional (sin área) en borrador, solo el Administrador general. Ni los compañeros del área ni el director ven borradores ajenos (panel, catálogo, «Calendario principal», papelera, Historial). Publicado, vuelve la regla de siempre. Pasar a borrador: solo el autor o el AD. El nombre repetido se revisa contra lo que el usuario ve y otra vez al publicar. Las actividades no se ocultan. Reemplaza «los administrativos ven todos los borradores» (R42).
+
 ## Cómo abrirlo
 
 1. Tener instalado **Node.js 20 o posterior**.

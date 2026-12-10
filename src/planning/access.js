@@ -25,5 +25,12 @@ export function canViewActivity(activity,planning,role='publico'){
  // R42.5: sin un calendario publicado que la incluya no llega al público ni al alumno (reemplaza «sin calendario se ve»).
  return linked.some(calendar=>canViewCalendar(calendar,role,planning));
 }
-export const visibleCalendars=(planning,role='publico')=>(planning?.calendars||[]).filter(calendar=>canViewCalendar(calendar,role,planning));
+// R49 (10/12/2026): un calendario en borrador lo ven solo su autor y el Administrador general; uno institucional
+// (sin área) en borrador, solo el Administrador general. Publicado, vuelve la regla de siempre (lo ven todos).
+// Reemplaza «los administrativos ven todos los borradores» y, para borradores, que el área y su director los administren.
+export const draftHiddenFrom=(calendar,user)=>!!calendar&&!!user&&calendarStatus(calendar)!=='publicado'&&user.rank!=='administrador-general'&&!(calendar.areaId&&calendar.authorId&&calendar.authorId===user.id);
+/** Con user, los administrativos tampoco ven los borradores ajenos. */
+export const visibleCalendars=(planning,role='publico',user=null)=>(planning?.calendars||[]).filter(calendar=>canViewCalendar(calendar,role,planning)&&!(role==='administrativo'&&draftHiddenFrom(calendar,user)));
+/** La planificación tal como la ve el usuario: sin los calendarios en borrador ajenos (las actividades se conservan). */
+export const planningSeenBy=(planning,user)=>planning&&user&&planning.calendars?.some(c=>draftHiddenFrom(c,user))?{...planning,calendars:planning.calendars.filter(c=>!draftHiddenFrom(c,user))}:planning;
 export const roleQuery=role=>['administrativo','alumno'].includes(role)?`?rol=${role}`:'';

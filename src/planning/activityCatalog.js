@@ -52,11 +52,11 @@ export function catalogGroups(planning,{role='administrativo',search=''}={}){
  }
  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(group=>({...group,entries:group.entries.sort((a,b)=>a.activity.title.localeCompare(b.activity.title,'es')||a.activity.start.localeCompare(b.activity.start))}));
 }
-export function catalogMarkup(planning,{canUse=()=>true,canAdd=canUse,role='administrativo',areaId=null,calendarId='',search=''}={}){
+export function catalogMarkup(planning,{canUse=()=>true,canAdd=canUse,role='administrativo',areaId=null,calendarId='',search='',user=null}={}){
  // R46.11 (10/12/2026): con un calendario elegido se ocultan las actividades que ya están en él; sin calendario, todas.
  // Reemplaza la marca «Esta actividad ya está incluida». Las hijas de una principal oculta suben al primer nivel.
  const pool=calendarId?{...planning,activities:planning.activities.filter(a=>!belongsToCalendar(a,calendarId,planning))}:planning;
- const groups=catalogGroups(pool,{role,search}),calendars=visibleCalendars(planning,role);
+ const groups=catalogGroups(pool,{role,search}),calendars=visibleCalendars(planning,role,user)/* R49 */;
  const row=a=>{
   return `<label class="d-flex align-items-start gap-2 py-2" data-catalog-name="${esc(a.title)}"><input type="checkbox" class="form-check-input flex-shrink-0" name="catalogSourceActivity" value="${esc(a.id)}" ${canUse(a)||canAdd(a)?'':'disabled'} aria-label="Seleccionar ${esc(a.title)}"><span class="d-flex flex-column"><strong>${esc(a.title)}</strong><small>${esc(formatDate(a.start))} – ${esc(formatDate(a.end))} · ${esc(planning.areas.find(area=>area.id===a.responsibleAreaId)?.name||'Sin área')}</small></span></label>`;
  };

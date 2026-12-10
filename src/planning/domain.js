@@ -85,7 +85,7 @@ export function validatePlanning(planning){
  if(planning.calendars!==undefined){
   if(!Array.isArray(planning.calendars))throw Error('Calendarios de consulta inválidos.');
   const ids=new Set(),names=new Set();
-  for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt)names.add(activityNameKey(c.name));}
+  for(const c of planning.calendars){parseDate(c.start);parseDate(c.end);if(!c.id||!c.name||ids.has(c.id)||(c.status!==undefined&&!['borrador','publicado'].includes(c.status))||(!c.deletedAt&&(c.status||'publicado')==='publicado'&&names.has(activityNameKey(c.name)))||c.end<c.start||(c.type&&!['academic','administrative'].includes(c.type))||(c.activityIds!==undefined&&(!Array.isArray(c.activityIds)||c.activityIds.some(id=>typeof id!=='string'))))throw Error('Calendario de consulta inválido.');ids.add(c.id);if(!c.deletedAt&&(c.status||'publicado')==='publicado')names.add(activityNameKey(c.name))/* R49: un borrador privado puede repetir el nombre de otro borrador que su autor no ve; al publicar se revisa */;}
  }
  validateCalendarOwnership(planning);
  if(planning.almanaque!==undefined)validateAlmanac(planning.almanaque);

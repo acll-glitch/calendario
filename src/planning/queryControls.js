@@ -1,3 +1,4 @@
+import {currentUser} from './users.js';
 import {escapeHtml as esc} from '../utils/dom.js';
 import {calendarGroups,calendarGroupSelection,selectedCalendarIds} from './calendarSelection.js';
 import {visibleVocabulary} from './presentation.js';
@@ -46,7 +47,7 @@ export function syncTimeControls(scope,ui){
 /** lock: {id,locked} cuando hay UN calendario elegido (ronda 15: el candado va en su fila, a la izquierda). */
 export function calendarControls(planning,ui,expandedGroups=new Set(),search='',lock=null,collapsedCalendars=new Set()){
  const ids=selectedCalendarIds(ui),searching=!!search.trim();
- return calendarGroups(planning,ui.role,search).map((g,i)=>{
+ return calendarGroups(planning,ui.role,search,ui.currentUserId?currentUser(planning,ui.currentUserId):null).map((g,i)=>{
   const selection=calendarGroupSelection(g.calendars,ids),open=searching||expandedGroups.has(g.name)||!!(lock?.locked&&g.calendars.some(c=>c.id===lock.id)),id=`planning-calendar-group-${i}`;
   const renderCalendar=c=>{
    const depth=g.depth?.get(c.id)||0,children=g.calendars.filter(child=>child.parentId===c.id&&(g.depth?.get(child.id)||0)>depth),expanded=searching||!collapsedCalendars.has(c.id),childrenId=`planning-calendar-children-${i}-${g.calendars.indexOf(c)}`;

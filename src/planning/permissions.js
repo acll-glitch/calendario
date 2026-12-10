@@ -1,7 +1,10 @@
 import {isCalculatedParentChange} from './activityParents.js';
 import {userRank,effectiveDirectionId} from './users.js';
+import {draftHiddenFrom} from './access.js';
 
 export const canManageInstitution=user=>userRank(user)==='administrador-general';
+/** R49: pasar a borrador un calendario publicado: solo su autor o el Administrador general. */
+export const canDraftCalendar=(user,calendar)=>!!user&&!!calendar&&(userRank(user)==='administrador-general'||calendar.authorId===user.id);
 export const canViewAdminPanels=user=>['administrador-general','director','trabajador'].includes(userRank(user));
 /** Camino A: la responsabilidad principal concede edición; colaborar no la amplía. */
 export function editableAreaIds(planning,user){
@@ -22,6 +25,8 @@ export function assertPlanningChanges(planning,next,user){
  for(const before of planning.calendars||[])if(!(next.calendars||[]).some(c=>c.id===before.id))throw Error('Los calendarios se retiran a la papelera.');
  for(const after of next.calendars||[]){
   const before=planning.calendars.find(c=>c.id===after.id);if(same(before,after))continue;
+  // R49: pasar a borrador un calendario publicado: solo su autor o el Administrador general.
+  if(before&&(before.status||'publicado')==='publicado'&&(after.status||'publicado')!=='publicado'&&!canManageInstitution(user)&&before.authorId!==user.id)throw Error('Solo el autor del calendario o el Administrador general pueden pasarlo a borrador.');
   if(before&&!canManageCalendar(planning,user,before)||!canManageCalendar(next,user,after))throw Error('No puedes administrar este calendario.');
   if(before){
    for(const key of ['authorId','authorName','createdAt'])if(!same(before[key],after[key]))throw Error('No puedes cambiar el autor del calendario.');
@@ -49,7 +54,7 @@ export const canOpenPlanningPanel=(user,id)=>!ADMIN_PANEL_IDS.includes(id)||canV
 /** El dueño del calendario no concede permisos sobre el contenido de sus actividades. */
 export const calendarOwnerAreaIds=(planning,user)=>editableAreaIds(planning,user).filter(id=>planning.areas.some(a=>a.id===id&&!a.deletedAt&&a.active!==false));
 export const canCreateCalendar=(planning,user)=>canManageInstitution(user)||calendarOwnerAreaIds(planning,user).length>0;
-export const canManageCalendar=(planning,user,calendar)=>!!calendar&&(canManageInstitution(user)||!!calendar.areaId&&calendarOwnerAreaIds(planning,user).includes(calendar.areaId));
+export const canManageCalendar=(planning,user,calendar)=>!!calendar&&!draftHiddenFrom(calendar,user)/* R49 */&&(canManageInstitution(user)||!!calendar.areaId&&calendarOwnerAreaIds(planning,user).includes(calendar.areaId));
 export const canAssociateActivity=(planning,user,activity,calendar)=>canEditActivity(planning,user,activity)||canManageCalendar(planning,user,calendar);
 export function calendarReadOnlyReason(planning,user,calendar){
  if(canManageCalendar(planning,user,calendar))return '';

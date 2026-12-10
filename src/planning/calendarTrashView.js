@@ -1,6 +1,7 @@
 import {canManageCalendar} from './permissions.js';
 import {escapeHtml as esc} from '../utils/dom.js';
 import {retiredCalendars,calendarNameConflict} from './calendarTrash.js';
+import {planningSeenBy} from './access.js';
 
 // R48: SVG propio autorizado; papelera y reciclaje caben en 16×16, a 1em y currentColor.
 const recyclingPath="M7.5 6.7a.6.6 0 0 1 1 0l1 1.7.6-.4-.3 1.6-1.6-.5.6-.3L8 7.4l-.7 1.2-.8-.4zm3 2.6 1 1.7a.6.6 0 0 1-.5.9H9.1v.7l-1.2-1.1 1.2-1.1v.7h1.5l-.9-1.4zm-3 3H5a.6.6 0 0 1-.5-.9l1-1.6-.6-.4 1.6-.4.4 1.6-.6-.3-.8 1.3h2z";
@@ -34,7 +35,7 @@ export function createCalendarTrash({root,planning,layersFor,service,notify,Tool
  }
  async function recover(button){
   const row=button.closest('[data-trash-row]'),calendar=planning().calendars.find(c=>c.id===button.dataset.recoverCalendar),editor=row.querySelector('[data-recovery-editor]'),input=row.querySelector('[data-recovery-name]'),error=row.querySelector('[data-recovery-error]');
-  if(editor.hidden&&calendarNameConflict(planning(),calendar.name,calendar.id)){editor.hidden=false;error.textContent='Ya existe un calendario con ese nombre. Elige otro nombre para recuperarlo.';error.hidden=false;input.focus();input.select();return;}
+  if(editor.hidden&&calendarNameConflict(planningSeenBy(planning(),user()),calendar.name,calendar.id)){editor.hidden=false;error.textContent='Ya existe un calendario con ese nombre. Elige otro nombre para recuperarlo.';error.hidden=false;input.focus();input.select();return;}
   button.disabled=true;
   try{const next=await service.recoverCalendar(calendar.id,editor.hidden?undefined:input.value);const restored=next.calendars.find(c=>c.id===calendar.id);refresh();renderRows();notify(`Se recuperó el calendario ${restored.name}`);entry.element.querySelector('[data-trash-search]').focus();}
   catch(reason){error.textContent=reason.message;error.hidden=false;if(!editor.hidden){input.classList.add('is-invalid');input.focus();}}

@@ -7,7 +7,7 @@ import {selectedCalendarIds} from './calendarSelection.js';
 import {categoryRecords,categoryIsActive} from './categoryManagement.js';
 import {makeActivityTemplate} from './activityCatalog.js';
 import {createReferencePlanning,validatePlanning,validateActivity,validatePeriod,changeSet,defaultId,activityIdentity,activityNameKey,belongsToCalendar} from './domain.js';
-import {isAdministrator,canViewActivity} from './access.js';
+import {isAdministrator,canViewActivity,planningSeenBy} from './access.js';
 import {assertActivityConflicts} from './activityConflicts.js';
 import {calendarStatus} from './calendarPublication.js';
 import {preparePeopleCatalog,validatePeopleSelection} from './people.js';
@@ -152,7 +152,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(!source)throw Error('Calendario no encontrado.');
     name=String(name||'').trim();
     if(!name||name.length>120)throw Error('Indica el nombre del calendario (máximo 120 caracteres).');
-    if(calendarNameConflict(current,name))throw Error('Ya existe un calendario con ese nombre.');
+    if(calendarNameConflict(planningSeenBy(current,actor()),name))throw Error('Ya existe un calendario con ese nombre.');
     const ownership=calendarOwnership(current,actor(),data),calendar={...ownership,authorId:actor().id,authorName:actor().name,createdAt:now(),id:idFactory(),name,group:source.group,type:source.type,start:source.start,end:source.end,status:'borrador',deletedAt:null,created:true,activityIds:[]},entries=[];
     const activities=current.activities.map(before=>{
      if(before.deletedAt||!belongsToCalendar(before,sourceId,current))return before;
@@ -293,7 +293,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     if(!name||name.length>120)throw Error('Indica el nombre del calendario (máximo 120 caracteres).');
     if(!group||group.length>70)throw Error('Indica un grupo (máximo 70 caracteres).');
     if(!['academic','administrative'].includes(data.type))throw Error('Selecciona un tipo de calendario válido.');
-    if(calendarNameConflict(current,name,found?.id))throw Error('Ya existe un calendario con ese nombre.');
+    if(calendarNameConflict(planningSeenBy(current,actor()),name,found?.id))throw Error('Ya existe un calendario con ese nombre.')/* R49: solo contra lo que ve el usuario */;
     parseDate(data.start);parseDate(data.end);
     if(data.end<data.start)throw Error('La fecha final no puede ser anterior al inicio.');
     const existingGroup=current.calendars.find(c=>!c.deletedAt&&activityNameKey(c.group)===activityNameKey(group))?.group;
@@ -328,6 +328,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
     const before=current.calendars.find(calendar=>calendar.id===id&&!calendar.deletedAt);
     if(!before)throw Error('Calendario no encontrado.');
     if(calendarStatus(before)!=='borrador')throw Error('El calendario ya está publicado.');
+    if(calendarNameConflict(planningSeenBy(current,actor()),before.name,before.id))throw Error('Ya existe un calendario con ese nombre.')/* R49: se revisa de nuevo al publicar */;
     if(type!==null&&!['academic','administrative'].includes(type))throw Error('Selecciona para quién es el calendario.');
     const after={...before,status:'publicado',...(type?{type}:{})};
     return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('publicación','calendar',id,before,after)]};
@@ -362,7 +363,7 @@ export function createPlanningService({store,repository,seed=createReferencePlan
   },
   async recoverCalendar(id,name){
    assertCalendar(id);return transaction(current=>{
-    const {before,after}=calendarRecovery(current,id,name);
+    const {before,after}=calendarRecovery(planningSeenBy(current,actor()),id,name)/* R49: nombre solo contra lo que ve el usuario */;
     return {...current,calendars:current.calendars.map(calendar=>calendar.id===id?after:calendar),history:[...current.history,audit('RS','calendar',id,before,after)]};
    });
   },
