@@ -19,7 +19,7 @@ test('R46: el hijo va justo debajo de su principal, en el grupo del principal, c
  assert.equal(ids[i+1],'ing-abril-2027');assert.equal(reg.depth.get('ing-abril-2027'),1);assert.equal(reg.depth.get('principal'),0);
  assert.ok(!groups.find(g=>g.name==='Ingresantes').calendars.some(c=>c.id==='ing-abril-2027'),'no se repite en su grupo propio');
  const html=calendarControls(p,{role:'administrativo',calendarIds:[]},new Set(['Regulares']));
- assert.match(html,/class="planning-calendar-option flex-grow-1 ps-3" data-calendar-depth="1"><input type="checkbox" data-calendar-choice value="ing-abril-2027"/);
+ assert.match(html,/class="d-flex align-items-center gap-2 ps-3" data-calendar-depth="1">.*?<label class="planning-calendar-option flex-grow-1"><input type="checkbox" data-calendar-choice value="ing-abril-2027"/);
 });
 test('R46: con el principal en borrador, el público y el alumno no ven al hijo ni sus actividades; administración sí',()=>{
  const p=withChild('borrador');

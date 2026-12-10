@@ -86,7 +86,7 @@ test('R46.8: limpiar claves antiguas conserva la vigente y descarta el espacio :
 test('R46.9: limpiar papelera elimina definitivamente solo lo retirado que el usuario administra',async()=>{
  const {retiredCalendars,calendarRecovery}=await import('../../src/planning/calendarTrash.js');
  const {trashButtonMarkup}=await import('../../src/planning/calendarTrashView.js');
- assert.match(trashButtonMarkup(0),/bi-trash3"><\/i><i class="bi bi-recycle/);assert.match(trashButtonMarkup(2),/bi-trash3-fill/);
+ assert.match(trashButtonMarkup(0),/data-trash-state="vacio"/);assert.match(trashButtonMarkup(2),/data-trash-state="lleno"/);
  const p=createReferencePlanning(),retired={...p,calendars:p.calendars.map(c=>c.id==='reg-2027'?{...c,deletedAt:'2026-12-10T10:00:00.000Z'}:c)};
  assert.equal(retiredCalendars(retired).length,1);
  const purged={...retired,calendars:retired.calendars.map(c=>c.id==='reg-2027'?{...c,purgedAt:'2026-12-10T11:00:00.000Z'}:c)};

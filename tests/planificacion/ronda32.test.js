@@ -75,9 +75,9 @@ test('R32: papelera recupera publicado y borrador sin cambiar actividades, asoci
   f.store.dispatch(planningActions.replace({...f.get(),calendars:f.get().calendars.map(c=>c.id===original.id?original:c)}));
   const activities=structuredClone(f.get().activities),id=original.id;
   await f.service.deleteCalendar(id);assert.equal(retiredCalendars(f.get()).length,1);assert.deepEqual(f.get().activities,activities);
-  assert.match(trashButtonMarkup(1),/bi-trash3-fill/);assert.match(trashRowsMarkup(f.get()),/Retirado: 04\/12\/2026/);
+  assert.match(trashButtonMarkup(1),/data-trash-state="lleno"/);assert.match(trashRowsMarkup(f.get()),/Retirado: 04\/12\/2026/);
   await f.service.recoverCalendar(id);assert.deepEqual(f.get().calendars.find(c=>c.id===id),{...original,deletedAt:null});assert.deepEqual(f.get().activities,activities);
-  assert.equal(retiredCalendars(f.get()).length,0);assert.match(trashRowsMarkup(f.get()),/No hay calendarios retirados\./);assert.doesNotMatch(trashButtonMarkup(0),/badge|trash3-fill/);
+  assert.equal(retiredCalendars(f.get()).length,0);assert.match(trashRowsMarkup(f.get()),/No hay calendarios retirados\./);assert.doesNotMatch(trashButtonMarkup(0),/badge|data-trash-state="lleno"/);
   const entry=f.get().history.at(-1);assert.equal(entry.operation,'RS');assert.equal(historyAction(entry),'Recuperación');assert.equal(entry.actorId,'admin-general');assert.equal(entry.before.deletedAt,'2026-12-04T12:00:00Z');assert.equal(entry.after.deletedAt,null);
  }
  assert.deepEqual(await f.repository.load(),f.get());
